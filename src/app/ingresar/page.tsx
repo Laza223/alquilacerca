@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { LoginOptions } from "@/components/auth/login-options";
+import { Logo } from "@/components/brand/logo";
+import { serverEnv } from "@/lib/env";
+import { detectInAppBrowser } from "@/lib/in-app-browser";
+import { getAuth } from "@/modules/auth/auth";
+import { safeReturnPath } from "@/modules/auth/return-path";
+
+export const metadata: Metadata = { title: "Ingresar", robots: { index: false } };
+
+/** P-10 Ingresar: Google y código por email. Dentro de Facebook o Instagram, el código va primero. */
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ volver?: string | string[] }>;
+}) {
+  const { volver } = await searchParams;
+  const returnTo = safeReturnPath(Array.isArray(volver) ? volver[0] : volver);
+  const requestHeaders = await headers();
+
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  if (session) redirect(returnTo);
+
+  const inAppBrowser = detectInAppBrowser(requestHeaders.get("user-agent"));
+  const env = serverEnv();
+
+  return (
+    <section className="mx-auto flex w-full max-w-form flex-1 flex-col items-center gap-8 px-4 py-10">
+      <Logo variant="vertical" size="sm" />
+      <div className="flex w-full flex-col gap-2 text-center">
+        <h1 className="type-h1 text-text">Ingresá a AlquilaCerca</h1>
+        <p className="type-body text-text-muted">Sin contraseñas: con Google o con un código.</p>
+      </div>
+      <LoginOptions
+        returnTo={returnTo}
+        inAppBrowser={inAppBrowser}
+        googleEnabled={Boolean(env.GOOGLE_CLIENT_ID)}
+      />
+    </section>
+  );
+}

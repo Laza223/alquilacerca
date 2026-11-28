@@ -1,0 +1,39 @@
+import nextEnv from "@next/env";
+import { defineConfig, devices } from "@playwright/test";
+
+nextEnv.loadEnvConfig(process.cwd());
+
+const PORT = Number(process.env.E2E_PORT ?? 3000);
+const baseURL = `http://localhost:${PORT}`;
+
+/**
+ * Pruebas de punta a punta. Necesitan la base local (`pnpm db:up`), migrada y sembrada,
+ * y `EMAIL_TRANSPORT=file` para leer los códigos de acceso.
+ * En CI corren contra el sitio compilado; en local reusan `pnpm dev` si ya está andando.
+ */
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: {
+    baseURL,
+    locale: "es-AR",
+    timezoneId: "America/Argentina/Buenos_Aires",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    {
+      name: "celular-360",
+      use: { ...devices["Pixel 7"], viewport: { width: 360, height: 760 } },
+    },
+  ],
+  webServer: {
+    command: process.env.CI ? `pnpm start --port ${PORT}` : `pnpm dev --port ${PORT}`,
+    url: baseURL,
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
+  },
+});

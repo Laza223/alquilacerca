@@ -12,7 +12,9 @@ Define las tablas, sus estados y las reglas que la base de datos hace cumplir. L
 - Plata en enteros, sin decimales. Los cobros son siempre en pesos.
 - Los estados son tipos `enum` de Postgres.
 - Toda tabla tiene `created_at`. Las que se editan tienen `updated_at`.
-- La base solo se accede desde el servidor de la aplicación. La API pública de Supabase queda apagada.
+- La base solo se accede desde el servidor de la aplicación. La API pública de Supabase queda apagada, todas las tablas tienen RLS activado sin políticas y los roles `anon` y `authenticated` no tienen permisos.
+- Las extensiones viven en el esquema `extensions`, como en Supabase.
+- Los puntos geográficos usan el dominio `geo_point`, que es `geography(Point, 4326)`. Existe porque Drizzle Kit no sabe escribir ese tipo en una columna.
 
 ## Mapa general
 
@@ -68,7 +70,7 @@ Partido o departamento. Sirve para agrupar localidades y para desambiguar nombre
 | `name` | text | "Open Door" |
 | `slug` | text | Único dentro de la provincia. `open-door` |
 | `status` | `locality_status` | `inactive` o `active` |
-| `center` | geography(Point) | Centro del mapa al elegir la localidad |
+| `center` | `geo_point` | Centro del mapa al elegir la localidad |
 | `founder_quota_limit` | int | Por defecto 20 |
 | `activated_at` | timestamptz | Cuándo se activó |
 
@@ -82,7 +84,7 @@ Una localidad `inactive` no acepta avisos, pero sí acepta alertas de inquilinos
 | `locality_id` | uuid | |
 | `name` | text | "Centro" |
 | `slug` | text | Único dentro de la localidad |
-| `center` | geography(Point) | Centro del mapa al elegir el barrio |
+| `center` | `geo_point` | Centro del mapa al elegir el barrio |
 | `is_active` | boolean | |
 
 El `slug` de un barrio no puede coincidir con el de un tipo de propiedad (`departamentos`, `casas`, `ph`, `habitaciones`, `locales`, `oficinas`), porque comparten el mismo lugar en la URL.
@@ -91,7 +93,7 @@ El `slug` de un barrio no puede coincidir con el de un tipo de propiedad (`depar
 
 ### Tablas de Better Auth
 
-`user`, `session`, `account` y `verification` las crea y las maneja Better Auth. No se les agregan columnas propias.
+`user`, `session`, `account` y `verification` las crea y las maneja Better Auth (esquema generado con su CLI). No se les agregan columnas propias. Sus fechas son `timestamptz` como el resto.
 
 ### `user_profiles`
 
@@ -395,6 +397,14 @@ Pedidos de arrepentimiento.
 
 Clave y valor (`jsonb`). Guarda los límites y umbrales que se ajustan sin desplegar: máximo de avisos activos por dueño, límites de contactos, umbral de reportes, mínimo de avisos para indexar una página, palabras clave de alerta y plazos.
 
+| Columna | Tipo | Notas |
+|---|---|---|
+| `key` | text | Clave primaria |
+| `value` | jsonb | Validado contra el esquema de cada clave |
+| `updated_by` | text | Quién lo cambió por última vez (`seed` o el admin) |
+
+Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
+
 ### `rate_limits`
 
 | Columna | Tipo | Notas |
@@ -403,7 +413,7 @@ Clave y valor (`jsonb`). Guarda los límites y umbrales que se ajustan sin despl
 | `window_start` | timestamptz | Inicio de la ventana |
 | `count` | int | |
 
-Clave primaria: (`key`, `window_start`).
+Clave primaria: (`key`, `window_start`). Ventana fija: `src/lib/rate-limit.ts` suma y compara en una sola consulta atómica. Las claves usan una huella con secreto, nunca el email ni la IP en claro.
 
 ### `action_tokens`
 
@@ -420,11 +430,31 @@ Enlaces de un toque que llegan por email.
 
 ### `email_log`
 
-Único por (`template`, `entity_id`, `occurrence_key`). Es lo que impide mandar dos veces el mismo recordatorio.
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `template` | text | Por ejemplo `login_code` |
+| `entity_id` | uuid | Aviso o búsqueda guardada. Nulo en los emails que no son recordatorios |
+| `occurrence_key` | text | Qué vez es (por ejemplo, la fecha del recordatorio). Nulo si no aplica |
+| `to_email` | text | |
+| `provider_message_id` | text | Identificador de Resend |
+| `sent_at` | timestamptz | Nulo si el envío falló |
+| `error` | text | Motivo del fallo |
+
+Único por (`template`, `entity_id`, `occurrence_key`). Es lo que impide mandar dos veces el mismo recordatorio. Los emails sin `entity_id` (como `login_code`) no chocan entre sí.
 
 ### `audit_log`
 
 Registra cada acción de admin y cada cambio de estado que involucra plata: quién, qué, sobre qué y cuándo.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `actor_id` | text | Usuario que hizo la acción. Nulo si fue el sistema |
+| `action` | text | Qué se hizo |
+| `entity_type` | text | Sobre qué tipo de cosa |
+| `entity_id` | text | Sobre cuál |
+| `data` | jsonb | Detalle: valores anteriores y nuevos |
 
 ## Estados y tipos
 
@@ -505,7 +535,7 @@ El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien 
 - `listings (owner_id)`.
 - `listings (code)` único.
 - GiST sobre `listings.public_point`.
-- Trigramas sobre `localities.name` y `neighborhoods.name` con `unaccent`, para el buscador de zonas.
+- Trigramas sobre `localities.name` y `neighborhoods.name` con `unaccent` (función inmutable `f_unaccent`), para el buscador de zonas.
 - `orders (status, created_at)` para la conciliación.
 - `leads (user_id, last_contact_at)` para los límites de contacto.
 
@@ -513,7 +543,7 @@ El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien 
 
 - Provincia Buenos Aires.
 - Partidos: Luján, General Rodríguez, Mercedes, Moreno y Pilar.
-- Localidades activas: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar.
+- Localidades activas: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar, con su centro tomado de OpenStreetMap.
 - Barrios de cada localidad: los carga Lazar (ver decisiones abiertas en [decisiones](../producto/decisiones.md)).
 - Planes `m1`, `m2` y `m3`, y paquetes de 5, 10 y 15 días destacados, sin precio hasta que Lazar los defina.
-- Valores por defecto de `app_settings`.
+- Valores de `app_settings`, desde el archivo privado (ver `app_settings`).

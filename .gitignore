@@ -1,0 +1,35 @@
+# dependencias
+node_modules/
+
+# next
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# pruebas
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.tmp/
+
+# entorno: nunca se sube ningún archivo de entorno
+.env
+.env.*
+!.env.example
+
+# valores privados de app_settings (umbrales anti-abuso)
+settings.seed.local.json
+
+# sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# vercel y sentry
+.vercel
+.sentryclirc
+
+# worktrees de sesiones
+.claude/worktrees/
