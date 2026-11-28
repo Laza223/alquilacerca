@@ -21,6 +21,7 @@ blob-report/
 
 # valores privados de app_settings (umbrales anti-abuso)
 settings.seed.local.json
+settings.seed.*.local.json
 
 # sistema
 .DS_Store
