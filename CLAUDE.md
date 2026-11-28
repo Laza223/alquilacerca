@@ -1,0 +1,72 @@
+# AlquilaCerca
+
+Clasificado de alquileres de dueño directo. Paga el dueño por publicar; el inquilino busca y contacta gratis por WhatsApp. Modelo replicado de SoloDueños, con foco en el Corredor Oeste de Buenos Aires.
+
+## Antes de escribir código
+
+1. Leé el documento del milestone en el que estás: `docs/plan/m<N>-*.md`.
+2. Leé los blueprints que ese milestone referencia en `docs/designs/`.
+3. Si lo que vas a construir se aparta del blueprint, actualizá el blueprint en el mismo cambio.
+
+| Necesitás saber | Leé |
+|---|---|
+| Qué es el producto y qué queda afuera | `docs/producto/vision.md` |
+| Por qué se eligió algo | `docs/producto/decisiones.md` |
+| Tablas, estados y reglas de la base | `docs/designs/datos.md` |
+| Qué pasa paso a paso | `docs/designs/flujos.md` |
+| Cómo es cada pantalla | `docs/designs/pantallas.md` |
+| Cobros y cupo fundador | `docs/designs/pagos.md` |
+| Anti-inmobiliaria, teléfono, ubicación y fotos | `docs/designs/moderacion-y-privacidad.md` |
+| Direcciones e indexación | `docs/designs/seo.md` |
+| Colores, tipografía, componentes y logo | `DESIGN.md` |
+
+## Reglas que no se rompen
+
+1. **Datos privados.** El teléfono, el DNI, el punto exacto y la calle de un aviso no salen por la lectura pública. Las páginas públicas leen avisos solo por `src/modules/listings/public.ts`.
+2. **Pagos.** Solo un pago confirmado por Mercado Pago desde el servidor activa algo. La página de retorno no activa nada.
+3. **Idempotencia.** Aplicar un pago dos veces da el mismo resultado que aplicarlo una. Hay una sola función que aplica pagos.
+4. **Sin depender de tareas.** Lo que el usuario ve no depende de que una tarea programada haya corrido. Vencimientos y reservas se resuelven con filtros por fecha.
+5. **Reglas en módulos.** Las reglas del negocio viven en `src/modules/` y tienen pruebas. Las rutas solo validan la entrada y llaman a un módulo.
+6. **Configuración.** Los límites y umbrales salen de `app_settings`. No se escriben en el código ni en la documentación.
+7. **Repo público.** Ningún secreto, ningún archivo de entorno y ningún valor de umbral anti-abuso en el repositorio.
+
+## Convenciones
+
+- **Paquetes:** solo pnpm (`pnpm add -E`, `pnpm exec`, `pnpm dlx`). Nunca npm ni npx.
+- **Idioma:** código e identificadores en inglés. Textos de la interfaz y documentación en español rioplatense con voseo.
+- **TypeScript:** modo estricto. Sin `any` ni conversiones forzadas para saltear un error de tipos.
+- **Validación:** toda entrada del usuario se valida en el servidor con un esquema, aunque el formulario ya la valide.
+- **Plata:** enteros en pesos. Nunca decimales de punto flotante.
+- **Fechas:** se guardan en UTC. "Día" se calcula en hora de Buenos Aires.
+- **Commits:** conventional commits en español.
+- **APIs externas:** antes de integrar Mercado Pago, Better Auth, Cloudflare o Meta, confirmá los nombres de campos y el comportamiento en su documentación oficial. No programes de memoria.
+
+## Comandos
+
+Se definen en M0 y se mantienen acá.
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm dev` | Levanta el sitio en local |
+| `pnpm build` | Compila |
+| `pnpm lint` | Análisis estático |
+| `pnpm typecheck` | Chequeo de tipos |
+| `pnpm test` | Pruebas unitarias y de integración |
+| `pnpm test:e2e` | Pruebas de punta a punta |
+| `pnpm db:migrate` | Aplica migraciones |
+| `pnpm db:seed` | Carga datos iniciales |
+
+## Decisiones que no tomás solo
+
+Preguntale a Lazar antes de definir o cambiar:
+
+- Precios, planes, descuentos y cualquier cosa que mueva plata.
+- Textos legales: términos, declaración jurada, arrepentimiento y privacidad.
+- Qué entra y qué queda afuera del MVP.
+
+## Cuándo un cambio está terminado
+
+- `pnpm build`, `pnpm lint`, `pnpm typecheck` y `pnpm test` en verde.
+- Las reglas nuevas de `src/modules/` tienen pruebas.
+- Todo lo que toque `src/modules/payments/` tiene una prueba que lo ejercita.
+- Las pantallas nuevas se probaron a 360 píxeles de ancho.

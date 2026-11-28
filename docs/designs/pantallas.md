@@ -1,0 +1,353 @@
+# Pantallas
+
+Última actualización: 28/11/2026
+
+Lista todas las pantallas del MVP: para qué sirve cada una, qué muestra, qué se puede hacer y cómo se ve cuando no hay datos o algo falla. El aspecto visual está en [DESIGN.md](../../DESIGN.md) y los recorridos en [flujos](flujos.md).
+
+Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../plan/roadmap.md) para decir en qué milestone se construye.
+
+## Reglas para todas las pantallas
+
+- Se diseñan primero para celular. La versión de escritorio es la misma pantalla con más aire y, donde ayuda, dos columnas.
+- Todo lo que se toca mide al menos 44 píxeles de alto.
+- Una sola acción principal por pantalla.
+- Los filtros, el login contextual, el contacto y el reporte se abren como hojas que suben desde abajo.
+- Los precios usan números de ancho fijo: `$450.000`, `US$ 650`.
+- Toda pantalla con datos define tres estados: cargando (silueta del contenido), vacío (mensaje y una acción) y error (mensaje claro y reintentar).
+- Los textos están en español rioplatense con voseo.
+
+## Elementos comunes
+
+**Barra superior.** Logo horizontal a la izquierda. A la derecha, "Publicar" y el acceso a la cuenta. En celular, "Publicar" queda siempre visible.
+
+**Pie.** Localidades activas, tipos de propiedad, ayuda, términos, privacidad y botón de arrepentimiento. El botón de arrepentimiento está en el pie de todas las páginas.
+
+**Tarjeta de aviso.** Foto de portada, etiqueta "Destacado" si corresponde, precio y expensas, tipo y ambientes, barrio y localidad, hasta tres chips de condiciones (mascotas, sin expensas, garantía) y el corazón de favorito.
+
+## Públicas
+
+### P-01 Home
+
+- **Dirección:** `/` · **Milestone:** M1
+- **Para qué:** explicar qué es el sitio y llevar al inquilino a su localidad y al dueño a publicar.
+- **Muestra:** mensaje principal (dueño directo, sin comisión), selector de localidad, avisos destacados, avisos recientes, localidades con su cantidad de avisos, bloque "¿Sos dueño?" con "desde $X" y cupo fundador si lo hay, y tres motivos para confiar.
+- **Acciones:** elegir localidad, abrir un aviso, ir a publicar.
+- **Vacío:** si todavía no hay avisos, los bloques de avisos se reemplazan por el llamado a publicar y por "Avisame cuando haya alquileres en mi zona".
+
+### P-02 Listado de zona
+
+- **Dirección:** `/[provincia]/[localidad]` y sus variantes de barrio y tipo · **Milestone:** M1
+- **Para qué:** ver los avisos de una zona.
+- **Muestra:** título con la zona y la cantidad, barra de filtros rápidos, tarjetas de avisos (destacados primero), paginación, enlaces a barrios y a otros tipos, y el llamado a publicar en esa zona.
+- **Acciones:** abrir filtros, ordenar, guardar favorito, crear una alerta con los filtros puestos.
+- **Vacío:** "Todavía no hay avisos con esos filtros", con dos acciones: quitar filtros y "Avisame cuando haya algo nuevo".
+- **Localidad inactiva:** ver P-07.
+
+### P-03 Filtros
+
+- **Dirección:** hoja sobre P-02 y P-05 · **Milestone:** M1
+- **Muestra:** localidad, barrio, tipo de propiedad, rango de precio con moneda, ambientes, "Acepta mascotas", "Sin expensas", garantía aceptada y "Con cochera".
+- **Acciones:** aplicar (muestra cuántos avisos quedan antes de cerrar) y limpiar.
+- **Nota:** si el tipo elegido es Local u Oficina, se ocultan mascotas y ambientes y aparece superficie.
+
+### P-04 Ficha
+
+- **Dirección:** `/propiedad/[descripcion]-[codigo]` · **Milestone:** M1, con el contacto en M4
+- **Para qué:** que el inquilino decida si contacta.
+- **Muestra, en orden:**
+  1. Galería que se desliza con el dedo, con contador de fotos.
+  2. Precio y expensas, tipo, ambientes, barrio y localidad, código del aviso.
+  3. Etiquetas: "Destacado" y "Disponible, confirmado el [fecha]" cuando corresponde.
+  4. Chips de características: ambientes, dormitorios, baños, superficie, cochera, patio o balcón, mascotas, amoblado.
+  5. Condiciones: garantías aceptadas, ajuste, duración del contrato, costo de ingreso y disponibilidad.
+  6. Descripción.
+  7. Mapa con el círculo de zona aproximada y la aclaración de que no es la dirección exacta.
+  8. Tarjeta del dueño: nombre de pila o "Dueño/a", y el cartel de que no quiere ser contactado por inmobiliarias.
+  9. Aviso anti-estafa.
+  10. "Destacados cerca", "Búsquedas relacionadas" y el llamado a publicar en esa zona.
+- **Barra fija inferior en celular:** precio a la izquierda y botón "Contactar por WhatsApp" a la derecha.
+- **Acciones:** contactar (P-60), guardar, compartir, reportar (P-61).
+- **Aviso `rented`:** cartel "Alquilado", sin botón de contacto, con avisos parecidos.
+- **Error al contactar:** mensaje y reintentar, sin perder la posición en la página.
+
+### P-05 Buscador libre
+
+- **Dirección:** `/buscar` · **Milestone:** M1
+- **Para qué:** cualquier combinación de filtros y la búsqueda por código de aviso.
+- **Muestra:** lo mismo que P-02, sin el contenido de zona.
+- **Nota:** no se indexa.
+
+### P-06 Aviso no disponible
+
+- **Dirección:** la de una ficha vencida, eliminada o rechazada · **Milestone:** M1
+- **Muestra:** "Este aviso ya no está disponible" y avisos de la misma zona.
+
+### P-07 Localidad todavía no disponible
+
+- **Dirección:** `/[provincia]/[localidad]` de una localidad inactiva · **Milestone:** M1, con la alerta en M4
+- **Muestra:** "Todavía no llegamos a [localidad]", cuántas personas ya pidieron que se les avise y el botón "Avisame cuando lleguen".
+
+### P-08 Ayuda y páginas legales
+
+- **Dirección:** `/ayuda`, `/terminos`, `/privacidad` · **Milestone:** M7
+- **Muestra:** preguntas frecuentes separadas para dueños e inquilinos, y los textos legales aprobados.
+
+### P-09 Arrepentimiento
+
+- **Dirección:** `/arrepentimiento` · **Milestone:** M3
+- **Muestra:** explicación corta del derecho y el formulario: nombre y apellido, email, teléfono opcional, código del aviso o dato del pago y comentario opcional.
+- **Después de enviar:** código del pedido en pantalla y aviso de que también llegó por email.
+- **No pide sesión.**
+
+## Acceso
+
+### P-10 Ingresar
+
+- **Dirección:** `/ingresar`, y como hoja contextual (P-62) · **Milestone:** M0
+- **Muestra:** "Continuar con Google" y "Recibir un código por email". Enlaces a términos y privacidad.
+- **Dentro de Facebook o Instagram:** el código por email va primero, y debajo una nota corta que explica que Google no funciona en ese navegador y cómo abrir el sitio en Chrome o Safari.
+
+### P-11 Código por email
+
+- **Milestone:** M0
+- **Muestra:** campo de email, y después seis casillas para el código. El celular ofrece pegar el código solo.
+- **Acciones:** reenviar el código, con espera entre pedidos.
+- **Error:** código incorrecto o vencido, con opción de pedir otro. Límite de intentos alcanzado, con el tiempo de espera.
+
+## Publicación
+
+Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y un botón principal fijo abajo. Cada paso guarda solo.
+
+### P-20 Inicio de publicación
+
+- **Dirección:** `/publicar` · **Milestone:** M2
+- **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin comisión), cómo funciona en tres pasos, "desde $X", el cupo fundador de la localidad si lo hay, y preguntas frecuentes.
+- **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso".
+
+### P-21 Tipo
+
+- **Milestone:** M2
+- **Muestra:** seis chips grandes con ícono: Depto, Casa, PH, Habitación, Local, Oficina.
+- **Nota:** elegir avanza solo, sin botón.
+
+### P-22 Ubicación
+
+- **Milestone:** M2
+- **Muestra:** localidad (solo las activas), barrio, mapa con un pin fijo en el centro que se ubica moviendo el mapa, campo opcional de calle, y la casilla "Mostrar la dirección exacta" apagada.
+- **Aclaración visible:** "Los inquilinos van a ver una zona aproximada, no tu dirección".
+- **Si la localidad no está:** "¿Tu localidad no está? Escribinos", que lleva al contacto de ayuda.
+
+### P-23 Características
+
+- **Milestone:** M2
+- **Vivienda:** ambientes, dormitorios y baños con chips numéricos; superficie opcional; cochera, patio o balcón, mascotas y amoblado con chips Sí o No.
+- **Local y Oficina:** superficie, baños, vidriera, depósito y rubros permitidos.
+
+### P-24 Condiciones
+
+- **Milestone:** M2
+- **Muestra:** precio con selector de moneda, expensas o chip "Sin expensas", garantías aceptadas (selección múltiple), disponibilidad (inmediata o fecha), ajuste (cada cuántos meses y por qué índice), duración del contrato y costo de ingreso (meses de depósito y de adelanto).
+- **Nota:** los montos se formatean con puntos mientras se escriben.
+
+### P-25 Fotos
+
+- **Milestone:** M2
+- **Muestra:** botón para elegir fotos de la galería, grilla con el avance de cada subida, la primera marcada como portada.
+- **Acciones:** reordenar arrastrando, borrar, reintentar una subida fallida.
+- **Reglas visibles:** entre 1 y 10 fotos. Consejo: con 5 o más se reciben más consultas.
+- **Nota:** se puede avanzar mientras las fotos terminan de subir.
+
+### P-26 Título y descripción
+
+- **Milestone:** M2
+- **Muestra:** título ya propuesto a partir de los datos, editable, y descripción opcional con contador de caracteres.
+- **Aviso:** no escribir teléfonos ni direcciones en el texto.
+
+### P-27 Tus datos
+
+- **Milestone:** M2
+- **Sin sesión:** primero el login (P-10).
+- **Con sesión:** nombre, apellido, DNI y WhatsApp con el `+54 9` fijo y la ayuda "código de área sin el 0 y número sin el 15". Botón "Probá tu WhatsApp". Casilla "Ocultar mi nombre en el aviso".
+- **Error:** teléfono inválido, con un ejemplo.
+
+### P-28 Vista previa
+
+- **Milestone:** M2
+- **Muestra:** la ficha tal como la va a ver un inquilino, con una franja arriba que dice "Así se va a ver tu aviso".
+- **Acciones:** "Editar" (vuelve al paso que se toque) y "Continuar".
+
+### P-29 En revisión
+
+- **Milestone:** M2, con la resolución en M6
+- **Muestra:** "Estamos revisando tu aviso", la aclaración de que no se cobró nada, el plazo esperado y el contacto de ayuda.
+
+### P-30 Plan y pago
+
+- **Milestone:** M3
+- **Muestra:** tres tarjetas de plan con la del medio marcada "Más elegido", precio total, precio por mes y ahorro. Si hay cupo fundador: precio de lista tachado, precio fundador y "quedan N cupos fundador". Resumen con el total. Declaración jurada con casilla obligatoria. Botón "Pagar con Mercado Pago".
+- **Estados:**
+  - Último cupo reservado por otra persona: aviso con las dos opciones, pagar precio de lista o esperar.
+  - Sin precios cargados: mensaje de que todavía no se puede publicar en esa localidad.
+  - Error de Mercado Pago: mensaje y reintentar.
+- **Nota:** el botón de pago no se habilita sin la casilla.
+
+### P-31 Resultado del pago
+
+- **Dirección:** `/pago/resultado` · **Milestone:** M3
+- **Muestra:** según el estado de la orden: publicado (enlace a la ficha y botón para compartir), confirmando (se actualiza sola) o no completado (volver a intentar).
+
+## Cuenta
+
+### P-40 Mi cuenta
+
+- **Dirección:** `/mi-cuenta` · **Milestone:** M4, con la parte del dueño en M5
+- **Muestra:** accesos a Mis avisos, Favoritos, Alertas y Perfil. Si la persona tiene avisos, Mis avisos va primero.
+
+### P-41 Favoritos
+
+- **Dirección:** `/mi-cuenta/favoritos` · **Milestone:** M4
+- **Muestra:** tarjetas de los avisos guardados. Los que ya no están disponibles aparecen atenuados con la opción de quitarlos.
+- **Vacío:** "Todavía no guardaste avisos", con enlace a buscar.
+
+### P-42 Alertas
+
+- **Dirección:** `/mi-cuenta/alertas` · **Milestone:** M4
+- **Muestra:** cada búsqueda guardada con sus filtros, su frecuencia y un interruptor para pausarla.
+- **Acciones:** crear, pausar, borrar.
+
+### P-43 Perfil
+
+- **Dirección:** `/mi-cuenta/perfil` · **Milestone:** M4
+- **Muestra:** nombre, apellido, email, WhatsApp, "Ocultar mi nombre" y cerrar sesión. El DNI se muestra enmascarado.
+
+## Panel del dueño
+
+### P-50 Mis avisos
+
+- **Dirección:** `/mi-cuenta/avisos` · **Milestone:** M5
+- **Muestra:** una tarjeta por aviso con portada, título, estado en palabras simples, días que quedan, visitas y contactos.
+- **Acción más visible en cada aviso activo:** "Ya lo alquilé".
+- **Estados en palabras:** Borrador, En revisión, Falta pagar, Publicado, Pausado, Alquilado, Vencido, Dado de baja.
+- **Vacío:** "Todavía no publicaste", con el botón para publicar.
+
+### P-51 Detalle de un aviso
+
+- **Dirección:** `/mi-cuenta/avisos/[id]` · **Milestone:** M5
+- **Muestra:** estado, vigencia con fecha de vencimiento, visitas totales y por día, personas que tocaron "Contactar por WhatsApp", y si está destacado y hasta cuándo.
+- **Acciones:** Ya lo alquilé, Pausar o Reanudar, Editar, Renovar, Destacar, Ver ficha, Compartir, Eliminar, y "Me contactó una inmobiliaria".
+- **Según el estado:** un borrador muestra "Seguir publicando"; "Falta pagar" muestra "Pagar"; un rechazado muestra el motivo y cómo pedir revisión.
+
+### P-52 Renovar
+
+- **Milestone:** M5
+- **Muestra:** los tres planes a precio de lista y la nueva fecha de vencimiento que resulta de cada uno.
+
+### P-53 Destacar
+
+- **Milestone:** M5
+- **Muestra:** paquetes de 5, 10 y 15 días con su precio y hasta qué fecha quedaría destacado. Solo aparecen los que entran en la vigencia que queda.
+
+### P-54 Confirmar "Ya lo alquilé"
+
+- **Milestone:** M5
+- **Muestra:** confirmación corta, la aclaración de que el aviso deja de recibir contactos y que se puede volver a publicar mientras dure la vigencia. Después de confirmar, un agradecimiento.
+
+### P-55 Enlace de un toque
+
+- **Dirección:** `/a/[token]` · **Milestone:** M5
+- **Muestra:** primero un botón para confirmar la acción del email, y después el resultado: "Listo, marcamos tu aviso como alquilado", "Gracias, tu aviso sigue publicado" o "Te diste de baja de esta alerta".
+- **Nota:** la acción se ejecuta al tocar el botón, no al abrir el enlace. Algunos servicios de correo abren los enlaces por su cuenta.
+- **Error:** enlace vencido o ya usado, con el botón para entrar al panel.
+
+## Hojas
+
+### P-60 Contacto
+
+- **Milestone:** M4
+- **Muestra:** el aviso anti-estafa y el botón "Abrir WhatsApp".
+- **Límite alcanzado:** mensaje que pide esperar.
+
+### P-61 Reporte
+
+- **Milestone:** M4
+- **Muestra:** motivos en lista y un comentario opcional. Después de enviar, agradecimiento.
+
+### P-62 Login contextual
+
+- **Milestone:** M4
+- **Muestra:** lo mismo que P-10, con una línea que dice para qué se pide: "Ingresá para ver el WhatsApp del dueño".
+- **Nota:** al terminar vuelve al mismo lugar y completa la acción que la persona quería hacer.
+
+### P-63 Crear alerta
+
+- **Milestone:** M4
+- **Muestra:** los filtros actuales en palabras, la frecuencia (apenas entra o una vez por día) y el botón para confirmar.
+
+## Admin
+
+Todas bajo `/admin`, solo para el rol `admin`. Pensadas para escritorio, usables en celular.
+
+### P-70 Tablero
+
+- **Milestone:** M6
+- **Muestra:** avisos activos por localidad, cupos fundador restantes por localidad, ingresos del período, contactos del período, casos en cola y cuántos superan las 24 horas, y pagos con problemas.
+
+### P-71 Cola de revisión
+
+- **Milestone:** M6
+- **Muestra:** lista de casos con origen (antes de pagar, reportes, edición), antigüedad y motivo.
+- **Acciones:** abrir un caso. Los más viejos van primero.
+
+### P-72 Detalle de un caso
+
+- **Milestone:** M6
+- **Muestra:** el aviso completo, los controles que saltaron o los reportes recibidos, los otros avisos del mismo dueño, y los datos del dueño con el DNI oculto hasta pedirlo.
+- **Acciones:** aprobar; rechazar con motivo; rechazar, suspender la cuenta y bloquear teléfono y DNI en un solo paso.
+
+### P-73 Localidades y barrios
+
+- **Milestone:** M6
+- **Muestra:** localidades con estado, cupo fundador (límite, usados, reservados) y cantidad de avisos.
+- **Acciones:** crear y activar una localidad, editar su cupo, crear y editar barrios, ubicar el centro de cada uno en el mapa.
+
+### P-74 Planes y precios
+
+- **Milestone:** M6
+- **Muestra:** precios por defecto y por localidad de cada plan (lista y fundador), días de Destacado incluidos y paquetes de días destacados.
+- **Nota:** cambiar un precio pide confirmación y no afecta órdenes ya creadas.
+
+### P-75 Avisos
+
+- **Milestone:** M6
+- **Muestra:** buscador por código, dueño, localidad y estado. Detalle con historial de estados.
+- **Acciones:** pausar, dar de baja, descargar la pieza para historias.
+
+### P-76 Usuarios y bloqueos
+
+- **Milestone:** M6
+- **Muestra:** buscador de usuarios, sus avisos y contactos recientes, y la lista de teléfonos, DNI y emails bloqueados.
+- **Acciones:** suspender, reactivar, bloquear, desbloquear.
+
+### P-77 Órdenes y facturación
+
+- **Milestone:** M6
+- **Muestra:** órdenes con estado, monto, tipo y datos del pagador. Filtro de pagadas sin facturar.
+- **Acciones:** exportar, marcar como facturada con número de comprobante, anotar el motivo de una devolución.
+
+### P-78 Arrepentimientos
+
+- **Milestone:** M6
+- **Muestra:** pedidos con su código, datos y estado.
+- **Acciones:** asociar a una orden, aprobar o rechazar, con un recordatorio de que la devolución se hace en Mercado Pago.
+
+### P-79 Configuración
+
+- **Milestone:** M6
+- **Muestra:** los valores de `app_settings` con una explicación de cada uno.
+- **Nota:** cada cambio queda registrado con quién y cuándo.
+
+## Pantallas de error
+
+- **No encontrada:** mensaje y accesos a la home y a las localidades.
+- **Error del sitio:** mensaje, reintentar y contacto de ayuda. El error se informa solo a Sentry.
+- **Sin conexión:** aviso discreto. En el quiz, lo cargado queda guardado y se envía al volver la conexión.

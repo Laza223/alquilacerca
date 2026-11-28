@@ -1,0 +1,101 @@
+# Registro de decisiones
+
+Última actualización: 28/11/2026
+
+Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "Origen" indica quién la tomó:
+
+- **Lazar:** decisión explícita del dueño del proyecto.
+- **Benchmark:** copiada de SoloDueños (ver [benchmark](benchmark-soloduenos.md)).
+- **Supuesto:** valor por defecto propuesto durante el diseño. Sigue abierto a objeción.
+
+## Negocio
+
+| # | Decisión | Descartado | Motivo | Origen |
+|---|---|---|---|---|
+| D-01 | Paga el dueño, pago único por aviso, sin suscripción | Suscripción mensual | Modelo comprobado por SoloDueños | Lazar |
+| D-02 | Tres planes: 30, 60 y 90 días, con el del medio marcado "Más elegido" | Un solo plan | Efecto ancla hacia el plan del medio | Lazar |
+| D-03 | Cupo fundador de 20 avisos por localidad con pago simbólico real | 5 cupos con 60 a 75% de descuento; 20 cupos gratis | 5 cupos dejan un catálogo demasiado chico. Gratis no prueba que alguien pague y atrae spam | Lazar |
+| D-04 | Un cupo fundador por persona por localidad | Sin límite por persona | Evita que una sola cuenta se lleve los cupos | Supuesto |
+| D-05 | Las renovaciones van a precio de lista | Mantener precio fundador al renovar | El cupo es de lanzamiento | Supuesto |
+| D-06 | Días destacados comprables aparte (5, 10 o 15 días) | Destacado solo dentro de los planes | Ingreso adicional sobre avisos ya publicados | Benchmark |
+| D-07 | Los días de Destacado incluidos en cada plan son configurables | Fijos en el código | Si casi todos los avisos son destacados, el destacado no vale nada | Supuesto |
+| D-08 | Las 7 localidades activas el día 1 | Solo el partido de Luján; Luján más General Rodríguez | Decisión comercial de Lazar | Lazar |
+| D-09 | Solo alquiler: vivienda permanente y locales comerciales | Sumar quintas temporarias; solo vivienda | Los temporarios son otro producto. Los locales amplían la oferta | Lazar |
+| D-10 | "Quinta" entra solo como vivienda permanente, dentro del tipo Casa | Tipo propio para quintas | Evita mezclar alquiler por día con alquiler mensual | Supuesto |
+| D-11 | Garantías de alquiler quedan para la fase 2 | Incluirlas en el MVP | Foco | Lazar |
+| D-12 | La pieza para redes de cada aviso se genera sola; publicarla es manual | Prometer difusión en Reels sin definir | Una promesa vaga y manual no se sostiene con volumen | Supuesto |
+
+## Publicación
+
+| # | Decisión | Descartado | Motivo | Origen |
+|---|---|---|---|---|
+| D-13 | El plan se elige al final: datos, fotos, vista previa, plan y pago | Plan en el paso 1, como SoloDueños | Una marca nueva pide el pago cuando el dueño ya ve su aviso armado. Es una apuesta, no un dato medido | Lazar |
+| D-14 | La página de publicar dice "desde $X" desde el inicio | Ocultar que es pago hasta el final | Esconder el precio está bien; esconder que es pago genera enojo | Supuesto |
+| D-15 | Quiz con chips y guardado automático del borrador | Formulario largo | Tráfico móvil | Lazar |
+| D-16 | El quiz pide ajuste, duración del contrato y costo de ingreso | Solo precio y expensas | Son las condiciones que más se preguntan | Supuesto |
+| D-17 | Ubicación con un pin que el dueño mueve en el mapa | Geocodificar calle o intersección | Menos tipeo, más privacidad y una dependencia externa menos | Supuesto |
+| D-18 | Se pide nombre, apellido, DNI y WhatsApp para publicar | Solo WhatsApp | Le da peso a la declaración jurada y permite bloquear reincidentes | Benchmark |
+| D-19 | El WhatsApp del dueño no se verifica con código en el MVP | Código por SMS o por WhatsApp | El aviso es pago, y un estafador verificaría su propio número igual. Hay un botón "Probá tu WhatsApp" para evitar errores de tipeo | Supuesto |
+| D-20 | Hasta 10 fotos, mínimo 1 | Fotos opcionales | Un aviso sin fotos baja la calidad del catálogo | Supuesto |
+
+## Contacto y cuenta
+
+| # | Decisión | Descartado | Motivo | Origen |
+|---|---|---|---|---|
+| D-21 | Login obligatorio para ver el WhatsApp | Primeros contactos sin login | Contactos con identidad y con registro por persona | Lazar |
+| D-22 | Login con Google o con código por email | Solo Google; email y contraseña | Google está bloqueado dentro del navegador de Facebook e Instagram. El código por email funciona ahí y no hay contraseñas que guardar | Lazar |
+| D-23 | Único canal de contacto: WhatsApp | Chat interno, llamada, email | Menos piezas para construir y moderar | Lazar |
+| D-24 | Favoritos y alertas por email | Solo alertas; sumar bandeja de consultas | Las dos son baratas. La bandeja es la parte más cara | Lazar |
+| D-25 | El dueño puede ocultar su nombre | Nombre siempre visible | Privacidad del dueño | Benchmark |
+
+## Moderación, privacidad y legal
+
+| # | Decisión | Descartado | Motivo | Origen |
+|---|---|---|---|---|
+| D-26 | Si salta una alerta anti-inmobiliaria, el aviso se revisa antes de cobrar | Cobrar y devolver; cobrar y no devolver | No se cobra un servicio que quizá no se va a prestar | Lazar |
+| D-27 | La regla central es "nadie le cobra comisión ni honorarios al inquilino" | Basarla en "propietario o representante autorizado" | Una inmobiliaria es, justamente, un representante autorizado | Supuesto |
+| D-28 | Tres avisos activos por cuenta o teléfono; el cuarto va a revisión | Sin límite; bloqueo directo | Hay dueños con varias unidades. La revisión los deja pasar | Supuesto |
+| D-29 | Arrepentimiento de 10 días con botón al pie. Sin devolución si la baja es por incumplimiento; proporcional si no es culpa del dueño | "Sin reintegro" en todos los casos | Es lo que exige la ley de defensa del consumidor y lo que hace SoloDueños | Benchmark |
+| D-30 | Zona aproximada por defecto; dirección exacta solo si el dueño la activa | Dirección exacta pública | Privacidad y seguridad del dueño | Lazar |
+| D-31 | Editar localidad, tipo o todas las fotos de un aviso pago obliga a nueva revisión | Edición libre | Evita reciclar un aviso pago con otra propiedad | Supuesto |
+| D-32 | Reportar exige tener cuenta | Reportes anónimos | Evita campañas de reportes falsos | Supuesto |
+| D-33 | El repo queda público | Pasarlo a privado | Decisión de Lazar. Los umbrales anti-abuso van como configuración, sin números en los documentos | Lazar |
+
+## Pagos
+
+| # | Decisión | Descartado | Motivo | Origen |
+|---|---|---|---|---|
+| D-34 | Mercado Pago Checkout Pro, solo medios de acreditación al instante | Sumar efectivo o transferencia | El aviso se publica en segundos y no quedan cupos reservados por días | Lazar |
+| D-35 | El cupo fundador se reserva al tocar "Pagar" y vence por fecha, sin tarea que lo libere | Validar recién al confirmar el pago; liberar con un cron | Una reserva vencida deja de contar sola. No hay nada que se pueda olvidar de ejecutar | Supuesto |
+| D-36 | Un pago aprobado siempre se respeta, aunque el cupo se pase por uno | Devolver pagos que llegan tarde | Menos devoluciones y ningún dueño enojado por haber pagado | Supuesto |
+| D-37 | Las devoluciones se hacen a mano desde el panel de Mercado Pago; el sistema las detecta | Botón de devolución en admin | Menos código que mueve plata | Supuesto |
+| D-38 | Facturación manual con listado exportable | Facturación automática | Fuera del alcance del MVP | Supuesto |
+
+## Técnicas
+
+| # | Decisión | Descartado | Motivo | Origen |
+|---|---|---|---|---|
+| D-39 | Next.js (App Router) con TypeScript estricto, Tailwind y shadcn/ui | Otro framework | SEO por servidor, una sola base de código y componentes accesibles | Lazar |
+| D-40 | Postgres en Supabase São Paulo, usado como Postgres pelado con Drizzle | Supabase con su API y su auth; Neon | Lazar ya tiene cuenta. La API pública se apaga para que la base solo se toque desde el servidor | Supuesto |
+| D-41 | Better Auth con Google y código por email | Supabase Auth; Clerk | Los usuarios viven en la base propia, sin costo por usuario | Lazar |
+| D-42 | Hosting en Vercel São Paulo, sin Cloudflare delante del sitio | Cloudflare como CDN delante de Vercel | Vercel ya trae su CDN. Dos en cadena complican la caché | Supuesto |
+| D-43 | Fotos en Cloudflare R2, servidas con transformaciones de Cloudflare en un subdominio | Almacenamiento de Supabase; optimizador de imágenes de Vercel | Sin costo por tráfico de salida | Lazar |
+| D-44 | Sin Redis: los límites de uso se cuentan en Postgres | Upstash Redis | Un proveedor menos. El volumen del MVP no lo necesita | Supuesto |
+| D-45 | Tareas programadas con Vercel Cron y barridos que leen la base | Inngest; Trigger.dev | Un barrido relee la verdad en cada corrida y se corrige solo. Un proveedor menos | Supuesto |
+| D-46 | El vencimiento de un aviso es un filtro por fecha en la consulta | Depender de un cron que cambie el estado | El aviso deja de verse en el segundo exacto aunque el cron falle | Supuesto |
+| D-47 | MapLibre con OpenFreeMap, cargado solo cuando hace falta | Google Maps | Sin costo por uso | Lazar |
+| D-48 | Meta Pixel más Conversions API desde el servidor | Solo Pixel | El tráfico viene de Meta. Sin los eventos de contacto y de pago, la publicidad no se puede optimizar | Supuesto |
+| D-49 | PostHog para producto y Sentry para errores | Una sola herramienta | Embudos del quiz por un lado, alertas de pagos por el otro | Lazar |
+| D-50 | La imagen para compartir de cada aviso se genera al publicar o editar y se guarda | Generarla en cada visita | Rapidez y menos costo | Supuesto |
+
+## Decisiones abiertas
+
+Las tiene que cerrar Lazar. Ninguna frena la documentación.
+
+| Tema | Qué falta |
+|---|---|
+| Precios | Lista y fundador de cada plan por localidad, y precio de los paquetes de días destacados |
+| Días de Destacado incluidos | Confirmar si `m2` y `m3` incluyen toda la vigencia o una cantidad fija de días |
+| Textos legales | Revisión de un abogado (ver [legal](legal.md)) |
+| Barrios | Lista inicial de barrios de cada una de las 7 localidades |
+| Facturación | Condición fiscal y forma de emitir cada comprobante |

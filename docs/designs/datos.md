@@ -1,0 +1,519 @@
+# Modelo de datos
+
+Última actualización: 28/11/2026
+
+Define las tablas, sus estados y las reglas que la base de datos hace cumplir. Los nombres de tablas, columnas y estados están en inglés porque son identificadores de código. Los flujos que mueven estos datos están en [flujos](flujos.md).
+
+## Convenciones
+
+- Base: PostgreSQL con las extensiones PostGIS, `pg_trgm` y `unaccent`.
+- Claves primarias `uuid`, salvo donde se indica.
+- Fechas en `timestamptz`, guardadas en UTC. Los cálculos de "día" usan la hora de Buenos Aires.
+- Plata en enteros, sin decimales. Los cobros son siempre en pesos.
+- Los estados son tipos `enum` de Postgres.
+- Toda tabla tiene `created_at`. Las que se editan tienen `updated_at`.
+- La base solo se accede desde el servidor de la aplicación. La API pública de Supabase queda apagada.
+
+## Mapa general
+
+```mermaid
+erDiagram
+    provinces ||--o{ districts : tiene
+    provinces ||--o{ localities : tiene
+    districts ||--o{ localities : agrupa
+    localities ||--o{ neighborhoods : tiene
+    localities ||--o{ listings : ubica
+    user ||--|| user_profiles : extiende
+    user ||--o{ listings : publica
+    listings ||--o{ listing_photos : tiene
+    listings ||--o{ orders : se_paga_con
+    listings ||--o{ leads : recibe
+    listings ||--o{ reports : recibe
+    listings ||--o{ favorites : guardado_en
+    user ||--o{ saved_searches : crea
+    plans ||--o{ plan_prices : cuesta
+    plans ||--o{ orders : contratado_en
+    localities ||--o{ founder_reservations : reserva
+    orders ||--o| declarations : respalda
+```
+
+## Geografía
+
+### `provinces`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `name` | text | "Buenos Aires" |
+| `slug` | text | Único. `buenos-aires` |
+
+### `districts`
+
+Partido o departamento. Sirve para agrupar localidades y para desambiguar nombres repetidos.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `province_id` | uuid | |
+| `name` | text | "Luján" |
+| `slug` | text | Único dentro de la provincia |
+
+### `localities`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `province_id` | uuid | |
+| `district_id` | uuid | |
+| `name` | text | "Open Door" |
+| `slug` | text | Único dentro de la provincia. `open-door` |
+| `status` | `locality_status` | `inactive` o `active` |
+| `center` | geography(Point) | Centro del mapa al elegir la localidad |
+| `founder_quota_limit` | int | Por defecto 20 |
+| `activated_at` | timestamptz | Cuándo se activó |
+
+Una localidad `inactive` no acepta avisos, pero sí acepta alertas de inquilinos. Eso muestra dónde hay demanda antes de abrir una ciudad.
+
+### `neighborhoods`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `locality_id` | uuid | |
+| `name` | text | "Centro" |
+| `slug` | text | Único dentro de la localidad |
+| `center` | geography(Point) | Centro del mapa al elegir el barrio |
+| `is_active` | boolean | |
+
+El `slug` de un barrio no puede coincidir con el de un tipo de propiedad (`departamentos`, `casas`, `ph`, `habitaciones`, `locales`, `oficinas`), porque comparten el mismo lugar en la URL.
+
+## Usuarios
+
+### Tablas de Better Auth
+
+`user`, `session`, `account` y `verification` las crea y las maneja Better Auth. No se les agregan columnas propias.
+
+### `user_profiles`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `user_id` | text | Clave primaria y referencia a `user` |
+| `first_name` | text | |
+| `last_name` | text | |
+| `dni_encrypted` | text | Cifrado por la aplicación. Solo lo descifra admin |
+| `dni_hash` | text | Huella no reversible, para detectar repetidos y bloqueados |
+| `whatsapp_e164` | text | Formato internacional: `+5492323123456` |
+| `hide_name` | boolean | Si es verdadero, la ficha muestra "Dueño/a" |
+| `role` | `user_role` | `user` o `admin` |
+| `banned_at` | timestamptz | Si tiene valor, la cuenta está suspendida |
+| `ban_reason` | text | |
+
+El WhatsApp es uno por cuenta, no uno por aviso.
+
+### `blocked_identities`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `kind` | `identity_kind` | `phone`, `dni` o `email` |
+| `value` | text | Teléfono o email en claro; huella en el caso del DNI |
+| `reason` | text | |
+| `created_by` | text | Admin que lo cargó |
+
+Único por (`kind`, `value`).
+
+## Avisos
+
+### `listings`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `code` | bigint | Código público del aviso. Sale de una secuencia que arranca en 1001 |
+| `owner_id` | text | Nulo mientras el borrador es anónimo |
+| `draft_token_hash` | text | Huella del token del borrador anónimo |
+| `status` | `listing_status` | Ver estados |
+| `property_type` | `property_type` | Ver tipos |
+| `locality_id` | uuid | |
+| `neighborhood_id` | uuid | Opcional |
+| `exact_point` | geography(Point) | **Privado.** Donde el dueño puso el pin |
+| `public_point` | geography(Point) | Punto corrido que se muestra en el mapa |
+| `show_exact_address` | boolean | Por defecto falso |
+| `street_text` | text | **Privado** salvo `show_exact_address` |
+| `title` | text | |
+| `description` | text | Opcional |
+| `price_amount` | bigint | Alquiler mensual |
+| `price_currency` | `currency` | `ARS` o `USD` |
+| `expenses_amount` | bigint | Nulo si no informa |
+| `no_expenses` | boolean | "Sin expensas" |
+| `rooms` | smallint | Ambientes |
+| `bedrooms` | smallint | |
+| `bathrooms` | smallint | |
+| `area_m2` | int | Opcional en vivienda, obligatorio en locales y oficinas |
+| `has_garage` | boolean | |
+| `has_outdoor` | boolean | Patio o balcón |
+| `pets_allowed` | boolean | Nulo en locales y oficinas |
+| `furnished` | boolean | Nulo en locales y oficinas |
+| `guarantees` | `guarantee[]` | Garantías aceptadas |
+| `available_from` | date | Nulo significa disponibilidad inmediata |
+| `adjustment_months` | smallint | Cada cuántos meses se ajusta |
+| `adjustment_index` | `adjustment_index` | `ipc`, `icl`, `other` o `negotiable` |
+| `contract_months` | smallint | Duración del contrato |
+| `deposit_months` | numeric(3,1) | Meses de depósito |
+| `advance_months` | smallint | Meses por adelantado |
+| `attributes` | jsonb | Datos propios de locales y oficinas |
+| `review_origin` | `review_origin` | Por qué está en revisión |
+| `review_flags` | jsonb | Qué controles saltaron |
+| `review_started_at` | timestamptz | |
+| `reviewed_by` | text | |
+| `reviewed_at` | timestamptz | |
+| `rejection_reason` | `rejection_reason` | |
+| `rejection_note` | text | |
+| `published_at` | timestamptz | Primera vez que salió publicado |
+| `expires_at` | timestamptz | Fin de la vigencia |
+| `paused_at` | timestamptz | |
+| `rented_at` | timestamptz | |
+| `featured_until` | timestamptz | Destacado mientras sea futuro |
+| `last_checkin_at` | timestamptz | Última respuesta a "¿ya lo alquilaste?" |
+| `og_image_key` | text | Imagen para compartir, ya generada |
+| `og_image_version` | int | Sube cada vez que se regenera |
+| `deleted_at` | timestamptz | Baja voluntaria de un aviso ya publicado. Con valor, el aviso no se muestra en ningún lado |
+
+`attributes` para `shop` y `office` guarda `has_storefront` (vidriera), `has_storage` (depósito) y `allowed_use` (rubros permitidos, texto corto).
+
+### `listing_photos`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `listing_id` | uuid | |
+| `storage_key` | text | Clave del archivo en R2 |
+| `status` | `photo_status` | `pending` hasta que se confirma la subida, después `ready` |
+| `position` | smallint | Orden. La posición 0 es la portada |
+| `width`, `height` | int | |
+| `bytes` | int | |
+
+La fila se crea **antes** de subir el archivo. Así no puede existir un archivo en R2 sin una fila que lo señale, y la limpieza sabe qué borrar.
+
+### `listing_daily_stats`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `listing_id` | uuid | |
+| `date` | date | Día en hora de Buenos Aires |
+| `views` | int | Visitas a la ficha |
+
+Clave primaria: (`listing_id`, `date`).
+
+## Interacción
+
+### `leads`
+
+Un contacto es una persona con cuenta que tocó "Contactar por WhatsApp" en un aviso.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `listing_id` | uuid | |
+| `user_id` | text | |
+| `first_contact_at` | timestamptz | |
+| `last_contact_at` | timestamptz | |
+| `contact_count` | int | Cuántas veces tocó el botón |
+
+Único por (`listing_id`, `user_id`). El número que ve el dueño es la cantidad de filas, es decir personas distintas.
+
+### `reports`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `listing_id` | uuid | |
+| `reporter_id` | text | |
+| `reason` | `report_reason` | Ver motivos |
+| `comment` | text | Opcional |
+| `status` | `report_status` | `open`, `upheld` o `dismissed` |
+| `resolved_by` | text | |
+| `resolved_at` | timestamptz | |
+
+Único por (`listing_id`, `reporter_id`).
+
+### `favorites`
+
+Clave primaria: (`user_id`, `listing_id`).
+
+### `saved_searches`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `user_id` | text | |
+| `locality_id` | uuid | Obligatorio |
+| `neighborhood_id` | uuid | Opcional |
+| `property_type` | `property_type` | Opcional |
+| `max_price` | bigint | Opcional |
+| `price_currency` | `currency` | |
+| `min_rooms` | smallint | Opcional |
+| `pets_allowed` | boolean | Opcional |
+| `frequency` | `alert_frequency` | `instant` o `daily` |
+| `is_active` | boolean | |
+| `last_run_at` | timestamptz | |
+
+### `alert_deliveries`
+
+Clave primaria: (`saved_search_id`, `listing_id`). Evita avisar dos veces por el mismo aviso.
+
+## Precios
+
+### `plans`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `code` | text | `m1`, `m2` o `m3` |
+| `duration_days` | int | 30, 60 o 90 |
+| `included_featured_days` | int | Nulo significa toda la vigencia. 0 significa sin destacado |
+| `is_most_popular` | boolean | Marca "Más elegido" |
+| `position` | smallint | Orden en la tabla de precios |
+| `is_active` | boolean | |
+
+### `plan_prices`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `plan_id` | uuid | |
+| `locality_id` | uuid | Nulo significa precio por defecto |
+| `list_price` | int | Precio de lista en pesos |
+| `founder_price` | int | Precio fundador en pesos |
+
+Único por (`plan_id`, `locality_id`). Si una localidad no tiene precio propio, usa el precio por defecto.
+
+### `featured_packs`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `days` | int | 5, 10 o 15 |
+| `price` | int | En pesos |
+| `is_active` | boolean | |
+
+## Cobros
+
+### `orders`
+
+Una orden es un intento de cobro. Guarda el precio tal como estaba al crearla, para que un cambio de precio posterior no la afecte.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | Viaja a Mercado Pago como referencia externa |
+| `user_id` | text | |
+| `listing_id` | uuid | |
+| `kind` | `order_kind` | `publication`, `renewal` o `featured` |
+| `plan_id` | uuid | Para `publication` y `renewal` |
+| `featured_pack_id` | uuid | Para `featured` |
+| `locality_id` | uuid | |
+| `list_price` | int | Precio de lista al crear la orden |
+| `amount` | int | Lo que se cobra |
+| `is_founder` | boolean | Si usa un cupo fundador |
+| `status` | `order_status` | Ver estados |
+| `mp_preference_id` | text | |
+| `mp_payment_id` | text | **Único.** Impide registrar dos veces el mismo pago |
+| `checkout_expires_at` | timestamptz | Vencimiento del link de pago |
+| `paid_at` | timestamptz | |
+| `refunded_at` | timestamptz | |
+| `refund_amount` | int | |
+| `refund_reason` | `refund_reason` | `withdrawal`, `not_attributable` o `duplicate` |
+| `declaration_id` | uuid | |
+| `invoiced_at` | timestamptz | Marcado a mano desde admin |
+| `invoice_number` | text | |
+
+### `founder_reservations`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `locality_id` | uuid | |
+| `listing_id` | uuid | |
+| `user_id` | text | |
+| `kind` | `reservation_kind` | `checkout` o `review_hold` |
+| `order_id` | uuid | Para `checkout` |
+| `expires_at` | timestamptz | |
+| `consumed_at` | timestamptz | Se completa cuando el pago se aprueba |
+
+Una reserva está **viva** si `consumed_at` es nulo y `expires_at` es futuro.
+
+### `payment_events`
+
+Registro de todo lo que manda Mercado Pago, tal como llega.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `event_key` | text | **Único.** Identificador del aviso de Mercado Pago |
+| `payment_id` | text | |
+| `signature_valid` | boolean | |
+| `payload` | jsonb | |
+| `received_at` | timestamptz | |
+| `processed_at` | timestamptz | |
+| `outcome` | text | Qué se hizo con el aviso |
+
+### `declarations`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `user_id` | text | |
+| `listing_id` | uuid | |
+| `text_version` | text | Versión del texto aceptado |
+| `first_name`, `last_name` | text | Como estaban al aceptar |
+| `dni_encrypted` | text | |
+| `accepted_at` | timestamptz | |
+| `ip_hash` | text | |
+| `user_agent` | text | |
+
+### `withdrawal_requests`
+
+Pedidos de arrepentimiento.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `code` | text | Único. Se le muestra a quien lo pide |
+| `full_name` | text | |
+| `email` | text | |
+| `phone` | text | Opcional |
+| `reference_text` | text | Código del aviso o dato del pago |
+| `comment` | text | Opcional |
+| `order_id` | uuid | La completa admin al identificar el cobro |
+| `status` | `withdrawal_status` | `received`, `approved`, `rejected` o `refunded` |
+| `resolved_by` | text | |
+| `resolved_at` | timestamptz | |
+
+## Operación
+
+### `app_settings`
+
+Clave y valor (`jsonb`). Guarda los límites y umbrales que se ajustan sin desplegar: máximo de avisos activos por dueño, límites de contactos, umbral de reportes, mínimo de avisos para indexar una página, palabras clave de alerta y plazos.
+
+### `rate_limits`
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `key` | text | Por ejemplo `otp:email:<huella>` |
+| `window_start` | timestamptz | Inicio de la ventana |
+| `count` | int | |
+
+Clave primaria: (`key`, `window_start`).
+
+### `action_tokens`
+
+Enlaces de un toque que llegan por email.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `token_hash` | text | Único |
+| `action` | `token_action` | `rented_yes`, `rented_no`, `resume_draft` o `unsubscribe_alert` |
+| `entity_id` | uuid | Aviso o búsqueda guardada |
+| `expires_at` | timestamptz | |
+| `used_at` | timestamptz | |
+
+### `email_log`
+
+Único por (`template`, `entity_id`, `occurrence_key`). Es lo que impide mandar dos veces el mismo recordatorio.
+
+### `audit_log`
+
+Registra cada acción de admin y cada cambio de estado que involucra plata: quién, qué, sobre qué y cuándo.
+
+## Estados y tipos
+
+### `listing_status`
+
+| Estado | Significado | Se ve en el catálogo |
+|---|---|---|
+| `draft` | Borrador en carga | No |
+| `pending_review` | Esperando revisión de admin | No |
+| `pending_payment` | Listo para pagar | No |
+| `active` | Publicado | Sí, mientras `expires_at` sea futuro |
+| `paused` | Pausado por el dueño | No |
+| `rented` | Marcado como alquilado | Solo su ficha, con cartel "Alquilado", durante 30 días |
+| `expired` | Venció la vigencia | No |
+| `rejected` | Dado de baja por admin | No |
+
+El prompt original listaba `REJECTED_BROKER`. Acá es `rejected` con `rejection_reason = broker`, porque un aviso también se puede rechazar por otros motivos.
+
+### Otros tipos
+
+| Tipo | Valores |
+|---|---|
+| `property_type` | `apartment`, `house`, `ph`, `room`, `shop`, `office` |
+| `currency` | `ARS`, `USD` |
+| `guarantee` | `payslip` (recibo de sueldo), `owner_guarantor` (garante propietario), `surety_insurance` (seguro de caución), `negotiable` (a convenir) |
+| `adjustment_index` | `ipc`, `icl`, `other`, `negotiable` |
+| `review_origin` | `pre_payment`, `reports`, `edit` |
+| `rejection_reason` | `broker`, `fake`, `duplicate`, `prohibited_content`, `other` |
+| `report_reason` | `broker`, `charges_commission`, `scam`, `already_rented`, `wrong_info`, `other` |
+| `order_kind` | `publication`, `renewal`, `featured` |
+| `order_status` | `pending`, `paid`, `expired`, `cancelled`, `refunded` |
+| `reservation_kind` | `checkout`, `review_hold` |
+
+Vivienda es `apartment`, `house`, `ph` y `room`. Comercial es `shop` y `office`. La categoría se deduce del tipo; no se guarda.
+
+## Reglas que hace cumplir la base
+
+1. **Un pago se registra una sola vez.** `orders.mp_payment_id` es único.
+2. **Un aviso de Mercado Pago se procesa una sola vez.** `payment_events.event_key` es único.
+3. **Una sola orden de publicación pendiente por aviso.** Índice único parcial sobre `orders(listing_id)` donde `status = 'pending'` y `kind` es `publication` o `renewal`.
+4. **Una sola reserva viva por aviso.** Índice único parcial sobre `founder_reservations(listing_id)` donde `consumed_at` es nulo.
+5. **Un contacto por persona por aviso.** `leads` único por (`listing_id`, `user_id`).
+6. **Un reporte por persona por aviso.** `reports` único por (`listing_id`, `reporter_id`).
+7. **Un aviso `active` está completo.** Restricción que exige `owner_id`, `published_at`, `expires_at`, `public_point`, `title` y `price_amount`.
+8. **Un recordatorio no se repite.** `email_log` único.
+
+## Reglas que se calculan al consultar
+
+Estas reglas no dependen de que una tarea programada haya corrido.
+
+- **Visible en el catálogo:** `status = 'active' AND expires_at > now()`.
+- **Destacado:** `featured_until > now()`.
+- **Cupos fundador usados en una localidad:** órdenes `paid` con `is_founder` y `kind = 'publication'`, más reservas vivas.
+- **Cupos fundador disponibles:** `founder_quota_limit` menos los usados, con mínimo 0.
+
+## Qué nunca sale al público
+
+Las páginas públicas leen los avisos a través de una única función que devuelve solo los campos permitidos. Estos campos no pasan por esa función:
+
+- `exact_point`.
+- `street_text`, salvo que `show_exact_address` sea verdadero.
+- `whatsapp_e164`, `dni_encrypted`, `dni_hash` y el email del dueño.
+- `last_name` del dueño. La ficha muestra el nombre de pila o "Dueño/a".
+- `review_flags`, `rejection_note` y cualquier dato de moderación.
+
+El teléfono se entrega solo por la llamada de contacto, con sesión iniciada (ver [flujos](flujos.md)).
+
+## Punto público
+
+Cuando el dueño fija el pin, el sistema calcula `public_point` corriendo `exact_point` entre 80 y 250 metros en una dirección al azar, y lo guarda. El mapa dibuja un círculo de 400 metros de radio alrededor del punto público, así que la propiedad siempre queda dentro del círculo pero nunca en el centro.
+
+El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien podría promediar muchas visitas y deducir el punto real. Solo se recalcula si el dueño mueve el pin más de 100 metros.
+
+## Índices principales
+
+- `listings (locality_id, status, expires_at)` para el catálogo.
+- `listings (neighborhood_id, status, expires_at)`.
+- `listings (owner_id)`.
+- `listings (code)` único.
+- GiST sobre `listings.public_point`.
+- Trigramas sobre `localities.name` y `neighborhoods.name` con `unaccent`, para el buscador de zonas.
+- `orders (status, created_at)` para la conciliación.
+- `leads (user_id, last_contact_at)` para los límites de contacto.
+
+## Datos iniciales
+
+- Provincia Buenos Aires.
+- Partidos: Luján, General Rodríguez, Mercedes, Moreno y Pilar.
+- Localidades activas: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar.
+- Barrios de cada localidad: los carga Lazar (ver decisiones abiertas en [decisiones](../producto/decisiones.md)).
+- Planes `m1`, `m2` y `m3`, y paquetes de 5, 10 y 15 días destacados, sin precio hasta que Lazar los defina.
+- Valores por defecto de `app_settings`.

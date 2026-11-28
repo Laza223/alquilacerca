@@ -1,0 +1,261 @@
+# Flujos
+
+Última actualización: 28/11/2026
+
+Describe paso a paso qué hace cada persona y qué hace el sistema. Los nombres de estados y tablas son los de [datos](datos.md). El detalle de cobros está en [pagos](pagos.md) y las pantallas en [pantallas](pantallas.md).
+
+## 1. Ciclo de vida de un aviso
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> pending_payment: controles sin alertas
+    draft --> pending_review: controles con alertas
+    pending_review --> pending_payment: admin aprueba (antes de pagar)
+    pending_review --> active: admin aprueba (aviso ya publicado)
+    pending_review --> rejected: admin rechaza
+    pending_payment --> active: pago aprobado
+    active --> paused: dueño pausa
+    paused --> active: dueño reanuda
+    active --> rented: "Ya lo alquilé"
+    paused --> rented: "Ya lo alquilé"
+    rented --> active: vuelve a publicar
+    active --> expired: vence la vigencia
+    paused --> expired: vence la vigencia
+    expired --> active: renovación paga
+    active --> pending_review: reportes o edición sensible
+    active --> rejected: admin da de baja
+```
+
+### Transiciones
+
+| De | A | Quién | Condición | Efectos |
+|---|---|---|---|---|
+| `draft` | `pending_payment` | Dueño | Confirma la vista previa y los controles no encuentran nada | Pasa a elegir plan |
+| `draft` | `pending_review` | Sistema | Algún control salta | `review_origin = pre_payment`. Email al dueño y aviso a admin. Si quedaban cupos fundador, se crea una reserva `review_hold` |
+| `pending_review` | `pending_payment` | Admin | Aprueba un aviso que todavía no pagó | Email "ya podés publicar". La reserva `review_hold` pasa a vencer 48 horas después |
+| `pending_review` | `rejected` | Admin | Rechaza | Email con el motivo. Si no había pagado, no hubo cobro |
+| `pending_payment` | `active` | Sistema | Pago aprobado | `published_at` y `expires_at` se fijan. Se aplica el destacado del plan. Email de confirmación. Se genera la imagen para compartir |
+| `active` | `paused` | Dueño | | La vigencia sigue corriendo |
+| `paused` | `active` | Dueño | `expires_at` futuro | |
+| `active`, `paused` | `rented` | Dueño | Desde el panel o desde el enlace del email | `rented_at` se fija. La ficha muestra "Alquilado" por 30 días |
+| `rented` | `active` | Dueño | `expires_at` futuro | Para cuando la operación se cae |
+| `active`, `paused` | `expired` | Sistema | `expires_at` pasó | Email de vencimiento con botón para renovar |
+| `expired` | `active` | Sistema | Renovación paga | `expires_at` = ahora + días del plan |
+| `active` | `pending_review` | Sistema o admin | Reportes sobre el umbral, o edición sensible | `review_origin` = `reports` o `edit`. El aviso deja de verse |
+| `pending_review` | `active` | Admin | Aprueba un aviso que ya estaba publicado | A `expires_at` se le suma el tiempo que estuvo oculto |
+| cualquiera | `rejected` | Admin | Incumplimiento comprobado | Email con el motivo. Sin devolución si el incumplimiento es del dueño |
+
+### Reglas del ciclo
+
+- **El vencimiento no depende de una tarea.** El catálogo filtra por `expires_at > now()`. La tarea que cambia el estado a `expired` solo ordena los datos y manda el email.
+- **Pausar no frena la vigencia.** Un aviso pausado vence igual.
+- **Renovar antes de vencer** suma los días al `expires_at` actual. Renovar después de vencer cuenta desde el momento del pago.
+- **Eliminar un aviso.** Un `draft` se borra del todo, con sus fotos. Un aviso que ya fue publicado se marca con `deleted_at` y deja de verse en todos lados; su historial de cobros se conserva.
+- **Arrepentimiento aprobado.** El aviso termina su vigencia en ese momento (`expired`) y la orden pasa a `refunded`.
+
+## 2. Publicar un aviso
+
+El plan se elige al final. El dueño ve su aviso armado antes de ver cuánto sale el plan, pero la página de inicio de publicación ya dice "desde $X".
+
+### Pasos del quiz
+
+| # | Paso | Qué se carga | Notas |
+|---|---|---|---|
+| 0 | Inicio | Nada | Explica cómo funciona, muestra "desde $X" y el cupo fundador de la zona si lo hay |
+| 1 | Tipo | `property_type` | Seis chips: Depto, Casa, PH, Habitación, Local, Oficina |
+| 2 | Ubicación | Localidad, barrio, pin, calle opcional | El mapa se centra en el barrio y el dueño mueve el pin. Casilla "Mostrar la dirección exacta", apagada por defecto |
+| 3 | Características | Ambientes, dormitorios, baños, m², cochera, patio o balcón, mascotas, amoblado | En Local y Oficina cambia: m², baños, vidriera, depósito y rubros permitidos |
+| 4 | Condiciones | Precio y moneda, expensas o "sin expensas", garantías, disponibilidad, ajuste, duración y costo de ingreso | Todo con chips, salvo los montos |
+| 5 | Fotos | Entre 1 y 10 fotos | Se comprimen en el celular y se suben en segundo plano. Se reordenan arrastrando; la primera es la portada |
+| 6 | Título y descripción | `title`, `description` | El título se propone solo a partir de los datos y se puede editar |
+| 7 | Tus datos | Login, nombre, apellido, DNI y WhatsApp | Botón "Probá tu WhatsApp" que abre un chat con el número cargado |
+| 8 | Vista previa | Nada | La ficha tal como la va a ver un inquilino |
+| 9 | Plan y pago | Plan, declaración jurada | Tabla de planes, cupo fundador si aplica, casilla obligatoria y botón de pago |
+
+El objetivo de 90 segundos se mide sobre los pasos 1 a 4 y 6. Las fotos y el login no entran en esa cuenta.
+
+### Borrador
+
+1. Al completar el paso 1 se crea un aviso `draft` sin dueño y se guarda un token en una cookie del navegador. La base guarda solo la huella del token.
+2. Cada paso guarda automáticamente. Si el dueño cierra el navegador y vuelve, retoma donde estaba.
+3. En el paso 7, al iniciar sesión, el borrador queda asociado a la cuenta (`owner_id`). Desde ahí se puede retomar desde cualquier dispositivo.
+4. Después del login se manda un email con un enlace para seguir el aviso (`resume_draft`). Sirve como recordatorio y para cambiar de dispositivo.
+5. Un borrador sin actividad recibe un recordatorio a las 24 horas y otro a los 7 días, si tiene dueño. A los 30 días se borra con sus fotos.
+
+### Fotos
+
+1. El celular achica y recomprime cada foto antes de subirla. Ese paso también le quita los datos de ubicación.
+2. El sistema crea la fila en `listing_photos` con estado `pending` y entrega un permiso de subida de un solo uso, atado a ese archivo y a su tamaño.
+3. El celular sube el archivo directo al almacenamiento.
+4. El sistema confirma que el archivo existe y pasa la foto a `ready`.
+5. Si la compresión falla en un celular viejo, se sube la foto original con un tope de tamaño mayor.
+
+Antes de la primera subida de un borrador se pide una verificación anti-bot. Hay topes de fotos por borrador y de borradores por dispositivo.
+
+### Controles antes de pagar
+
+Al confirmar la vista previa, el sistema revisa:
+
+1. Si el teléfono, el DNI o el email están en `blocked_identities`.
+2. Si la cuenta o el teléfono ya tienen el máximo de avisos activos.
+3. Si el DNI ya figura en otra cuenta.
+4. Si el título o la descripción contienen palabras propias de una inmobiliaria.
+5. Si el título o la descripción contienen teléfonos, emails, enlaces o una dirección.
+6. Si el aviso parece duplicado de otro activo: mismo dueño o teléfono, misma zona y mismo precio.
+7. Si el precio está muy por debajo de avisos parecidos de la zona.
+
+El detalle de cada control está en [moderacion-y-privacidad](moderacion-y-privacidad.md).
+
+Sin alertas, el aviso pasa a `pending_payment`. Con alguna alerta pasa a `pending_review` y el dueño ve una pantalla que explica que su aviso se está revisando y que no se le cobró nada.
+
+## 3. Pagar
+
+Resumen. El detalle está en [pagos](pagos.md).
+
+1. El dueño elige un plan, tilda la declaración jurada y toca "Pagar".
+2. El sistema guarda la declaración, crea la orden con el precio de ese momento y, si corresponde, reserva un cupo fundador.
+3. El dueño paga en Mercado Pago.
+4. Mercado Pago avisa al sistema. El sistema comprueba el pago directamente con Mercado Pago y, si está aprobado, activa el aviso.
+5. El dueño vuelve a una página que muestra el estado real de su orden. Esa página no activa nada: si el dueño cierra la pestaña, el aviso se publica igual.
+
+## 4. Iniciar sesión
+
+Dos formas, para cualquier usuario:
+
+- **Google.**
+- **Código por email:** la persona escribe su email, recibe un código de 6 dígitos y lo ingresa.
+
+Dentro del navegador interno de Facebook o Instagram el login de Google no funciona. Cuando el sitio detecta ese navegador, muestra primero el código por email y deja Google como segunda opción, con una nota que explica cómo abrir el sitio en Chrome o Safari.
+
+El pedido de códigos tiene límite por email y por dispositivo, y verificación anti-bot.
+
+## 5. Contactar al dueño
+
+1. El inquilino toca "Contactar por WhatsApp" en la ficha.
+2. Si no tiene sesión, se abre el login. Al terminar vuelve a la misma ficha.
+3. El navegador pide el contacto al servidor, con verificación anti-bot.
+4. El servidor comprueba: sesión válida, cuenta no suspendida, aviso visible y límites de contactos de esa persona.
+5. El servidor registra el contacto en `leads` (o actualiza el existente) y devuelve el enlace de WhatsApp.
+6. La pantalla muestra el aviso anti-estafa y el botón "Abrir WhatsApp".
+7. WhatsApp se abre con un mensaje ya escrito que nombra el aviso, incluye su enlace y menciona AlquilaCerca.
+
+El número del dueño solo existe en la respuesta del paso 5. No está en la página, ni en los datos estructurados, ni en ninguna respuesta sin sesión.
+
+Si la persona supera el límite de contactos, ve un mensaje que le pide esperar. Los límites son configurables y no se publican.
+
+## 6. Favoritos y alertas
+
+**Favoritos.** Con sesión iniciada, el corazón de una tarjeta o de una ficha guarda o quita el aviso. Sin sesión, abre el login y después lo guarda.
+
+**Alertas.**
+
+1. Desde una página de resultados, "Avisame cuando haya algo nuevo" crea una búsqueda guardada con los filtros que están puestos. Pide sesión.
+2. La persona elige si quiere el aviso apenas entra una propiedad o un resumen diario.
+3. Cuando un aviso pasa a `active`, una tarea busca las búsquedas guardadas que coinciden y manda el email. `alert_deliveries` impide avisar dos veces por el mismo aviso.
+4. Cada email trae un enlace para darse de baja con un toque.
+
+Las alertas se pueden crear también sobre una localidad todavía inactiva. Eso mide la demanda antes de abrirla.
+
+## 7. Reportar un aviso
+
+1. Desde la ficha, "Reportar" pide sesión y un motivo: es una inmobiliaria, me quieren cobrar comisión, parece una estafa, ya está alquilado, datos incorrectos u otro.
+2. Se guarda el reporte. Una persona puede reportar un aviso una sola vez.
+3. Si los reportes de personas distintas superan el umbral configurado, el aviso pasa a `pending_review` con `review_origin = reports` y deja de verse. Se avisa al dueño y a admin.
+4. Admin resuelve: confirma el reporte o lo descarta.
+
+Un reporte por "ya está alquilado" además dispara el email de consulta al dueño (ver sección 9).
+
+## 8. Panel del dueño
+
+| Acción | Qué hace | Condición |
+|---|---|---|
+| Ya lo alquilé | Pasa a `rented` | Aviso `active` o `paused` |
+| Pausar / Reanudar | Alterna entre `paused` y `active` | Vigencia no vencida |
+| Editar | Abre el quiz con los datos cargados | Cualquier estado salvo `rejected` |
+| Renovar | Crea una orden `renewal` | Aviso `active`, `paused`, `rented` o `expired` |
+| Destacar | Crea una orden `featured` | Aviso `active`. Solo se ofrecen paquetes que entran en la vigencia que queda |
+| Eliminar | Borra o da de baja | Siempre |
+| Volver a publicar | `rented` a `active` | Vigencia no vencida |
+| Me contactó una inmobiliaria | Queda registrado con los contactos recientes del aviso y avisa a admin | Aviso con contactos |
+
+### Qué se puede editar
+
+- **Libre:** precio, expensas, condiciones, descripción, título, agregar o reordenar fotos.
+- **Con nueva revisión:** cambiar la localidad, cambiar el tipo de propiedad, reemplazar todas las fotos o mover el pin lejos del lugar original. El aviso pasa a `pending_review` con `review_origin = edit`. Esto evita que un aviso pago se use para publicar otra propiedad.
+
+Cada edición regenera la imagen para compartir.
+
+## 9. Vencimiento y avisos fantasma
+
+| Momento | Qué pasa |
+|---|---|
+| Cada 15 días con el aviso `active` | Email "¿Ya lo alquilaste?" con dos enlaces: "Sí, ya lo alquilé" y "Todavía no". Funcionan sin iniciar sesión. Cada enlace abre una página con un botón para confirmar, porque algunos servicios de correo abren los enlaces por su cuenta |
+| El dueño responde "Todavía no" | Se guarda `last_checkin_at`. La ficha muestra "Disponible, confirmado el [fecha]" |
+| El dueño responde "Sí" | El aviso pasa a `rented` |
+| 3 días antes de vencer | Email de recordatorio con botón para renovar |
+| Al vencer | El aviso deja de verse. Email de vencimiento con botón para renovar |
+| 30 días después de `rented` | La ficha deja de existir para buscadores y visitantes |
+
+## 10. Moderación
+
+Admin tiene una sola cola con tres tipos de casos:
+
+| Origen | Qué ve admin | Acciones |
+|---|---|---|
+| `pre_payment` | El aviso, los controles que saltaron y los otros avisos del mismo dueño | Aprobar (el dueño puede pagar) o rechazar |
+| `reports` | El aviso, los reportes y sus motivos | Descartar los reportes (el aviso vuelve) o dar de baja |
+| `edit` | El aviso antes y después del cambio | Aprobar el cambio o dar de baja |
+
+Reglas:
+
+- Cada decisión queda en `audit_log` con quién y cuándo.
+- Dar de baja por inmobiliaria permite además suspender la cuenta y bloquear teléfono y DNI en un solo paso.
+- Todo rechazo manda un email al dueño con el motivo y con cómo pedir que se revise.
+- El objetivo de respuesta es de 24 horas. El tablero muestra los casos que lo superan.
+
+## 11. Arrepentimiento
+
+1. Cualquiera llega al formulario desde el pie de cualquier página. No pide sesión.
+2. Completa nombre, email, teléfono opcional, código del aviso o dato del pago y un comentario opcional.
+3. El sistema guarda el pedido, muestra un código y lo manda por email.
+4. Admin identifica el cobro y decide. Si corresponde, hace la devolución desde el panel de Mercado Pago.
+5. Cuando Mercado Pago informa la devolución, el sistema pasa la orden a `refunded`, termina la vigencia del aviso y manda el email de cierre.
+
+## 12. Tareas programadas
+
+Todas son barridos: cada corrida lee la base, hace lo que falta y se puede repetir sin efectos dobles.
+
+| Tarea | Frecuencia | Qué hace |
+|---|---|---|
+| `reconcile-orders` | Cada 10 minutos | Consulta en Mercado Pago las órdenes `pending` y aplica lo que encuentre. Pasa a `expired` las órdenes cuyo link venció |
+| `expire-listings` | Cada hora | Pasa a `expired` los avisos con vigencia vencida y manda el email |
+| `expiry-reminders` | Diaria | Email 3 días antes de vencer |
+| `rented-checkin` | Diaria | Email "¿Ya lo alquilaste?" cada 15 días |
+| `draft-reminders` | Diaria | Recordatorios de borrador y borrado a los 30 días |
+| `photo-cleanup` | Diaria | Borra fotos `pending` de más de 24 horas y archivos de avisos eliminados |
+| `send-alerts` | Cada 30 minutos | Alertas instantáneas pendientes |
+| `send-alert-digests` | Diaria | Resumen diario de alertas |
+| `review-sla` | Diaria | Avisa a admin de casos en cola por más de 24 horas |
+
+## 13. Emails
+
+| Plantilla | Cuándo | A quién |
+|---|---|---|
+| `login_code` | Pide código de acceso | Usuario |
+| `draft_resume` | Inicia sesión con un borrador abierto | Dueño |
+| `draft_reminder` | Borrador sin actividad a las 24 horas y a los 7 días | Dueño |
+| `review_started` | El aviso entra en revisión | Dueño |
+| `review_approved` | Admin aprueba | Dueño |
+| `listing_rejected` | Admin rechaza o da de baja | Dueño |
+| `listing_published` | Pago aprobado y aviso publicado | Dueño |
+| `featured_activated` | Compra de días destacados aprobada | Dueño |
+| `rented_checkin` | Cada 15 días | Dueño |
+| `expiry_reminder` | 3 días antes de vencer | Dueño |
+| `listing_expired` | Al vencer | Dueño |
+| `listing_hidden` | Oculto por reportes | Dueño |
+| `withdrawal_received` | Pedido de arrepentimiento recibido | Solicitante |
+| `withdrawal_resolved` | Pedido resuelto | Solicitante |
+| `alert_match` | Aviso nuevo que coincide con una búsqueda | Inquilino |
+| `admin_review_needed` | Caso nuevo en la cola, pedido de arrepentimiento o aviso de un dueño | Admin |
+| `admin_payment_issue` | Pago que no se pudo aplicar | Admin |

@@ -1,0 +1,136 @@
+# SEO
+
+Última actualización: 28/11/2026
+
+Define las direcciones del sitio, qué se le muestra a los buscadores y cómo se ve un aviso cuando se comparte. La estructura copia lo que funciona en SoloDueños (páginas por tipo y por zona, enlaces entre ellas) sobre direcciones pensadas para todo el país.
+
+## Mapa de direcciones
+
+| Página | Dirección | Ejemplo |
+|---|---|---|
+| Home | `/` | |
+| Localidad | `/[provincia]/[localidad]` | `/buenos-aires/lujan` |
+| Tipo en una localidad | `/[provincia]/[localidad]/[tipo]` | `/buenos-aires/lujan/departamentos` |
+| Barrio | `/[provincia]/[localidad]/[barrio]` | `/buenos-aires/lujan/centro` |
+| Tipo en un barrio | `/[provincia]/[localidad]/[barrio]/[tipo]` | `/buenos-aires/lujan/centro/departamentos` |
+| Ficha | `/propiedad/[descripcion]-[codigo]` | `/propiedad/departamento-2-ambientes-lujan-centro-1042` |
+| Buscador libre | `/buscar?...` | No indexable |
+
+### Palabras de tipo
+
+| `property_type` | En la dirección |
+|---|---|
+| `apartment` | `departamentos` |
+| `house` | `casas` |
+| `ph` | `ph` |
+| `room` | `habitaciones` |
+| `shop` | `locales` |
+| `office` | `oficinas` |
+
+El tercer tramo de la dirección puede ser un tipo o un barrio. Primero se compara contra las seis palabras de tipo; si no coincide, se busca un barrio. Por eso un barrio no puede llamarse igual que un tipo (ver [datos](datos.md)).
+
+### Reglas de las direcciones
+
+- Minúsculas, sin acentos ni eñes, palabras separadas por guiones.
+- El `slug` de una localidad es único dentro de su provincia. Si dos localidades de la misma provincia se llaman igual, la segunda lleva el partido: `san-jose-lujan`.
+- La ficha se identifica por el código del final. El texto de adelante es descriptivo: si cambia, la dirección vieja redirige a la nueva.
+- La parte descriptiva de la ficha se arma con tipo, ambientes, localidad y barrio. No incluye el título libre del dueño ni la calle.
+
+## Qué se indexa
+
+| Página | Se indexa | Condición |
+|---|---|---|
+| Home | Sí | |
+| Localidad, barrio y sus tipos | Sí | Solo si tiene al menos `min_listings_to_index` avisos visibles. Si no, queda marcada para no indexar, pero sus enlaces se siguen |
+| Ficha de aviso visible | Sí | |
+| Ficha de aviso `rented` | Sí, durante 30 días | Muestra "Alquilado" y avisos parecidos |
+| Ficha de aviso vencido, eliminado o rechazado | No | Responde que la página ya no existe, con enlaces a la zona |
+| Ficha de aviso `rented` hace más de 30 días | No | Igual que el caso anterior |
+| `/buscar` | No | Su dirección canónica apunta a la página de zona más cercana |
+| Publicar, panel, admin, login, pago | No | Bloqueadas también en `robots.txt` |
+| Páginas legales y de ayuda | Sí | |
+
+Una página de zona vacía o casi vacía le resta calidad al sitio ante los buscadores. Por eso se indexa recién cuando tiene contenido.
+
+### Paginación y filtros
+
+- Las páginas de zona se paginan con `?pagina=2`. Cada página se indexa y tiene su propia dirección canónica.
+- Los filtros extra (precio, ambientes, mascotas) van como parámetros y no generan páginas indexables: la dirección canónica es la de la zona sin filtros.
+- El orden por defecto es destacados primero y después más recientes.
+
+## Título y descripción de cada página
+
+| Página | Título | Descripción |
+|---|---|---|
+| Home | Alquileres dueño directo en [zona principal] sin comisión · AlquilaCerca | Qué es el sitio y dónde opera |
+| Localidad | Alquileres en [localidad] dueño directo · AlquilaCerca | Cantidad de avisos, rango de precios y tipos disponibles |
+| Tipo en localidad | [Tipo en plural] en alquiler en [localidad], dueño directo | Cantidad y rango de precios |
+| Barrio | Alquileres en [barrio], [localidad] · dueño directo | Cantidad y rango de precios |
+| Ficha | [Tipo] [ambientes] amb. en alquiler en [barrio], [localidad] · [precio] | Primeras líneas de la descripción y condiciones principales |
+
+Los textos finales los aprueba Lazar. Los números (cantidad, rango de precios) salen de los avisos visibles y se actualizan solos.
+
+## Datos estructurados
+
+- **Ficha:** aviso inmobiliario con nombre, descripción, fotos, precio, moneda, localidad, provincia, ambientes y superficie.
+- **Listados:** lista de elementos con la dirección de cada ficha.
+- **Todas las páginas de zona y las fichas:** migas de pan.
+- **Home:** organización y buscador del sitio.
+
+Lo que nunca va en los datos estructurados: teléfono, email, nombre completo del dueño, calle y coordenadas exactas. La calle y las coordenadas van solo si el dueño activó "Mostrar la dirección exacta"; en ese caso se usa el punto real.
+
+## Imagen para compartir
+
+Cada aviso tiene su propia imagen para cuando el enlace se comparte en WhatsApp o Facebook. SoloDueños usa una imagen genérica para todos; esta es una mejora deliberada.
+
+| Aspecto | Definición |
+|---|---|
+| Tamaño | 1200 × 630 píxeles |
+| Contenido | Foto de portada, precio grande, tipo y ambientes, barrio y localidad, sello "Dueño directo · 0% comisión" y logo |
+| Lo que no lleva | Calle, teléfono, nombre del dueño |
+| Formato | JPG de menos de 300 KB, para que WhatsApp lo muestre siempre |
+| Cuándo se genera | Al publicarse el aviso y cada vez que cambia el precio, el título o la portada |
+| Dónde se guarda | En el almacenamiento de fotos. `og_image_key` guarda la ubicación |
+| Caché | La dirección incluye `og_image_version`. Al regenerarse cambia el número y las redes toman la imagen nueva |
+
+Las páginas de zona usan una imagen propia con el nombre de la localidad y el logo. El resto usa la imagen genérica de la marca.
+
+Con el mismo motor se genera la pieza vertical para historias (1080 × 1920) que se descarga desde admin.
+
+## Enlaces internos
+
+Copiado de SoloDueños, que enlaza cada página con sus vecinas:
+
+- **En la ficha:** migas de pan (provincia, localidad, barrio, tipo), "Destacados cerca", "Búsquedas relacionadas" (mismo tipo en la localidad, otros tipos en el barrio) y un llamado a publicar en esa zona.
+- **En una página de zona:** otros tipos en la misma zona, el mismo tipo en zonas vecinas y los barrios de la localidad.
+- **En el pie:** las localidades activas y los tipos más buscados.
+- **En la home:** localidades activas con su cantidad de avisos.
+
+Solo se enlazan páginas que cumplen la condición para indexarse.
+
+## Mapa del sitio y robots
+
+- `sitemap.xml` se genera solo, con las páginas indexables y su fecha de última modificación. Las fichas van en un archivo aparte de las páginas de zona.
+- `robots.txt` permite el sitio público y bloquea `/api`, `/mi-cuenta`, `/admin`, `/publicar`, `/pago`, `/ingresar`, `/a` y `/buscar`.
+- El mapa del sitio se envía a Google Search Console al lanzar.
+
+## Privacidad frente a recolectores
+
+Lo que ve un buscador es lo mismo que ve cualquier visitante sin cuenta: nunca el teléfono, nunca el punto exacto, nunca la calle (salvo que el dueño la active). No hay una versión "para buscadores" con más datos.
+
+El barrio y la localidad alcanzan para posicionar "alquiler en [barrio]". La dirección exacta no suma posicionamiento y sí expone al dueño.
+
+## Rendimiento
+
+Los buscadores miden la velocidad. Los objetivos están en [mvp-alquilacerca](mvp-alquilacerca.md). Lo que más pesa en una ficha:
+
+- La foto de portada se carga con prioridad, en el ancho de la pantalla.
+- El resto de las fotos se carga al deslizar.
+- El mapa se carga cuando el visitante se acerca a esa parte de la página.
+- Las tipografías se sirven desde el propio sitio.
+
+## Para después del lanzamiento
+
+- Precios por barrio calculados con los propios avisos, como hace SoloDueños.
+- Guías para dueños e inquilinos de la zona.
+- Páginas por característica ("acepta mascotas", "sin expensas") cuando haya volumen para llenarlas.

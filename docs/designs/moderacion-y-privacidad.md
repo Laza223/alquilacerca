@@ -1,0 +1,162 @@
+# Moderación y privacidad
+
+Última actualización: 28/11/2026
+
+Define cómo se mantiene el sitio sin inmobiliarias, sin estafas y sin filtrar datos de los dueños. Los recorridos están en [flujos](flujos.md) y las tablas en [datos](datos.md).
+
+El repo es público. Por eso este documento describe los mecanismos pero no los números: los umbrales y límites viven en `app_settings` y se ajustan desde admin.
+
+## Contra qué se defiende
+
+| Amenaza | Quién | Qué busca |
+|---|---|---|
+| Inmobiliaria que publica | Corredor o intermediario | Avisos baratos en un sitio "de dueños" |
+| Inmobiliaria que contacta dueños | Corredor | Captar propiedades para su cartera |
+| Recolección de teléfonos | Programa automático | Armar listas de números para vender o hostigar |
+| Aviso falso | Estafador | Cobrar una seña por una propiedad que no tiene |
+| Reciclado de avisos | Quien pagó un aviso | Publicar varias propiedades pagando una |
+| Abuso de almacenamiento | Cualquiera | Usar la subida de fotos como depósito gratis |
+| Reportes maliciosos | Competidor o vecino | Voltear un aviso legítimo |
+
+## La regla anti-inmobiliaria
+
+Nadie le cobra comisión ni honorarios al inquilino. Es la regla que se declara, la que se reporta y la que se hace cumplir.
+
+Decir "dueño o representante autorizado" no alcanza, porque una inmobiliaria es un representante autorizado. La declaración jurada excluye expresamente a corredores, martilleros e intermediarios (borrador en [legal](../producto/legal.md)).
+
+## Controles antes de cobrar
+
+Corren cuando el dueño confirma la vista previa. Si alguno salta, el aviso va a revisión y no se cobra.
+
+| Control | Qué mira |
+|---|---|
+| Identidad bloqueada | Teléfono, DNI o email en `blocked_identities` |
+| Límite de avisos | Avisos activos de la cuenta y del teléfono contra `max_active_listings_per_owner` |
+| DNI repetido | El mismo DNI en otra cuenta |
+| Palabras de inmobiliaria | Términos del rubro en el título o la descripción. La lista es editable |
+| Datos de contacto en el texto | Teléfonos, emails o enlaces escritos en el título o la descripción |
+| Duplicado | Otro aviso activo del mismo dueño o teléfono, en la misma zona y con el mismo precio |
+| Precio fuera de rango | Precio muy por debajo de la mediana de avisos parecidos de la zona, cuando hay suficientes avisos para comparar |
+
+Cada control que salta queda en `review_flags`, para que admin vea por qué el aviso llegó a la cola.
+
+Un dueño con cuatro departamentos no es una inmobiliaria. Por eso el límite de avisos manda a revisión y no bloquea: admin aprueba y el dueño sigue.
+
+## Teléfonos argentinos
+
+El mismo número se escribe de muchas formas. Para comparar y para armar el enlace de WhatsApp, todo teléfono se guarda en un único formato: `+549` + código de área sin el 0 + número sin el 15.
+
+| Lo que escribe la persona | Lo que se guarda |
+|---|---|
+| `2323 123456` | `+5492323123456` |
+| `02323 15 123456` | `+5492323123456` |
+| `+54 9 2323 12-3456` | `+5492323123456` |
+| `54 2323 123456` | `+5492323123456` |
+| `11 2345 6789` | `+5491123456789` |
+| `011 15 2345 6789` | `+5491123456789` |
+
+Reglas:
+
+1. Quitar todo lo que no sea dígito.
+2. Quitar el prefijo de país `54` y el `9` de celular si vienen.
+3. Quitar el `0` inicial del código de área.
+4. Quitar el `15` que sigue al código de área.
+5. Tienen que quedar 10 dígitos entre código de área y número. Si no, el teléfono se rechaza con un mensaje que muestra un ejemplo.
+
+El campo de teléfono ya trae fijo el `+54 9` y pide "código de área sin el 0 y número sin el 15", igual que hace SoloDueños. El botón "Probá tu WhatsApp" abre un chat con el número cargado para que el dueño compruebe que es el suyo.
+
+## Protección del teléfono
+
+- El teléfono del dueño no está en la página, ni en los datos estructurados, ni en ninguna respuesta sin sesión.
+- Solo lo devuelve `/api/contact`, que exige sesión, verificación anti-bot, cuenta no suspendida y aviso visible.
+- Cada entrega queda en `leads`, con la persona y la fecha.
+- Hay límites de contactos por persona, por hora y por día. Al superarlos, la respuesta pide esperar.
+- Una cuenta que contacta una cantidad anormal de avisos en poco tiempo queda marcada para admin.
+
+Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, resolver la verificación anti-bot en cada pedido y queda registrado aviso por aviso.
+
+## Inmobiliarias que contactan dueños
+
+- La ficha muestra un cartel: el dueño no quiere ser contactado por inmobiliarias.
+- El mensaje de WhatsApp sale con el enlace del aviso, así el dueño sabe de dónde viene el contacto.
+- El dueño puede avisar desde su panel que lo contactó una inmobiliaria. Admin ve los contactos recientes de ese aviso y puede suspender la cuenta.
+- El patrón "una cuenta contacta muchos avisos y no guarda ni busca nada" es la señal principal.
+
+## Reportes
+
+- Reportar exige sesión. Una persona reporta un aviso una sola vez.
+- Motivos: es una inmobiliaria, me quieren cobrar comisión, parece una estafa, ya está alquilado, datos incorrectos, otro.
+- Cuando los reportes de personas distintas superan el umbral, el aviso se oculta y pasa a revisión.
+- Los reportes de cuentas creadas hace muy poco pesan menos para el umbral.
+- Si admin descarta los reportes, el aviso vuelve y recupera el tiempo que estuvo oculto.
+- Una cuenta con varios reportes descartados deja de contar para el umbral.
+- "Ya está alquilado" además le manda al dueño el email de consulta, sin esperar al umbral.
+
+## Ubicación
+
+- El dueño marca el punto real con un pin. Ese punto no se publica.
+- El mapa muestra un círculo de 400 metros alrededor de un punto corrido. La propiedad está dentro del círculo, pero no en el centro.
+- El punto corrido se calcula una vez y se guarda. Si cambiara en cada visita, promediando muchas visitas se podría deducir el punto real.
+- La calle es opcional y privada. Solo se muestra, junto con el punto real, si el dueño activa "Mostrar la dirección exacta".
+- La descripción no puede contener la dirección si el dueño no activó esa opción: el control de "datos de contacto en el texto" también busca calle y altura.
+
+## Fotos
+
+| Riesgo | Mecanismo |
+|---|---|
+| La foto trae la ubicación del celular | El celular recomprime la foto antes de subirla, y eso descarta esos datos. El servicio de imágenes también los quita al servirla. El archivo original nunca se sirve directo |
+| Subida usada como depósito | Verificación anti-bot antes de la primera subida, tope de fotos por borrador, tope de borradores por dispositivo y tope de tamaño por archivo |
+| Archivos sin dueño | Toda foto nace como una fila `pending`. Un barrido diario borra las que no se confirmaron en 24 horas y las de borradores eliminados |
+| Pedir tamaños arbitrarios para generar costo | El subdominio de imágenes acepta solo una lista fija de tamaños |
+| Contenido indebido | Reportes y baja por admin. Las fotos de un borrador no son públicas |
+| Fotos de otro aviso | Control de duplicados y reportes |
+
+El bucket es privado. La dirección de una foto de borrador no se puede adivinar y no aparece en ninguna página pública.
+
+## DNI
+
+- Se pide para publicar, junto con nombre y apellido.
+- Se guarda cifrado. La clave vive en las variables de entorno, fuera de la base.
+- Para detectar repetidos y bloqueados se guarda aparte una huella no reversible.
+- Solo lo ve un admin, y cada vez que lo ve queda en `audit_log`.
+- No se envía a ningún servicio externo.
+
+## Estafas al inquilino
+
+- Aviso fijo en la ficha y antes de abrir WhatsApp: no transferir señas antes de visitar y comprobar quién es el dueño.
+- Control de precio fuera de rango antes de publicar.
+- Motivo de reporte "parece una estafa", que pesa más para el umbral.
+- Los emails del sitio nunca piden códigos, contraseñas ni datos de tarjeta, y lo dicen.
+
+## Sanciones
+
+| Situación | Acción | Plata |
+|---|---|---|
+| Alerta antes de pagar, admin rechaza | Aviso `rejected` | Nunca se cobró |
+| Aviso publicado de una inmobiliaria | Aviso `rejected`, cuenta suspendida, teléfono y DNI bloqueados | Sin devolución |
+| Aviso falso o estafa | Lo mismo | Sin devolución |
+| Aviso reciclado con otra propiedad | Aviso `rejected` | Sin devolución |
+| Datos incorrectos de buena fe | Se pide corrección. El aviso sigue o vuelve tras corregir | No aplica |
+| Error del sitio que deja un aviso sin publicar | Se corrige o se devuelve | Devolución proporcional |
+| Cuenta que contacta dueños como inmobiliaria | Cuenta suspendida | No aplica |
+
+Todo rechazo le llega al dueño por email con el motivo y con la forma de pedir que se revise.
+
+## Configuración
+
+Claves de `app_settings` que usa este documento. Los valores se cargan desde admin.
+
+| Clave | Qué regula |
+|---|---|
+| `max_active_listings_per_owner` | Avisos activos antes de ir a revisión |
+| `broker_keywords` | Palabras que mandan un aviso a revisión |
+| `price_outlier_ratio` | Qué tan abajo de la mediana se considera sospechoso |
+| `price_outlier_min_sample` | Cuántos avisos parecidos hacen falta para comparar |
+| `report_hide_threshold` | Peso de reportes que oculta un aviso |
+| `report_new_account_days` | Antigüedad a partir de la cual un reporte pesa completo |
+| `contact_limit_hour`, `contact_limit_day` | Contactos por persona |
+| `contact_anomaly_threshold` | Contactos que marcan una cuenta para admin |
+| `otp_limit_email`, `otp_limit_device` | Pedidos de código de acceso |
+| `max_photos_per_listing` | Fotos por aviso |
+| `max_drafts_per_device_day` | Borradores por dispositivo |
+| `min_listings_to_index` | Avisos mínimos para que una página de zona se indexe |
