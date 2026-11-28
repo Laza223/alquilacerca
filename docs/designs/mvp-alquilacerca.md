@@ -204,6 +204,10 @@ Regla de organización: una ruta no contiene reglas del negocio. Las reglas vive
 | `/api/contact` | Entrega el enlace de WhatsApp | Con sesión |
 | `/api/uploads` | Permisos de subida de fotos | Dueño del borrador |
 | `/api/cron/[job]` | Tareas programadas | Secreto |
+| `/api/avisos/contar` | Cantidad de avisos para la hoja de filtros | Público |
+| `/api/avisos/[code]/visita` | Suma una vista de ficha | Público. Sin límite de uso en M1: se agrega en M7 junto con el resto del anti-abuso |
+| `/api/zonas` | Buscador de zonas | Público, solo lectura |
+| `/api/imagenes/[width]/[...key]` | Fotos locales de ejemplo | Solo fuera de producción |
 
 Las mutaciones del quiz, del panel y de admin usan acciones de servidor. Las rutas de `/api` quedan para lo que llama un tercero o necesita una respuesta con formato propio.
 
@@ -212,6 +216,8 @@ Las mutaciones del quiz, del panel y de admin usan acciones de servidor. Las rut
 Las páginas públicas leen los avisos por una única función del módulo `listings`. Esa función aplica siempre el filtro de visibilidad y devuelve solo los campos permitidos (ver "Qué nunca sale al público" en [datos](datos.md)).
 
 Las páginas del catálogo se guardan en caché por 60 segundos como máximo, y se invalidan al instante cuando un aviso cambia de estado, de precio o de fotos. El vencimiento no dispara ninguna invalidación, así que un aviso vencido puede seguir en una página en caché hasta 60 segundos. La llamada de contacto no usa caché: comprueba la vigencia contra la base en cada pedido.
+
+Cómo está hecho (M1): las consultas del catálogo usan `unstable_cache` de Next.js con etiquetas (`catalog`, `listing:<código>`, `zones`). La clave incluye el minuto actual, así que ningún resultado se sirve con más de 60 segundos. `invalidateListing()` y `invalidateZones()` en `src/modules/listings/cache.ts` borran al instante lo que corresponda; las usan los módulos que cambian avisos (M2 en adelante). No se activó "Cache Components" de Next.js 16 porque cambiaría el comportamiento de todo lo hecho en M0.
 
 ### Sesiones y permisos
 
@@ -228,6 +234,9 @@ Ver el recorrido en [flujos](flujos.md) y las reglas en [moderacion-y-privacidad
 - El bucket es privado. Las fotos se sirven por un subdominio de imágenes que solo acepta una lista fija de tamaños.
 - El optimizador de imágenes de Vercel no se usa. Las fichas piden las fotos directo al subdominio de imágenes.
 - Cada foto se pide en el ancho que necesita la pantalla y en un formato moderno cuando el navegador lo soporta.
+- Contrato del subdominio: `${NEXT_PUBLIC_IMAGES_URL}/<ancho>/<clave>`. Anchos permitidos: 320, 480, 640, 960, 1280 y 1600 (`src/modules/media/images.ts`). El Worker de Cloudflare tiene que rechazar cualquier otro ancho.
+- Sin `NEXT_PUBLIC_IMAGES_URL` (local y vistas previas sin Cloudflare), las fotos salen de `/api/imagenes/<ancho>/<clave>`, que genera fotos de ejemplo para las claves `demo/` y responde 404 en producción.
+- El mapa de zona usa MapLibre con el estilo de OpenFreeMap. Se carga recién cuando la sección está por entrar en pantalla. Su archivo de trabajo se copia a `public/vendor/` al instalar dependencias (`scripts/copy-maplibre-worker.mjs`).
 
 ### Tareas programadas
 
@@ -248,6 +257,8 @@ Plantillas en `src/emails/`, enviadas por Resend desde un dominio propio verific
 | Contacto por WhatsApp | Sí, desde el servidor | `Lead`, desde el servidor |
 | Alerta creada | Sí | No |
 | Reporte enviado | Sí | No |
+
+Las vistas de ficha también se cuentan en `listing_daily_stats` para el panel del dueño: la ficha manda un `sendBeacon` a `POST /api/avisos/[code]/visita` una vez por sesión, y el servidor descarta programas automáticos (`isbot`) y precargas. Va del lado del navegador porque la ficha está en caché.
 
 Los eventos de Meta que salen del navegador y del servidor comparten un identificador para que no se cuenten dos veces. A Meta no se le envía el DNI ni la dirección de ninguna propiedad.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/sentry-client";
 import { useEffect } from "react";
 import { ErrorScreen } from "@/components/layout/error-screen";
 
@@ -12,7 +12,7 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error);
   }, [error]);
 
   return <ErrorScreen onRetry={reset} digest={error.digest} />;

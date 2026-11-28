@@ -44,7 +44,7 @@ El tercer tramo de la dirección puede ser un tipo o un barrio. Primero se compa
 | Localidad, barrio y sus tipos | Sí | Solo si tiene al menos `min_listings_to_index` avisos visibles. Si no, queda marcada para no indexar, pero sus enlaces se siguen |
 | Ficha de aviso visible | Sí | |
 | Ficha de aviso `rented` | Sí, durante 30 días | Muestra "Alquilado" y avisos parecidos |
-| Ficha de aviso vencido, eliminado o rechazado | No | Responde que la página ya no existe, con enlaces a la zona |
+| Ficha de aviso vencido, eliminado o rechazado | No | Responde 404 y muestra "Este aviso ya no está disponible" con avisos de la zona (P-06). Un código que nunca se publicó responde 404 con "No encontramos este aviso" |
 | Ficha de aviso `rented` hace más de 30 días | No | Igual que el caso anterior |
 | `/buscar` | No | Su dirección canónica apunta a la página de zona más cercana |
 | Publicar, panel, admin, login, pago | No | Bloqueadas también en `robots.txt` |
@@ -57,6 +57,9 @@ Una página de zona vacía o casi vacía le resta calidad al sitio ante los busc
 - Las páginas de zona se paginan con `?pagina=2`. Cada página se indexa y tiene su propia dirección canónica.
 - Los filtros extra (precio, ambientes, mascotas) van como parámetros y no generan páginas indexables: la dirección canónica es la de la zona sin filtros.
 - El orden por defecto es destacados primero y después más recientes.
+- Parámetros, en español y siempre los mismos en zona y en `/buscar`: `tipo`, `localidad`, `barrio`, `moneda` (`ars` o `usd`), `precio_min`, `precio_max`, `ambientes` (mínimo), `mascotas=1`, `sin_expensas=1`, `garantia` (se repite: `recibo`, `garante`, `caucion`, `a-convenir`), `cochera=1`, `superficie_min` (locales y oficinas), `orden` (`recientes`, `menor-precio`, `mayor-precio`), `pagina` y `codigo`.
+- Con localidad elegida, los filtros llevan a la dirección de la zona (`/buenos-aires/lujan/departamentos?mascotas=1`). Sin localidad, a `/buscar?…`. Una sola función (`buildCatalogUrl`) arma las dos.
+- Si una ficha cambia de título o de zona, la dirección vieja redirige de forma permanente a la nueva.
 
 ## Título y descripción de cada página
 
@@ -110,7 +113,7 @@ Solo se enlazan páginas que cumplen la condición para indexarse.
 
 ## Mapa del sitio y robots
 
-- `sitemap.xml` se genera solo, con las páginas indexables y su fecha de última modificación. Las fichas van en un archivo aparte de las páginas de zona.
+- El mapa del sitio se genera solo, con las páginas indexables y su fecha de última modificación, en dos archivos: `/sitemap/zonas.xml` (home y zonas con contenido) y `/sitemap/fichas.xml` (fichas visibles y alquiladas recientes). `robots.txt` apunta a los dos.
 - `robots.txt` permite el sitio público y bloquea `/api`, `/mi-cuenta`, `/admin`, `/publicar`, `/pago`, `/ingresar`, `/a` y `/buscar`.
 - El mapa del sitio se envía a Google Search Console al lanzar.
 

@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { Database } from "./client";
-import { appSettings, districts, localities, provinces } from "./schema";
-import { seedDistricts, seedLocalities, seedProvince } from "./seed-data";
+import { appSettings, districts, localities, neighborhoods, provinces } from "./schema";
+import { seedDistricts, seedLocalities, seedNeighborhoods, seedProvince } from "./seed-data";
+import { assertNeighborhoodSlug } from "@/modules/geo/zones";
 import { isSettingKey, parseSettingValue } from "@/modules/settings/definitions";
 
 export type SeedReport = {
@@ -54,6 +55,29 @@ export async function seed(db: Database, settings: Record<string, unknown>): Pro
         }),
       )
       .onConflictDoNothing({ target: [localities.provinceId, localities.slug] });
+
+    if (seedNeighborhoods.length) {
+      const localityRows = await tx
+        .select({ id: localities.id, slug: localities.slug })
+        .from(localities)
+        .where(eq(localities.provinceId, province.id));
+      const localityId = new Map(localityRows.map((l) => [l.slug, l.id]));
+      await tx
+        .insert(neighborhoods)
+        .values(
+          seedNeighborhoods.map((n) => {
+            const id = localityId.get(n.localitySlug);
+            if (!id) throw new Error(`Falta la localidad ${n.localitySlug}`);
+            return {
+              localityId: id,
+              name: n.name,
+              slug: assertNeighborhoodSlug(n.slug),
+              center: n.center,
+            };
+          }),
+        )
+        .onConflictDoNothing({ target: [neighborhoods.localityId, neighborhoods.slug] });
+    }
 
     const report: SeedReport = { settingsInserted: [], settingsSkipped: [] };
     for (const [key, raw] of Object.entries(settings)) {

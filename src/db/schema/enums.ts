@@ -10,3 +10,48 @@ export const tokenAction = pgEnum("token_action", [
   "resume_draft",
   "unsubscribe_alert",
 ]);
+
+/** Estados de un aviso (ver docs/designs/datos.md, "listing_status"). */
+export const listingStatus = pgEnum("listing_status", [
+  "draft",
+  "pending_review",
+  "pending_payment",
+  "active",
+  "paused",
+  "rented",
+  "expired",
+  "rejected",
+]);
+
+/** Mismos valores que `PROPERTY_TYPE_SLUGS` en `src/lib/slugs.ts`. */
+export const propertyType = pgEnum("property_type", [
+  "apartment",
+  "house",
+  "ph",
+  "room",
+  "shop",
+  "office",
+]);
+
+export const currency = pgEnum("currency", ["ARS", "USD"]);
+
+export const guarantee = pgEnum("guarantee", [
+  "payslip",
+  "owner_guarantor",
+  "surety_insurance",
+  "negotiable",
+]);
+
+export const adjustmentIndex = pgEnum("adjustment_index", ["ipc", "icl", "other", "negotiable"]);
+
+export const reviewOrigin = pgEnum("review_origin", ["pre_payment", "reports", "edit"]);
+
+export const rejectionReason = pgEnum("rejection_reason", [
+  "broker",
+  "fake",
+  "duplicate",
+  "prohibited_content",
+  "other",
+]);
+
+export const photoStatus = pgEnum("photo_status", ["pending", "ready"]);

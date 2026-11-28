@@ -53,7 +53,8 @@ P-01 Home, P-02 Listado de zona, P-03 Filtros, P-04 Ficha, P-05 Buscador libre, 
 | `src/db/schema/listings.ts` | Tablas de avisos, fotos y visitas |
 | `src/db/seed-demo.ts` | Avisos de prueba |
 | `src/modules/listings/public.ts` | Lectura pública y lista de campos permitidos |
-| `src/modules/listings/search.ts` | Filtros, orden y paginación |
+| `src/modules/listings/filters.ts` | Filtros de la dirección y armado de direcciones (sirve también en el navegador) |
+| `src/modules/listings/search.ts` | Condiciones SQL de los filtros, orden y paginación |
 | `src/modules/listings/visibility.ts` | La regla de qué aviso se ve |
 | `src/modules/listings/stats.ts` | Visitas |
 | `src/modules/geo/` | Zonas, direcciones y buscador de zonas |
@@ -85,3 +86,14 @@ P-01 Home, P-02 Listado de zona, P-03 Filtros, P-04 Ficha, P-05 Buscador libre, 
 - **Lectura pública.** Es el punto donde se puede filtrar un dato privado. Por eso hay una sola función y una prueba que la vigila.
 - **Tipo o barrio en la misma posición de la dirección.** La regla de nombres reservados tiene que estar en la carga de barrios desde el primer día.
 - **Peso del mapa.** Si se carga con la página, arruina la velocidad de la ficha.
+
+## Estado al cerrar la implementación
+
+Construido y con pruebas. Lo que queda pendiente:
+
+- **Barrios reales.** `seedNeighborhoods` está vacío hasta que Lazar pase la lista de cada localidad. Los barrios de prueba solo existen en `pnpm db:seed:demo`.
+- **Subdominio de imágenes.** Falta el bucket R2 y el Worker de Cloudflare que sirva `<ancho>/<clave>` con la lista fija de anchos. Mientras tanto anda la ruta local `/api/imagenes`, que no funciona en producción.
+- **Criterio 6.** El JSON-LD de una ficha de prueba pasa validator.schema.org sin errores ni advertencias (`RealEstateListing` y `BreadcrumbList`). Google no tiene resultado enriquecido para `RealEstateListing`; la Prueba de resultados enriquecidos sobre una URL pública se hace al desplegar.
+- **Criterio 9, sin cumplir en local.** Lighthouse en modo celular sobre el build de producción local: LCP de 2,9 s con la red y la CPU frenadas de verdad, y entre 4,5 y 5,1 s con la simulación. La foto principal aparece en el primer pintado; lo que lo frena es el JavaScript común a todo el sitio, sobre todo Sentry (unos 120 KB comprimidos). Como referencia, `/ingresar` (M0, casi vacía) da 2,5 s. En M1 se sacó del primer pintado PostHog (ahora se carga después) y el esquema de variables del servidor que se colaba en la ficha. Sentry también se carga diferido (D-55), que gana unos 0,3 s más. La medición que vale es con el sitio desplegado en Vercel.
+- **Textos.** Los textos de la home, títulos y descripciones son borradores para que Lazar los apruebe.
+- **Límite de uso** en `/api/avisos/[code]/visita`: queda para M7 junto con el resto del anti-abuso.

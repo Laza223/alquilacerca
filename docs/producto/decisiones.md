@@ -87,6 +87,11 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-48 | Meta Pixel más Conversions API desde el servidor | Solo Pixel | El tráfico viene de Meta. Sin los eventos de contacto y de pago, la publicidad no se puede optimizar | Supuesto |
 | D-49 | PostHog para producto y Sentry para errores | Una sola herramienta | Embudos del quiz por un lado, alertas de pagos por el otro | Lazar |
 | D-50 | La imagen para compartir de cada aviso se genera al publicar o editar y se guarda | Generarla en cada visita | Rapidez y menos costo | Supuesto |
+| D-51 | El filtro de ambientes es un mínimo ("2 o más") | Cantidad exacta | Es lo que espera quien busca y coincide con `saved_searches.min_rooms`, así las alertas de M4 filtran igual que el catálogo | Supuesto |
+| D-52 | Los barrios de prueba solo existen en los datos de prueba | Cargar barrios inventados en producción | Un barrio inventado en producción quedaría indexado y confundiría. Los reales los carga Lazar | Supuesto |
+| D-53 | La caché del catálogo usa `unstable_cache` con etiquetas, sin "Cache Components" de Next.js 16 | Activar Cache Components | Activarlo cambiaría cómo se comporta todo lo hecho en M0 | Supuesto |
+| D-54 | Una ficha que ya no está responde 404 y muestra avisos de la zona en la misma respuesta | Redirigir a la zona; responder 410 | El 404 saca la ficha del índice sin perder al visitante. Next.js no permite 410 sin trucos | Supuesto |
+| D-55 | Sentry y PostHog se cargan en el navegador después de pintar la página | Cargarlos antes, como cualquier script | La ficha tiene que mostrar su contenido en menos de 2,5 s. Un error que ocurra antes de que termine de cargar la página no se registra, salvo que llegue a una pantalla de error | Lazar |
 
 ## Decisiones abiertas
 

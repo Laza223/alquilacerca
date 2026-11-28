@@ -26,6 +26,8 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 
 ## Públicas
 
+**En M1**, los botones que dependen de M4 (contactar, guardar favorito, crear alerta, reportar y "Avisame cuando lleguen") ya están en su lugar y abren una hoja "Muy pronto". Compartir funciona desde M1 (menú de compartir del celular o copiar el enlace). El bloque "¿Sos dueño?" de P-01 va sin "desde $X" ni cupo fundador hasta que existan los precios (M3).
+
 ### P-01 Home
 
 - **Dirección:** `/` · **Milestone:** M1
@@ -80,12 +82,13 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 ### P-06 Aviso no disponible
 
 - **Dirección:** la de una ficha vencida, eliminada o rechazada · **Milestone:** M1
-- **Muestra:** "Este aviso ya no está disponible" y avisos de la misma zona.
+- **Muestra:** "Este aviso ya no está disponible", un botón a la zona y avisos de la misma zona y tipo.
+- **Respuesta:** 404, sin indexar. Un código que nunca existió muestra "No encontramos este aviso" con la búsqueda por código.
 
 ### P-07 Localidad todavía no disponible
 
 - **Dirección:** `/[provincia]/[localidad]` de una localidad inactiva · **Milestone:** M1, con la alerta en M4
-- **Muestra:** "Todavía no llegamos a [localidad]", cuántas personas ya pidieron que se les avise y el botón "Avisame cuando lleguen".
+- **Muestra:** "Todavía no llegamos a [localidad]", cuántas personas ya pidieron que se les avise y el botón "Avisame cuando lleguen". En M1 no se muestra la cantidad de pedidos (las alertas llegan en M4); se suman enlaces a las localidades activas.
 
 ### P-08 Ayuda y páginas legales
 

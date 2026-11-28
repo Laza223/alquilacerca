@@ -34,3 +34,6 @@ Thumbs.db
 
 # worktrees de sesiones
 .claude/worktrees/
+
+# Worker de MapLibre, copiado al instalar (scripts/copy-maplibre-worker.mjs)
+/public/vendor/

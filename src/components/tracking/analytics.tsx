@@ -1,22 +1,21 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import posthog from "posthog-js";
 import { Suspense, useEffect } from "react";
+import { getPosthog } from "./posthog-client";
 
 function Pageviews() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   useEffect(() => {
-    if (!posthog.__loaded) return;
-    posthog.capture("$pageview", { $current_url: window.location.href });
+    const url = window.location.href;
+    void getPosthog().then((posthog) => posthog?.capture("$pageview", { $current_url: url }));
   }, [pathname, searchParams]);
   return null;
 }
 
 /**
- * Vista de página en PostHog en cada cambio de ruta. Solo funciona si
- * `instrumentation-client.ts` inició PostHog (cuando hay clave configurada).
+ * Vista de página en PostHog en cada cambio de ruta (solo con clave configurada).
  */
 export function AnalyticsPageviews() {
   if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) return null;

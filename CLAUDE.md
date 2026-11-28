@@ -59,6 +59,7 @@ Definidos en M0. Cómo levantar el proyecto: [README](README.md#levantar-el-proy
 | `pnpm db:generate` | Genera una migración desde el esquema |
 | `pnpm db:migrate` | Aplica migraciones |
 | `pnpm db:seed` | Carga datos iniciales (se puede repetir) |
+| `pnpm db:seed:demo` | Carga avisos de prueba (solo local y vistas previas) |
 | `pnpm brand:wordmark`, `pnpm brand:assets` | Regeneran el wordmark y los íconos derivados del logo |
 
 ## Dónde está cada cosa
@@ -66,6 +67,8 @@ Definidos en M0. Cómo levantar el proyecto: [README](README.md#levantar-el-proy
 - Esquema: `src/db/schema/`. Migraciones: `src/db/migrations/` (las de SQL a mano se crean con `pnpm exec drizzle-kit generate --custom --name=...`).
 - Límites de uso: `consumeRateLimit` en `src/lib/rate-limit.ts`. Configuración: `getSetting` en `src/modules/settings/`.
 - Sesión y roles: `getCurrentUser`, `requireUser` y `requireAdmin` en `src/modules/auth/session.ts`.
+- Lectura pública de avisos: `src/modules/listings/public.ts` (versión con caché: `catalog`). Filtros y direcciones: `src/modules/listings/filters.ts`. Invalidar caché: `invalidateListing` en `src/modules/listings/cache.ts`.
+- Fotos: `src/modules/media/images.ts`. Sin `NEXT_PUBLIC_IMAGES_URL` salen de `/api/imagenes` (solo fuera de producción).
 - Emails: `sendEmail` en `src/modules/notifications/send-email.ts`; plantillas en `src/emails/`.
 
 ## Decisiones que no tomás solo
