@@ -33,7 +33,9 @@ export default defineConfig({
   ],
   webServer: {
     command: process.env.CI ? `pnpm start --port ${PORT}` : `pnpm dev --port ${PORT}`,
-    url: baseURL,
+    // Playwright prueba esta dirección antes de correr el globalSetup (que carga los avisos de
+    // prueba). Si probara la home, guardaría en caché una home vacía por 60 segundos.
+    url: `${baseURL}/robots.txt`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },
