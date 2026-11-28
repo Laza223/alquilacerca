@@ -29,7 +29,7 @@ export function AccountMenu() {
   if (!session) {
     const returnTo = pathname && !pathname.startsWith("/ingresar") ? pathname : "/";
     return (
-      <Button asChild variant="text" size="md">
+      <Button asChild variant="text" size="md" className="px-3 sm:px-4">
         <Link href={`/ingresar?volver=${encodeURIComponent(returnTo)}`}>Ingresar</Link>
       </Button>
     );

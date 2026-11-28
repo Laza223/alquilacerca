@@ -24,6 +24,21 @@ test("nada se desborda a 360 píxeles", async ({ page }) => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow, path).toBeLessThanOrEqual(0);
+
+    // La barra tiene que entrar con su margen: las letras se dibujan distinto en cada
+    // sistema, así que llegar justo al borde en una máquina es desbordarse en otra.
+    const headerSlack = await page.evaluate(() => {
+      const bar = document.querySelector("header > div");
+      if (!bar) return null;
+      const style = getComputedStyle(bar);
+      const available =
+        bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const children = [...bar.children];
+      const used = children.reduce((sum, child) => sum + child.getBoundingClientRect().width, 0);
+      const gaps = parseFloat(style.columnGap) * (children.length - 1);
+      return available - used - gaps;
+    });
+    expect(headerSlack, `${path}: la barra no entra en su margen`).toBeGreaterThanOrEqual(4);
   }
 });
 

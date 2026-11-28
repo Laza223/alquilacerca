@@ -16,7 +16,7 @@ export function SiteHeader() {
           className="-ml-1 flex min-h-11 items-center rounded-lg px-1"
           aria-label="AlquilaCerca, ir a la página principal"
         >
-          <Logo variant="horizontal" height={30} title="" className="sm:hidden" />
+          <Logo variant="horizontal" height={26} title="" className="sm:hidden" />
           <Logo variant="horizontal" size="md" title="" className="hidden sm:block" />
         </Link>
         <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">

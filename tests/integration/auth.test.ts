@@ -149,7 +149,8 @@ describe("login con código por email", () => {
     const blocked = await requestCode("apurada@example.com");
     const body = (await blocked.json()) as { code?: string; message?: string };
     expect(body.code).toBe("RATE_LIMITED");
-    expect(body.message).toMatch(/Probá de nuevo en \d+ minutos?/);
+    // Al principio de la ventana la espera es de una hora entera: "1 hora".
+    expect(body.message).toMatch(/Probá de nuevo en \d+ (minutos?|horas?)\./);
   });
 
   it("limita también por dispositivo", async () => {
