@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   integer,
   pgTable,
@@ -75,5 +77,13 @@ export const neighborhoods = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [unique("neighborhoods_locality_slug_unique").on(t.localityId, t.slug)],
+  (t) => [
+    unique("neighborhoods_locality_slug_unique").on(t.localityId, t.slug),
+    // El barrio comparte lugar en la URL con los tipos (ver docs/designs/seo.md).
+    // Misma lista que PROPERTY_TYPE_SLUGS en src/lib/slugs.ts; una prueba vigila que coincidan.
+    check(
+      "neighborhoods_slug_not_reserved",
+      sql`${t.slug} NOT IN ('departamentos', 'casas', 'ph', 'habitaciones', 'locales', 'oficinas')`,
+    ),
+  ],
 ).enableRLS();

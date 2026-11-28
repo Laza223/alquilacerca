@@ -21,6 +21,7 @@ export default function robots(): MetadataRoute.Robots {
         "/buscar",
       ],
     },
-    sitemap: `${publicEnv.siteUrl}/sitemap.xml`,
+    // Las fichas van en un archivo aparte de las páginas de zona (src/app/sitemap.ts).
+    sitemap: [`${publicEnv.siteUrl}/sitemap/zonas.xml`, `${publicEnv.siteUrl}/sitemap/fichas.xml`],
   };
 }

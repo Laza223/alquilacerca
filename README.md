@@ -6,7 +6,7 @@ Clasificado de alquileres publicado solo por dueños, sin inmobiliarias y sin co
 
 ## Estado
 
-M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
+M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
 
 ## Documentación
 
@@ -92,6 +92,12 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
 
    `pnpm db:seed` se puede correr las veces que quieras: no duplica nada ni pisa lo que se haya cambiado.
 
+   Para ver el catálogo con avisos inventados, cargá también los datos de prueba (solo local y vistas previas; las fotos se generan en el momento):
+
+   ```sh
+   pnpm db:seed:demo
+   ```
+
 5. Levantá el sitio en <http://localhost:3000>:
 
    ```sh
@@ -116,6 +122,7 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
 | `pnpm db:generate` | Genera una migración a partir del esquema |
 | `pnpm db:migrate` | Aplica migraciones |
 | `pnpm db:seed` | Carga datos iniciales |
+| `pnpm db:seed:demo` | Carga avisos de prueba (nunca en producción). Las pruebas de punta a punta lo corren solas |
 | `pnpm brand:wordmark` | Regenera los trazos del wordmark desde la tipografía |
 | `pnpm brand:assets` | Regenera ícono de pestaña, íconos de aplicación, imagen para compartir y logo de emails |
 

@@ -87,7 +87,7 @@ Una localidad `inactive` no acepta avisos, pero sí acepta alertas de inquilinos
 | `center` | `geo_point` | Centro del mapa al elegir el barrio |
 | `is_active` | boolean | |
 
-El `slug` de un barrio no puede coincidir con el de un tipo de propiedad (`departamentos`, `casas`, `ph`, `habitaciones`, `locales`, `oficinas`), porque comparten el mismo lugar en la URL.
+El `slug` de un barrio no puede coincidir con el de un tipo de propiedad (`departamentos`, `casas`, `ph`, `habitaciones`, `locales`, `oficinas`), porque comparten el mismo lugar en la URL. La base lo hace cumplir con la restricción `neighborhoods_slug_not_reserved`.
 
 ## Usuarios
 
@@ -500,12 +500,15 @@ Vivienda es `apartment`, `house`, `ph` y `room`. Comercial es `shop` y `office`.
 6. **Un reporte por persona por aviso.** `reports` único por (`listing_id`, `reporter_id`).
 7. **Un aviso `active` está completo.** Restricción que exige `owner_id`, `published_at`, `expires_at`, `public_point`, `title` y `price_amount`.
 8. **Un recordatorio no se repite.** `email_log` único.
+9. **Un barrio no se llama como un tipo de propiedad.** Restricción `CHECK` sobre `neighborhoods.slug`.
+10. **Un aviso tiene precio positivo.** `price_amount > 0` cuando tiene valor.
 
 ## Reglas que se calculan al consultar
 
 Estas reglas no dependen de que una tarea programada haya corrido.
 
-- **Visible en el catálogo:** `status = 'active' AND expires_at > now()`.
+- **Visible en el catálogo:** `status = 'active' AND expires_at > now() AND deleted_at IS NULL`.
+- **Ficha alquilada visible:** `status = 'rented'` y `rented_at` dentro de los últimos 30 días. Muestra el cartel "Alquilado" y no tiene botón de contacto.
 - **Destacado:** `featured_until > now()`.
 - **Cupos fundador usados en una localidad:** órdenes `paid` con `is_founder` y `kind = 'publication'`, más reservas vivas.
 - **Cupos fundador disponibles:** `founder_quota_limit` menos los usados, con mínimo 0.
@@ -544,6 +547,10 @@ El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien 
 - Provincia Buenos Aires.
 - Partidos: Luján, General Rodríguez, Mercedes, Moreno y Pilar.
 - Localidades activas: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar, con su centro tomado de OpenStreetMap.
-- Barrios de cada localidad: los carga Lazar (ver decisiones abiertas en [decisiones](../producto/decisiones.md)).
+- Barrios de cada localidad: los carga Lazar (ver decisiones abiertas en [decisiones](../producto/decisiones.md)). Hasta entonces `seedNeighborhoods` queda vacío en `src/db/seed-data.ts`.
+
+### Datos de prueba
+
+`pnpm db:seed:demo` (`src/db/seed-demo.ts`) carga avisos inventados para recorrer el catálogo. Corre solo en local, en vistas previas y en las pruebas de punta a punta; con `VERCEL_ENV=production` se niega a correr. Carga dueños de prueba con teléfono, DNI y apellido falsos, barrios de prueba ("Centro", "Barrio Prueba Norte" y "Barrio Prueba Sur" en cada localidad), una localidad inactiva (Marcos Paz) y casos borde: aviso `active` vencido, `expired`, `rented` reciente y viejo, `rejected`, borrado, `paused` y `draft`. Correrlo de nuevo borra y recrea solo lo de prueba.
 - Planes `m1`, `m2` y `m3`, y paquetes de 5, 10 y 15 días destacados, sin precio hasta que Lazar los defina.
 - Valores de `app_settings`, desde el archivo privado (ver `app_settings`).

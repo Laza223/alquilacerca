@@ -1,0 +1,43 @@
+/**
+ * Caché del catálogo (ver docs/designs/mvp-alquilacerca.md, "Lectura pública y caché").
+ *
+ * Cada lectura se guarda como máximo 60 segundos: la clave incluye el minuto en curso,
+ * así una entrada vieja nunca se sirve aunque nadie haya visitado la página en horas.
+ * Cuando un aviso cambia de estado, precio o fotos, `invalidateListing` borra al
+ * instante lo guardado. El vencimiento no invalida nada: un aviso vencido puede
+ * seguir hasta 60 segundos en una página guardada.
+ */
+import { revalidateTag, unstable_cache } from "next/cache";
+
+export const CATALOG_REVALIDATE_SECONDS = 60;
+export const CATALOG_TAG = "catalog";
+export const ZONES_TAG = "zones";
+export const listingTag = (code: number) => `listing:${code}`;
+
+/** Lee con caché. El resultado tiene que ser JSON puro (sin `Date` ni `bigint`). */
+export function cachedRead<R>(
+  keyParts: string[],
+  tags: string[],
+  read: () => Promise<R>,
+): Promise<R> {
+  const minute = Math.floor(Date.now() / (CATALOG_REVALIDATE_SECONDS * 1000));
+  return unstable_cache(read, [...keyParts, `m${minute}`], {
+    revalidate: CATALOG_REVALIDATE_SECONDS,
+    tags,
+  })();
+}
+
+/**
+ * Invalida todo lo guardado sobre un aviso y los listados donde aparece.
+ * Se llama desde acciones de servidor o rutas, después de cambiar el aviso.
+ */
+export function invalidateListing(code: number): void {
+  revalidateTag(CATALOG_TAG, { expire: 0 });
+  revalidateTag(listingTag(code), { expire: 0 });
+}
+
+/** Invalida localidades y barrios (los cambia admin). */
+export function invalidateZones(): void {
+  revalidateTag(ZONES_TAG, { expire: 0 });
+  revalidateTag("localities", { expire: 0 });
+}

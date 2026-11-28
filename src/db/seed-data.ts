@@ -63,3 +63,18 @@ export const seedLocalities: readonly SeedLocality[] = [
     center: { lat: -34.4570918, lng: -58.9141609 },
   },
 ];
+
+export type SeedNeighborhood = {
+  localitySlug: string;
+  name: string;
+  /** Minúsculas, sin acentos, con guiones. No puede ser una palabra de tipo (`departamentos`, `casas`…). */
+  slug: string;
+  center: GeoPoint;
+};
+
+/**
+ * Barrios reales de cada localidad. PENDIENTE: la lista la pasa Lazar
+ * (docs/producto/decisiones.md, "Decisiones abiertas"). Mientras tanto, los barrios
+ * de prueba los carga `pnpm db:seed:demo`, solo en local y vistas previas.
+ */
+export const seedNeighborhoods: readonly SeedNeighborhood[] = [];
