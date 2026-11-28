@@ -43,18 +43,30 @@ Clasificado de alquileres de dueño directo. Paga el dueño por publicar; el inq
 
 ## Comandos
 
-Se definen en M0 y se mantienen acá.
+Definidos en M0. Cómo levantar el proyecto: [README](README.md#levantar-el-proyecto).
 
 | Comando | Qué hace |
 |---|---|
 | `pnpm dev` | Levanta el sitio en local |
 | `pnpm build` | Compila |
-| `pnpm lint` | Análisis estático |
+| `pnpm lint` | Análisis estático y formato (ESLint + Prettier) |
+| `pnpm format` | Formatea todo |
 | `pnpm typecheck` | Chequeo de tipos |
-| `pnpm test` | Pruebas unitarias y de integración |
-| `pnpm test:e2e` | Pruebas de punta a punta |
+| `pnpm test` | Pruebas unitarias y de integración (necesita `pnpm db:up`) |
+| `pnpm test:unit` | Solo unitarias |
+| `pnpm test:e2e` | Pruebas de punta a punta, a 360 píxeles |
+| `pnpm db:up` | Base local en Docker (Postgres 17 + PostGIS) |
+| `pnpm db:generate` | Genera una migración desde el esquema |
 | `pnpm db:migrate` | Aplica migraciones |
-| `pnpm db:seed` | Carga datos iniciales |
+| `pnpm db:seed` | Carga datos iniciales (se puede repetir) |
+| `pnpm brand:wordmark`, `pnpm brand:assets` | Regeneran el wordmark y los íconos derivados del logo |
+
+## Dónde está cada cosa
+
+- Esquema: `src/db/schema/`. Migraciones: `src/db/migrations/` (las de SQL a mano se crean con `pnpm exec drizzle-kit generate --custom --name=...`).
+- Límites de uso: `consumeRateLimit` en `src/lib/rate-limit.ts`. Configuración: `getSetting` en `src/modules/settings/`.
+- Sesión y roles: `getCurrentUser`, `requireUser` y `requireAdmin` en `src/modules/auth/session.ts`.
+- Emails: `sendEmail` en `src/modules/notifications/send-email.ts`; plantillas en `src/emails/`.
 
 ## Decisiones que no tomás solo
 

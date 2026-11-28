@@ -1,0 +1,13 @@
+pnpm-lock.yaml
+pnpm-workspace.yaml
+.next
+node_modules
+coverage
+playwright-report
+test-results
+src/db/migrations
+docs
+*.md
+assets
+public
+src/components/brand/wordmark-paths.ts

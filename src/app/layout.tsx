@@ -1,0 +1,65 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import type * as React from "react";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { AnalyticsPageviews } from "@/components/tracking/analytics";
+import { publicEnv } from "@/lib/env";
+import "./globals.css";
+
+// Tipografías servidas desde el propio sitio (next/font las descarga al compilar).
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jakarta",
+});
+
+const indexable = process.env.SITE_INDEXABLE === "true";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(publicEnv.siteUrl),
+  title: {
+    default: "AlquilaCerca · Alquileres de dueño directo",
+    template: "%s · AlquilaCerca",
+  },
+  description:
+    "Alquileres publicados solo por dueños en el Corredor Oeste de Buenos Aires. Sin inmobiliarias y sin comisión para el inquilino.",
+  applicationName: "AlquilaCerca",
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: "AlquilaCerca",
+  },
+  // Hasta el lanzamiento (M7) el sitio no se indexa.
+  robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#FFFFFF",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es-AR" className={`${inter.variable} ${jakarta.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <a
+          href="#contenido"
+          className="sr-only z-50 rounded-lg bg-bg px-4 py-3 text-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        >
+          Ir al contenido
+        </a>
+        <SiteHeader />
+        <main id="contenido" className="flex flex-1 flex-col">
+          {children}
+        </main>
+        <SiteFooter />
+        <AnalyticsPageviews />
+      </body>
+    </html>
+  );
+}

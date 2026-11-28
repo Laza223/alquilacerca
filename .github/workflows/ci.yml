@@ -1,0 +1,106 @@
+# Integración continua: cada cambio subido corre build, lint, tipos y pruebas.
+# Si cualquier paso falla, el chequeo falla.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  # Valores solo para CI, contra la base de Docker. No son de producción.
+  DATABASE_URL: postgres://postgres:postgres@localhost:54329/alquilacerca
+  TEST_DATABASE_URL: postgres://postgres:postgres@localhost:54329/alquilacerca_test
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  BETTER_AUTH_URL: http://localhost:3000
+  ADMIN_EMAILS: admin@alquilacerca.test
+  EMAIL_TRANSPORT: file
+  EMAIL_FILE_DIR: .tmp/emails
+  EMAIL_FROM: AlquilaCerca <hola@alquilacerca.test>
+  # Claves de prueba públicas de Cloudflare Turnstile (siempre pasan).
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+  TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+  APP_SETTINGS_SEED_FILE: .tmp/settings.ci.json
+
+jobs:
+  checks:
+    name: Build, lint, tipos y pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Secretos de sesión aleatorios para esta corrida
+        run: |
+          echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "HASH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - name: Base de datos (Postgres + PostGIS)
+        run: docker compose up -d --wait
+
+      - name: Dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint y formato
+        run: pnpm lint
+
+      - name: Tipos
+        run: pnpm typecheck
+
+      - name: Migraciones y datos iniciales
+        run: |
+          mkdir -p .tmp
+          # Límites de prueba, solo para CI (los de producción viven fuera del repo).
+          cat > .tmp/settings.ci.json <<'JSON'
+          { "otp_limit_email": { "max": 3, "windowMinutes": 60 },
+            "otp_limit_device": { "max": 100, "windowMinutes": 60 } }
+          JSON
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm db:seed
+
+      - name: Pruebas unitarias y de integración
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Navegador para las pruebas de punta a punta
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Pruebas de punta a punta
+        run: pnpm test:e2e
+
+      - name: Reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  secrets:
+    name: Sin secretos en el repo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --redact --verbose

@@ -4,7 +4,7 @@
 
 Define cómo se ve y cómo habla el sitio. Es la referencia para construir la interfaz en M0 y para revisar cada pantalla después. Las pantallas están en [docs/designs/pantallas.md](docs/designs/pantallas.md).
 
-Este documento es una especificación previa a la construcción. Cuando exista la interfaz, se actualiza con lo que realmente se construyó.
+Desde M0 refleja lo construido: tokens en `src/app/globals.css`, componentes base en `src/components/ui/` y logo en `src/components/brand/`. Se revisan en `/dev/componentes` (solo en desarrollo).
 
 ## Principios
 
@@ -60,6 +60,22 @@ Es el único botón relleno de verde de todo el sitio. El prompt original pedía
 | `--color-success` | `#15803D` | Texto e íconos de confirmación. Nunca como fondo de botón |
 | `--color-warning-text` | `#92400E` | Texto de advertencia sobre fondo `#FEF3C7` |
 | `--color-danger` | `#DC2626` | Errores, reportes y acciones destructivas |
+| `--color-warning-tint` | `#FEF3C7` | Fondo de los avisos de advertencia |
+
+### En el código
+
+Los tokens viven en `src/app/globals.css` (Tailwind 4, bloque `@theme`). La paleta de Tailwind está desactivada: solo existen estos colores.
+
+| Token | Clase de Tailwind |
+|---|---|
+| `--color-bg`, `--color-surface`, `--color-border` | `bg-bg`, `bg-surface`, `border-border` |
+| `--color-text`, `--color-text-muted` | `text-text`, `text-text-muted` |
+| `--color-primary*` | `bg-primary`, `bg-primary-hover`, `bg-primary-tint` |
+| `--color-accent*` (ámbar) | `border-highlight`, `bg-highlight-tint`, `text-highlight-text` |
+| `--color-whatsapp*` | `bg-whatsapp`, `bg-whatsapp-hover` |
+| Semánticos | `text-success`, `text-warning-text`, `bg-warning-tint`, `text-danger` |
+
+El ámbar se llama `highlight` en el código porque shadcn/ui usa la palabra `accent` para el gris de los estados de hover. Así el ámbar nunca aparece por accidente en un componente.
 
 ### Contraste comprobado
 
@@ -97,6 +113,8 @@ Todo precio, expensa y cifra usa números de ancho fijo (`font-variant-numeric: 
 | `small` | 14 / 20 | Inter 400 | Datos de apoyo |
 | `caption` | 12 / 16 | Inter 500 | Etiquetas |
 
+Cada nombre es una clase: `type-display`, `type-h1`, `type-h2`, `type-h3`, `type-price`, `type-body`, `type-small` y `type-caption`.
+
 En escritorio, `display` y `h1` suben un escalón. Los campos de formulario usan 16 píxeles como mínimo: con menos, el iPhone hace zoom al enfocarlos.
 
 ## Espaciado y forma
@@ -132,7 +150,7 @@ En escritorio, `display` y `h1` suben un escalón. Los campos de formulario usan
 | Silueta de carga | Bloques grises con la forma del contenido que viene |
 | Estado vacío | Ilustración simple, una frase y una acción |
 
-Los componentes parten de shadcn/ui y se ajustan a estos tokens.
+Los componentes parten de shadcn/ui (base Radix) y se ajustan a estos tokens. Construidos en M0: botones (`primary`, `secondary`, `text`, `whatsapp`, `danger`), campo, chip, etiquetas (`HighlightBadge` solo acepta sus tres textos), hoja inferior, aviso, silueta de carga y estado vacío.
 
 ## Reglas de uso del color
 
@@ -144,60 +162,56 @@ Los componentes parten de shadcn/ui y se ajustan a estos tokens.
 
 ## Logo
 
-Archivo de origen: [assets/logo-alquilacerca.webp](assets/logo-alquilacerca.webp), 1024 × 1024, con fondo blanco. En M0 se redibuja como vector.
+Archivo de origen: [assets/logo-alquilacerca.webp](assets/logo-alquilacerca.webp), 1024 × 1024, con fondo blanco. En M0 se redibujó como vector: la versión construida vive en `src/components/brand/` y copias en `public/brand/`.
 
 ### Qué es
 
-- **Isotipo:** un pin de mapa plano en petróleo `#0F766E`. Adentro, en blanco, la silueta de una casa con techo a dos aguas. La puerta es un hueco que deja ver el petróleo, con un punto ámbar `#D97706` en el centro.
-- **Wordmark:** `alquilacerca` en minúsculas, tipografía geométrica sin serifas. `alquila` en `#0F172A`, `cerca` en `#0F766E` y algo más pesada.
+- **Isotipo:** un pin de mapa plano en petróleo `#0F766E`. Adentro, en blanco, la silueta de una casa con techo a dos aguas y aleros. La puerta es un hueco que llega hasta la base y deja ver el petróleo, con un punto ámbar `#D97706` en el centro.
+- **Wordmark:** `alquilacerca` en minúsculas, en Plus Jakarta Sans (su "a" es de un solo piso, como la del original). `alquila` en `#0F172A` y peso 600; `cerca` en `#0F766E` y peso 700. Espaciado entre letras de -0,035 em.
 
-### Cómo se redibuja
+### Cómo está construido
 
-El vector se construye con formas geométricas, no con trazado automático. El trazado automático deja curvas irregulares y un archivo más pesado.
+Formas geométricas, sin trazado automático. Isotipo redibujado por Lazar sobre una grilla de 100 × 116 (`src/components/brand/logo-geometry.ts`):
 
 | Parte | Construcción |
 |---|---|
-| Pin | Un círculo unido a una punta inferior por dos rectas tangentes |
-| Techo | Un triángulo isósceles cuyos aleros sobresalen del cuerpo |
-| Cuerpo | Un rectángulo debajo del techo |
-| Puerta | Un rectángulo recortado, centrado, apoyado en la base del cuerpo |
-| Punto | Un círculo centrado en la puerta |
+| Pin | Círculo de radio 44 con centro en (50, 48), unido a la punta (50, 112) por dos curvas |
+| Techo | Triángulo con vértice en (50, 20) y aleros de x = 20 a x = 80, a la altura y = 44 |
+| Cuerpo | De x = 29 a x = 71, de y = 44 a y = 70 |
+| Puerta | Hueco de x = 44 a x = 56, de y = 53 hasta la base |
+| Punto ámbar | Centro en (50, 61,5), radio 3,4 |
+| Isotipo simplificado | Puerta de x = 41 a x = 59 desde y = 51, techo apenas más ancho y sin punto |
 
-Medidas tomadas píxel a píxel del archivo original (1024 × 1024), como punto de partida:
+El wordmark son los contornos de las letras de Plus Jakarta Sans (licencia OFL) convertidos a trazos con `pnpm brand:wordmark`. No se escribe como texto: así el logo se ve igual en el sitio, en los emails y en las imágenes, sin depender de que cargue la fuente.
 
-| Parte | Medida |
-|---|---|
-| Círculo del pin | Centro en (512, 400), radio 143 |
-| Punta del pin | (512, 620) |
-| Vértice del techo | (511, 312) |
-| Aleros | De x = 422 a x = 602, a la altura y = 393 |
-| Cuerpo | De x = 446 a x = 577, de y = 395 a y = 475 |
-| Puerta | De x = 494 a x = 529, de y = 420 (aproximado) a y = 475 |
-| Punto ámbar | Centro en (512, 449), radio 6 |
-| Wordmark | De x = 174 a x = 849. Altura de las letras bajas: 62 (de y = 679 a y = 741) |
+Proporciones de las composiciones (en unidades de 1 em = tamaño de letra del wordmark):
 
-Al redibujar se ajustan a números redondos y se centra todo sobre el eje vertical.
-
-El wordmark se convierte a trazos dentro del vector. No se escribe como texto con una tipografía del sitio: la "a" del logo es de un solo piso y la de Plus Jakarta Sans es de dos.
+| Composición | Isotipo | Separación | Alineación |
+|---|---|---|---|
+| Horizontal | 1,6 em de alto | 0,4 em | El centro de las letras coincide con el centro del círculo del pin |
+| Vertical | 2,16 em de alto | 0,36 em hasta las letras altas | Todo centrado |
 
 ### Variantes
 
 | Variante | Componente | Uso |
 |---|---|---|
-| Vertical | `<Logo />` | Home, login, emails |
-| Horizontal | `<LogoHorizontal />` | Barra superior |
-| Isotipo | `<LogoMark />` | Avatar, marca de agua, ícono de la aplicación |
-| Isotipo simplificado | `<LogoMark simplified />` | Menos de 32 píxeles: sin punto ámbar y con la puerta más ancha |
-| Una tinta, blanco | Propiedad `tone="white"` | Sobre fotos y fondos oscuros |
+| Vertical | `<Logo variant="vertical" />` | Home, login, emails |
+| Horizontal | `<Logo variant="horizontal" />` o `<LogoHorizontal />` | Barra superior y pie |
+| Isotipo | `<Logo variant="mark" />` o `<LogoMark />` | Avatar, marca de agua, ícono de la aplicación |
+| Isotipo simplificado | `<LogoMark simplified />` | Menos de 32 píxeles. Se activa solo por debajo de ese alto |
+| Una tinta | `theme="mono"` | Toma el color del texto (`currentColor`): blanco sobre fotos y fondos oscuros. La casa y el punto quedan perforados |
 
-Archivos que derivan del isotipo: ícono de pestaña en vector, íconos de 192 y 512 píxeles, ícono para iPhone e imagen genérica para compartir.
+Tamaños: `size` en `sm`, `md` o `lg`, o `height` en píxeles. El componente no baja de los mínimos de abajo.
+
+Archivos que derivan del isotipo (`pnpm brand:assets`): ícono de pestaña en vector (`src/app/icon.svg`) y `favicon.ico` de 16, 32 y 48, ícono para iPhone de 180, íconos de 192 y 512 y uno "maskable" para Android, imagen genérica para compartir de 1200 × 630 y el logo en PNG para emails.
 
 ### Reglas
 
 - **Tamaño mínimo:** 24 píxeles de alto para el horizontal y 16 para el isotipo simplificado.
 - **Área de respeto:** alrededor del logo queda libre un espacio igual a la altura de la "a" del wordmark.
 - No se deforma, no se rota, no se le cambian los colores y no se le agregan sombras.
-- Sobre una foto se usa siempre la versión blanca.
+- Sobre una foto se usa siempre la versión de una tinta en blanco.
+- El pie del sitio es claro (fondo de superficie) y lleva el logo normal.
 
 ## Fotos e imágenes
 
