@@ -385,26 +385,20 @@ export type PublicListingPage =
  * Un aviso vencido, eliminado, rechazado o alquilado hace más de 30 días
  * devuelve solo su zona, para mostrar "ya no está disponible" con avisos de la zona.
  */
-export async function getPublicListingPage(
-  db: Database,
-  code: number,
-): Promise<PublicListingPage | null> {
-  const [row] = await db
+function fromDetail(db: Database) {
+  return db
     .select(PUBLIC_DETAIL_COLUMNS)
     .from(listings)
     .innerJoin(localities, eq(localities.id, listings.localityId))
     .innerJoin(provinces, eq(provinces.id, localities.provinceId))
     .leftJoin(neighborhoods, eq(neighborhoods.id, listings.neighborhoodId))
-    .leftJoin(userProfiles, eq(userProfiles.userId, listings.ownerId))
-    .where(and(eq(listings.code, code), sql`${listings.publishedAt} is not null`))
-    .limit(1);
-  if (!row) return null;
+    .leftJoin(userProfiles, eq(userProfiles.userId, listings.ownerId));
+}
 
-  if (row.pageState === "gone" || !row.publicPoint) {
-    return { state: "gone", zone: toZoneRef(row), propertyType: row.propertyType };
-  }
+type DetailRow = Awaited<ReturnType<ReturnType<typeof fromDetail>["execute"]>>[number];
 
-  const photos = await db
+async function readyPhotos(db: Database, listingId: SQL): Promise<PublicPhoto[]> {
+  return db
     .select({
       storageKey: listingPhotos.storageKey,
       width: listingPhotos.width,
@@ -412,17 +406,24 @@ export async function getPublicListingPage(
     })
     .from(listingPhotos)
     .innerJoin(listings, eq(listings.id, listingPhotos.listingId))
-    .where(and(eq(listings.code, code), eq(listingPhotos.status, "ready")))
+    .where(and(listingId, eq(listingPhotos.status, "ready")))
     .orderBy(asc(listingPhotos.position));
+}
 
+/** Arma la ficha con las columnas permitidas. Lo usan la ficha pública y la vista previa. */
+function toDetail(
+  row: DetailRow,
+  publicPoint: GeoPoint,
+  photos: PublicPhoto[],
+  status: PublicListingDetail["status"],
+): PublicListingDetail {
   const exactLocation =
     row.showExactAddress && row.exactPointIfShown
       ? { street: row.streetIfShown?.trim() || null, point: row.exactPointIfShown }
       : null;
-
-  const listing: PublicListingDetail = {
+  return {
     ...toCard(row),
-    status: row.pageState === "rented" ? "rented" : "active",
+    status,
     description: row.description,
     hasOutdoor: row.hasOutdoor,
     furnished: row.furnished,
@@ -437,14 +438,46 @@ export async function getPublicListingPage(
         ? toCommercial(row.attributes)
         : null,
     photos,
-    publicPoint: row.publicPoint,
+    publicPoint,
     exactLocation,
     ownerDisplayName: row.ownerFirstName?.trim() || OWNER_HIDDEN_NAME,
     lastCheckinAt: iso(row.lastCheckinAt),
     rentedAt: iso(row.rentedAt),
     updatedAt: iso(row.updatedAt) ?? "",
   };
-  return { state: row.pageState, listing };
+}
+
+export async function getPublicListingPage(
+  db: Database,
+  code: number,
+): Promise<PublicListingPage | null> {
+  const [row] = await fromDetail(db)
+    .where(and(eq(listings.code, code), sql`${listings.publishedAt} is not null`))
+    .limit(1);
+  if (!row) return null;
+
+  if (row.pageState === "gone" || !row.publicPoint) {
+    return { state: "gone", zone: toZoneRef(row), propertyType: row.propertyType };
+  }
+
+  const photos = await readyPhotos(db, eq(listings.code, code));
+  const status = row.pageState === "rented" ? "rented" : "active";
+  return { state: row.pageState, listing: toDetail(row, row.publicPoint, photos, status) };
+}
+
+/**
+ * Vista previa de un aviso que todavía no se publicó (P-28): la misma ficha, con las mismas
+ * columnas permitidas, para que el dueño vea exactamente lo que va a ver un inquilino.
+ * La página comprueba antes que quien mira sea el dueño. `null` si falta la ubicación.
+ */
+export async function getListingPreview(
+  db: Database,
+  listingId: string,
+): Promise<PublicListingDetail | null> {
+  const [row] = await fromDetail(db).where(eq(listings.id, listingId)).limit(1);
+  if (!row?.publicPoint) return null;
+  const photos = await readyPhotos(db, eq(listings.id, listingId));
+  return toDetail(row, row.publicPoint, photos, "active");
 }
 
 const NEARBY_SIZE = 4;
