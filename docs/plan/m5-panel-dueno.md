@@ -34,8 +34,8 @@ P-50 Mis avisos, P-51 Detalle de un aviso, P-52 Renovar, P-53 Destacar, P-54 Con
 5. **Edición.** Abrir el quiz con los datos del aviso. Cambios libres se guardan al momento. Cambiar localidad, tipo, todas las fotos o mover el pin lejos manda el aviso a `pending_review` con `review_origin = edit`.
 6. **Renovar.** P-52 crea una orden `renewal` y lleva a Mercado Pago. Muestra la nueva fecha de vencimiento de cada plan.
 7. **Destacar.** P-53 crea una orden `featured`. Solo ofrece paquetes que entran en la vigencia que queda.
-8. **Consulta de alquiler.** Tarea `rented-checkin` cada 15 días con el email `rented_checkin` y sus dos enlaces de un toque.
-9. **Enlaces de un toque.** P-55: token de un solo uso con vencimiento, que marca el aviso como alquilado o guarda `last_checkin_at`.
+8. **Consulta de alquiler.** Tarea `rented-checkin` cada 15 días que llama a `sendRentedCheckin` (`src/modules/listings/checkin.ts`, hecho en M4) con `occurrenceKey` por fecha, igual que el reporte "ya está alquilado".
+9. **Enlaces de un toque.** Hecho en M4 (D-77): P-55, `action-tokens.ts`, el email `rented_checkin` y `applyCheckinAnswer`. En M5 queda solo usarlo desde la tarea y el panel.
 10. **Disponibilidad confirmada.** La ficha muestra "Disponible, confirmado el [fecha]" cuando `last_checkin_at` es reciente.
 11. **Recordatorio de vencimiento.** Tarea `expiry-reminders` 3 días antes, con botón para renovar.
 12. **Contacto de inmobiliaria.** "Me contactó una inmobiliaria" en P-51: queda registrado en `audit_log` con los contactos recientes del aviso y avisa a admin.

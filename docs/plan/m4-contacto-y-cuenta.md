@@ -59,7 +59,10 @@ P-40 Mi cuenta, P-41 Favoritos, P-42 Alertas, P-43 Perfil, P-60 Contacto, P-61 R
 | `src/app/a/[token]/` | Baja de alertas de un toque |
 | `src/components/listing/contact-sheet.tsx`, `report-sheet.tsx`, `favorite-button.tsx`, `alert-sheet.tsx` | Hojas y botones |
 | `src/components/auth/login-sheet.tsx` | Login contextual |
-| `src/emails/` | `alert_match`, `listing_hidden` |
+| `src/emails/` | `alert_match`, `listing_hidden`, `rented_checkin` |
+| `src/modules/listings/checkin.ts`, `src/modules/notifications/action-tokens.ts` | Consulta de alquiler y enlaces de un toque (P-55), adelantados desde M5 |
+| `src/modules/auth/account-profile.ts` | Guardar el perfil (P-43) |
+| `tests/e2e/contact.spec.ts`, `tests/e2e/account.spec.ts` | Recorridos a 360 píxeles |
 | `tests/integration/phone-leak.test.ts` | Prueba de fuga del teléfono |
 
 ## Criterios de aceptación
@@ -76,6 +79,10 @@ P-40 Mi cuenta, P-41 Favoritos, P-42 Alertas, P-43 Perfil, P-60 Contacto, P-61 R
 10. Después del login contextual, la persona queda en la misma ficha y la acción que quería hacer se completa sola.
 11. Un aviso nuevo que coincide con una búsqueda guardada genera un solo email, y el enlace de baja funciona sin iniciar sesión.
 12. El recorrido de contacto completo funciona dentro del navegador interno de Instagram.
+
+## Estado
+
+Construido. Criterios 1 a 11 cubiertos por pruebas automáticas (integración y punta a punta a 360 píxeles). El 12 se prueba con el agente de usuario de Instagram; falta confirmarlo en un celular real. Decisiones nuevas: D-69 a D-78.
 
 ## Riesgos
 

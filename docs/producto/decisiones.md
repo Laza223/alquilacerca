@@ -1,6 +1,6 @@
 # Registro de decisiones
 
-Última actualización: 28/11/2026
+Última actualización: 29/11/2026
 
 Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "Origen" indica quién la tomó:
 
@@ -47,6 +47,10 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-23 | Único canal de contacto: WhatsApp | Chat interno, llamada, email | Menos piezas para construir y moderar | Lazar |
 | D-24 | Favoritos y alertas por email | Solo alertas; sumar bandeja de consultas | Las dos son baratas. La bandeja es la parte más cara | Lazar |
 | D-25 | El dueño puede ocultar su nombre | Nombre siempre visible | Privacidad del dueño | Benchmark |
+| D-69 | Los límites de contacto cuentan solo avisos nuevos para esa persona | Contar cada toque de "Contactar" | Quien vuelve a abrir un aviso que ya contactó ya tiene el número. Contarlo lo dejaría sin poder escribirle a avisos nuevos | Supuesto |
+| D-70 | Una sola hoja de ingreso para todas las acciones; el código por email se completa adentro y la acción sigue sola | Mandar a `/ingresar` y volver | Cada recarga pierde contactos. Con Google, la vuelta trae la acción en la dirección (`?accion=…`) y se retoma | Supuesto |
+| D-71 | Los favoritos de la sesión se piden desde el navegador | Leerlos en el servidor al armar la página | Las páginas públicas siguen en caché y no dependen de quién mira | Supuesto |
+| D-72 | Tope de alertas por persona (`max_saved_searches_per_user`); crear una igual a una existente la reactiva con la frecuencia nueva | Sin tope; duplicarla | Evita que una cuenta use las alertas para mandar emails en masa. Duplicar mandaría dos emails iguales | Supuesto |
 
 ## Moderación, privacidad y legal
 
@@ -60,6 +64,9 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-31 | Editar localidad, tipo o todas las fotos de un aviso pago obliga a nueva revisión | Edición libre | Evita reciclar un aviso pago con otra propiedad | Supuesto |
 | D-32 | Reportar exige tener cuenta | Reportes anónimos | Evita campañas de reportes falsos | Supuesto |
 | D-33 | El repo queda público | Pasarlo a privado | Decisión de Lazar. Los umbrales anti-abuso van como configuración, sin números en los documentos | Lazar |
+| D-73 | El peso de un reporte se multiplica si es por estafa, se reduce si la cuenta es nueva y es cero si quien reporta acumula reportes descartados | Todos los reportes pesan igual | Cuentas recién creadas o que reportan de más no pueden ocultar un aviso solas. Los factores salen de `app_settings` | Supuesto |
+| D-74 | Una cuenta que contacta demasiados avisos en 24 horas queda anotada en `audit_log` (`contact_anomaly`), una vez por día | Bloquearla automáticamente | Puede ser alguien buscando mucho. La revisa admin en M6 | Supuesto |
+| D-75 | El perfil nunca descifra el DNI: muestra "Cargado ••••••••" y no se edita | Mostrar los últimos números | Descifrar para mostrar abre un camino de fuga sin ganancia para la persona | Supuesto |
 
 ## Pagos
 
@@ -105,6 +112,9 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-65 | Las tareas `draft-reminders` y `photo-cleanup` corren una vez por día | Cada hora | Límite del plan Hobby de Vercel. Los recordatorios se calculan por fecha, así que un día de demora no rompe nada | Supuesto |
 | D-66 | Las fotos se reordenan arrastrando desde una manija y también con flechas | Solo arrastrar | Arrastrar con el dedo choca con el scroll y no sirve con lector de pantalla | Supuesto |
 | D-67 | Cada paso respalda lo escrito en el navegador, salvo el DNI, y sin conexión espera a que vuelva | Perder lo escrito si se corta | Los dueños cargan desde el celular, muchas veces con datos móviles | Supuesto |
+| D-76 | El envío de alertas reserva cada aviso en `alert_deliveries` antes de mandar el email y libera la reserva si el envío falla. Solo cuenta avisos publicados después de crear la alerta | Marcar como enviado después de mandar | Dos corridas a la vez no pueden mandar el mismo aviso dos veces, y un email que falla se reintenta en la corrida siguiente | Supuesto |
+| D-77 | La página de enlaces de un toque (P-55), los tokens `rented_yes`/`rented_no` y el email `rented_checkin` se hacen en M4 | Dejarlos para M5 | El reporte "ya está alquilado" (M4) necesita la consulta al dueño. M5 reusa lo mismo para su tarea | Supuesto |
+| D-78 | `send-alerts` corre cada 30 minutos y `send-alert-digests` una vez por día | Las dos diarias (D-65) | Una alerta instantánea que llega al día siguiente no sirve. Necesita Vercel Pro: el plan Hobby solo permite tareas diarias | Supuesto |
 
 ## Decisiones abiertas
 

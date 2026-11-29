@@ -137,30 +137,34 @@ Dentro del navegador interno de Facebook o Instagram el login de Google no funci
 
 El pedido de códigos tiene límite por email y por dispositivo, y verificación anti-bot.
 
+**Login en contexto (P-62).** Contactar, guardar, reportar y crear una alerta abren una sola hoja de ingreso, con una línea que dice para qué ("Ingresá para ver el WhatsApp del dueño"). El código por email se completa dentro de la hoja y la acción sigue sola, sin recargar ni salir de la página. Con Google, la vuelta trae la acción en la dirección (`?accion=contactar&aviso=1234`, más `frecuencia` y `localidad` para las alertas); la página la ejecuta y limpia esos parámetros (D-70).
+
 ## 5. Contactar al dueño
 
 1. El inquilino toca "Contactar por WhatsApp" en la ficha.
-2. Si no tiene sesión, se abre el login. Al terminar vuelve a la misma ficha.
-3. El navegador pide el contacto al servidor, con verificación anti-bot.
-4. El servidor comprueba: sesión válida, cuenta no suspendida, aviso visible y límites de contactos de esa persona.
-5. El servidor registra el contacto en `leads` (o actualiza el existente) y devuelve el enlace de WhatsApp.
+2. Si no tiene sesión, se abre la hoja de ingreso. Al terminar sigue en la misma ficha y el contacto continúa solo.
+3. El navegador pide el contacto a `/api/contact`, con verificación anti-bot.
+4. El servidor comprueba, en este orden: sesión válida, cuenta no suspendida, verificación anti-bot, aviso visible (consultado en la base, sin caché) y límites de contactos de esa persona.
+5. El servidor registra el contacto en `leads` (o suma uno a `contact_count` si ya existía) y devuelve solo el enlace de WhatsApp. Si quien contacta es el dueño, no se registra.
 6. La pantalla muestra el aviso anti-estafa y el botón "Abrir WhatsApp".
 7. WhatsApp se abre con un mensaje ya escrito que nombra el aviso, incluye su enlace y menciona AlquilaCerca.
 
 El número del dueño solo existe en la respuesta del paso 5. No está en la página, ni en los datos estructurados, ni en ninguna respuesta sin sesión.
 
-Si la persona supera el límite de contactos, ve un mensaje que le pide esperar. Los límites son configurables y no se publican.
+Si la persona supera el límite de contactos, ve un mensaje que le pide esperar. Los límites son configurables y no se publican. Solo cuentan los avisos nuevos para esa persona: volver a abrir uno que ya contactó no gasta cupo (D-69). Cuando alguien contacta una cantidad anormal de avisos en 24 horas queda anotado para admin (D-74).
+
+El paso 5 tiene un punto de enganche (`onLeadRecorded`) para el evento de contacto hacia Meta (M7).
 
 ## 6. Favoritos y alertas
 
-**Favoritos.** Con sesión iniciada, el corazón de una tarjeta o de una ficha guarda o quita el aviso. Sin sesión, abre el login y después lo guarda.
+**Favoritos.** Con sesión iniciada, el corazón de una tarjeta o de una ficha guarda o quita el aviso. Sin sesión, abre el login y después lo guarda (no lo alterna). Los favoritos de la sesión se piden desde el navegador para que las páginas sigan en caché (D-71).
 
 **Alertas.**
 
-1. Desde una página de resultados, "Avisame cuando haya algo nuevo" crea una búsqueda guardada con los filtros que están puestos. Pide sesión.
+1. Desde una página de resultados, "Avisame cuando haya algo nuevo" crea una búsqueda guardada con los filtros que están puestos. Se guardan zona, tipo, precio máximo, ambientes mínimos y mascotas; el resto de los filtros no, y la hoja lo dice. Pide sesión al confirmar, no al abrir.
 2. La persona elige si quiere el aviso apenas entra una propiedad o un resumen diario.
-3. Cuando un aviso pasa a `active`, una tarea busca las búsquedas guardadas que coinciden y manda el email. `alert_deliveries` impide avisar dos veces por el mismo aviso.
-4. Cada email trae un enlace para darse de baja con un toque.
+3. Las tareas `send-alerts` (instantáneas) y `send-alert-digests` (diarias) recorren las búsquedas activas de su frecuencia y buscan avisos visibles que coinciden con los mismos filtros del catálogo, publicados desde que se creó la búsqueda y todavía no avisados. Reservan cada aviso en `alert_deliveries` antes de mandar un solo email por búsqueda, y si el envío falla liberan la reserva (D-76).
+4. Cada email trae un enlace para darse de baja con un toque, que funciona sin sesión (P-55).
 
 Las alertas se pueden crear también sobre una localidad todavía inactiva. Eso mide la demanda antes de abrirla.
 
@@ -171,7 +175,9 @@ Las alertas se pueden crear también sobre una localidad todavía inactiva. Eso 
 3. Si los reportes de personas distintas superan el umbral configurado, el aviso pasa a `pending_review` con `review_origin = reports` y deja de verse. Se avisa al dueño y a admin.
 4. Admin resuelve: confirma el reporte o lo descarta.
 
-Un reporte por "ya está alquilado" además dispara el email de consulta al dueño (ver sección 9).
+Para sumar al umbral, cada reporte abierto tiene un peso: más si es por estafa, menos si la cuenta es nueva y cero si quien reporta ya tiene varios reportes descartados (D-73, detalle en [moderación](moderacion-y-privacidad.md#reportes)). El paso a `pending_review` es atómico: solo si hubo transición salen `listing_hidden` al dueño y `admin_review_needed` a cada admin.
+
+Un reporte por "ya está alquilado" sobre un aviso activo además dispara el email `rented_checkin` al dueño, como mucho una vez por día (ver sección 9).
 
 ## 8. Panel del dueño
 
@@ -241,7 +247,7 @@ Todas son barridos: cada corrida lee la base, hace lo que falta y se puede repet
 | `rented-checkin` | Diaria | Email "¿Ya lo alquilaste?" cada 15 días |
 | `draft-reminders` | Diaria | Recordatorios de borrador (`draft_reminder_hours`) y borrado de los borradores sin actividad por más de `draft_retention_days` |
 | `photo-cleanup` | Diaria | Borra fotos `pending` más viejas que `pending_photo_ttl_hours` y los archivos de avisos eliminados |
-| `send-alerts` | Cada 30 minutos | Alertas instantáneas pendientes |
+| `send-alerts` | Cada 30 minutos | Alertas instantáneas pendientes (necesita Vercel Pro, D-78) |
 | `send-alert-digests` | Diaria | Resumen diario de alertas |
 | `review-sla` | Diaria | Avisa a admin de casos en cola por más de 24 horas |
 
@@ -257,7 +263,7 @@ Todas son barridos: cada corrida lee la base, hace lo que falta y se puede repet
 | `listing_rejected` | Admin rechaza o da de baja | Dueño |
 | `listing_published` | Pago aprobado y aviso publicado | Dueño |
 | `featured_activated` | Compra de días destacados aprobada | Dueño |
-| `rented_checkin` | Cada 15 días | Dueño |
+| `rented_checkin` | Cada 15 días, o al recibir un reporte "ya está alquilado" | Dueño |
 | `expiry_reminder` | 3 días antes de vencer | Dueño |
 | `listing_expired` | Al vencer | Dueño |
 | `listing_hidden` | Oculto por reportes | Dueño |
