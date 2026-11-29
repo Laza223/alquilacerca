@@ -13,9 +13,11 @@
  * Las funciones que reciben `db` son las que se prueban. Las páginas usan `catalog`,
  * que agrega la caché de 60 segundos.
  */
-import { and, asc, count, desc, eq, max, min, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, max, min, ne, not, or, sql, type SQL } from "drizzle-orm";
 import { getDb, type Database } from "@/db/client";
 import {
+  alertDeliveries,
+  favorites,
   listingPhotos,
   listings,
   localities,
@@ -699,6 +701,87 @@ export async function getPriceRangeArs(db: Database): Promise<{ min: number; max
   return row?.min != null && row.max != null
     ? { min: Number(row.min), max: Number(row.max) }
     : null;
+}
+
+// --- Favoritos y alertas (M4) -------------------------------------------------
+
+/** Un favorito que ya no está disponible: solo lo justo para reconocerlo y quitarlo, sin fotos. */
+export type UnavailableFavorite = {
+  code: number;
+  title: string;
+  propertyType: PropertyType;
+  zone: PublicZoneRef;
+};
+
+export type FavoriteListings = {
+  available: PublicListingCard[];
+  unavailable: UnavailableFavorite[];
+};
+
+/** Favoritos de una persona: los visibles como tarjeta y los demás atenuados (P-41). */
+export async function listFavoriteListings(
+  db: Database,
+  userId: string,
+): Promise<FavoriteListings> {
+  const saved = and(eq(favorites.listingId, listings.id), eq(favorites.userId, userId));
+  const available = await fromListings(db)
+    .innerJoin(favorites, saved)
+    .where(visibleListing())
+    .orderBy(desc(favorites.createdAt), desc(listings.code));
+  const unavailable = await db
+    .select({
+      code: listings.code,
+      title: listings.title,
+      propertyType: listings.propertyType,
+      provinceSlug: provinces.slug,
+      provinceName: provinces.name,
+      localitySlug: localities.slug,
+      localityName: localities.name,
+      neighborhoodSlug: neighborhoods.slug,
+      neighborhoodName: neighborhoods.name,
+    })
+    .from(listings)
+    .innerJoin(favorites, saved)
+    .innerJoin(localities, eq(localities.id, listings.localityId))
+    .innerJoin(provinces, eq(provinces.id, localities.provinceId))
+    .leftJoin(neighborhoods, eq(neighborhoods.id, listings.neighborhoodId))
+    .where(not(visibleListing()))
+    .orderBy(desc(favorites.createdAt), desc(listings.code));
+  return {
+    available: available.map(toCard),
+    unavailable: unavailable.map((row) => ({
+      code: row.code,
+      title: row.title ?? "",
+      propertyType: row.propertyType,
+      zone: toZoneRef(row),
+    })),
+  };
+}
+
+/**
+ * Avisos visibles que coinciden con una búsqueda guardada, publicados desde `publishedSince`
+ * y todavía no avisados a esa búsqueda. Usa los mismos filtros que el catálogo.
+ */
+export async function listAlertMatches(
+  db: Database,
+  filters: CatalogFilters,
+  options: { savedSearchId: string; publishedSince: Date },
+): Promise<PublicListingCard[]> {
+  const notDelivered = sql`not exists (
+    select 1 from ${alertDeliveries} d
+    where d.saved_search_id = ${options.savedSearchId} and d.listing_id = ${listings.id}
+  )`;
+  const rows = await fromListings(db)
+    .where(
+      whereAll([
+        visibleListing(),
+        ...filterConditions(filters),
+        gte(listings.publishedAt, options.publishedSince),
+        notDelivered,
+      ]),
+    )
+    .orderBy(desc(listings.publishedAt), desc(listings.code));
+  return rows.map(toCard);
 }
 
 // --- Con caché, para las páginas ------------------------------------------------

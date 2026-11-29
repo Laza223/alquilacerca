@@ -2,7 +2,21 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["gru1"],
   "crons": [
-    { "path": "/api/cron/draft-reminders", "schedule": "0 13 * * *" },
-    { "path": "/api/cron/photo-cleanup", "schedule": "30 7 * * *" }
+    {
+      "path": "/api/cron/draft-reminders",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/photo-cleanup",
+      "schedule": "30 7 * * *"
+    },
+    {
+      "path": "/api/cron/send-alerts",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/cron/send-alert-digests",
+      "schedule": "0 12 * * *"
+    }
   ]
 }
