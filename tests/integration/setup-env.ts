@@ -17,5 +17,5 @@ Object.assign(process.env, {
   GOOGLE_CLIENT_ID: "",
   GOOGLE_CLIENT_SECRET: "",
   DNI_SECRET_KEY: "test-dni-secret-que-solo-sirve-para-las-pruebas-0123",
-  CRON_SECRET: "test-cron-secret-0123456789",
+  CRON_SECRET: "test-cron-secret-que-solo-sirve-para-las-pruebas",
 });
