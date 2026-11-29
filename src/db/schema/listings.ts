@@ -51,9 +51,8 @@ export const listings = pgTable(
     draftTokenHash: text("draft_token_hash"),
     status: listingStatus("status").notNull().default("draft"),
     propertyType: propertyType("property_type").notNull(),
-    localityId: uuid("locality_id")
-      .notNull()
-      .references(() => localities.id),
+    /** Nulo solo mientras es borrador: el borrador nace en el paso 1 (tipo), antes de la ubicación. */
+    localityId: uuid("locality_id").references(() => localities.id),
     neighborhoodId: uuid("neighborhood_id").references(() => neighborhoods.id),
     /** Privado: donde el dueño puso el pin. */
     exactPoint: geographyPoint("exact_point"),
@@ -117,6 +116,11 @@ export const listings = pgTable(
       sql`${t.status} <> 'active' OR (${t.ownerId} IS NOT NULL AND ${t.publishedAt} IS NOT NULL AND ${t.expiresAt} IS NOT NULL AND ${t.publicPoint} IS NOT NULL AND ${t.title} IS NOT NULL AND ${t.priceAmount} IS NOT NULL)`,
     ),
     check("listings_price_positive", sql`${t.priceAmount} IS NULL OR ${t.priceAmount} > 0`),
+    check("listings_locality_required", sql`${t.status} = 'draft' OR ${t.localityId} IS NOT NULL`),
+    // Para el barrido de borradores abandonados.
+    index("listings_draft_updated_idx")
+      .on(t.updatedAt)
+      .where(sql`${t.status} = 'draft'`),
   ],
 ).enableRLS();
 
@@ -140,7 +144,13 @@ export const listingPhotos = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("listing_photos_listing_position_idx").on(t.listingId, t.position)],
+  (t) => [
+    index("listing_photos_listing_position_idx").on(t.listingId, t.position),
+    // Para el barrido de fotos que nunca se confirmaron.
+    index("listing_photos_pending_created_idx")
+      .on(t.createdAt)
+      .where(sql`${t.status} = 'pending'`),
+  ],
 ).enableRLS();
 
 /** Visitas a la ficha por día (día en hora de Buenos Aires). */

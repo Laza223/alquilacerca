@@ -67,6 +67,32 @@ export const settingDefinitions = {
     schema: positiveInt,
     description: "Avisos mínimos para que una página de zona se indexe.",
   },
+  max_photo_bytes: {
+    schema: positiveInt,
+    description: "Tamaño máximo, en bytes, de una foto ya comprimida en el celular.",
+  },
+  max_original_photo_bytes: {
+    schema: positiveInt,
+    description:
+      "Tamaño máximo, en bytes, de una foto original (plan B, cuando el celular no la pudo comprimir).",
+  },
+  draft_retention_days: {
+    schema: positiveInt,
+    description: "Días sin actividad después de los cuales un borrador se borra con sus fotos.",
+  },
+  draft_reminder_hours: {
+    schema: z.array(positiveInt).min(1),
+    description:
+      "Horas sin actividad a las que se manda cada recordatorio de borrador (solo si tiene dueño).",
+  },
+  pending_photo_ttl_hours: {
+    schema: positiveInt,
+    description: "Horas después de las cuales se borra una foto cuya subida nunca se confirmó.",
+  },
+  review_target_hours: {
+    schema: positiveInt,
+    description: "Plazo de respuesta de una revisión que se le muestra al dueño.",
+  },
 } as const;
 
 export type SettingKey = keyof typeof settingDefinitions;
