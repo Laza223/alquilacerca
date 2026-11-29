@@ -92,6 +92,18 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-53 | La caché del catálogo usa `unstable_cache` con etiquetas, sin "Cache Components" de Next.js 16 | Activar Cache Components | Activarlo cambiaría cómo se comporta todo lo hecho en M0 | Supuesto |
 | D-54 | Una ficha que ya no está responde 404 y muestra avisos de la zona en la misma respuesta | Redirigir a la zona; responder 410 | El 404 saca la ficha del índice sin perder al visitante. Next.js no permite 410 sin trucos | Supuesto |
 | D-55 | Sentry y PostHog se cargan en el navegador después de pintar la página | Cargarlos antes, como cualquier script | La ficha tiene que mostrar su contenido en menos de 2,5 s. Un error que ocurra antes de que termine de cargar la página no se registra, salvo que llegue a una pantalla de error | Lazar |
+| D-56 | El borrador nace en el paso 1 sin localidad: `locality_id` es nulo solo en `draft` (restricción en la base) | Crear el borrador en el paso 2 | Guardar desde el primer toque es lo que permite retomar | Supuesto |
+| D-57 | El borrador anónimo se abre con un token en una cookie; la base guarda su huella. Con dueño, hace falta la sesión de esa cuenta | Borrador solo en el navegador hasta el login | Las fotos suben al servidor antes del login, así que el borrador tiene que existir en la base | Supuesto |
+| D-58 | La asociación al iniciar sesión pasa en `/publicar/continuar`, el destino del login | Hooks de Better Auth | Funciona igual con Google y con código, y no ata la regla a la librería de login | Supuesto |
+| D-59 | El enlace de `draft_resume` no inicia sesión: pide ingresar con la cuenta dueña | Enlace mágico que inicia sesión | El borrador tiene DNI y WhatsApp. Un email reenviado no tiene que abrirlos | Supuesto |
+| D-60 | El punto público se conserva si el pin se movió 100 m o menos y el punto sigue a 80–250 m del pin nuevo | Conservarlo solo por la distancia movida | Varios movimientos chicos podían dejar la propiedad fuera del círculo | Supuesto |
+| D-61 | Subida directa con permiso de un solo uso (tipo, tamaño e `If-None-Match: *` firmados) y confirmación que compara el tamaño | Subir a través del servidor | Las fotos no pasan por Vercel. R2 no documenta si hace cumplir el tamaño firmado, por eso se vuelve a comprobar | Supuesto |
+| D-62 | El servidor limpia los metadatos de toda foto al confirmarla | Confiar en la compresión del celular | El plan B sube la original; la ubicación del dueño no puede depender de eso | Supuesto |
+| D-63 | Sin R2, fuera de producción las fotos van a una carpeta local con un permiso que imita a R2 | Exigir R2 para desarrollar | Se puede probar todo sin la cuenta de Cloudflare. En producción, sin R2 la subida falla | Supuesto |
+| D-64 | En M2, `/publicar/plan` muestra "sin precios cargados" y P-20 dice el precio sin cifra | Mostrar precios de ejemplo | No hay precios aprobados hasta M3 | Lazar |
+| D-65 | Las tareas `draft-reminders` y `photo-cleanup` corren una vez por día | Cada hora | Límite del plan Hobby de Vercel. Los recordatorios se calculan por fecha, así que un día de demora no rompe nada | Supuesto |
+| D-66 | Las fotos se reordenan arrastrando desde una manija y también con flechas | Solo arrastrar | Arrastrar con el dedo choca con el scroll y no sirve con lector de pantalla | Supuesto |
+| D-67 | Cada paso respalda lo escrito en el navegador, salvo el DNI, y sin conexión espera a que vuelva | Perder lo escrito si se corta | Los dueños cargan desde el celular, muchas veces con datos móviles | Supuesto |
 
 ## Decisiones abiertas
 

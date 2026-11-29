@@ -40,6 +40,13 @@ Corren cuando el dueño confirma la vista previa. Si alguno salta, el aviso va a
 
 Cada control que salta queda en `review_flags`, para que admin vea por qué el aviso llegó a la cola.
 
+Cómo se aplican:
+
+- **Activo**, para el límite y el duplicado, es un aviso publicado o pausado, con vigencia futura y sin baja voluntaria.
+- **Palabras de inmobiliaria:** se comparan sin tildes ni mayúsculas, por palabra entera (admite el plural). Así "corredor" salta y "corredores" también, pero no una palabra que solo la contiene.
+- **Datos de contacto:** teléfonos (no los montos con `$`), emails, enlaces y direcciones: un prefijo de calle con altura, "al 1200", o la calle cargada en el aviso si no se activó "Mostrar la dirección exacta".
+- **Precio fuera de rango:** se compara con los avisos visibles de la misma localidad, el mismo tipo y la misma moneda.
+
 Un dueño con cuatro departamentos no es una inmobiliaria. Por eso el límite de avisos manda a revisión y no bloquea: admin aprueba y el dueño sigue.
 
 ## Teléfonos argentinos
@@ -104,9 +111,10 @@ Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, res
 
 | Riesgo | Mecanismo |
 |---|---|
-| La foto trae la ubicación del celular | El celular recomprime la foto antes de subirla, y eso descarta esos datos. El servicio de imágenes también los quita al servirla. El archivo original nunca se sirve directo |
+| La foto trae la ubicación del celular | El celular recomprime la foto antes de subirla, y eso descarta esos datos. Igual, al confirmar la subida el servidor lee el archivo y, si trae EXIF, XMP o IPTC, lo reescribe limpio antes de marcarlo como lista: no depende de que el celular lo haya hecho. El servicio de imágenes también los quita al servirla. El archivo original nunca se sirve directo |
 | Subida usada como depósito | Verificación anti-bot antes de la primera subida, tope de fotos por borrador, tope de borradores por dispositivo y tope de tamaño por archivo |
-| Archivos sin dueño | Toda foto nace como una fila `pending`. Un barrido diario borra las que no se confirmaron en 24 horas y las de borradores eliminados |
+| Archivos sin dueño | Toda foto nace como una fila `pending`. Un barrido diario borra las que no se confirmaron en `pending_photo_ttl_hours` y las de borradores eliminados |
+| Subir otro archivo con el mismo permiso | El permiso firma el tipo, el tamaño y `If-None-Match: *`: una segunda subida falla. Al confirmar se compara el tamaño real con el pedido y, si no coincide, se borra |
 | Pedir tamaños arbitrarios para generar costo | El subdominio de imágenes acepta solo una lista fija de tamaños |
 | Contenido indebido | Reportes y baja por admin. Las fotos de un borrador no son públicas |
 | Fotos de otro aviso | Control de duplicados y reportes |
@@ -116,8 +124,9 @@ El bucket es privado. La dirección de una foto de borrador no se puede adivinar
 ## DNI
 
 - Se pide para publicar, junto con nombre y apellido.
-- Se guarda cifrado. La clave vive en las variables de entorno, fuera de la base.
-- Para detectar repetidos y bloqueados se guarda aparte una huella no reversible.
+- Se guarda cifrado con AES-256-GCM. La clave vive en las variables de entorno (`DNI_SECRET_KEY`), fuera de la base; de ella se derivan dos claves distintas, una para cifrar y otra para la huella.
+- Para detectar repetidos y bloqueados se guarda aparte una huella no reversible (HMAC).
+- No se guarda en el navegador: el respaldo sin conexión del quiz deja ese campo afuera.
 - Solo lo ve un admin, y cada vez que lo ve queda en `audit_log`.
 - No se envía a ningún servicio externo.
 
@@ -159,4 +168,10 @@ Claves de `app_settings` que usa este documento. Los valores se cargan desde adm
 | `otp_limit_email`, `otp_limit_device` | Pedidos de código de acceso |
 | `max_photos_per_listing` | Fotos por aviso |
 | `max_drafts_per_device_day` | Borradores por dispositivo |
+| `max_photo_bytes` | Tamaño máximo de una foto comprimida en el celular |
+| `max_original_photo_bytes` | Tamaño máximo de una foto original (plan B, cuando el celular no la pudo comprimir) |
+| `pending_photo_ttl_hours` | Horas que una foto puede quedar sin confirmar antes de limpiarse |
+| `draft_retention_days` | Días sin actividad tras los que un borrador deja de retomarse y se borra |
+| `draft_reminder_hours` | Horas sin actividad a las que se manda cada recordatorio de borrador |
+| `review_target_hours` | Plazo de revisión que se le muestra al dueño |
 | `min_listings_to_index` | Avisos mínimos para que una página de zona se indexe |
