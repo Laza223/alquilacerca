@@ -6,7 +6,7 @@
 import { readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { blockedIdentities, listings, userProfiles } from "@/db/schema";
 import { fingerprint } from "@/lib/crypto";
 import type { ListingRow } from "@/modules/listings/drafts";
@@ -16,6 +16,7 @@ import { submitListing } from "@/modules/listings/submit";
 import type { NotificationDeps } from "@/modules/notifications/deps";
 import { testDb } from "./helpers";
 import {
+  cleanupPublishData,
   activeLocality,
   activeValues,
   addReadyPhoto,
@@ -28,6 +29,8 @@ import {
 } from "./publish-fixtures";
 
 const db = testDb();
+
+afterAll(() => cleanupPublishData(db));
 const EMAIL_DIR = ".tmp/test-emails-submit";
 const deps: NotificationDeps = {
   db,

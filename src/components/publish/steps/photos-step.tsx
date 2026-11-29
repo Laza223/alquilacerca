@@ -6,6 +6,7 @@ import { secondsSince, track } from "@/components/tracking/track";
 import { PUBLISH_STEP_PATHS } from "@/modules/listings/validation";
 import { PhotoUploader, type UploaderPhoto } from "../photo-uploader";
 import { StepFrame } from "../step-frame";
+import { registeredCount, uploadQueue } from "../upload-queue";
 
 export function PhotosStep({
   listingId,
@@ -24,6 +25,7 @@ export function PhotosStep({
 }) {
   const router = useRouter();
   const [count, setCount] = useState(photos.length);
+  const [waiting, setWaiting] = useState(false);
   const startedAt = useRef(0);
   useEffect(() => {
     startedAt.current = Date.now();
@@ -38,14 +40,38 @@ export function PhotosStep({
       primary={{
         label: "Seguir",
         disabled: count === 0,
+        pending: waiting,
+        pendingLabel: "Preparando tus fotos…",
         onClick: () => {
-          track("publish_step_completed", {
-            step: "photos",
-            property_type: propertyType,
-            seconds: secondsSince(startedAt.current),
-            photos: count,
+          const next = () => {
+            track("publish_step_completed", {
+              step: "photos",
+              property_type: propertyType,
+              seconds: secondsSince(startedAt.current),
+              photos: count,
+            });
+            router.push(PUBLISH_STEP_PATHS.title);
+          };
+          // El paso siguiente pide que el servidor ya conozca al menos una foto. Si todas están
+          // todavía preparándose en el celular, se espera solo a la primera.
+          if (photos.length > 0 || registeredCount(uploadQueue.getSnapshot(), listingId) > 0) {
+            next();
+            return;
+          }
+          setWaiting(true);
+          const stop = uploadQueue.subscribe(() => {
+            const snapshot = uploadQueue.getSnapshot();
+            const allFailed = snapshot.items.every(
+              (item) => item.listingId !== listingId || item.status === "error",
+            );
+            if (registeredCount(snapshot, listingId) > 0) {
+              stop();
+              next();
+            } else if (allFailed) {
+              stop();
+              setWaiting(false);
+            }
           });
-          router.push(PUBLISH_STEP_PATHS.title);
         },
       }}
     >

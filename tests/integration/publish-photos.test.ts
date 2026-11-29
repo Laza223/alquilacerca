@@ -24,6 +24,7 @@ import {
 } from "@/modules/media/uploads";
 import { testDb } from "./helpers";
 import {
+  cleanupPublishData,
   activeLocality,
   createUser,
   insertListing,
@@ -32,6 +33,8 @@ import {
 } from "./publish-fixtures";
 
 const db = testDb();
+
+afterAll(() => cleanupPublishData(db));
 let root = "";
 let storage: LocalStorage;
 let deps: UploadDeps;

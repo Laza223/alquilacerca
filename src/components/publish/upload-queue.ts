@@ -32,6 +32,8 @@ export type UploadItem = {
   error: string | null;
   /** El error se arregla reintentando (corte de red, permiso vencido). */
   retryable: boolean;
+  /** Id de la foto en el servidor: existe desde que se dio el permiso de subida. */
+  photoId: string | null;
   photo: ConfirmedPhoto | null;
 };
 
@@ -80,6 +82,7 @@ function publish() {
       progress: item.progress,
       error: item.error,
       retryable: item.retryable,
+      photoId: item.photoId,
       photo: item.photo,
     })),
   };
@@ -208,6 +211,7 @@ async function runUpload(localId: string) {
     });
     verifiedListings.add(start.listingId);
     const photoId = String(permit.photoId);
+    patch(localId, { photoId });
     const upload = permit.upload as { url: string; headers: Record<string, string> };
 
     await putFile(upload, blob, (value) => patch(localId, { progress: value }));
@@ -263,6 +267,7 @@ export const uploadQueue = {
       progress: 0,
       error: null,
       retryable: true,
+      photoId: null,
       photo: null,
       file,
       blob: null,
@@ -321,6 +326,13 @@ export function useUploadQueue(): QueueSnapshot {
     uploadQueue.getSnapshot,
     () => SERVER_SNAPSHOT,
   );
+}
+
+/** Fotos del aviso que el servidor ya conoce (con permiso dado), terminadas o no. */
+export function registeredCount(snapshotValue: QueueSnapshot, listingId: string): number {
+  return snapshotValue.items.filter(
+    (item) => item.listingId === listingId && item.photoId !== null && item.status !== "error",
+  ).length;
 }
 
 /** Fotos de un aviso que todavía no terminaron (incluye las que fallaron). */

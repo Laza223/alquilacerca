@@ -5,7 +5,7 @@
 import { readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { eq, sql } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { emailLog, listings } from "@/db/schema";
 import {
   reminderThresholdFor,
@@ -15,9 +15,17 @@ import {
 import { resolveResumeToken } from "@/modules/listings/drafts";
 import type { NotificationDeps } from "@/modules/notifications/deps";
 import { testDb } from "./helpers";
-import { activeLocality, createUser, insertListing, resetPublishData } from "./publish-fixtures";
+import {
+  cleanupPublishData,
+  activeLocality,
+  createUser,
+  insertListing,
+  resetPublishData,
+} from "./publish-fixtures";
 
 const db = testDb();
+
+afterAll(() => cleanupPublishData(db));
 const EMAIL_DIR = ".tmp/test-emails-drafts";
 const deps: NotificationDeps = {
   db,

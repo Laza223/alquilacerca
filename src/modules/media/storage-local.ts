@@ -32,13 +32,15 @@ export interface LocalStorage extends ObjectStorage {
 const SAFE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_-]*$/;
 
 export function createLocalStorage(config: LocalStorageConfig): LocalStorage {
-  const root = path.resolve(process.cwd(), config.root);
+  // Solo corre fuera de producción: se le pide al empaquetador que no siga estas rutas (si no,
+  // sumaría todo el proyecto a la función del servidor).
+  const root = path.resolve(/*turbopackIgnore: true*/ process.cwd(), config.root);
 
   function fileFor(key: string): string {
     if (!SAFE_KEY.test(key) || key.includes("..") || key.includes("//")) {
       throw new Error(`Clave de almacenamiento inválida: ${key}`);
     }
-    return path.join(root, ...key.split("/"));
+    return path.join(/*turbopackIgnore: true*/ root, ...key.split("/"));
   }
 
   const sign = (payload: string) =>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useId } from "react";
+import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { saveStepAction } from "@/app/publicar/actions";
 import {
@@ -111,15 +112,20 @@ export function ConditionsStep({
           onChange={(expensesAmount) => update({ expensesAmount })}
           error={errors.expensesAmount}
         />
-        <ChoiceChips
-          legend="¿Sin expensas?"
-          options={[{ value: true, label: "Sin expensas" }]}
-          value={values.noExpenses ? true : null}
-          optional
-          onChange={(selected) =>
-            update(selected ? { noExpenses: true, expensesAmount: null } : { noExpenses: false })
-          }
-        />
+        <div>
+          <Chip
+            selected={values.noExpenses}
+            onClick={() =>
+              update(
+                values.noExpenses
+                  ? { noExpenses: false }
+                  : { noExpenses: true, expensesAmount: null },
+              )
+            }
+          >
+            Sin expensas
+          </Chip>
+        </div>
       </div>
       <MultiChoiceChips
         legend="Garantías que aceptás"

@@ -17,7 +17,8 @@ type Values = {
   firstName: string;
   lastName: string;
   dni: string;
-  whatsappLocal: string;
+  /** Número sin el +54 9. Se llama como el campo del servidor para que su error se borre al editar. */
+  whatsapp: string;
   hideName: boolean;
 };
 
@@ -29,7 +30,7 @@ type Props = {
   loggedIn: boolean;
   email: string | null;
   hasDni: boolean;
-  initial: Omit<Values, "dni">;
+  initial: { firstName: string; lastName: string; whatsappLocal: string; hideName: boolean };
   inAppBrowser: InAppBrowser | null;
   googleEnabled: boolean;
 };
@@ -62,7 +63,7 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
         firstName: values.firstName,
         lastName: values.lastName,
         dni: values.dni,
-        whatsapp: values.whatsappLocal,
+        whatsapp: values.whatsapp,
         hideName: values.hideName,
       }),
     [],
@@ -71,7 +72,13 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
     listingId,
     step: "owner",
     propertyType,
-    initial: { ...initial, dni: "" },
+    initial: {
+      firstName: initial.firstName,
+      lastName: initial.lastName,
+      dni: "",
+      whatsapp: initial.whatsappLocal,
+      hideName: initial.hideName,
+    },
     save,
     privateFields: PRIVATE_FIELDS,
   });
@@ -79,7 +86,7 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
   const [changingDni, setChangingDni] = useState(!hasDni);
   const phoneId = useId();
   const dniId = useId();
-  const phone = normalizeArPhone(values.whatsappLocal);
+  const phone = normalizeArPhone(values.whatsapp);
 
   return (
     <StepFrame
@@ -155,7 +162,7 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
         hint="Código de área sin el 0 y número sin el 15."
       >
         <div className="flex items-stretch gap-2">
-          <span className="flex items-center rounded-lg border border-border bg-surface px-3 text-text-muted tabular-nums">
+          <span className="flex shrink-0 items-center rounded-lg border border-border bg-surface px-3 whitespace-nowrap text-text-muted tabular-nums">
             +54 9
           </span>
           <Input
@@ -165,26 +172,26 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
             autoComplete="tel-national"
             placeholder="2323 123456"
             className="tabular-nums"
-            value={values.whatsappLocal}
-            onChange={(event) => update({ whatsappLocal: event.target.value })}
+            value={values.whatsapp}
+            onChange={(event) => update({ whatsapp: event.target.value })}
             aria-invalid={errors.whatsapp ? true : undefined}
             aria-describedby={`${phoneId}-hint${errors.whatsapp ? ` ${phoneId}-error` : ""}`}
           />
         </div>
       </FieldShell>
-      <Button asChild={phone.ok} variant="secondary" block disabled={!phone.ok}>
-        {phone.ok ? (
+      {phone.ok ? (
+        <Button asChild variant="secondary" block>
           <a href={whatsappUrl(phone.e164)} target="_blank" rel="noopener noreferrer">
             <MessageCircle aria-hidden />
             Probá tu WhatsApp
           </a>
-        ) : (
-          <span>
-            <MessageCircle aria-hidden />
-            Probá tu WhatsApp
-          </span>
-        )}
-      </Button>
+        </Button>
+      ) : (
+        <Button type="button" variant="secondary" block disabled>
+          <MessageCircle aria-hidden />
+          Probá tu WhatsApp
+        </Button>
+      )}
       <CheckboxRow
         label="Ocultar mi nombre en el aviso"
         hint="En el aviso no va a aparecer tu nombre."

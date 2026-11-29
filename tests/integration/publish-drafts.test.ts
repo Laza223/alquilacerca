@@ -3,7 +3,7 @@
  * iniciar sesión y abrir desde otro dispositivo con el enlace del email.
  */
 import { eq, sql } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { listings, neighborhoods, userProfiles } from "@/db/schema";
 import { decryptText } from "@/lib/crypto";
 import { normalizeArPhone } from "@/lib/phone";
@@ -29,6 +29,7 @@ import {
 } from "@/modules/listings/drafts";
 import { testDb } from "./helpers";
 import {
+  cleanupPublishData,
   activeLocality,
   addReadyPhoto,
   createUser,
@@ -38,6 +39,8 @@ import {
 } from "./publish-fixtures";
 
 const db = testDb();
+
+afterAll(() => cleanupPublishData(db));
 
 async function newDraft(userId: string | null = null, deviceKey = "dispositivo-a") {
   const created = await createDraft(db, { propertyType: "apartment", userId, deviceKey });

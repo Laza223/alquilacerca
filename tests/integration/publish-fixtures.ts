@@ -59,6 +59,18 @@ export async function resetPublishData(db: Database) {
   await setSettings(db, PUBLISH_TEST_SETTINGS);
 }
 
+/**
+ * Al terminar un archivo: borra los avisos y los usuarios de prueba, así las pruebas de otros
+ * archivos (por ejemplo, la de privacidad de la lectura pública) ven solo los datos de demo.
+ * Los avisos de demo los vuelve a cargar quien los necesita.
+ */
+export async function cleanupPublishData(db: Database) {
+  await db.delete(listingPhotos);
+  await db.delete(listings);
+  await db.execute(sql`delete from action_tokens`);
+  await db.delete(user).where(sql`${user.id} like 'test-%'`);
+}
+
 export type TestLocality = { id: string; name: string; center: GeoPoint };
 
 export async function activeLocality(db: Database, slug = "lujan"): Promise<TestLocality> {
