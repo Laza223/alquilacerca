@@ -35,6 +35,20 @@ export const settingDefinitions = {
     schema: nonNegativeInt,
     description: "Antigüedad de la cuenta a partir de la cual un reporte pesa completo.",
   },
+  report_scam_weight: {
+    schema: z.number().min(1),
+    description: "Cuánto pesa un reporte por «parece una estafa» frente a uno común (que pesa 1).",
+  },
+  report_new_account_weight: {
+    schema: z.number().gt(0).max(1),
+    description:
+      "Cuánto pesa el reporte de una cuenta más nueva que report_new_account_days (entre 0 y 1).",
+  },
+  report_dismissed_limit: {
+    schema: positiveInt,
+    description:
+      "Reportes descartados a partir de los cuales una cuenta deja de contar para el umbral.",
+  },
   contact_limit_hour: {
     schema: positiveInt,
     description: "Contactos por persona por hora.",
@@ -45,7 +59,8 @@ export const settingDefinitions = {
   },
   contact_anomaly_threshold: {
     schema: positiveInt,
-    description: "Contactos en poco tiempo que marcan una cuenta para admin.",
+    description:
+      "Avisos distintos contactados en 24 horas que marcan una cuenta para admin (queda en audit_log).",
   },
   otp_limit_email: {
     schema: rateWindow,
@@ -88,6 +103,15 @@ export const settingDefinitions = {
   pending_photo_ttl_hours: {
     schema: positiveInt,
     description: "Horas después de las cuales se borra una foto cuya subida nunca se confirmó.",
+  },
+  max_saved_searches_per_user: {
+    schema: positiveInt,
+    description: "Búsquedas guardadas (alertas) por cuenta.",
+  },
+  action_token_days: {
+    schema: positiveInt,
+    description:
+      "Días que vale un enlace de un toque de un email (baja de una alerta, consulta de alquiler).",
   },
   review_target_hours: {
     schema: positiveInt,
