@@ -22,22 +22,27 @@ async function privateValues(): Promise<{
     `select p.whatsapp_e164 as whatsapp, p.last_name, u.email, p.dni_encrypted, p.dni_hash
      from user_profiles p join "user" u on u.id = p.user_id where p.whatsapp_e164 is not null`,
   );
-  const values: Private[] = owners.flatMap((o) => [
-    { label: "teléfono", value: o.whatsapp },
-    { label: "teléfono sin +", value: o.whatsapp.replace("+", "") },
-    { label: "teléfono local", value: o.whatsapp.slice(-10) },
-    { label: "apellido", value: o.last_name },
-    { label: "email", value: o.email },
-    { label: "DNI cifrado", value: o.dni_encrypted },
-    { label: "huella del DNI", value: o.dni_hash },
-  ]);
-  const listings = await query<{ code: string; street: string; lat: number; lng: number }>(
+  const values: Private[] = owners
+    .flatMap((o) => [
+      { label: "teléfono", value: o.whatsapp },
+      { label: "teléfono sin +", value: o.whatsapp.replace("+", "") },
+      { label: "teléfono local", value: o.whatsapp.slice(-10) },
+      { label: "apellido", value: o.last_name },
+      { label: "email", value: o.email },
+      { label: "DNI cifrado", value: o.dni_encrypted },
+      { label: "huella del DNI", value: o.dni_hash },
+    ])
+    .filter((item) => Boolean(item.value));
+  // Los borradores pueden no tener calle ni punto todavía: se comparan solo los datos cargados.
+  const listings = await query<{ code: string; street: string | null; lat: number; lng: number }>(
     `select code, street_text as street,
             extensions.st_y(exact_point::extensions.geometry) as lat,
             extensions.st_x(exact_point::extensions.geometry) as lng
-     from listings where not show_exact_address`,
+     from listings where not show_exact_address and exact_point is not null`,
   );
-  for (const l of listings) values.push({ label: `calle del aviso ${l.code}`, value: l.street });
+  for (const l of listings) {
+    if (l.street) values.push({ label: `calle del aviso ${l.code}`, value: l.street });
+  }
   return {
     values,
     points: listings.map((l) => ({

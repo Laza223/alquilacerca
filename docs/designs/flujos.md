@@ -77,21 +77,26 @@ El objetivo de 90 segundos se mide sobre los pasos 1 a 4 y 6. Las fotos y el log
 
 ### Borrador
 
-1. Al completar el paso 1 se crea un aviso `draft` sin dueño y se guarda un token en una cookie del navegador. La base guarda solo la huella del token.
-2. Cada paso guarda automáticamente. Si el dueño cierra el navegador y vuelve, retoma donde estaba.
-3. En el paso 7, al iniciar sesión, el borrador queda asociado a la cuenta (`owner_id`). Desde ahí se puede retomar desde cualquier dispositivo.
-4. Después del login se manda un email con un enlace para seguir el aviso (`resume_draft`). Sirve como recordatorio y para cambiar de dispositivo.
-5. Un borrador sin actividad recibe un recordatorio a las 24 horas y otro a los 7 días, si tiene dueño. A los 30 días se borra con sus fotos.
+1. Al completar el paso 1 se crea un aviso `draft` sin dueño ni localidad, y se guarda un token en una cookie del navegador (`ac_draft`). La base guarda solo la huella del token. Hay un tope de borradores por dispositivo y por día (`max_drafts_per_device_day`).
+2. Cada paso guarda al tocar "Seguir". Lo que se escribe también queda en el navegador (salvo el DNI), así que si se corta la conexión o se cierra la pestaña antes de guardar, no se pierde. Sin conexión, el paso espera y se manda solo cuando vuelve. Si el dueño cierra el navegador y vuelve, retoma en el primer paso que falta.
+3. Acceso al borrador: el dueño con sesión o, mientras no tenga dueño, quien tenga el token. En el paso 7, el login vuelve a `/publicar/continuar`, que asocia el borrador a la cuenta (`owner_id`) con una actualización atómica y lleva al paso que falta. Funciona igual con Google y con el código por email. Desde ahí el token solo ya no alcanza.
+4. Esa misma asociación manda, una sola vez, un email con un enlace para seguir el aviso (`resume_draft`). El enlace no inicia sesión: el borrador tiene el DNI y el WhatsApp, así que pide ingresar con esa misma cuenta y recién ahí lo abre en el dispositivo nuevo. Abrir el enlace no cambia nada en la base (algunos correos abren los enlaces solos).
+5. Un borrador con dueño y sin actividad recibe un recordatorio a cada una de las horas de `draft_reminder_hours`, una sola vez por período de inactividad. Pasados `draft_retention_days` sin actividad ya no se retoma (filtro por fecha) y la limpieza lo borra con sus fotos.
+6. Un aviso que ya salió del borrador no se edita desde el quiz: cada paso lo manda a "En revisión" o a la pantalla de pago.
 
 ### Fotos
 
-1. El celular achica y recomprime cada foto antes de subirla. Ese paso también le quita los datos de ubicación.
-2. El sistema crea la fila en `listing_photos` con estado `pending` y entrega un permiso de subida de un solo uso, atado a ese archivo y a su tamaño.
-3. El celular sube el archivo directo al almacenamiento.
-4. El sistema confirma que el archivo existe y pasa la foto a `ready`.
-5. Si la compresión falla en un celular viejo, se sube la foto original con un tope de tamaño mayor.
+1. El celular achica cada foto a 1600 píxeles de lado largo y la recomprime en JPEG, en un Web Worker para no trabar la pantalla. Ese paso también le quita los datos de ubicación.
+2. El sistema crea la fila en `listing_photos` con estado `pending` y entrega un permiso de subida de un solo uso, atado a ese archivo, a su tipo y a su tamaño. El permiso lleva `If-None-Match: *`, así una segunda subida con el mismo permiso falla. Vence a los 10 minutos.
+3. El celular sube el archivo directo al almacenamiento, de a dos fotos por vez, con el avance de cada una.
+4. El sistema confirma: comprueba que el archivo exista y tenga el tamaño pedido (si no, lo borra), lo lee y, si trae datos de ubicación u otros metadatos, lo reescribe limpio. Recién ahí la foto pasa a `ready`.
+5. Si la compresión falla en un celular viejo, se sube la foto original con un tope de tamaño mayor (`max_original_photo_bytes`). El paso 4 la achica y la limpia.
 
-Antes de la primera subida de un borrador se pide una verificación anti-bot. Hay topes de fotos por borrador y de borradores por dispositivo.
+Antes de la primera subida de un borrador se pide una verificación anti-bot; hasta que pasa, las fotos suben de a una. Hay topes de fotos por borrador y de borradores por dispositivo.
+
+La cola de subidas vive fuera de las pantallas: el dueño puede seguir con los pasos siguientes mientras suben, y una línea arriba del quiz dice cuántas faltan. "Seguir" en Fotos solo espera a que el servidor conozca la primera. Sin conexión, la cola se pausa y sigue sola cuando vuelve. La vista previa espera a que terminen antes de enviar.
+
+Sin las variables de R2, fuera de producción las fotos se guardan en una carpeta local con un permiso firmado que imita al de R2 (mismo tipo, mismo tamaño y una sola vez). En producción, sin R2 la subida falla con un mensaje claro.
 
 ### Controles antes de pagar
 
@@ -107,7 +112,9 @@ Al confirmar la vista previa, el sistema revisa:
 
 El detalle de cada control está en [moderacion-y-privacidad](moderacion-y-privacidad.md).
 
-Sin alertas, el aviso pasa a `pending_payment`. Con alguna alerta pasa a `pending_review` y el dueño ve una pantalla que explica que su aviso se está revisando y que no se le cobró nada.
+Sin alertas, el aviso pasa a `pending_payment`. Con alguna alerta pasa a `pending_review` y el dueño ve una pantalla que explica que su aviso se está revisando, que no se le cobró nada y el plazo esperado (`review_target_hours`). Solo si hubo transición se mandan `review_started` al dueño y `admin_review_needed` a cada admin, así un doble toque no duplica emails.
+
+Hasta M3, `/publicar/plan` muestra el estado "sin precios cargados" de P-30: el aviso queda guardado y todavía no se puede pagar. Un aviso en revisión nunca llega a esa pantalla.
 
 ## 3. Pagar
 
@@ -232,8 +239,8 @@ Todas son barridos: cada corrida lee la base, hace lo que falta y se puede repet
 | `expire-listings` | Cada hora | Pasa a `expired` los avisos con vigencia vencida y manda el email |
 | `expiry-reminders` | Diaria | Email 3 días antes de vencer |
 | `rented-checkin` | Diaria | Email "¿Ya lo alquilaste?" cada 15 días |
-| `draft-reminders` | Diaria | Recordatorios de borrador y borrado a los 30 días |
-| `photo-cleanup` | Diaria | Borra fotos `pending` de más de 24 horas y archivos de avisos eliminados |
+| `draft-reminders` | Diaria | Recordatorios de borrador (`draft_reminder_hours`) y borrado de los borradores sin actividad por más de `draft_retention_days` |
+| `photo-cleanup` | Diaria | Borra fotos `pending` más viejas que `pending_photo_ttl_hours` y los archivos de avisos eliminados |
 | `send-alerts` | Cada 30 minutos | Alertas instantáneas pendientes |
 | `send-alert-digests` | Diaria | Resumen diario de alertas |
 | `review-sla` | Diaria | Avisa a admin de casos en cola por más de 24 horas |
@@ -244,7 +251,7 @@ Todas son barridos: cada corrida lee la base, hace lo que falta y se puede repet
 |---|---|---|
 | `login_code` | Pide código de acceso | Usuario |
 | `draft_resume` | Inicia sesión con un borrador abierto | Dueño |
-| `draft_reminder` | Borrador sin actividad a las 24 horas y a los 7 días | Dueño |
+| `draft_reminder` | Borrador sin actividad, a las horas de `draft_reminder_hours` | Dueño |
 | `review_started` | El aviso entra en revisión | Dueño |
 | `review_approved` | Admin aprueba | Dueño |
 | `listing_rejected` | Admin rechaza o da de baja | Dueño |

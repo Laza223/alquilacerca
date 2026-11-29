@@ -30,6 +30,17 @@ const serverSchema = z
     RESEND_API_KEY: optionalString,
     TURNSTILE_SECRET_KEY: z.string().min(1),
     SITE_INDEXABLE: booleanFlag,
+    /** Clave del cifrado y de la huella del DNI. Si se pierde, los DNI guardados no se leen más. */
+    DNI_SECRET_KEY: z.string().min(32, "DNI_SECRET_KEY necesita al menos 32 caracteres"),
+    /** Vercel la manda como `Authorization: Bearer …` en cada tarea programada. */
+    CRON_SECRET: optionalString,
+    /** Cloudflare R2 (fotos). Sin estas cuatro, fuera de producción se usa un almacenamiento local. */
+    R2_ACCOUNT_ID: optionalString,
+    R2_ACCESS_KEY_ID: optionalString,
+    R2_SECRET_ACCESS_KEY: optionalString,
+    R2_BUCKET: optionalString,
+    LOCAL_STORAGE_DIR: z.string().default(".tmp/storage"),
+    VERCEL_ENV: optionalString,
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_TRANSPORT === "resend" && !env.RESEND_API_KEY) {
@@ -37,6 +48,14 @@ const serverSchema = z
         code: "custom",
         path: ["RESEND_API_KEY"],
         message: "Falta RESEND_API_KEY para mandar emails con Resend",
+      });
+    }
+    const r2 = [env.R2_ACCOUNT_ID, env.R2_ACCESS_KEY_ID, env.R2_SECRET_ACCESS_KEY, env.R2_BUCKET];
+    if (r2.some(Boolean) && !r2.every(Boolean)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["R2_BUCKET"],
+        message: "R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY y R2_BUCKET van juntas",
       });
     }
     if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {

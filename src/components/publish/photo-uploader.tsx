@@ -1,0 +1,418 @@
+"use client";
+
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import {
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  ImagePlus,
+  RotateCw,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type * as React from "react";
+import { cn } from "cn";
+import { Button } from "@/components/ui/button";
+import { deletePhotoAction, reorderPhotosAction } from "@/app/publicar/actions";
+import { imageUrl } from "@/modules/media/images";
+import {
+  unfinishedFor,
+  uploadQueue,
+  useUploadQueue,
+  type ConfirmedPhoto,
+  type UploadItem,
+} from "./upload-queue";
+
+export type UploaderPhoto = ConfirmedPhoto;
+
+type Props = {
+  listingId: string;
+  initialPhotos: UploaderPhoto[];
+  /** El aviso ya tiene alguna foto en el servidor: la próxima no pide verificación. */
+  hasServerPhotos: boolean;
+  maxPhotos: number;
+  turnstileSiteKey: string;
+  /** Avisa cuántas fotos hay (listas más las que suben), para habilitar "Seguir". */
+  onCountChange?: (count: number) => void;
+};
+
+const ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif";
+
+function move<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  if (item !== undefined) next.splice(to, 0, item);
+  return next;
+}
+
+/**
+ * P-25: elegir fotos de la galería, ver el avance de cada una, reordenar (arrastrando o con las
+ * flechas), borrar y reintentar. La primera es la portada. Se puede avanzar mientras suben.
+ */
+export function PhotoUploader({
+  listingId,
+  initialPhotos,
+  hasServerPhotos,
+  maxPhotos,
+  turnstileSiteKey,
+  onCountChange,
+}: Props) {
+  const queue = useUploadQueue();
+  const unfinished = unfinishedFor(queue, listingId);
+  const [photos, setPhotos] = useState<UploaderPhoto[]>(() => {
+    // Fotos que terminaron de subir mientras esta pantalla no estaba abierta.
+    const known = new Set(initialPhotos.map((photo) => photo.id));
+    const finished = uploadQueue
+      .getSnapshot()
+      .items.filter(
+        (item) => item.listingId === listingId && item.photo && !known.has(item.photo.id),
+      )
+      .map((item) => item.photo as UploaderPhoto);
+    return [...initialPhotos, ...finished];
+  });
+  const [message, setMessage] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const photosRef = useRef(photos);
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // --- Verificación anti-bot antes de la primera foto ---
+  const turnstile = useRef<TurnstileInstance>(null);
+  const tokenRef = useRef<string | null>(null);
+  const waiters = useRef<((token: string | null) => void)[]>([]);
+  const needsVerification = !hasServerPhotos && photos.length === 0;
+
+  useEffect(() => {
+    if (hasServerPhotos) uploadQueue.markVerified(listingId);
+  }, [hasServerPhotos, listingId]);
+
+  useEffect(() => {
+    uploadQueue.setTokenProvider(() => {
+      const token = tokenRef.current;
+      if (token) {
+        // Cada token sirve una sola vez.
+        tokenRef.current = null;
+        turnstile.current?.reset();
+        return Promise.resolve(token);
+      }
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(null), 60_000);
+        waiters.current.push((value) => {
+          clearTimeout(timer);
+          resolve(value);
+        });
+      });
+    });
+    return uploadQueue.onCompleted((photo, completedListingId) => {
+      if (completedListingId !== listingId) return;
+      setPhotos((current) =>
+        current.some((item) => item.id === photo.id) ? current : [...current, photo],
+      );
+    });
+  }, [listingId]);
+
+  const onToken = useCallback((token: string) => {
+    const waiter = waiters.current.shift();
+    if (waiter) {
+      waiter(token);
+      turnstile.current?.reset();
+    } else {
+      tokenRef.current = token;
+    }
+  }, []);
+
+  // --- Elegir fotos ---
+  const inProgress = unfinished.filter((item) => item.status !== "error").length;
+  const remaining = Math.max(0, maxPhotos - photos.length - inProgress);
+  const total = photos.length + inProgress;
+  useEffect(() => {
+    onCountChange?.(total);
+  }, [onCountChange, total]);
+
+  function onFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    const files = [...fileList];
+    const accepted = files.slice(0, remaining);
+    setMessage(
+      files.length > accepted.length
+        ? `Podés subir hasta ${maxPhotos} fotos por aviso. Borrá una para sumar otra.`
+        : null,
+    );
+    if (accepted.length > 0) uploadQueue.add(listingId, accepted);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  // --- Ordenar y borrar ---
+  async function saveOrder(next: UploaderPhoto[]) {
+    const previous = photosRef.current;
+    setPhotos(next);
+    const result = await reorderPhotosAction(next.map((photo) => photo.id)).catch(() => ({
+      ok: false,
+    }));
+    if (!result.ok) {
+      setPhotos(previous);
+      setMessage("No pudimos guardar el orden. Probá de nuevo.");
+    }
+  }
+
+  async function remove(photo: UploaderPhoto) {
+    const previous = photosRef.current;
+    const next = previous.filter((item) => item.id !== photo.id);
+    setPhotos(next);
+    const result = await deletePhotoAction(photo.id).catch(() => ({ ok: false }));
+    if (!result.ok) {
+      setPhotos(previous);
+      setMessage("No pudimos borrar la foto. Probá de nuevo.");
+      return;
+    }
+    if (next.length === 0) uploadQueue.markUnverified(listingId);
+  }
+
+  // Arrastrar con el dedo o el mouse desde la manija: la foto cambia de lugar al pasar sobre otra.
+  const dragStart = useRef<UploaderPhoto[] | null>(null);
+  function onHandleDown(event: React.PointerEvent<HTMLButtonElement>, id: string) {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragStart.current = photosRef.current;
+    setDragId(id);
+  }
+  function onHandleMove(event: React.PointerEvent<HTMLButtonElement>) {
+    if (!dragId) return;
+    const target = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>("[data-photo-id]");
+    const overId = target?.dataset.photoId;
+    if (!overId || overId === dragId) return;
+    const list = photosRef.current;
+    const from = list.findIndex((photo) => photo.id === dragId);
+    const to = list.findIndex((photo) => photo.id === overId);
+    if (from < 0 || to < 0) return;
+    const next = move(list, from, to);
+    photosRef.current = next;
+    setPhotos(next);
+  }
+  function onHandleUp() {
+    if (!dragId) return;
+    setDragId(null);
+    const before = dragStart.current;
+    dragStart.current = null;
+    const now = photosRef.current;
+    if (before && before.some((photo, index) => photo.id !== now[index]?.id)) {
+      setPhotos(before);
+      void saveOrder(now);
+    }
+  }
+
+  const tiles = photos;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <input
+        ref={inputRef}
+        type="file"
+        accept={ACCEPT}
+        multiple
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        data-testid="photo-input"
+        onChange={(event) => onFiles(event.target.files)}
+      />
+      {needsVerification ? (
+        <div className="min-h-[65px]" aria-label="Verificación anti-bot">
+          {turnstileSiteKey ? (
+            <Turnstile
+              ref={turnstile}
+              siteKey={turnstileSiteKey}
+              options={{ language: "es", size: "flexible", theme: "light" }}
+              onSuccess={onToken}
+              onExpire={() => (tokenRef.current = null)}
+              onError={() => (tokenRef.current = null)}
+            />
+          ) : (
+            <p className="type-small text-danger">Falta configurar la verificación anti-bot.</p>
+          )}
+        </div>
+      ) : null}
+      <Button
+        type="button"
+        variant={photos.length + unfinished.length === 0 ? "primary" : "secondary"}
+        block
+        disabled={remaining === 0}
+        onClick={() => inputRef.current?.click()}
+      >
+        <ImagePlus aria-hidden />
+        {photos.length + unfinished.length === 0 ? "Elegir fotos" : "Sumar más fotos"}
+      </Button>
+      <p className="type-small text-text-muted">
+        Entre 1 y {maxPhotos} fotos. Con 5 o más se reciben más consultas.
+      </p>
+      {message ? (
+        <p role="alert" className="type-small text-danger">
+          {message}
+        </p>
+      ) : null}
+
+      {tiles.length + unfinished.length > 0 ? (
+        <ul
+          className="grid grid-cols-2 gap-3"
+          aria-label="Fotos del aviso"
+          data-testid="photo-grid"
+        >
+          {tiles.map((photo, index) => (
+            <li
+              key={photo.id}
+              data-photo-id={photo.id}
+              data-testid="photo-ready"
+              className={cn(
+                "relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface",
+                dragId === photo.id && "ring-2 ring-primary",
+              )}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del almacenamiento */}
+              <img
+                src={imageUrl(photo.storageKey, 480)}
+                alt={`Foto ${index + 1}`}
+                className="size-full object-cover"
+                draggable={false}
+              />
+              {index === 0 ? (
+                <span className="absolute top-2 left-2 rounded-full bg-bg/95 px-2 py-0.5 type-small font-medium text-text">
+                  Portada
+                </span>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => void remove(photo)}
+                className="absolute top-0 right-0 flex size-11 items-center justify-center text-text"
+                aria-label={`Borrar la foto ${index + 1}`}
+              >
+                <span className="flex size-8 items-center justify-center rounded-full bg-bg/95 shadow-soft">
+                  <Trash2 className="size-4" aria-hidden />
+                </span>
+              </button>
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between">
+                <button
+                  type="button"
+                  disabled={index === 0}
+                  onClick={() => void saveOrder(move(photos, index, index - 1))}
+                  className="flex size-11 items-center justify-center disabled:invisible"
+                  aria-label={`Mover la foto ${index + 1} antes`}
+                >
+                  <span className="flex size-8 items-center justify-center rounded-full bg-bg/95 shadow-soft">
+                    <ChevronLeft className="size-4" aria-hidden />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onPointerDown={(event) => onHandleDown(event, photo.id)}
+                  onPointerMove={onHandleMove}
+                  onPointerUp={onHandleUp}
+                  onPointerCancel={onHandleUp}
+                  className="flex size-11 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+                  aria-label={`Arrastrar la foto ${index + 1} para cambiarla de lugar`}
+                >
+                  <span className="flex size-8 items-center justify-center rounded-full bg-bg/95 shadow-soft">
+                    <GripVertical className="size-4" aria-hidden />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={index === tiles.length - 1}
+                  onClick={() => void saveOrder(move(photos, index, index + 1))}
+                  className="flex size-11 items-center justify-center disabled:invisible"
+                  aria-label={`Mover la foto ${index + 1} después`}
+                >
+                  <span className="flex size-8 items-center justify-center rounded-full bg-bg/95 shadow-soft">
+                    <ChevronRight className="size-4" aria-hidden />
+                  </span>
+                </button>
+              </div>
+            </li>
+          ))}
+          {unfinished.map((item) => (
+            <UploadTile key={item.localId} item={item} />
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+const STATUS_TEXT: Record<UploadItem["status"], string> = {
+  waiting: "En espera…",
+  compressing: "Preparando…",
+  uploading: "Subiendo…",
+  confirming: "Revisando…",
+  done: "Lista",
+  error: "No se subió",
+};
+
+function UploadTile({ item }: { item: UploadItem }) {
+  const percent = Math.round(item.progress * 100);
+  const failed = item.status === "error";
+  return (
+    <li
+      className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface"
+      data-testid="photo-uploading"
+      data-status={item.status}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local */}
+      <img src={item.previewUrl} alt="" className="size-full object-cover opacity-60" />
+      <div className="absolute inset-0 flex flex-col justify-end gap-1 bg-gradient-to-t from-bg/95 via-bg/40 to-transparent p-2">
+        {failed ? (
+          <>
+            <p role="alert" className="type-small text-danger">
+              {item.error}
+            </p>
+            <div className="flex gap-1">
+              {item.retryable ? (
+                <Button
+                  type="button"
+                  size="md"
+                  variant="secondary"
+                  onClick={() => uploadQueue.retry(item.localId)}
+                >
+                  <RotateCw aria-hidden />
+                  Reintentar
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                size="md"
+                variant="text"
+                onClick={() => uploadQueue.remove(item.localId)}
+                aria-label="Quitar esta foto"
+              >
+                <X aria-hidden />
+                Quitar
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="type-small text-text">
+              {STATUS_TEXT[item.status]}
+              {item.status === "uploading" ? ` ${percent}%` : null}
+            </p>
+            <div
+              className="h-1.5 w-full overflow-hidden rounded-full bg-border"
+              role="progressbar"
+              aria-label="Avance de la subida"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={item.status === "uploading" ? percent : 0}
+            >
+              <div
+                className="h-full bg-primary transition-[width] motion-reduce:transition-none"
+                style={{ width: `${item.status === "confirming" ? 100 : percent}%` }}
+              />
+            </div>
+          </>
+        )}
+      </div>
+    </li>
+  );
+}

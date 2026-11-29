@@ -125,18 +125,21 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 
 - **Dirección:** `/publicar` · **Milestone:** M2
 - **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin comisión), cómo funciona en tres pasos, "desde $X", el cupo fundador de la localidad si lo hay, y preguntas frecuentes.
-- **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso".
+- **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso" y "Empezar otro aviso".
+- **Hasta M3 (sin precios cargados):** en lugar de "desde $X" y del cupo fundador dice "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás." Entre las preguntas frecuentes: "¿Me cobran si mi aviso queda en revisión? No. Si tu aviso necesita una revisión, no se cobra nada." Textos aprobados por Lazar.
+- **Enlace vencido o de otra cuenta:** si se llega desde el enlace del email con `?enlace=vencido` o `?enlace=otra-cuenta`, un aviso lo explica arriba.
 
 ### P-21 Tipo
 
 - **Milestone:** M2
 - **Muestra:** seis chips grandes con ícono: Depto, Casa, PH, Habitación, Local, Oficina.
-- **Nota:** elegir avanza solo, sin botón.
+- **Nota:** elegir avanza solo, sin botón. Con `?nuevo=1` empieza un aviso nuevo aunque haya un borrador abierto.
 
 ### P-22 Ubicación
 
 - **Milestone:** M2
-- **Muestra:** localidad (solo las activas), barrio, mapa con un pin fijo en el centro que se ubica moviendo el mapa, campo opcional de calle, y la casilla "Mostrar la dirección exacta" apagada.
+- **Muestra:** localidad (solo las activas), barrio, mapa con un pin fijo en el centro que se ubica moviendo el mapa (con el dedo o con las flechas del teclado), campo opcional de calle, y la casilla "Mostrar la dirección exacta" apagada.
+- **Regla:** hace falta mover el mapa al menos una vez; cambiar de localidad o de barrio recentra el mapa pero no cuenta como ubicar el pin.
 - **Aclaración visible:** "Los inquilinos van a ver una zona aproximada, no tu dirección".
 - **Si la localidad no está:** "¿Tu localidad no está? Escribinos", que lleva al contacto de ayuda.
 
@@ -144,21 +147,24 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 
 - **Milestone:** M2
 - **Vivienda:** ambientes, dormitorios y baños con chips numéricos; superficie opcional; cochera, patio o balcón, mascotas y amoblado con chips Sí o No.
+- **Habitación:** como vivienda, sin ambientes ni dormitorios.
 - **Local y Oficina:** superficie, baños, vidriera, depósito y rubros permitidos.
 
 ### P-24 Condiciones
 
 - **Milestone:** M2
 - **Muestra:** precio con selector de moneda, expensas o chip "Sin expensas", garantías aceptadas (selección múltiple), disponibilidad (inmediata o fecha), ajuste (cada cuántos meses y por qué índice), duración del contrato y costo de ingreso (meses de depósito y de adelanto).
+- **Obligatorio:** precio, moneda, al menos una garantía y disponibilidad. Ajuste, duración y costo de ingreso son opcionales.
 - **Nota:** los montos se formatean con puntos mientras se escriben.
 
 ### P-25 Fotos
 
 - **Milestone:** M2
 - **Muestra:** botón para elegir fotos de la galería, grilla con el avance de cada subida, la primera marcada como portada.
-- **Acciones:** reordenar arrastrando, borrar, reintentar una subida fallida.
-- **Reglas visibles:** entre 1 y 10 fotos. Consejo: con 5 o más se reciben más consultas.
-- **Nota:** se puede avanzar mientras las fotos terminan de subir.
+- **Acciones:** reordenar arrastrando desde la manija o con las flechas de cada foto, borrar, reintentar una subida fallida.
+- **Reglas visibles:** entre 1 y 10 fotos. Consejo: con 5 o más se reciben más consultas. Si se eligen más de las que entran, se suben las primeras y un mensaje explica el tope.
+- **Nota:** se puede avanzar mientras las fotos terminan de subir; arriba del quiz queda la línea "Subiendo N fotos…". "Seguir" solo espera a que el servidor reciba la primera.
+- **Verificación:** antes de la primera foto de un borrador se muestra la verificación anti-bot.
 
 ### P-26 Título y descripción
 
@@ -170,19 +176,20 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 
 - **Milestone:** M2
 - **Sin sesión:** primero el login (P-10).
-- **Con sesión:** nombre, apellido, DNI y WhatsApp con el `+54 9` fijo y la ayuda "código de área sin el 0 y número sin el 15". Botón "Probá tu WhatsApp". Casilla "Ocultar mi nombre en el aviso".
+- **Sin sesión, en detalle:** las mismas opciones de P-10 en la misma pantalla, con la vuelta a `/publicar/continuar`, que asocia el borrador y lleva al paso que falta.
+- **Con sesión:** nombre, apellido, DNI y WhatsApp con el `+54 9` fijo y la ayuda "código de área sin el 0 y número sin el 15". Botón "Probá tu WhatsApp". Casilla "Ocultar mi nombre en el aviso". Si el DNI ya está cargado, no se vuelve a mostrar: dice "Ya lo cargaste" con un botón "Cambiar".
 - **Error:** teléfono inválido, con un ejemplo.
 
 ### P-28 Vista previa
 
 - **Milestone:** M2
-- **Muestra:** la ficha tal como la va a ver un inquilino, con una franja arriba que dice "Así se va a ver tu aviso".
-- **Acciones:** "Editar" (vuelve al paso que se toque) y "Continuar".
+- **Muestra:** la ficha tal como la va a ver un inquilino, con una franja arriba que dice "Así se va a ver tu aviso". Es la misma ficha de P-04 armada con la misma lectura pública, sin compartir, guardar, reportar, avisos relacionados ni barra inferior, y con el botón de WhatsApp inactivo.
+- **Acciones:** "Editar" (abre una hoja con cada paso y vuelve al que se toque) y "Continuar". Si quedan fotos subiendo, "Continuar" espera a que terminen y después envía.
 
 ### P-29 En revisión
 
 - **Milestone:** M2, con la resolución en M6
-- **Muestra:** "Estamos revisando tu aviso", la aclaración de que no se cobró nada, el plazo esperado y el contacto de ayuda.
+- **Muestra:** "Estamos revisando tu aviso", la aclaración de que no se cobró nada, el plazo esperado (`review_target_hours`), el código del aviso y el contacto de ayuda.
 
 ### P-30 Plan y pago
 
@@ -193,6 +200,12 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
   - Sin precios cargados: mensaje de que todavía no se puede publicar en esa localidad.
   - Error de Mercado Pago: mensaje y reintentar.
 - **Nota:** el botón de pago no se habilita sin la casilla.
+- **En M2:** `/publicar/plan` muestra solo el estado "sin precios cargados", con el código del aviso y la aclaración de que no se cobró nada. M3 la reemplaza.
+
+### Direcciones auxiliares del quiz
+
+- `/publicar/continuar`: no se ve. Asocia el borrador a la cuenta si hace falta y lleva al primer paso que falta (o a P-29 o a `/publicar/plan` si el aviso ya se envió). Es el destino del login de P-27 y de "Seguir con mi aviso".
+- `/publicar/retomar/<token>`: enlace del email `draft_resume`. Sin sesión, lleva a ingresar; con la cuenta dueña, abre el borrador en ese dispositivo; con otra cuenta o un enlace vencido, vuelve a P-20 con el aviso que corresponde.
 
 ### P-31 Resultado del pago
 

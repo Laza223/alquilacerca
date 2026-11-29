@@ -49,3 +49,18 @@ export async function requestCode(page: Page, email: string) {
   });
   await page.getByRole("button", { name: "Recibir código" }).click();
 }
+
+/** Espera el último email a `to` cuyo asunto coincide y lo devuelve. */
+export async function readEmail(to: string, subject: RegExp): Promise<StoredEmail> {
+  let found: StoredEmail | undefined;
+  await expect
+    .poll(
+      async () => {
+        found = (await emailsTo(to)).filter((email) => subject.test(email.subject)).at(-1);
+        return found;
+      },
+      { timeout: 15_000 },
+    )
+    .toBeTruthy();
+  return found as StoredEmail;
+}

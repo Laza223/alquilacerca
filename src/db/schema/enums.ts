@@ -55,3 +55,6 @@ export const rejectionReason = pgEnum("rejection_reason", [
 ]);
 
 export const photoStatus = pgEnum("photo_status", ["pending", "ready"]);
+
+/** Qué identifica una fila de `blocked_identities`. */
+export const identityKind = pgEnum("identity_kind", ["phone", "dni", "email"]);

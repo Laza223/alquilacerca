@@ -14,6 +14,7 @@ import {
   UserRound,
   Warehouse,
 } from "lucide-react";
+import { cn } from "cn";
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge, HighlightBadge } from "@/components/ui/badge";
@@ -45,7 +46,16 @@ function WhatsAppIcon() {
   );
 }
 
-function ContactButton({ block }: { block?: boolean }) {
+function ContactButton({ block, preview }: { block?: boolean; preview?: boolean }) {
+  if (preview) {
+    // En la vista previa el botón se ve igual pero no hace nada.
+    return (
+      <Button variant="whatsapp" size="lg" block={block} disabled aria-disabled>
+        <WhatsAppIcon />
+        Contactar por WhatsApp
+      </Button>
+    );
+  }
   return (
     <ComingSoonSheet kind="contact">
       <Button variant="whatsapp" size="lg" block={block}>
@@ -78,16 +88,23 @@ function Condition({ label, value }: { label: string; value: string | null }) {
 const months = (n: number | null) =>
   n === null ? null : n === 1 ? "1 mes" : `${n.toString().replace(".", ",")} meses`;
 
-/** P-04: la ficha completa. Con `status = rented` muestra "Alquilado" y no deja contactar. */
+/**
+ * P-04: la ficha completa. Con `status = rented` muestra "Alquilado" y no deja contactar.
+ * Con `mode="preview"` (P-28) es la misma ficha sin compartir, guardar, reportar, avisos
+ * relacionados ni barra inferior, y con el botón de WhatsApp inactivo.
+ */
 export function ListingDetail({
   listing,
   nearbyFeatured,
   similar,
+  mode = "public",
 }: {
   listing: PublicListingDetail;
   nearbyFeatured: PublicListingCard[];
   similar: PublicListingCard[];
+  mode?: "public" | "preview";
 }) {
+  const preview = mode === "preview";
   const rented = listing.status === "rented";
   const type = PROPERTY_TYPE_LABELS[listing.propertyType];
   const zone = zoneLabel(listing.zone);
@@ -128,7 +145,12 @@ export function ListingDetail({
   ];
 
   return (
-    <article className="mx-auto flex w-full max-w-content flex-col gap-6 pb-28 sm:px-4 sm:pt-6 md:pb-10">
+    <article
+      className={cn(
+        "mx-auto flex w-full max-w-content flex-col gap-6 sm:px-4 sm:pt-6 md:pb-10",
+        preview ? "pb-6" : "pb-28",
+      )}
+    >
       <ListingGallery
         photos={listing.photos}
         description={`${type.singular.toLowerCase()} en ${zone}`}
@@ -175,14 +197,16 @@ export function ListingDetail({
             <p className="type-small text-text-muted tabular-nums">
               Código del aviso: {listing.code}
             </p>
-            <div className="flex flex-wrap gap-1">
-              <ShareButton title={listing.title} />
-              <ComingSoonSheet kind="favorite">
-                <Button variant="text" size="md">
-                  Guardar
-                </Button>
-              </ComingSoonSheet>
-            </div>
+            {preview ? null : (
+              <div className="flex flex-wrap gap-1">
+                <ShareButton title={listing.title} />
+                <ComingSoonSheet kind="favorite">
+                  <Button variant="text" size="md">
+                    Guardar
+                  </Button>
+                </ComingSoonSheet>
+              </div>
+            )}
           </header>
 
           <section aria-labelledby="caracteristicas" className="flex flex-col gap-3">
@@ -300,14 +324,21 @@ export function ListingDetail({
             </AlertDescription>
           </Alert>
 
-          <div>
-            <ComingSoonSheet kind="report">
-              <Button variant="text" size="md" className="text-text-muted">
-                <Flag aria-hidden />
-                Reportar este aviso
-              </Button>
-            </ComingSoonSheet>
-          </div>
+          {preview ? null : (
+            <div>
+              <ComingSoonSheet kind="report">
+                <Button variant="text" size="md" className="text-text-muted">
+                  <Flag aria-hidden />
+                  Reportar este aviso
+                </Button>
+              </ComingSoonSheet>
+            </div>
+          )}
+          {preview ? (
+            <div className="md:hidden">
+              <ContactButton block preview />
+            </div>
+          ) : null}
         </div>
 
         <aside className="hidden md:block">
@@ -322,50 +353,52 @@ export function ListingDetail({
             {rented ? (
               <p className="type-body text-text-muted">Este aviso ya se alquiló.</p>
             ) : (
-              <ContactButton block />
+              <ContactButton block preview={preview} />
             )}
           </div>
         </aside>
       </div>
 
-      <div className="flex flex-col gap-8 px-4 sm:px-0">
-        {nearbyFeatured.length > 0 && (
-          <section aria-labelledby="destacados-cerca" className="flex flex-col gap-4">
-            <h2 id="destacados-cerca" className="type-h2 text-text">
-              Destacados cerca
+      {preview ? null : (
+        <div className="flex flex-col gap-8 px-4 sm:px-0">
+          {nearbyFeatured.length > 0 && (
+            <section aria-labelledby="destacados-cerca" className="flex flex-col gap-4">
+              <h2 id="destacados-cerca" className="type-h2 text-text">
+                Destacados cerca
+              </h2>
+              <ListingGrid listings={nearbyFeatured} />
+            </section>
+          )}
+          {rented && similar.length > 0 && (
+            <section aria-labelledby="parecidos" className="flex flex-col gap-4">
+              <h2 id="parecidos" className="type-h2 text-text">
+                Avisos parecidos en {listing.zone.localityName}
+              </h2>
+              <ListingGrid listings={similar} />
+            </section>
+          )}
+          <nav aria-labelledby="relacionadas" className="flex flex-col gap-3">
+            <h2 id="relacionadas" className="type-h2 text-text">
+              Búsquedas relacionadas
             </h2>
-            <ListingGrid listings={nearbyFeatured} />
-          </section>
-        )}
-        {rented && similar.length > 0 && (
-          <section aria-labelledby="parecidos" className="flex flex-col gap-4">
-            <h2 id="parecidos" className="type-h2 text-text">
-              Avisos parecidos en {listing.zone.localityName}
-            </h2>
-            <ListingGrid listings={similar} />
-          </section>
-        )}
-        <nav aria-labelledby="relacionadas" className="flex flex-col gap-3">
-          <h2 id="relacionadas" className="type-h2 text-text">
-            Búsquedas relacionadas
-          </h2>
-          <ul className="flex flex-wrap gap-2">
-            {related.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="inline-flex h-11 items-center rounded-full border border-border px-4 text-text hover:bg-surface"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <PublishCta place={listing.zone.localityName} />
-      </div>
+            <ul className="flex flex-wrap gap-2">
+              {related.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex h-11 items-center rounded-full border border-border px-4 text-text hover:bg-surface"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <PublishCta place={listing.zone.localityName} />
+        </div>
+      )}
 
-      {!rented && (
+      {!rented && !preview && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur md:hidden">
           <div className="mx-auto flex max-w-content items-center justify-between gap-3">
             <Price

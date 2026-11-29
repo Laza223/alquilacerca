@@ -49,6 +49,8 @@ jobs:
         run: |
           echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           echo "HASH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "DNI_SECRET_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "CRON_SECRET=$(openssl rand -base64 24)" >> "$GITHUB_ENV"
 
       - name: Base de datos (Postgres + PostGIS)
         run: docker compose up -d --wait
@@ -68,7 +70,19 @@ jobs:
           # Límites de prueba, solo para CI (los de producción viven fuera del repo).
           cat > .tmp/settings.ci.json <<'JSON'
           { "otp_limit_email": { "max": 3, "windowMinutes": 60 },
-            "otp_limit_device": { "max": 100, "windowMinutes": 60 } }
+            "otp_limit_device": { "max": 100, "windowMinutes": 60 },
+            "max_active_listings_per_owner": 3,
+            "broker_keywords": ["palabraprueba"],
+            "price_outlier_ratio": 0.5,
+            "price_outlier_min_sample": 3,
+            "max_photos_per_listing": 10,
+            "max_drafts_per_device_day": 5,
+            "max_photo_bytes": 2000000,
+            "max_original_photo_bytes": 6000000,
+            "draft_retention_days": 30,
+            "draft_reminder_hours": [24, 168],
+            "pending_photo_ttl_hours": 24,
+            "review_target_hours": 24 }
           JSON
           pnpm db:migrate
           pnpm db:seed

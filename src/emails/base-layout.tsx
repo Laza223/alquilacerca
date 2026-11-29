@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { Body, Container, Head, Hr, Html, Img, Preview, Section, Text } from "react-email";
+import { Body, Button, Container, Head, Hr, Html, Img, Preview, Section, Text } from "react-email";
 
 /**
  * Plantilla base de todos los emails: logo, contenido y pie.
@@ -76,3 +76,27 @@ export const emailText = {
   body: { color: EMAIL_COLORS.text, fontSize: 16, lineHeight: "24px", margin: "0 0 16px" },
   muted: { color: EMAIL_COLORS.muted, fontSize: 14, lineHeight: "20px", margin: "0 0 12px" },
 } as const;
+
+/** Botón principal de un email: petróleo, texto blanco, 48 de alto (DESIGN.md). */
+export function EmailButton({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Section style={{ textAlign: "center", margin: "8px 0 24px" }}>
+      <Button
+        href={href}
+        style={{
+          backgroundColor: EMAIL_COLORS.primary,
+          borderRadius: 8,
+          color: "#FFFFFF",
+          display: "inline-block",
+          fontSize: 16,
+          fontWeight: 600,
+          lineHeight: "48px",
+          padding: "0 24px",
+          textDecoration: "none",
+        }}
+      >
+        {children}
+      </Button>
+    </Section>
+  );
+}

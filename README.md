@@ -6,7 +6,7 @@ Clasificado de alquileres publicado solo por dueños, sin inmobiliarias y sin co
 
 ## Estado
 
-M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
+M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
 
 ## Documentación
 
@@ -77,10 +77,14 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
    | `EMAIL_TRANSPORT` | `file`: los emails quedan en `.tmp/emails` en vez de mandarse |
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (clave de prueba pública de Cloudflare, siempre pasa) |
    | `TURNSTILE_SECRET_KEY` | `1x0000000000000000000000000000000AA` (ídem) |
+   | `DNI_SECRET_KEY` | Otro texto al azar de 32 caracteres o más. Obligatoria: sin ella el sitio no arranca |
+   | `CRON_SECRET` | Opcional en local. Solo hace falta para llamar a mano a `/api/cron/*` |
+
+   Sin las variables `R2_*`, las fotos que subas en el quiz quedan en `.tmp/storage` y se ven desde `/api/imagenes` (solo fuera de producción).
 
    Sin `GOOGLE_CLIENT_ID` el botón de Google no aparece; el código por email funciona igual.
 
-3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta al menos `otp_limit_email` y `otp_limit_device`.
+3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta al menos `otp_limit_email` y `otp_limit_device`; para publicar, todas las claves de fotos, borradores y controles.
 
 4. Levantá la base, aplicá las migraciones y cargá los datos iniciales:
 
@@ -105,6 +109,40 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
    ```
 
    Los componentes base se ven en <http://localhost:3000/dev/componentes> (solo en desarrollo).
+
+### Fotos en Cloudflare R2
+
+El quiz sube las fotos directo desde el celular al bucket, con un permiso firmado por el servidor. Para conectarlo:
+
+1. Creá un bucket **privado** en R2 (sin acceso público ni dominio `r2.dev`).
+2. Creá un token de API de R2 con permiso de lectura y escritura de objetos, solo para ese bucket.
+3. Cargá en Vercel `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` y `R2_BUCKET`.
+4. Configurá el CORS del bucket para que el celular pueda subir desde el sitio:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://<dominio-del-sitio>"],
+       "AllowedMethods": ["PUT"],
+       "AllowedHeaders": ["Content-Type", "If-None-Match"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+   Sumá el dominio de las vistas previas de Vercel si querés subir fotos desde ahí.
+
+5. Opcional: una regla de ciclo de vida que borre los objetos con prefijo `photos/` que hayan quedado a medio subir (la limpieza diaria ya los borra; la regla es un respaldo).
+
+Las fotos se sirven por el subdominio de imágenes (`NEXT_PUBLIC_IMAGES_URL`), que todavía falta armar con un Worker (ver `src/modules/media/images.ts`).
+
+### Tareas programadas
+
+`vercel.json` define dos tareas diarias (`draft-reminders` y `photo-cleanup`). Vercel las llama con `Authorization: Bearer <CRON_SECRET>`: cargá `CRON_SECRET` en Vercel con un texto al azar. Para probarlas en local:
+
+```sh
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/photo-cleanup
+```
 
 ### Comandos
 
@@ -148,6 +186,8 @@ Fijadas el 28/11/2026 contra la documentación oficial de cada proyecto. Todas l
 | Zod | 4.6.7 | |
 | Resend / React Email | 6.41.0 / 6.11.17 | |
 | Cloudflare Turnstile (`@marsidev/react-turnstile`) | 1.6.3 | |
+| aws4fetch | 1.0.20 | Firma los permisos de subida a R2 |
+| exif-reader | 2.0.3 | Solo en pruebas: comprueba que las fotos guardadas no tengan ubicación |
 | Sentry (`@sentry/nextjs`) | 11.20.0 | |
 | PostHog (`posthog-js`) | 1.455.4 | |
 | Vitest / Playwright | 5.1.2 / 1.65.1 | |

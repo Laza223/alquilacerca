@@ -16,4 +16,6 @@ Object.assign(process.env, {
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
   GOOGLE_CLIENT_ID: "",
   GOOGLE_CLIENT_SECRET: "",
+  DNI_SECRET_KEY: "test-dni-secret-que-solo-sirve-para-las-pruebas-0123",
+  CRON_SECRET: "test-cron-secret-que-solo-sirve-para-las-pruebas",
 });

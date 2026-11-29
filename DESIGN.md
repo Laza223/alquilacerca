@@ -154,6 +154,8 @@ Los componentes parten de shadcn/ui (base Radix) y se ajustan a estos tokens. Co
 
 Construidos en M1, en `src/components/listing/`: tarjeta de aviso, grilla con su silueta, precio, chips de características, galería (pantalla completa con un diálogo), mapa de zona (MapLibre, se carga al entrar en pantalla), hoja de filtros con la cantidad en vivo, orden, buscador de zonas, búsqueda por código, paginación, botón de compartir, hoja "Muy pronto" para lo que llega en M4 y la pantalla de localidad inactiva. Las fotos de ejemplo de los datos de prueba llevan la leyenda "Foto de ejemplo".
 
+Construidos en M2, en `src/components/publish/`: marco de paso (barra de avance, "Atrás", título y botón fijo abajo), chips de una opción, de varias y Sí/No, campo de monto que agrega los puntos mientras se escribe, mapa con pin fijo en el centro, cargador de fotos (grilla 4:3 con portada, manija para arrastrar, flechas, borrar y reintentar, avance por foto), línea de subidas en curso, aviso de sin conexión y la barra de la vista previa (Editar en hoja inferior y Continuar). La ficha (`ListingDetail`) tiene un modo `preview` para P-28.
+
 ## Reglas de uso del color
 
 - En la ficha, el único botón relleno es el de WhatsApp. Guardar, compartir y reportar son botones de texto o íconos.

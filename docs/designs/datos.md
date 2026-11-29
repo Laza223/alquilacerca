@@ -136,7 +136,7 @@ El WhatsApp es uno por cuenta, no uno por aviso.
 | `draft_token_hash` | text | Huella del token del borrador anónimo |
 | `status` | `listing_status` | Ver estados |
 | `property_type` | `property_type` | Ver tipos |
-| `locality_id` | uuid | |
+| `locality_id` | uuid | Nulo solo en `draft`: el borrador nace en el paso 1, antes de elegir la ubicación |
 | `neighborhood_id` | uuid | Opcional |
 | `exact_point` | geography(Point) | **Privado.** Donde el dueño puso el pin |
 | `public_point` | geography(Point) | Punto corrido que se muestra en el mapa |
@@ -181,6 +181,8 @@ El WhatsApp es uno por cuenta, no uno por aviso.
 | `og_image_version` | int | Sube cada vez que se regenera |
 | `deleted_at` | timestamptz | Baja voluntaria de un aviso ya publicado. Con valor, el aviso no se muestra en ningún lado |
 
+Una habitación (`room`) no guarda ambientes ni dormitorios: quedan nulos.
+
 `attributes` para `shop` y `office` guarda `has_storefront` (vidriera), `has_storage` (depósito) y `allowed_use` (rubros permitidos, texto corto).
 
 ### `listing_photos`
@@ -196,6 +198,8 @@ El WhatsApp es uno por cuenta, no uno por aviso.
 | `bytes` | int | |
 
 La fila se crea **antes** de subir el archivo. Así no puede existir un archivo en R2 sin una fila que lo señale, y la limpieza sabe qué borrar.
+
+La clave del archivo es `photos/<listing_id>/<photo_id>`. Una foto `pending` más vieja que `pending_photo_ttl_hours` no cuenta para el tope de fotos ni para el avance del quiz, aunque la limpieza todavía no la haya borrado.
 
 ### `listing_daily_stats`
 
@@ -529,7 +533,7 @@ El teléfono se entrega solo por la llamada de contacto, con sesión iniciada (v
 
 Cuando el dueño fija el pin, el sistema calcula `public_point` corriendo `exact_point` entre 80 y 250 metros en una dirección al azar, y lo guarda. El mapa dibuja un círculo de 400 metros de radio alrededor del punto público, así que la propiedad siempre queda dentro del círculo pero nunca en el centro.
 
-El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien podría promediar muchas visitas y deducir el punto real. Solo se recalcula si el dueño mueve el pin más de 100 metros.
+El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien podría promediar muchas visitas y deducir el punto real. Se conserva si el dueño mueve el pin 100 metros o menos **y** el punto público sigue entre 80 y 250 metros del pin nuevo; si no, se recalcula. La segunda condición evita que varios movimientos chicos seguidos dejen la propiedad fuera del círculo.
 
 ## Índices principales
 
