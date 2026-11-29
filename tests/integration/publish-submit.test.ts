@@ -237,7 +237,7 @@ describe("en revisión", () => {
     expect(sent.filter((email) => email.template === "review_started")[0]?.to).toBe(owner.email);
     expect(
       sent.filter((email) => email.template === "admin_review_needed").map((email) => email.to),
-    ).toEqual(expect.arrayContaining(deps.adminEmails));
+    ).toEqual(expect.arrayContaining([...deps.adminEmails]));
     expect(sent.filter((email) => email.template === "admin_review_needed")).toHaveLength(2);
   });
 

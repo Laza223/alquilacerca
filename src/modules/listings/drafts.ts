@@ -19,6 +19,7 @@ import { getProfile, isOwnerProfileComplete } from "@/modules/auth/profile";
 import { getSetting } from "@/modules/settings";
 import type { PropertyType } from "./labels";
 import { resolvePublicPoint, roundPoint } from "./location";
+import { proposeTitle } from "./title";
 import {
   commercialFeaturesSchema,
   conditionsStepSchema,
@@ -28,6 +29,7 @@ import {
   fieldErrorsFrom,
   housingFeaturesSchema,
   locationStepSchema,
+  readCommercialAttributes,
   roomFeaturesSchema,
   titleStepSchema,
   typeStepSchema,
@@ -428,4 +430,36 @@ export async function resolveResumeToken(
 
 export function resumeUrl(siteUrl: string, token: string): string {
   return `${siteUrl.replace(/\/$/, "")}/publicar/retomar/${token}`;
+}
+
+/** Título que se propone en el paso 6, armado con los datos ya cargados. */
+export async function proposedTitleFor(db: Database, listing: ListingRow): Promise<string> {
+  const [locality] = listing.localityId
+    ? await db
+        .select({ name: localities.name })
+        .from(localities)
+        .where(eq(localities.id, listing.localityId))
+        .limit(1)
+    : [];
+  const [neighborhood] = listing.neighborhoodId
+    ? await db
+        .select({ name: neighborhoods.name })
+        .from(neighborhoods)
+        .where(eq(neighborhoods.id, listing.neighborhoodId))
+        .limit(1)
+    : [];
+  const attributes = readCommercialAttributes(listing.attributes);
+  return proposeTitle({
+    propertyType: listing.propertyType,
+    rooms: listing.rooms,
+    neighborhoodName: neighborhood?.name ?? null,
+    localityName: locality?.name ?? null,
+    noExpenses: listing.noExpenses,
+    hasGarage: listing.hasGarage === true,
+    hasOutdoor: listing.hasOutdoor === true,
+    petsAllowed: listing.petsAllowed,
+    furnished: listing.furnished,
+    hasStorefront: attributes.has_storefront,
+    hasStorage: attributes.has_storage,
+  });
 }

@@ -1,0 +1,86 @@
+"use client";
+
+import { BedSingle, Building, Building2, House, Store, Warehouse } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { secondsSince, track } from "@/components/tracking/track";
+import { cn } from "cn";
+import { chooseTypeAction } from "@/app/publicar/actions";
+import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES, type PropertyType } from "@/modules/listings/labels";
+import { StepFrame } from "../step-frame";
+
+const ICONS: Record<PropertyType, typeof House> = {
+  apartment: Building2,
+  house: House,
+  ph: Warehouse,
+  room: BedSingle,
+  shop: Store,
+  office: Building,
+};
+
+/** P-21: seis opciones grandes. Elegir avanza solo, sin botón. */
+export function TypeStep({ current, fresh }: { current: PropertyType | null; fresh: boolean }) {
+  const router = useRouter();
+  const [selected, setSelected] = useState<PropertyType | null>(current);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const startedAt = useRef(0);
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
+
+  async function choose(propertyType: PropertyType) {
+    if (pending) return;
+    setSelected(propertyType);
+    setPending(true);
+    setError(null);
+    try {
+      const result = await chooseTypeAction({ propertyType, fresh });
+      if (!result.ok) {
+        setError(result.fieldErrors._form ?? result.fieldErrors.propertyType ?? "Probá de nuevo.");
+        setPending(false);
+        return;
+      }
+      track("publish_step_completed", {
+        step: "type",
+        property_type: propertyType,
+        seconds: secondsSince(startedAt.current),
+      });
+      router.push(result.next);
+    } catch {
+      setError("Sin conexión. Elegí de nuevo cuando vuelva la conexión.");
+      setPending(false);
+    }
+  }
+
+  return (
+    <StepFrame step="type" title="¿Qué vas a alquilar?" backHref="/publicar" formError={error}>
+      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Tipo de propiedad">
+        {PROPERTY_TYPES.map((type) => {
+          const Icon = ICONS[type];
+          const isSelected = selected === type;
+          return (
+            <button
+              key={type}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              disabled={pending}
+              onClick={() => choose(type)}
+              className={cn(
+                "flex min-h-28 flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-4 text-center font-medium text-text transition-colors motion-reduce:transition-none",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60",
+                isSelected
+                  ? "border-primary bg-primary-tint"
+                  : "border-border bg-bg hover:border-primary/50",
+              )}
+            >
+              <Icon className="size-8 text-primary" aria-hidden />
+              {PROPERTY_TYPE_LABELS[type].short}
+            </button>
+          );
+        })}
+      </div>
+    </StepFrame>
+  );
+}

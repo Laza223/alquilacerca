@@ -1,0 +1,168 @@
+import { CircleCheck, MessageCircle, Smartphone, UserRound } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { getDb } from "@/db/client";
+import { findCurrentListing } from "@/modules/listings/drafts";
+import { readViewer } from "./_lib/context";
+
+export const metadata: Metadata = {
+  title: "Publicá tu alquiler",
+  description:
+    "Publicá tu propiedad en alquiler como dueño directo. Te escriben a tu WhatsApp, sin comisión.",
+};
+
+const BENEFITS = [
+  { icon: UserRound, title: "Publicás vos", text: "Sin inmobiliarias en el medio." },
+  {
+    icon: MessageCircle,
+    title: "Te escriben a vos",
+    text: "Los interesados te contactan directo por WhatsApp.",
+  },
+  { icon: CircleCheck, title: "Sin comisión", text: "Ni para vos ni para quien alquila." },
+];
+
+const STEPS = [
+  "Cargá los datos y las fotos desde el celular. Tarda unos minutos.",
+  "Mirá cómo queda tu aviso antes de publicarlo.",
+  "Pagá y tu aviso sale publicado. Las consultas te llegan por WhatsApp.",
+];
+
+const FAQ = [
+  {
+    question: "¿Cuánto cuesta publicar?",
+    answer:
+      "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás.",
+  },
+  {
+    question: "¿Me cobran si mi aviso queda en revisión?",
+    answer: "No. Si tu aviso necesita una revisión, no se cobra nada.",
+  },
+  {
+    question: "¿Se ve mi dirección o mi teléfono?",
+    answer:
+      "No. El aviso muestra una zona aproximada, salvo que elijas mostrar la dirección exacta. Tu número no aparece en la página: los interesados te escriben por WhatsApp desde el botón del aviso.",
+  },
+  {
+    question: "¿Puedo publicar si soy inmobiliaria?",
+    answer: "No. AlquilaCerca es solo para dueños que alquilan sus propias propiedades.",
+  },
+];
+
+const LINK_NOTICES: Record<string, string> = {
+  vencido: "El enlace venció o ya no sirve. Si tenías un aviso empezado, lo encontrás abajo.",
+  "otra-cuenta":
+    "Ese enlace es de otra cuenta. Ingresá con el email al que te llegó para seguir con ese aviso.",
+};
+
+/** P-20: qué se consigue, cómo funciona, el precio (sin cifra hasta M3) y preguntas frecuentes. */
+export default async function PublishStartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ enlace?: string }>;
+}) {
+  const { enlace } = await searchParams;
+  const { viewer } = await readViewer();
+  const current = await findCurrentListing(getDb(), viewer);
+  const notice = enlace ? LINK_NOTICES[enlace] : undefined;
+
+  return (
+    <div className="mx-auto flex w-full max-w-form flex-col gap-10 px-4 pt-8 pb-12">
+      <header className="flex flex-col gap-3">
+        <h1 className="type-display text-balance text-text">
+          Publicá tu alquiler, sin intermediarios
+        </h1>
+        <p className="type-body text-text-muted">
+          Para dueños del Corredor Oeste. Tu aviso, tus consultas, tu WhatsApp.
+        </p>
+      </header>
+
+      {notice ? (
+        <Alert variant="info">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <div className="flex flex-col gap-3">
+        {current ? (
+          <>
+            <Button asChild block>
+              <Link href="/publicar/continuar">Seguir con mi aviso</Link>
+            </Button>
+            <Button asChild variant="secondary" block>
+              <Link href="/publicar/tipo?nuevo=1">Empezar otro aviso</Link>
+            </Button>
+          </>
+        ) : (
+          <Button asChild block>
+            <Link href="/publicar/tipo">Publicar mi propiedad</Link>
+          </Button>
+        )}
+      </div>
+
+      <ul className="flex flex-col gap-4">
+        {BENEFITS.map(({ icon: Icon, title, text }) => (
+          <li key={title} className="flex items-start gap-3">
+            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <div>
+              <p className="font-medium text-text">{title}</p>
+              <p className="type-small text-text-muted">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="como-funciona" className="flex flex-col gap-4">
+        <h2 id="como-funciona" className="type-h2 text-text">
+          Cómo funciona
+        </h2>
+        <ol className="flex flex-col gap-3">
+          {STEPS.map((text, index) => (
+            <li key={text} className="flex items-start gap-3">
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-medium text-white tabular-nums">
+                {index + 1}
+              </span>
+              <p className="pt-1 text-text">{text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="flex items-center gap-2 type-small text-text-muted">
+          <Smartphone className="size-4 shrink-0" aria-hidden />
+          Todo se hace desde el celular.
+        </p>
+      </section>
+
+      <section
+        aria-labelledby="precio"
+        className="flex flex-col gap-2 rounded-xl border border-border p-5"
+      >
+        <h2 id="precio" className="type-h3 text-text">
+          Precio
+        </h2>
+        <p className="text-text">
+          Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu
+          aviso ya armado, y no se cobra nada hasta que pagás.
+        </p>
+      </section>
+
+      <section aria-labelledby="preguntas" className="flex flex-col gap-3">
+        <h2 id="preguntas" className="type-h2 text-text">
+          Preguntas frecuentes
+        </h2>
+        <div className="flex flex-col">
+          {FAQ.map((item) => (
+            <details key={item.question} className="group border-b border-border">
+              <summary className="flex min-h-12 cursor-pointer items-center py-3 font-medium text-text">
+                {item.question}
+              </summary>
+              <p className="pb-4 text-text-muted">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
