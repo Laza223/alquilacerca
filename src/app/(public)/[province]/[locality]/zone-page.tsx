@@ -2,13 +2,12 @@
  * P-02 Listado de zona, compartido por `/[provincia]/[localidad]`, `/…/[barrio o tipo]`
  * y `/…/[barrio]/[tipo]`. La ruta solo valida la entrada y llama a los módulos.
  */
-import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ComingSoonSheet } from "@/components/listing/coming-soon-sheet";
+import { AlertButton } from "@/components/listing/alert-sheet";
 import { FilterSheet } from "@/components/listing/filter-sheet";
 import { InactiveLocality } from "@/components/listing/inactive-locality";
 import { ListingGrid, ListingGridSkeleton } from "@/components/listing/listing-grid";
@@ -37,6 +36,9 @@ import {
   type Crumb,
 } from "@/lib/seo";
 import { PROPERTY_TYPE_SLUGS } from "@/lib/slugs";
+import { getDb } from "@/db/client";
+import { alertSheetFromFilters } from "@/modules/alerts/describe";
+import { countLocalitySubscribers } from "@/modules/alerts/saved-searches";
 import { catalogZones } from "@/modules/geo/cached";
 import type { ResolvedZone, ZoneRequest } from "@/modules/geo/zones";
 import {
@@ -150,8 +152,15 @@ export async function zoneMetadata(
   };
 }
 
-async function ZoneResults({ filters }: { filters: CatalogFilters }) {
+async function ZoneResults({
+  filters,
+  zoneNames,
+}: {
+  filters: CatalogFilters;
+  zoneNames: { localityName: string; neighborhoodName: string | null };
+}) {
   const result = await catalog.search(filters);
+  const alert = alertSheetFromFilters(filters, zoneNames);
   if (result.total === 0 || result.listings.length === 0) {
     const clear = zonePath(filters)!;
     return (
@@ -170,18 +179,18 @@ async function ZoneResults({ filters }: { filters: CatalogFilters }) {
               <Link href={clear}>Quitar filtros</Link>
             </Button>
           ) : null}
-          <ComingSoonSheet kind="alert">
-            <Button>
-              <Bell aria-hidden />
-              Avisame cuando haya algo nuevo
-            </Button>
-          </ComingSoonSheet>
+          {alert ? <AlertButton {...alert} variant="primary" /> : null}
         </EmptyContent>
       </Empty>
     );
   }
   return (
     <div className="flex flex-col gap-6">
+      {alert ? (
+        <div>
+          <AlertButton {...alert} variant="text" />
+        </div>
+      ) : null}
       <ListingGrid listings={result.listings} priorityFirst label="Avisos" />
       <Pagination filters={filters} totalPages={result.totalPages} />
       <JsonLd data={itemListJsonLd(result.listings)} />
@@ -200,8 +209,19 @@ export async function ZonePage({
   const zone = await loadZone(params);
 
   if (!zone.locality.isActive) {
-    const localities = await catalog.localitiesWithCounts();
-    return <InactiveLocality name={zone.locality.name} activeLocalities={localities} />;
+    const [localities, subscribers] = await Promise.all([
+      catalog.localitiesWithCounts(),
+      countLocalitySubscribers(getDb(), zone.locality.id),
+    ]);
+    return (
+      <InactiveLocality
+        name={zone.locality.name}
+        provinceSlug={zone.province.slug}
+        slug={zone.locality.slug}
+        subscribers={subscribers}
+        activeLocalities={localities}
+      />
+    );
   }
 
   const filters = zoneFilters(zone, searchParams);
@@ -254,7 +274,13 @@ export async function ZonePage({
       </div>
 
       <Suspense key={buildCatalogUrl(filters)} fallback={<ListingGridSkeleton />}>
-        <ZoneResults filters={filters} />
+        <ZoneResults
+          filters={filters}
+          zoneNames={{
+            localityName: zone.locality.name,
+            neighborhoodName: zone.neighborhood?.name ?? null,
+          }}
+        />
       </Suspense>
 
       {(otherTypes.length > 0 || neighborhoodLinks.length > 0 || nearbyLinks.length > 0) && (

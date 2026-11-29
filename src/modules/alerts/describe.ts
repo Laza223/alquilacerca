@@ -100,3 +100,26 @@ export function describeAlert(input: AlertDescriptionInput): string[] {
   if (input.pets) parts.push("acepta mascotas");
   return parts;
 }
+
+/** Lo que necesita la hoja de alertas a partir de los filtros puestos y los nombres de la zona. */
+export function alertSheetFromFilters(
+  filters: CatalogFilters,
+  names: { localityName: string; neighborhoodName?: string | null },
+): { criteria: AlertCriteria; description: string[]; ignoredFilters: boolean } | null {
+  const result = criteriaFromFilters(filters);
+  if (!result) return null;
+  const { criteria } = result;
+  return {
+    criteria,
+    ignoredFilters: result.ignored,
+    description: describeAlert({
+      localityName: names.localityName,
+      neighborhoodName: criteria.neighborhoodSlug ? (names.neighborhoodName ?? null) : null,
+      propertyType: criteria.propertyType ?? null,
+      maxPrice: criteria.maxPrice ?? null,
+      currency: criteria.currency ?? null,
+      minRooms: criteria.minRooms ?? null,
+      pets: criteria.pets ?? null,
+    }),
+  };
+}

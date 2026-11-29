@@ -43,10 +43,18 @@ function errorMessage(error: { code?: string; message?: string; status?: number 
 export function EmailCodeForm({
   returnTo,
   turnstileSiteKey,
+  variant = "page",
+  onSignedIn,
 }: {
   returnTo: string;
   turnstileSiteKey: string;
+  /** `sheet`: dentro de la hoja de login contextual (P-62), sin título propio ni "Volver". */
+  variant?: "page" | "sheet";
+  /** Si está, se llama al entrar en lugar de navegar a `returnTo` (la persona sigue donde estaba). */
+  onSignedIn?: () => void | Promise<void>;
 }) {
+  const Heading = variant === "sheet" ? "h3" : "h1";
+  const headingClass = variant === "sheet" ? "type-h3 text-text" : "type-h1 text-text";
   const router = useRouter();
   const turnstile = useRef<TurnstileInstance>(null);
   const [step, setStep] = useState<Step>("email");
@@ -105,6 +113,11 @@ export function EmailCodeForm({
       setError(errorMessage(signInError));
       return;
     }
+    if (onSignedIn) {
+      await onSignedIn();
+      setPending(false);
+      return;
+    }
     router.replace(returnTo);
     router.refresh();
   }
@@ -136,19 +149,23 @@ export function EmailCodeForm({
           void requestCode();
         }}
       >
-        <Link
-          href={`/ingresar?volver=${encodeURIComponent(returnTo)}`}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-2 text-primary"
-        >
-          <ArrowLeft className="size-5" aria-hidden="true" />
-          Volver
-        </Link>
-        <div className="flex flex-col gap-2">
-          <h1 className="type-h1 text-text">Recibí un código por email</h1>
-          <p className="type-body text-text-muted">
-            Te mandamos un código de 6 números para entrar. No hace falta contraseña.
-          </p>
-        </div>
+        {variant === "page" ? (
+          <>
+            <Link
+              href={`/ingresar?volver=${encodeURIComponent(returnTo)}`}
+              className="-ml-2 inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-2 text-primary"
+            >
+              <ArrowLeft className="size-5" aria-hidden="true" />
+              Volver
+            </Link>
+            <div className="flex flex-col gap-2">
+              <h1 className="type-h1 text-text">Recibí un código por email</h1>
+              <p className="type-body text-text-muted">
+                Te mandamos un código de 6 números para entrar. No hace falta contraseña.
+              </p>
+            </div>
+          </>
+        ) : null}
         <Field data-invalid={Boolean(error) || undefined}>
           <FieldLabel htmlFor="email" className="type-body font-medium text-text">
             Tu email
@@ -202,7 +219,7 @@ export function EmailCodeForm({
         Cambiar email
       </button>
       <div className="flex flex-col gap-2">
-        <h1 className="type-h1 text-text">Escribí el código</h1>
+        <Heading className={headingClass}>Escribí el código</Heading>
         <p className="type-body text-text-muted">
           Lo mandamos a <strong className="font-semibold break-all text-text">{email}</strong>. Si
           no aparece, fijate en correo no deseado.

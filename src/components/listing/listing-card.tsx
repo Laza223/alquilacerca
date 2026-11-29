@@ -69,7 +69,7 @@ export function ListingCard({
         />
       </div>
       <div className="absolute top-2 right-2 z-10">
-        <FavoriteButton label={`${summary} en ${zone}`} />
+        <FavoriteButton code={listing.code} label={`${summary} en ${zone}`} />
       </div>
     </article>
   );

@@ -6,14 +6,22 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AlertButton } from "@/components/listing/alert-sheet";
 import { CodeSearch } from "@/components/listing/code-search";
-import { FilterSheet } from "@/components/listing/filter-sheet";
+import { FilterSheet, type FilterZoneOption } from "@/components/listing/filter-sheet";
 import { ListingGrid, ListingGridSkeleton } from "@/components/listing/listing-grid";
 import { Pagination } from "@/components/listing/pagination";
 import { SortSelect } from "@/components/listing/sort-select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { countText, pageRobots } from "@/lib/seo";
+import { alertSheetFromFilters } from "@/modules/alerts/describe";
 import { catalogZones } from "@/modules/geo/cached";
 import {
   buildCatalogUrl,
@@ -41,8 +49,22 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   };
 }
 
-async function Results({ filters }: { filters: CatalogFilters }) {
+/** Con una localidad elegida, la búsqueda se puede guardar como alerta. */
+function alertFor(filters: CatalogFilters, zones: FilterZoneOption[]) {
+  const locality = zones.find(
+    (zone) => zone.provinceSlug === filters.provinceSlug && zone.slug === filters.localitySlug,
+  );
+  if (!locality) return null;
+  const neighborhood = locality.neighborhoods.find((n) => n.slug === filters.neighborhoodSlug);
+  return alertSheetFromFilters(filters, {
+    localityName: locality.name,
+    neighborhoodName: neighborhood?.name ?? null,
+  });
+}
+
+async function Results({ filters, zones }: { filters: CatalogFilters; zones: FilterZoneOption[] }) {
   const result = await catalog.search(filters);
+  const alert = alertFor(filters, zones);
   if (result.listings.length === 0) {
     return (
       <Empty className="border border-border">
@@ -52,12 +74,20 @@ async function Results({ filters }: { filters: CatalogFilters }) {
             Probá con menos filtros o con otra localidad.
           </EmptyDescription>
         </EmptyHeader>
+        {alert ? (
+          <EmptyContent>
+            <AlertButton {...alert} variant="primary" />
+          </EmptyContent>
+        ) : null}
       </Empty>
     );
   }
   return (
     <div className="flex flex-col gap-6">
-      <p className="type-body text-text-muted">{countText(result.total)}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="type-body text-text-muted">{countText(result.total)}</p>
+        {alert ? <AlertButton {...alert} variant="text" /> : null}
+      </div>
       <ListingGrid listings={result.listings} priorityFirst label="Avisos" />
       <Pagination filters={filters} totalPages={result.totalPages} />
     </div>
@@ -104,7 +134,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <SortSelect filters={filters} />
       </div>
       <Suspense key={buildCatalogUrl(filters)} fallback={<ListingGridSkeleton />}>
-        <Results filters={filters} />
+        <Results filters={filters} zones={zones} />
       </Suspense>
     </div>
   );
