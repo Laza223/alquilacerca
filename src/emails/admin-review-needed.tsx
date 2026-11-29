@@ -7,6 +7,8 @@ export type AdminReviewNeededEmailProps = {
   code: number;
   locality: string;
   reasons: string[];
+  /** Antes de pagar (por defecto) u oculto por reportes con el aviso ya publicado. */
+  origin?: "pre_payment" | "reports";
 };
 
 export function adminReviewNeededSubject(code: number) {
@@ -20,12 +22,16 @@ export function AdminReviewNeededEmail({
   code,
   locality,
   reasons,
+  origin = "pre_payment",
 }: AdminReviewNeededEmailProps) {
   return (
     <BaseLayout siteUrl={siteUrl} preview={`Código ${code}: ${reasons.join(", ")}`}>
       <Text style={emailText.heading}>Hay un aviso para revisar</Text>
       <Text style={emailText.body}>
-        «{title}», código {code}, en {locality}. Todavía no pagó.
+        «{title}», código {code}, en {locality}.{" "}
+        {origin === "reports"
+          ? "Estaba publicado y quedó oculto por reportes."
+          : "Todavía no pagó."}
       </Text>
       <Text style={emailText.body}>Por qué llegó a revisión:</Text>
       {reasons.map((reason) => (

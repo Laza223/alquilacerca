@@ -9,7 +9,14 @@ import { emailLog } from "@/db/schema";
 import { randomToken } from "@/lib/hash";
 
 export type EmailTemplate =
-  "login_code" | "draft_resume" | "draft_reminder" | "review_started" | "admin_review_needed";
+  | "login_code"
+  | "draft_resume"
+  | "draft_reminder"
+  | "review_started"
+  | "admin_review_needed"
+  | "listing_hidden"
+  | "rented_checkin"
+  | "alert_match";
 
 export type EmailTransportConfig =
   | { kind: "resend"; apiKey: string; from: string }

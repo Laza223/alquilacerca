@@ -3,7 +3,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import type { listings} from "@/db/schema";
+import type { listings } from "@/db/schema";
 import { auditLog, leads, userProfiles } from "@/db/schema";
 import { requestContact, type ContactDeps } from "@/modules/leads/contact";
 import { testDb } from "./helpers";
