@@ -1,0 +1,326 @@
+/**
+ * Subida de fotos de un borrador (ver docs/designs/flujos.md, "Fotos").
+ *
+ * 1. `requestUpload`: valida tipo y tamaño, aplica el tope de fotos por aviso, pide Turnstile antes
+ *    de la primera foto, crea la fila `pending` y recién después entrega el permiso de subida. Así
+ *    nunca hay un archivo sin una fila que lo señale.
+ * 2. El navegador sube el archivo directo al almacenamiento.
+ * 3. `confirmUpload`: comprueba que el archivo exista y tenga el tamaño pedido, lo limpia
+ *    (sin ubicación) y pasa la foto a `ready`.
+ */
+import { randomUUID } from "node:crypto";
+import { and, asc, eq, max, sql } from "drizzle-orm";
+import { z } from "zod";
+import type { Database } from "@/db/client";
+import { listingPhotos, listings } from "@/db/schema";
+import type { TurnstileVerifier } from "@/lib/turnstile";
+import type { ListingRow } from "@/modules/listings/drafts";
+import { getSetting } from "@/modules/settings";
+import { InvalidImageError, sanitizePhoto } from "./sanitize";
+import { photoStorageKey, type ObjectStorage, type UploadTarget } from "./storage";
+
+/** El permiso de subida vence a los 10 minutos: alcanza para una foto con datos móviles. */
+export const UPLOAD_URL_TTL_SECONDS = 10 * 60;
+
+export const ALLOWED_UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+
+const HOUR_MS = 60 * 60 * 1000;
+
+export const requestUploadSchema = z.object({
+  contentType: z.enum(ALLOWED_UPLOAD_TYPES),
+  bytes: z.number().int().positive(),
+  /** Plan B: la foto original, porque el celular no la pudo comprimir. */
+  original: z.boolean().default(false),
+  turnstileToken: z.string().max(2048).nullish(),
+});
+
+export type UploadError = {
+  ok: false;
+  status: 400 | 403 | 404 | 409 | 413;
+  code:
+    | "invalid"
+    | "not_editable"
+    | "captcha"
+    | "max_photos"
+    | "too_large"
+    | "not_found"
+    | "missing"
+    | "size_mismatch"
+    | "invalid_image";
+  message: string;
+};
+
+const fail = (status: UploadError["status"], code: UploadError["code"], message: string) =>
+  ({ ok: false, status, code, message }) satisfies UploadError;
+
+export type UploadDeps = {
+  db: Database;
+  storage: ObjectStorage;
+  verifyTurnstile: TurnstileVerifier;
+};
+
+function freshPendingOrReady(listingId: string, freshFrom: Date) {
+  return and(
+    eq(listingPhotos.listingId, listingId),
+    sql`(${listingPhotos.status} = 'ready' or ${listingPhotos.createdAt} > ${freshFrom})`,
+  );
+}
+
+export type RequestUploadResult = { ok: true; photoId: string; upload: UploadTarget } | UploadError;
+
+export async function requestUpload(
+  deps: UploadDeps,
+  listing: ListingRow,
+  input: unknown,
+  context: { ip?: string | null; now?: Date } = {},
+): Promise<RequestUploadResult> {
+  const parsed = requestUploadSchema.safeParse(input);
+  if (!parsed.success) {
+    return fail(400, "invalid", "Ese archivo no es una foto que se pueda subir. Probá con otra.");
+  }
+  const data = parsed.data;
+  if (listing.status !== "draft") {
+    return fail(409, "not_editable", "Este aviso ya no se puede editar desde acá.");
+  }
+
+  const { db } = deps;
+  const now = context.now ?? new Date();
+  const [maxPhotos, maxBytes, maxOriginalBytes, ttlHours] = await Promise.all([
+    getSetting("max_photos_per_listing", db),
+    getSetting("max_photo_bytes", db),
+    getSetting("max_original_photo_bytes", db),
+    getSetting("pending_photo_ttl_hours", db),
+  ]);
+  if (data.bytes > (data.original ? maxOriginalBytes : maxBytes)) {
+    return fail(413, "too_large", "La foto es demasiado pesada. Probá con otra.");
+  }
+  const freshFrom = new Date(now.getTime() - ttlHours * HOUR_MS);
+
+  // Verificación anti-bot antes de la primera foto del borrador. Se hace fuera de la transacción
+  // para no tener el aviso bloqueado mientras responde Cloudflare.
+  const [existing] = await db
+    .select({ value: sql<number>`count(*)::int` })
+    .from(listingPhotos)
+    .where(eq(listingPhotos.listingId, listing.id));
+  if ((existing?.value ?? 0) === 0) {
+    const human =
+      Boolean(data.turnstileToken) &&
+      (await deps.verifyTurnstile(data.turnstileToken ?? "", context.ip ?? undefined));
+    if (!human) {
+      return fail(403, "captcha", "No pudimos verificar que no sos un robot. Probá de nuevo.");
+    }
+  }
+
+  const photoId = randomUUID();
+  const storageKey = photoStorageKey(listing.id, photoId);
+  const outcome = await db.transaction(async (tx) => {
+    // Bloquea el aviso: dos pedidos a la vez no pueden pasarse del tope.
+    const [locked] = await tx
+      .select({ id: listings.id })
+      .from(listings)
+      .where(and(eq(listings.id, listing.id), eq(listings.status, "draft")))
+      .for("update");
+    if (!locked) return fail(409, "not_editable", "Este aviso ya no se puede editar desde acá.");
+
+    const [counted] = await tx
+      .select({ value: sql<number>`count(*)::int` })
+      .from(listingPhotos)
+      .where(freshPendingOrReady(listing.id, freshFrom));
+    if ((counted?.value ?? 0) >= maxPhotos) {
+      return fail(
+        409,
+        "max_photos",
+        `Ya cargaste ${maxPhotos} fotos, que es el máximo. Borrá una para sumar otra.`,
+      );
+    }
+    const [lastAny] = await tx
+      .select({ last: max(listingPhotos.position) })
+      .from(listingPhotos)
+      .where(eq(listingPhotos.listingId, listing.id));
+    await tx.insert(listingPhotos).values({
+      id: photoId,
+      listingId: listing.id,
+      storageKey,
+      status: "pending",
+      position: (lastAny?.last ?? -1) + 1,
+      bytes: data.bytes,
+    });
+    return null;
+  });
+  if (outcome) return outcome;
+
+  const upload = await deps.storage.createUploadUrl({
+    key: storageKey,
+    contentType: data.contentType,
+    contentLength: data.bytes,
+    expiresInSeconds: UPLOAD_URL_TTL_SECONDS,
+  });
+  return { ok: true, photoId, upload };
+}
+
+export type ConfirmedPhoto = {
+  id: string;
+  storageKey: string;
+  width: number;
+  height: number;
+};
+
+export type ConfirmUploadResult = { ok: true; photo: ConfirmedPhoto } | UploadError;
+
+async function discardPhoto(deps: UploadDeps, photo: { id: string; storageKey: string }) {
+  await deps.storage.delete(photo.storageKey);
+  await deps.db.delete(listingPhotos).where(eq(listingPhotos.id, photo.id));
+}
+
+export async function confirmUpload(
+  deps: UploadDeps,
+  listing: ListingRow,
+  photoId: string,
+): Promise<ConfirmUploadResult> {
+  if (!z.uuid().safeParse(photoId).success)
+    return fail(404, "not_found", "No encontramos la foto.");
+  const [photo] = await deps.db
+    .select()
+    .from(listingPhotos)
+    .where(and(eq(listingPhotos.id, photoId), eq(listingPhotos.listingId, listing.id)));
+  if (!photo) return fail(404, "not_found", "No encontramos la foto.");
+  if (photo.status === "ready") {
+    return {
+      ok: true,
+      photo: {
+        id: photo.id,
+        storageKey: photo.storageKey,
+        width: photo.width ?? 0,
+        height: photo.height ?? 0,
+      },
+    };
+  }
+
+  const stored = await deps.storage.head(photo.storageKey);
+  if (!stored) return fail(409, "missing", "La foto no terminó de subir. Probá de nuevo.");
+  if (stored.size !== photo.bytes) {
+    await discardPhoto(deps, photo);
+    return fail(409, "size_mismatch", "La foto llegó incompleta. Volvé a elegirla.");
+  }
+  const file = await deps.storage.get(photo.storageKey);
+  if (!file) return fail(409, "missing", "La foto no terminó de subir. Probá de nuevo.");
+
+  let clean;
+  try {
+    clean = await sanitizePhoto(file);
+  } catch (error) {
+    if (!(error instanceof InvalidImageError)) throw error;
+    await discardPhoto(deps, photo);
+    return fail(400, "invalid_image", "Esa foto no se puede usar. Probá con otra.");
+  }
+  if (clean.rewritten) await deps.storage.put(photo.storageKey, clean.rewritten, "image/jpeg");
+
+  await deps.db
+    .update(listingPhotos)
+    .set({ status: "ready", width: clean.width, height: clean.height, bytes: clean.bytes })
+    .where(and(eq(listingPhotos.id, photo.id), eq(listingPhotos.status, "pending")));
+  await deps.db.update(listings).set({ updatedAt: new Date() }).where(eq(listings.id, listing.id));
+  return {
+    ok: true,
+    photo: { id: photo.id, storageKey: photo.storageKey, width: clean.width, height: clean.height },
+  };
+}
+
+export type DraftPhoto = {
+  id: string;
+  storageKey: string;
+  status: "pending" | "ready";
+  position: number;
+  width: number | null;
+  height: number | null;
+};
+
+/** Fotos del borrador en orden: las listas y las que se están subiendo. */
+export async function listDraftPhotos(
+  db: Database,
+  listingId: string,
+  now: Date = new Date(),
+): Promise<DraftPhoto[]> {
+  const ttlHours = await getSetting("pending_photo_ttl_hours", db);
+  return db
+    .select({
+      id: listingPhotos.id,
+      storageKey: listingPhotos.storageKey,
+      status: listingPhotos.status,
+      position: listingPhotos.position,
+      width: listingPhotos.width,
+      height: listingPhotos.height,
+    })
+    .from(listingPhotos)
+    .where(freshPendingOrReady(listingId, new Date(now.getTime() - ttlHours * HOUR_MS)))
+    .orderBy(asc(listingPhotos.position), asc(listingPhotos.createdAt));
+}
+
+/** Nuevo orden: la primera es la portada. Tiene que incluir exactamente las fotos listas. */
+export async function reorderPhotos(
+  db: Database,
+  listing: ListingRow,
+  orderedIds: string[],
+): Promise<{ ok: boolean }> {
+  if (listing.status !== "draft") return { ok: false };
+  const ready = await db
+    .select({ id: listingPhotos.id })
+    .from(listingPhotos)
+    .where(and(eq(listingPhotos.listingId, listing.id), eq(listingPhotos.status, "ready")));
+  const expected = new Set(ready.map((row) => row.id));
+  const unique = new Set(orderedIds);
+  if (unique.size !== orderedIds.length || unique.size !== expected.size) return { ok: false };
+  if (![...unique].every((id) => expected.has(id))) return { ok: false };
+
+  await db.transaction(async (tx) => {
+    for (const [position, id] of orderedIds.entries()) {
+      await tx.update(listingPhotos).set({ position }).where(eq(listingPhotos.id, id));
+    }
+    // Las que se están subiendo quedan al final, en el orden en que se pidieron.
+    const pending = await tx
+      .select({ id: listingPhotos.id })
+      .from(listingPhotos)
+      .where(and(eq(listingPhotos.listingId, listing.id), eq(listingPhotos.status, "pending")))
+      .orderBy(asc(listingPhotos.position));
+    for (const [offset, row] of pending.entries()) {
+      await tx
+        .update(listingPhotos)
+        .set({ position: orderedIds.length + offset })
+        .where(eq(listingPhotos.id, row.id));
+    }
+    await tx.update(listings).set({ updatedAt: new Date() }).where(eq(listings.id, listing.id));
+  });
+  return { ok: true };
+}
+
+/** Borra una foto: primero el archivo y después la fila, así nunca queda un archivo sin fila. */
+export async function deletePhoto(
+  deps: Pick<UploadDeps, "db" | "storage">,
+  listing: ListingRow,
+  photoId: string,
+): Promise<{ ok: boolean }> {
+  if (listing.status !== "draft" || !z.uuid().safeParse(photoId).success) return { ok: false };
+  const [photo] = await deps.db
+    .select({ id: listingPhotos.id, storageKey: listingPhotos.storageKey })
+    .from(listingPhotos)
+    .where(and(eq(listingPhotos.id, photoId), eq(listingPhotos.listingId, listing.id)));
+  if (!photo) return { ok: false };
+  await deps.storage.delete(photo.storageKey);
+  await deps.db.delete(listingPhotos).where(eq(listingPhotos.id, photo.id));
+  await deps.db.update(listings).set({ updatedAt: new Date() }).where(eq(listings.id, listing.id));
+  return { ok: true };
+}
+
+/** Para borrar varias de una vez (limpiezas). */
+export async function deletePhotoRows(
+  deps: Pick<UploadDeps, "db" | "storage">,
+  photos: { id: string; storageKey: string }[],
+): Promise<number> {
+  let deleted = 0;
+  for (const photo of photos) {
+    await deps.storage.delete(photo.storageKey);
+    await deps.db.delete(listingPhotos).where(eq(listingPhotos.id, photo.id));
+    deleted++;
+  }
+  return deleted;
+}
