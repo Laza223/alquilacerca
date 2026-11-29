@@ -27,6 +27,9 @@ export function cachedRead<R>(
   })();
 }
 
+/** Firma de `invalidateListing`. Los módulos la reciben para que las pruebas puedan reemplazarla. */
+export type InvalidateListing = (code: number) => void;
+
 /**
  * Invalida todo lo guardado sobre un aviso y los listados donde aparece.
  * Se llama desde acciones de servidor o rutas, después de cambiar el aviso.

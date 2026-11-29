@@ -58,3 +58,18 @@ export const photoStatus = pgEnum("photo_status", ["pending", "ready"]);
 
 /** Qué identifica una fila de `blocked_identities`. */
 export const identityKind = pgEnum("identity_kind", ["phone", "dni", "email"]);
+
+/** Motivos de un reporte (ver docs/designs/moderacion-y-privacidad.md, "Reportes"). */
+export const reportReason = pgEnum("report_reason", [
+  "broker",
+  "charges_commission",
+  "scam",
+  "already_rented",
+  "wrong_info",
+  "other",
+]);
+
+export const reportStatus = pgEnum("report_status", ["open", "upheld", "dismissed"]);
+
+/** Frecuencia de una búsqueda guardada: apenas entra un aviso o un resumen diario. */
+export const alertFrequency = pgEnum("alert_frequency", ["instant", "daily"]);

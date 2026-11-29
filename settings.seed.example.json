@@ -6,6 +6,9 @@
   "price_outlier_min_sample": null,
   "report_hide_threshold": null,
   "report_new_account_days": null,
+  "report_scam_weight": null,
+  "report_new_account_weight": null,
+  "report_dismissed_limit": null,
   "contact_limit_hour": null,
   "contact_limit_day": null,
   "contact_anomaly_threshold": null,
@@ -19,5 +22,7 @@
   "draft_retention_days": null,
   "draft_reminder_hours": null,
   "pending_photo_ttl_hours": null,
+  "max_saved_searches_per_user": null,
+  "action_token_days": null,
   "review_target_hours": null
 }

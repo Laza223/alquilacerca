@@ -1,6 +1,5 @@
-import { Bell, MapPinOff } from "lucide-react";
+import { MapPinOff } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -11,14 +10,23 @@ import {
 } from "@/components/ui/empty";
 import { localityPath } from "@/lib/slugs";
 import type { LocalityWithCount } from "@/modules/listings/public";
-import { ComingSoonSheet } from "./coming-soon-sheet";
+import { AlertButton } from "./alert-sheet";
 
-/** P-07: localidad que todavía no está activa. La alerta funciona desde M4. */
+/**
+ * P-07: localidad que todavía no está activa. "Avisame cuando lleguen" crea una alerta sobre
+ * esa localidad: mide la demanda antes de abrirla.
+ */
 export function InactiveLocality({
   name,
+  provinceSlug,
+  slug,
+  subscribers,
   activeLocalities,
 }: {
   name: string;
+  provinceSlug: string;
+  slug: string;
+  subscribers: number;
   activeLocalities: LocalityWithCount[];
 }) {
   return (
@@ -32,17 +40,25 @@ export function InactiveLocality({
             <h1>Todavía no llegamos a {name}</h1>
           </EmptyTitle>
           <EmptyDescription className="type-body text-text-muted">
-            Estamos sumando localidades de a poco. Dejanos tu email y te avisamos cuando haya
-            alquileres de dueño directo en {name}.
+            Estamos sumando localidades de a poco. Creá una alerta y te avisamos por email cuando
+            haya alquileres de dueño directo en {name}.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <ComingSoonSheet kind="alert">
-            <Button block>
-              <Bell aria-hidden />
-              Avisame cuando lleguen
-            </Button>
-          </ComingSoonSheet>
+          {subscribers > 0 ? (
+            <p className="type-body text-text" data-testid="alert-subscribers">
+              {subscribers === 1
+                ? "Ya hay 1 persona esperando que lleguemos."
+                : `Ya hay ${subscribers} personas esperando que lleguemos.`}
+            </p>
+          ) : null}
+          <AlertButton
+            criteria={{ provinceSlug, localitySlug: slug }}
+            description={[`Alquileres en ${name}`]}
+            label="Avisame cuando lleguen"
+            variant="primary"
+            block
+          />
         </EmptyContent>
       </Empty>
       {activeLocalities.length > 0 && (

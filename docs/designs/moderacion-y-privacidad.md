@@ -77,8 +77,10 @@ El campo de teléfono ya trae fijo el `+54 9` y pide "código de área sin el 0 
 - El teléfono del dueño no está en la página, ni en los datos estructurados, ni en ninguna respuesta sin sesión.
 - Solo lo devuelve `/api/contact`, que exige sesión, verificación anti-bot, cuenta no suspendida y aviso visible.
 - Cada entrega queda en `leads`, con la persona y la fecha.
-- Hay límites de contactos por persona, por hora y por día. Al superarlos, la respuesta pide esperar.
-- Una cuenta que contacta una cantidad anormal de avisos en poco tiempo queda marcada para admin.
+- Las páginas públicas leen avisos solo por `src/modules/listings/public.ts`, que no trae el teléfono. `/api/contact` lo lee con una consulta propia, después de todas las comprobaciones.
+- Hay límites de contactos por persona, por hora y por día. Al superarlos, la respuesta pide esperar con el tiempo que falta. Solo cuentan los avisos nuevos para esa persona (D-69). Las claves de límite usan una huella con secreto del usuario, no su identificador en claro.
+- Una cuenta que contacta `contact_anomaly_threshold` avisos distintos en 24 horas queda anotada en `audit_log` como `contact_anomaly`, una vez por día. No se bloquea sola: la revisa admin (D-74).
+- Pruebas que lo cuidan: `tests/integration/phone-leak.test.ts` (todo `public.ts`, contacto sin sesión y emails de alerta) y `tests/e2e/catalog-privacy.spec.ts` (HTML, carga RSC de la ficha, sitemaps y rutas `/api`).
 
 Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, resolver la verificación anti-bot en cada pedido y queda registrado aviso por aviso.
 
@@ -93,10 +95,9 @@ Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, res
 
 - Reportar exige sesión. Una persona reporta un aviso una sola vez.
 - Motivos: es una inmobiliaria, me quieren cobrar comisión, parece una estafa, ya está alquilado, datos incorrectos, otro.
-- Cuando los reportes de personas distintas superan el umbral, el aviso se oculta y pasa a revisión.
-- Los reportes de cuentas creadas hace muy poco pesan menos para el umbral.
+- Se suman los pesos de los reportes abiertos. Al llegar a `report_hide_threshold`, el aviso se oculta y pasa a revisión.
+- Peso de cada reporte (D-73): 1, multiplicado por `report_scam_weight` si el motivo es "parece una estafa" y por `report_new_account_weight` si la cuenta tiene menos de `report_new_account_days` días. Vale cero si quien reporta tiene `report_dismissed_limit` reportes descartados o más.
 - Si admin descarta los reportes, el aviso vuelve y recupera el tiempo que estuvo oculto.
-- Una cuenta con varios reportes descartados deja de contar para el umbral.
 - "Ya está alquilado" además le manda al dueño el email de consulta, sin esperar al umbral.
 
 ## Ubicación
@@ -127,7 +128,7 @@ El bucket es privado. La dirección de una foto de borrador no se puede adivinar
 - Se guarda cifrado con AES-256-GCM. La clave vive en las variables de entorno (`DNI_SECRET_KEY`), fuera de la base; de ella se derivan dos claves distintas, una para cifrar y otra para la huella.
 - Para detectar repetidos y bloqueados se guarda aparte una huella no reversible (HMAC).
 - No se guarda en el navegador: el respaldo sin conexión del quiz deja ese campo afuera.
-- Solo lo ve un admin, y cada vez que lo ve queda en `audit_log`.
+- Solo lo ve un admin, y cada vez que lo ve queda en `audit_log`. El perfil de la persona no lo descifra: muestra "Cargado ••••••••" (D-75).
 - No se envía a ningún servicio externo.
 
 ## Estafas al inquilino
@@ -163,8 +164,13 @@ Claves de `app_settings` que usa este documento. Los valores se cargan desde adm
 | `price_outlier_min_sample` | Cuántos avisos parecidos hacen falta para comparar |
 | `report_hide_threshold` | Peso de reportes que oculta un aviso |
 | `report_new_account_days` | Antigüedad a partir de la cual un reporte pesa completo |
-| `contact_limit_hour`, `contact_limit_day` | Contactos por persona |
-| `contact_anomaly_threshold` | Contactos que marcan una cuenta para admin |
+| `report_scam_weight` | Por cuánto se multiplica un reporte por estafa (1 o más) |
+| `report_new_account_weight` | Por cuánto se multiplica el reporte de una cuenta nueva (mayor que 0 y hasta 1) |
+| `report_dismissed_limit` | Reportes descartados a partir de los cuales una cuenta deja de sumar |
+| `contact_limit_hour`, `contact_limit_day` | Avisos nuevos que una persona puede contactar por hora y por día |
+| `contact_anomaly_threshold` | Avisos distintos contactados en 24 horas que anotan una cuenta para admin |
+| `max_saved_searches_per_user` | Alertas por persona |
+| `action_token_days` | Días que vale un enlace de un toque de un email |
 | `otp_limit_email`, `otp_limit_device` | Pedidos de código de acceso |
 | `max_photos_per_listing` | Fotos por aviso |
 | `max_drafts_per_device_day` | Borradores por dispositivo |

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleUserRound, LogOut } from "lucide-react";
+import { Bell, CircleUserRound, Heart, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,19 @@ export function AccountMenu() {
         <DropdownMenuLabel className="truncate font-normal text-text-muted">
           {session.user.email}
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {[
+          { href: "/mi-cuenta/favoritos", label: "Favoritos", icon: Heart },
+          { href: "/mi-cuenta/alertas", label: "Alertas", icon: Bell },
+          { href: "/mi-cuenta", label: "Mi cuenta", icon: UserRound },
+        ].map(({ href, label: text, icon: Icon }) => (
+          <DropdownMenuItem key={href} asChild className="min-h-11 cursor-pointer text-base">
+            <Link href={href}>
+              <Icon aria-hidden="true" />
+              {text}
+            </Link>
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="min-h-11 cursor-pointer text-base"

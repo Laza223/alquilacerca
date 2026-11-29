@@ -4,10 +4,8 @@ import {
   CalendarCheck,
   Car,
   DoorOpen,
-  Flag,
   PawPrint,
   Ruler,
-  ShieldAlert,
   Sofa,
   Store,
   Trees,
@@ -29,24 +27,20 @@ import {
   PROPERTY_TYPE_LABELS,
 } from "@/modules/listings/labels";
 import type { PublicListingCard, PublicListingDetail } from "@/modules/listings/public";
-import { ComingSoonSheet } from "./coming-soon-sheet";
+import { ContactButton, ContactProvider } from "./contact-sheet";
+import { FavoriteButton } from "./favorite-button";
 import { ListingGallery } from "./listing-gallery";
 import { zoneLabel } from "./listing-card";
 import { ListingGrid } from "./listing-grid";
 import { Price } from "./price";
 import { PublishCta } from "./publish-cta";
+import { ReportButton } from "./report-sheet";
+import { ScamNotice } from "./scam-notice";
 import { ShareButton } from "./share-button";
+import { WhatsAppIcon } from "./whatsapp-icon";
 import { ZoneMap } from "./zone-map";
 
-function WhatsAppIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-current">
-      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.39 9.39 0 0 1-1.44-5.01c0-5.19 4.23-9.42 9.43-9.42a9.37 9.37 0 0 1 9.42 9.43c0 5.2-4.23 9.43-9.42 9.43m8.02-17.45A11.27 11.27 0 0 0 12.05.72C5.8.72.71 5.8.71 12.06c0 2 .52 3.95 1.52 5.67L.62 23.28l5.68-1.49a11.3 11.3 0 0 0 5.74 1.46h.01c6.25 0 11.34-5.09 11.34-11.34 0-3.03-1.18-5.88-3.32-8.02" />
-    </svg>
-  );
-}
-
-function ContactButton({ block, preview }: { block?: boolean; preview?: boolean }) {
+function DetailContactButton({ block, preview }: { block?: boolean; preview?: boolean }) {
   if (preview) {
     // En la vista previa el botón se ve igual pero no hace nada.
     return (
@@ -56,14 +50,7 @@ function ContactButton({ block, preview }: { block?: boolean; preview?: boolean 
       </Button>
     );
   }
-  return (
-    <ComingSoonSheet kind="contact">
-      <Button variant="whatsapp" size="lg" block={block}>
-        <WhatsAppIcon />
-        Contactar por WhatsApp
-      </Button>
-    </ComingSoonSheet>
-  );
+  return <ContactButton block={block} />;
 }
 
 function Feature({ icon: Icon, children }: { icon: typeof Bath; children: React.ReactNode }) {
@@ -144,7 +131,7 @@ export function ListingDetail({
     { label: `Alquileres en ${listing.zone.localityName}`, href: zonePath(base)! },
   ];
 
-  return (
+  const page = (
     <article
       className={cn(
         "mx-auto flex w-full max-w-content flex-col gap-6 sm:px-4 sm:pt-6 md:pb-10",
@@ -200,11 +187,9 @@ export function ListingDetail({
             {preview ? null : (
               <div className="flex flex-wrap gap-1">
                 <ShareButton title={listing.title} />
-                <ComingSoonSheet kind="favorite">
-                  <Button variant="text" size="md">
-                    Guardar
-                  </Button>
-                </ComingSoonSheet>
+                {rented ? null : (
+                  <FavoriteButton code={listing.code} label={listing.title} variant="text" />
+                )}
               </div>
             )}
           </header>
@@ -315,28 +300,16 @@ export function ListingDetail({
             </div>
           </section>
 
-          <Alert variant="warning">
-            <ShieldAlert aria-hidden />
-            <AlertTitle>Cuidate de las estafas</AlertTitle>
-            <AlertDescription>
-              No transfieras señas ni adelantos antes de visitar la propiedad y comprobar quién es
-              el dueño.
-            </AlertDescription>
-          </Alert>
+          <ScamNotice />
 
-          {preview ? null : (
+          {preview || rented ? null : (
             <div>
-              <ComingSoonSheet kind="report">
-                <Button variant="text" size="md" className="text-text-muted">
-                  <Flag aria-hidden />
-                  Reportar este aviso
-                </Button>
-              </ComingSoonSheet>
+              <ReportButton code={listing.code} />
             </div>
           )}
           {preview ? (
             <div className="md:hidden">
-              <ContactButton block preview />
+              <DetailContactButton block preview />
             </div>
           ) : null}
         </div>
@@ -353,7 +326,7 @@ export function ListingDetail({
             {rented ? (
               <p className="type-body text-text-muted">Este aviso ya se alquiló.</p>
             ) : (
-              <ContactButton block preview={preview} />
+              <DetailContactButton block preview={preview} />
             )}
           </div>
         </aside>
@@ -408,10 +381,13 @@ export function ListingDetail({
               noExpenses={false}
               className="min-w-0"
             />
-            <ContactButton />
+            <DetailContactButton />
           </div>
         </div>
       )}
     </article>
   );
+  // El contacto vive en un solo lugar por ficha: los botones de la columna y de la barra fija
+  // abren la misma hoja.
+  return preview || rented ? page : <ContactProvider code={listing.code}>{page}</ContactProvider>;
 }

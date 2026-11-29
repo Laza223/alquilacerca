@@ -6,7 +6,7 @@ Clasificado de alquileres publicado solo por dueños, sin inmobiliarias y sin co
 
 ## Estado
 
-M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
+M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. M4 (Contacto y cuenta) construido: contacto por WhatsApp con login, reportes, favoritos, alertas por email y Mi cuenta. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
 
 ## Documentación
 
@@ -78,13 +78,13 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (clave de prueba pública de Cloudflare, siempre pasa) |
    | `TURNSTILE_SECRET_KEY` | `1x0000000000000000000000000000000AA` (ídem) |
    | `DNI_SECRET_KEY` | Otro texto al azar de 32 caracteres o más. Obligatoria: sin ella el sitio no arranca |
-   | `CRON_SECRET` | Opcional en local. Solo hace falta para llamar a mano a `/api/cron/*` |
+   | `CRON_SECRET` | Opcional en local. Solo hace falta para llamar a mano a `/api/cron/*` (por ejemplo, para probar las alertas) |
 
    Sin las variables `R2_*`, las fotos que subas en el quiz quedan en `.tmp/storage` y se ven desde `/api/imagenes` (solo fuera de producción).
 
    Sin `GOOGLE_CLIENT_ID` el botón de Google no aparece; el código por email funciona igual.
 
-3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta al menos `otp_limit_email` y `otp_limit_device`; para publicar, todas las claves de fotos, borradores y controles.
+3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta al menos `otp_limit_email` y `otp_limit_device`; para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`.
 
 4. Levantá la base, aplicá las migraciones y cargá los datos iniciales:
 
@@ -138,11 +138,22 @@ Las fotos se sirven por el subdominio de imágenes (`NEXT_PUBLIC_IMAGES_URL`), q
 
 ### Tareas programadas
 
-`vercel.json` define dos tareas diarias (`draft-reminders` y `photo-cleanup`). Vercel las llama con `Authorization: Bearer <CRON_SECRET>`: cargá `CRON_SECRET` en Vercel con un texto al azar. Para probarlas en local:
+`vercel.json` define cuatro tareas:
+
+| Tarea | Cuándo |
+|---|---|
+| `draft-reminders`, `photo-cleanup` | Una vez por día |
+| `send-alerts` (alertas instantáneas) | Cada 30 minutos. Necesita Vercel Pro: el plan Hobby solo acepta tareas diarias |
+| `send-alert-digests` (resumen diario) | Una vez por día |
+
+Vercel las llama con `Authorization: Bearer <CRON_SECRET>`: cargá `CRON_SECRET` en Vercel con un texto al azar. Para probarlas en local:
 
 ```sh
 curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/photo-cleanup
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/send-alerts
 ```
+
+Las alertas solo avisan avisos publicados después de crear la alerta, y nunca el mismo aviso dos veces: correr la tarea de más no manda emails repetidos.
 
 ### Comandos
 

@@ -82,7 +82,18 @@ jobs:
             "draft_retention_days": 30,
             "draft_reminder_hours": [24, 168],
             "pending_photo_ttl_hours": 24,
-            "review_target_hours": 24 }
+            "review_target_hours": 24,
+            "min_listings_to_index": 3,
+            "contact_limit_hour": 20,
+            "contact_limit_day": 50,
+            "contact_anomaly_threshold": 30,
+            "report_hide_threshold": 3,
+            "report_new_account_days": 7,
+            "report_scam_weight": 2,
+            "report_new_account_weight": 0.5,
+            "report_dismissed_limit": 3,
+            "max_saved_searches_per_user": 10,
+            "action_token_days": 30 }
           JSON
           pnpm db:migrate
           pnpm db:seed

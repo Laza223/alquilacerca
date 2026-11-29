@@ -224,9 +224,9 @@ Un contacto es una persona con cuenta que tocó "Contactar por WhatsApp" en un a
 | `user_id` | text | |
 | `first_contact_at` | timestamptz | |
 | `last_contact_at` | timestamptz | |
-| `contact_count` | int | Cuántas veces tocó el botón |
+| `contact_count` | int | Cuántas veces pidió el número (empieza en 1) |
 
-Único por (`listing_id`, `user_id`). El número que ve el dueño es la cantidad de filas, es decir personas distintas.
+Único por (`listing_id`, `user_id`). El número que ve el dueño es la cantidad de filas, es decir personas distintas. Si quien contacta es el dueño del aviso, no se guarda fila. Los límites de contacto cuentan solo las filas nuevas (D-69).
 
 ### `reports`
 
@@ -240,12 +240,13 @@ Un contacto es una persona con cuenta que tocó "Contactar por WhatsApp" en un a
 | `status` | `report_status` | `open`, `upheld` o `dismissed` |
 | `resolved_by` | text | |
 | `resolved_at` | timestamptz | |
+| `created_at` | timestamptz | |
 
-Único por (`listing_id`, `reporter_id`).
+Único por (`listing_id`, `reporter_id`): el segundo intento no inserta nada y la pantalla dice "Ya reportaste este aviso". Índices (`listing_id`, `status`) para sumar el peso de los abiertos y (`reporter_id`, `status`) para contar los descartados de quien reporta. El peso se calcula al sumar, no se guarda (ver [moderación](moderacion-y-privacidad.md#reportes)).
 
 ### `favorites`
 
-Clave primaria: (`user_id`, `listing_id`).
+Clave primaria: (`user_id`, `listing_id`), más `created_at` para ordenarlos. Solo se agrega un aviso visible; si después deja de estarlo, sigue en la lista de P-41 atenuado y sin fotos.
 
 ### `saved_searches`
 
@@ -256,17 +257,20 @@ Clave primaria: (`user_id`, `listing_id`).
 | `locality_id` | uuid | Obligatorio |
 | `neighborhood_id` | uuid | Opcional |
 | `property_type` | `property_type` | Opcional |
-| `max_price` | bigint | Opcional |
-| `price_currency` | `currency` | |
+| `max_price` | bigint | Opcional, mayor que cero |
+| `price_currency` | `currency` | Nula si y solo si `max_price` es nulo (restricción en la base) |
 | `min_rooms` | smallint | Opcional |
 | `pets_allowed` | boolean | Opcional |
 | `frequency` | `alert_frequency` | `instant` o `daily` |
 | `is_active` | boolean | |
 | `last_run_at` | timestamptz | |
+| `created_at` | timestamptz | Solo avisan los avisos publicados desde este momento |
+
+Hay un tope por persona (`max_saved_searches_per_user`). Crear una igual a otra existente la reactiva con la frecuencia nueva en lugar de duplicarla (D-72).
 
 ### `alert_deliveries`
 
-Clave primaria: (`saved_search_id`, `listing_id`). Evita avisar dos veces por el mismo aviso.
+Clave primaria: (`saved_search_id`, `listing_id`), más `created_at`. Evita avisar dos veces por el mismo aviso: la tarea inserta la fila antes de mandar el email (`on conflict do nothing returning`) y la borra si el envío falla, para reintentar en la corrida siguiente (D-76).
 
 ## Precios
 
@@ -544,7 +548,9 @@ El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien 
 - GiST sobre `listings.public_point`.
 - Trigramas sobre `localities.name` y `neighborhoods.name` con `unaccent` (función inmutable `f_unaccent`), para el buscador de zonas.
 - `orders (status, created_at)` para la conciliación.
-- `leads (user_id, last_contact_at)` para los límites de contacto.
+- `leads (user_id, last_contact_at)` para los límites de contacto y las anomalías.
+- `reports (listing_id, status)` y `reports (reporter_id, status)`.
+- `saved_searches (frequency, is_active)` para las tareas de alertas y `saved_searches (locality_id)` para contar suscriptores en P-07.
 
 ## Datos iniciales
 

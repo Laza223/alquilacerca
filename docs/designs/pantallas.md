@@ -88,7 +88,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 ### P-07 Localidad todavía no disponible
 
 - **Dirección:** `/[provincia]/[localidad]` de una localidad inactiva · **Milestone:** M1, con la alerta en M4
-- **Muestra:** "Todavía no llegamos a [localidad]", cuántas personas ya pidieron que se les avise y el botón "Avisame cuando lleguen". En M1 no se muestra la cantidad de pedidos (las alertas llegan en M4); se suman enlaces a las localidades activas.
+- **Muestra:** "Todavía no llegamos a [localidad]", cuántas personas ya pidieron que se les avise y el botón "Avisame cuando lleguen". Desde M4 muestra "N personas ya pidieron que se les avise" (solo si hay al menos una; cuenta las alertas activas de esa localidad) y el botón abre P-63. Se suman enlaces a las localidades activas.
 
 ### P-08 Ayuda y páginas legales
 
@@ -217,24 +217,26 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-40 Mi cuenta
 
 - **Dirección:** `/mi-cuenta` · **Milestone:** M4, con la parte del dueño en M5
-- **Muestra:** accesos a Mis avisos, Favoritos, Alertas y Perfil. Si la persona tiene avisos, Mis avisos va primero.
+- **Muestra:** accesos a Mis avisos, Favoritos, Alertas y Perfil. Si la persona tiene avisos, Mis avisos va primero. En M4 están Favoritos (con la cantidad), Alertas (con la cantidad) y Perfil; Mis avisos llega con M5.
+- **Nota:** todas las páginas de `/mi-cuenta` piden sesión y no se indexan.
 
 ### P-41 Favoritos
 
 - **Dirección:** `/mi-cuenta/favoritos` · **Milestone:** M4
-- **Muestra:** tarjetas de los avisos guardados. Los que ya no están disponibles aparecen atenuados con la opción de quitarlos.
+- **Muestra:** tarjetas de los avisos guardados. Los que ya no están disponibles aparecen atenuados, sin fotos ni precio (solo título, tipo y zona), con la opción de quitarlos.
 - **Vacío:** "Todavía no guardaste avisos", con enlace a buscar.
 
 ### P-42 Alertas
 
 - **Dirección:** `/mi-cuenta/alertas` · **Milestone:** M4
-- **Muestra:** cada búsqueda guardada con sus filtros, su frecuencia y un interruptor para pausarla.
-- **Acciones:** crear, pausar, borrar.
+- **Muestra:** cada búsqueda guardada con sus filtros en palabras, su frecuencia y un interruptor para pausarla.
+- **Acciones:** crear (abre P-63 con un selector de localidad), pausar, reactivar, borrar.
 
 ### P-43 Perfil
 
 - **Dirección:** `/mi-cuenta/perfil` · **Milestone:** M4
-- **Muestra:** nombre, apellido, email, WhatsApp, "Ocultar mi nombre" y cerrar sesión. El DNI se muestra enmascarado.
+- **Muestra:** nombre, apellido, email, WhatsApp, "Ocultar mi nombre" y cerrar sesión. El DNI se muestra como "Cargado ••••••••" sin descifrarlo, y no se edita (D-75). Si la persona ya cargó DNI (publicó), nombre, apellido y WhatsApp son obligatorios.
+- **Nota:** guardar actualiza también los avisos publicados de esa persona.
 
 ## Panel del dueño
 
@@ -270,34 +272,40 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 
 ### P-55 Enlace de un toque
 
-- **Dirección:** `/a/[token]` · **Milestone:** M5
+- **Dirección:** `/a/[token]` · **Milestone:** M4 (adelantado desde M5, D-77)
 - **Muestra:** primero un botón para confirmar la acción del email, y después el resultado: "Listo, marcamos tu aviso como alquilado", "Gracias, tu aviso sigue publicado" o "Te diste de baja de esta alerta".
 - **Nota:** la acción se ejecuta al tocar el botón, no al abrir el enlace. Algunos servicios de correo abren los enlaces por su cuenta.
-- **Error:** enlace vencido o ya usado, con el botón para entrar al panel.
+- **Error:** enlace vencido o ya usado, con el botón para entrar a la cuenta.
+- **Nota:** no se indexa y no manda el token a otros sitios (`referrer: no-referrer`). Los enlaces vencen a los `action_token_days` días.
 
 ## Hojas
 
 ### P-60 Contacto
 
 - **Milestone:** M4
-- **Muestra:** el aviso anti-estafa y el botón "Abrir WhatsApp".
-- **Límite alcanzado:** mensaje que pide esperar.
+- **Muestra:** mientras se prepara, la verificación anti-bot; después, el aviso anti-estafa y el botón "Abrir WhatsApp" (un enlace real, que funciona en los navegadores internos).
+- **Límite alcanzado:** mensaje que pide esperar, con el tiempo que falta.
+- **Otros estados:** aviso que ya no está disponible, cuenta suspendida y error con "Probar de nuevo".
+- **Nota:** la ficha, la barra fija y el botón del costado abren la misma hoja. En avisos alquilados no hay contacto.
 
 ### P-61 Reporte
 
 - **Milestone:** M4
-- **Muestra:** motivos en lista y un comentario opcional. Después de enviar, agradecimiento.
+- **Muestra:** motivos en lista y un comentario opcional (hasta 500 caracteres), con verificación anti-bot. Después de enviar, agradecimiento. Si ya lo había reportado: "Ya reportaste este aviso".
+- **Nota:** pide sesión antes de abrirse. El dueño no sabe quién reportó.
 
 ### P-62 Login contextual
 
 - **Milestone:** M4
-- **Muestra:** lo mismo que P-10, con una línea que dice para qué se pide: "Ingresá para ver el WhatsApp del dueño".
-- **Nota:** al terminar vuelve al mismo lugar y completa la acción que la persona quería hacer.
+- **Muestra:** lo mismo que P-10, en una hoja, con una línea que dice para qué se pide: "Ingresá para ver el WhatsApp del dueño", "…para guardar este aviso", "…para reportar este aviso" o "…para recibir alertas por email".
+- **Nota:** el código por email se completa en la hoja y la acción sigue sola, sin recargar. Con Google, vuelve a la misma dirección y la retoma (D-70). Dentro de Instagram o Facebook, el código va primero.
 
 ### P-63 Crear alerta
 
 - **Milestone:** M4
-- **Muestra:** los filtros actuales en palabras, la frecuencia (apenas entra o una vez por día) y el botón para confirmar.
+- **Muestra:** los filtros actuales en palabras, la frecuencia (apenas entra o una vez por día) y el botón para confirmar. Si había filtros que una alerta no guarda, lo aclara. Sin localidad (home, P-42), primero se elige una.
+- **Dónde está:** P-02 (arriba de los resultados y en el vacío), `/buscar` con una localidad elegida, P-07 y la home.
+- **Nota:** se puede abrir sin sesión; el login se pide al confirmar y la alerta se crea sola con la frecuencia elegida.
 
 ## Admin
 

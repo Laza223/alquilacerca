@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import type * as React from "react";
+import { LoginSheetProvider } from "@/components/auth/login-sheet";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { FavoritesProvider } from "@/components/listing/favorites-provider";
 import { AnalyticsPageviews } from "@/components/tracking/analytics";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
@@ -16,6 +18,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 const indexable = process.env.SITE_INDEXABLE === "true";
+// Igual que en src/modules/auth/auth.ts: Google solo se ofrece si está configurado.
+const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.siteUrl),
@@ -53,11 +57,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Ir al contenido
         </a>
-        <SiteHeader />
-        <main id="contenido" className="flex flex-1 flex-col">
-          {children}
-        </main>
-        <SiteFooter />
+        <LoginSheetProvider
+          googleEnabled={googleEnabled}
+          turnstileSiteKey={publicEnv.turnstileSiteKey}
+        >
+          <FavoritesProvider>
+            <SiteHeader />
+            <main id="contenido" className="flex flex-1 flex-col">
+              {children}
+            </main>
+            <SiteFooter />
+          </FavoritesProvider>
+        </LoginSheetProvider>
         <AnalyticsPageviews />
       </body>
     </html>

@@ -64,3 +64,23 @@ export async function readEmail(to: string, subject: RegExp): Promise<StoredEmai
     .toBeTruthy();
   return found as StoredEmail;
 }
+
+/** Ingresa con el código por email dentro de la hoja de login (P-62) que ya está abierta. */
+export async function signInFromSheet(page: Page, email: string) {
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Tu email").fill(email);
+  await expect(sheet.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
+    timeout: 20_000,
+  });
+  await sheet.getByRole("button", { name: "Recibir código" }).click();
+  const code = await readLoginCode(email);
+  await sheet.getByLabel("Código de 6 números").fill(code);
+}
+
+/** Espera a que la verificación de prueba de la hoja abierta entregue su token. */
+export async function waitForSheetTurnstile(page: Page) {
+  await expect(page.getByRole("dialog").locator('input[name="cf-turnstile-response"]')).toHaveValue(
+    /.+/,
+    { timeout: 20_000 },
+  );
+}
