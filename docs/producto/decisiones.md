@@ -70,6 +70,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-36 | Un pago aprobado siempre se respeta, aunque el cupo se pase por uno | Devolver pagos que llegan tarde | Menos devoluciones y ningún dueño enojado por haber pagado | Supuesto |
 | D-37 | Las devoluciones se hacen a mano desde el panel de Mercado Pago; el sistema las detecta | Botón de devolución en admin | Menos código que mueve plata | Supuesto |
 | D-38 | Facturación manual con listado exportable | Facturación automática | Fuera del alcance del MVP | Supuesto |
+| D-68 | Cobra y factura la persona titular de la cuenta de Mercado Pago del proyecto, que no es Lazar | Cobrar y facturar desde una cuenta de Lazar | La cuenta de Mercado Pago (y la de Cloudflare) es de esa persona. Los textos legales la tienen que nombrar como quien presta el servicio y cobra | Lazar |
 
 ## Técnicas
 
@@ -115,4 +116,4 @@ Las tiene que cerrar Lazar. Ninguna frena la documentación.
 | Días de Destacado incluidos | Confirmar si `m2` y `m3` incluyen toda la vigencia o una cantidad fija de días |
 | Textos legales | Revisión de un abogado (ver [legal](legal.md)) |
 | Barrios | Lista inicial de barrios de cada una de las 7 localidades |
-| Facturación | Condición fiscal y forma de emitir cada comprobante |
+| Facturación | Condición fiscal de quien factura (D-68) y tipo de comprobante |

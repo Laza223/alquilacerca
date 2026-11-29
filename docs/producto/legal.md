@@ -82,6 +82,7 @@ Lo que el sistema guarda al aceptar: fecha y hora, versión del texto, nombre, a
 
 - Cada cobro necesita su comprobante. En el MVP se emite a mano.
 - El panel admin exporta el listado de cobros con fecha, monto, nombre, apellido y DNI del pagador, y permite marcar cada uno como facturado.
+- Cobra y factura la persona titular de la cuenta de Mercado Pago del proyecto (D-68). Los términos, la página de arrepentimiento y los comprobantes la nombran a ella como quien presta el servicio. Sus datos no van en este repositorio, que es público: los completa Lazar con el abogado.
 - La condición fiscal y el tipo de comprobante los define Lazar con su contador.
 
 ### Emails
