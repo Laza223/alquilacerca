@@ -11,7 +11,8 @@ import { serverEnv, type ServerEnv } from "@/lib/env";
 import { randomToken } from "@/lib/hash";
 import { createTurnstileVerifier, type TurnstileVerifier } from "@/lib/turnstile";
 import { LoginCodeEmail, loginCodeSubject } from "@/emails/login-code";
-import { sendEmail, type EmailTransportConfig } from "@/modules/notifications/send-email";
+import { emailTransportFrom } from "@/modules/notifications/deps";
+import { sendEmail } from "@/modules/notifications/send-email";
 import {
   clientIpFrom,
   DEVICE_COOKIE,
@@ -31,15 +32,6 @@ export const LOGIN_ERROR_CODES = {
   rateLimited: "RATE_LIMITED",
   invalidRequest: "INVALID_OTP_REQUEST",
 } as const;
-
-export function emailTransportFrom(env: ServerEnv): EmailTransportConfig {
-  if (env.EMAIL_TRANSPORT === "resend") {
-    return { kind: "resend", apiKey: env.RESEND_API_KEY ?? "", from: env.EMAIL_FROM };
-  }
-  if (env.EMAIL_TRANSPORT === "file")
-    return { kind: "file", dir: env.EMAIL_FILE_DIR, from: env.EMAIL_FROM };
-  return { kind: "console", from: env.EMAIL_FROM };
-}
 
 type CreateAuthOptions = {
   env: ServerEnv;

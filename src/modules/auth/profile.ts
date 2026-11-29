@@ -1,6 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { user, userProfiles } from "@/db/schema";
+import { deriveSecretKeys, encryptText, fingerprint, type SecretKeys } from "@/lib/crypto";
+import { serverEnv } from "@/lib/env";
 import { roleForEmail, type UserRole } from "./roles";
 
 /**
@@ -40,4 +42,90 @@ export async function syncRole(
 export async function getProfile(db: Database, userId: string) {
   const [profile] = await db.select().from(userProfiles).where(eq(userProfiles.userId, userId));
   return profile ?? null;
+}
+
+// --- Datos del dueño (paso 7 del quiz) -----------------------------------------------------
+//
+// Nombre, apellido, DNI y WhatsApp son de la cuenta, no del aviso: un dueño con varios avisos
+// los carga una vez. El DNI se guarda cifrado y, aparte, su huella para encontrar repetidos y
+// bloqueados (ver docs/designs/moderacion-y-privacidad.md, "DNI"). Nunca vuelve a la pantalla.
+
+let cachedKeys: SecretKeys | undefined;
+
+/** Claves del DNI, derivadas de `DNI_SECRET_KEY`. */
+export function dniKeys(): SecretKeys {
+  cachedKeys ??= deriveSecretKeys(serverEnv().DNI_SECRET_KEY);
+  return cachedKeys;
+}
+
+export type OwnerProfileInput = {
+  firstName: string;
+  lastName: string;
+  /** Ya normalizado. `null` si no cambia. */
+  dni: string | null;
+  /** Ya normalizado (`+549…`). */
+  whatsapp: string;
+  hideName: boolean;
+};
+
+export type SaveOwnerProfileResult = { ok: true } | { ok: false; field: "dni"; error: string };
+
+export async function saveOwnerProfile(
+  db: Database,
+  userId: string,
+  input: OwnerProfileInput,
+  keys: SecretKeys,
+): Promise<SaveOwnerProfileResult> {
+  const current = await getProfile(db, userId);
+  if (!input.dni && !current?.dniHash) {
+    return { ok: false, field: "dni", error: "Escribí tu DNI" };
+  }
+  const values = {
+    firstName: input.firstName,
+    lastName: input.lastName,
+    whatsappE164: input.whatsapp,
+    hideName: input.hideName,
+    ...(input.dni
+      ? { dniEncrypted: encryptText(input.dni, keys), dniHash: fingerprint(input.dni, keys) }
+      : {}),
+  };
+  await db
+    .insert(userProfiles)
+    .values({ userId, ...values })
+    .onConflictDoUpdate({ target: userProfiles.userId, set: values });
+  return { ok: true };
+}
+
+type ProfileRow = typeof userProfiles.$inferSelect;
+
+/** Tiene todo lo que hace falta para publicar. */
+export function isOwnerProfileComplete(
+  profile: Pick<ProfileRow, "firstName" | "lastName" | "dniHash" | "whatsappE164"> | null,
+): boolean {
+  return Boolean(
+    profile?.firstName?.trim() &&
+    profile.lastName?.trim() &&
+    profile.dniHash &&
+    profile.whatsappE164,
+  );
+}
+
+/** Lo que el formulario del paso 7 puede mostrar: nunca el DNI, solo si ya está cargado. */
+export type OwnerProfileForm = {
+  firstName: string;
+  lastName: string;
+  /** Código de área y número, sin el `+54 9` que el campo ya muestra fijo. */
+  whatsappLocal: string;
+  hasDni: boolean;
+  hideName: boolean;
+};
+
+export function ownerProfileForm(profile: ProfileRow | null): OwnerProfileForm {
+  return {
+    firstName: profile?.firstName ?? "",
+    lastName: profile?.lastName ?? "",
+    whatsappLocal: profile?.whatsappE164?.replace(/^\+549/, "") ?? "",
+    hasDni: Boolean(profile?.dniHash),
+    hideName: profile?.hideName ?? false,
+  };
 }
