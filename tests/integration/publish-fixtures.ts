@@ -35,6 +35,9 @@ export const PUBLISH_TEST_SETTINGS = {
   draft_reminder_hours: [24, 168],
   pending_photo_ttl_hours: 24,
   review_target_hours: 24,
+  founder_checkout_minutes: 30,
+  founder_review_hold_days: 7,
+  founder_post_approval_hours: 48,
 } satisfies Partial<Record<SettingKey, unknown>>;
 
 export async function setSettings(db: Database, values: Partial<Record<SettingKey, unknown>>) {
@@ -46,9 +49,20 @@ export async function setSettings(db: Database, values: Partial<Record<SettingKe
   }
 }
 
+/**
+ * Borra los cobros de prueba. Las órdenes y declaraciones no se borran en cascada con el aviso
+ * (el historial de cobros sobrevive), así que van antes que los avisos y las cuentas.
+ */
+export async function deletePaymentData(db: Database) {
+  await db.execute(
+    sql`delete from withdrawal_requests; delete from payment_events; delete from founder_reservations; delete from orders; delete from declarations; delete from plan_prices; delete from audit_log`,
+  );
+}
+
 /** Geografía cargada, sin avisos ni cuentas de pruebas anteriores, y la configuración de prueba. */
 export async function resetPublishData(db: Database) {
   await seed(db, {});
+  await deletePaymentData(db);
   await db.delete(listingPhotos);
   await db.delete(listings);
   await db.delete(blockedIdentities);
@@ -65,6 +79,7 @@ export async function resetPublishData(db: Database) {
  * Los avisos de demo los vuelve a cargar quien los necesita.
  */
 export async function cleanupPublishData(db: Database) {
+  await deletePaymentData(db);
   await db.delete(listingPhotos);
   await db.delete(listings);
   await db.execute(sql`delete from action_tokens`);

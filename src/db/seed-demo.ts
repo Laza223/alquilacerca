@@ -5,13 +5,16 @@
  */
 import { createHash } from "node:crypto";
 import { and, eq, inArray, like, sql } from "drizzle-orm";
-import type { Database } from "./client";
+import type { Database, Transaction } from "./client";
 import {
   districts,
+  featuredPacks,
   listingPhotos,
   listings,
   localities,
   neighborhoods,
+  planPrices,
+  plans,
   provinces,
   user,
   userProfiles,
@@ -20,10 +23,13 @@ import type { GeoPoint } from "./schema/types";
 import { seedProvince } from "./seed-data";
 import {
   buildDemoListings,
+  DEMO_LOCALITY_WITHOUT_PRICES,
   DEMO_OWNER_PREFIX,
+  demoFeaturedPackPrices,
   demoInactiveLocality,
   demoNeighborhoods,
   demoOwners,
+  demoPlanPrices,
   neighborhoodCenter,
   type DemoListing,
 } from "./seed-demo-data";
@@ -302,10 +308,50 @@ export async function seedDemo(db: Database, now: Date = new Date()): Promise<De
       sql`select setval('listing_code_seq', greatest((select coalesce(max(code), 1000) from listings), (select last_value from listing_code_seq)))`,
     );
 
+    await seedDemoPrices(tx);
+
     return {
       listings: specs.length,
       visible: specs.filter((s) => s.state === "visible").length,
       photos,
     };
   });
+}
+
+/**
+ * Precios de prueba por localidad (todas las activas menos una, que queda sin precios). Correrlo de
+ * nuevo vuelve a dejar los valores de prueba.
+ */
+async function seedDemoPrices(tx: Transaction) {
+  const pricesByCode: Record<string, { listPrice: number; founderPrice: number } | undefined> =
+    demoPlanPrices;
+  const planRows = await tx.select({ id: plans.id, code: plans.code }).from(plans);
+  if (!planRows.length) throw new Error("Primero corré `pnpm db:seed`: faltan los planes");
+  const localityRows = await tx
+    .select({ id: localities.id, slug: localities.slug })
+    .from(localities)
+    .where(eq(localities.status, "active"));
+  for (const locality of localityRows) {
+    if (locality.slug === DEMO_LOCALITY_WITHOUT_PRICES) {
+      await tx.delete(planPrices).where(eq(planPrices.localityId, locality.id));
+      continue;
+    }
+    for (const plan of planRows) {
+      const price = pricesByCode[plan.code];
+      if (!price) continue;
+      await tx
+        .insert(planPrices)
+        .values({ planId: plan.id, localityId: locality.id, ...price })
+        .onConflictDoUpdate({
+          target: [planPrices.planId, planPrices.localityId],
+          set: { ...price, updatedAt: new Date() },
+        });
+    }
+  }
+  for (const [days, price] of Object.entries(demoFeaturedPackPrices)) {
+    await tx
+      .update(featuredPacks)
+      .set({ price, updatedAt: new Date() })
+      .where(eq(featuredPacks.days, Number(days)));
+  }
 }

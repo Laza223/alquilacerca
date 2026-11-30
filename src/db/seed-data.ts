@@ -78,3 +78,21 @@ export type SeedNeighborhood = {
  * de prueba los carga `pnpm db:seed:demo`, solo en local y vistas previas.
  */
 export const seedNeighborhoods: readonly SeedNeighborhood[] = [];
+
+/**
+ * Planes de publicación (ver docs/designs/datos.md, "plans"). Se cargan **sin precio**: los precios
+ * de lista y fundador los define Lazar y se cargan aparte (en M6, desde admin). Sin precio, la
+ * pantalla de planes no deja pagar.
+ *
+ * `includedFeaturedDays` queda en 0 (sin destacado) hasta que Lazar decida cuántos días de destacado
+ * incluye cada plan (decisión abierta en docs/producto/decisiones.md). Se cambia en la base, sin
+ * desplegar: el comando de datos iniciales nunca pisa lo que ya está cargado.
+ */
+export const seedPlans = [
+  { code: "m1", durationDays: 30, includedFeaturedDays: 0, isMostPopular: false, position: 1 },
+  { code: "m2", durationDays: 60, includedFeaturedDays: 0, isMostPopular: true, position: 2 },
+  { code: "m3", durationDays: 90, includedFeaturedDays: 0, isMostPopular: false, position: 3 },
+] as const;
+
+/** Paquetes de días destacados, también sin precio hasta que Lazar los defina. */
+export const seedFeaturedPacks = [{ days: 5 }, { days: 10 }, { days: 15 }] as const;

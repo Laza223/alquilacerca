@@ -40,6 +40,10 @@ const serverSchema = z
     R2_SECRET_ACCESS_KEY: optionalString,
     R2_BUCKET: optionalString,
     LOCAL_STORAGE_DIR: z.string().default(".tmp/storage"),
+    /** Mercado Pago. Sin estas dos, fuera de producción se usa Mercado Pago simulado. */
+    MERCADOPAGO_ACCESS_TOKEN: optionalString,
+    MERCADOPAGO_WEBHOOK_SECRET: optionalString,
+    FAKE_MERCADOPAGO_DIR: z.string().default(".tmp/fake-mercadopago"),
     VERCEL_ENV: optionalString,
   })
   .superRefine((env, ctx) => {
@@ -56,6 +60,13 @@ const serverSchema = z
         code: "custom",
         path: ["R2_BUCKET"],
         message: "R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY y R2_BUCKET van juntas",
+      });
+    }
+    if (Boolean(env.MERCADOPAGO_ACCESS_TOKEN) !== Boolean(env.MERCADOPAGO_WEBHOOK_SECRET)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["MERCADOPAGO_WEBHOOK_SECRET"],
+        message: "MERCADOPAGO_ACCESS_TOKEN y MERCADOPAGO_WEBHOOK_SECRET van juntas",
       });
     }
     if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {

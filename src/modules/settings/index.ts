@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import type { Database } from "@/db/client";
+import type { Executor } from "@/db/client";
 import { getDb } from "@/db/client";
 import { appSettings } from "@/db/schema";
 import { parseSettingValue, type SettingKey, type SettingValue } from "./definitions";
@@ -21,7 +21,7 @@ export class MissingSettingError extends Error {
  */
 export async function getSetting<K extends SettingKey>(
   key: K,
-  db: Database = getDb(),
+  db: Executor = getDb(),
 ): Promise<SettingValue<K>> {
   const [row] = await db
     .select({ value: appSettings.value })

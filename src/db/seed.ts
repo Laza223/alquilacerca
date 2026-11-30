@@ -1,7 +1,22 @@
 import { and, eq } from "drizzle-orm";
 import type { Database } from "./client";
-import { appSettings, districts, localities, neighborhoods, provinces } from "./schema";
-import { seedDistricts, seedLocalities, seedNeighborhoods, seedProvince } from "./seed-data";
+import {
+  appSettings,
+  districts,
+  featuredPacks,
+  localities,
+  neighborhoods,
+  plans,
+  provinces,
+} from "./schema";
+import {
+  seedDistricts,
+  seedFeaturedPacks,
+  seedLocalities,
+  seedNeighborhoods,
+  seedPlans,
+  seedProvince,
+} from "./seed-data";
 import { assertNeighborhoodSlug } from "@/modules/geo/zones";
 import { isSettingKey, parseSettingValue } from "@/modules/settings/definitions";
 
@@ -78,6 +93,16 @@ export async function seed(db: Database, settings: Record<string, unknown>): Pro
         )
         .onConflictDoNothing({ target: [neighborhoods.localityId, neighborhoods.slug] });
     }
+
+    // Planes y paquetes de destacado, sin precio (ver seed-data.ts).
+    await tx
+      .insert(plans)
+      .values(seedPlans.map((plan) => ({ ...plan })))
+      .onConflictDoNothing({ target: plans.code });
+    await tx
+      .insert(featuredPacks)
+      .values(seedFeaturedPacks.map((pack) => ({ ...pack })))
+      .onConflictDoNothing({ target: featuredPacks.days });
 
     const report: SeedReport = { settingsInserted: [], settingsSkipped: [] };
     for (const [key, raw] of Object.entries(settings)) {
