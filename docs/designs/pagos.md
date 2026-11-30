@@ -1,10 +1,10 @@
 # Pagos
 
-Última actualización: 28/11/2026
+Última actualización: 29/11/2026
 
 Define cómo se cobra, cómo se reserva el cupo fundador y qué pasa cuando algo sale distinto de lo esperado. Las tablas son las de [datos](datos.md).
 
-Los nombres exactos de los campos de Mercado Pago y el formato de la firma de sus avisos se confirman contra su documentación oficial al implementar. Este documento fija el comportamiento, no la letra de la API.
+Este documento fija el comportamiento. Lo que se confirmó de la API de Mercado Pago está en la sección "API de Mercado Pago". El código vive en `src/modules/payments/` y la única pieza que le habla a Mercado Pago es `mercadopago.ts`.
 
 ## Principios
 
@@ -58,16 +58,16 @@ Todo ocurre dentro de una sola transacción de base de datos:
 
 1. Bloquear la fila de la localidad. Esto pone en fila a quienes toquen "Pagar" al mismo tiempo en esa localidad.
 2. Si el aviso ya tiene una reserva viva, reutilizarla.
-3. Si no, contar los cupos usados. Si hay lugar y el dueño cumple las condiciones, crear una reserva `checkout` que vence en 30 minutos.
-4. Si no hay lugar, la orden se crea a precio de lista y la pantalla se lo informa al dueño antes de mandarlo a pagar.
+3. Si no, contar los cupos usados. Si hay lugar y el dueño cumple las condiciones, crear una reserva `checkout` que vence a los `founder_checkout_minutes` minutos (`app_settings`).
+4. Si no hay lugar y la pantalla le había mostrado precio fundador, no se crea nada: P-30 le avisa y le ofrece pagar el precio de lista o esperar (D-81).
 5. Crear la orden con `is_founder` y el monto que corresponda.
 6. Liberar el bloqueo al terminar la transacción.
 
-El link de pago de Mercado Pago se crea con el mismo vencimiento que la reserva. Pasado ese momento ya no se puede iniciar el pago.
+El link de pago de Mercado Pago vence a los `founder_checkout_minutes` minutos. Si el aviso ya tenía una reserva, se extiende al menos hasta ese momento (D-79). Pasado el vencimiento ya no se puede iniciar el pago.
 
 ### Reserva durante una revisión
 
-Si un aviso entra en revisión antes de pagar y en ese momento quedaban cupos, se crea una reserva `review_hold` que vence a los 7 días. Ese plazo es un tope por si la revisión se demora. Mientras dura la revisión, ese cupo no se le vende a otro. Cuando admin aprueba, la reserva pasa a vencer 48 horas después de la aprobación. Si admin rechaza, la reserva se libera.
+Si un aviso entra en revisión antes de pagar y en ese momento quedaban cupos, se crea una reserva `review_hold` que vence a los `founder_review_hold_days` días. Ese plazo es un tope por si la revisión se demora. Mientras dura la revisión, ese cupo no se le vende a otro. Cuando admin aprueba (M6, `extendReviewHoldOnApproval`), la reserva pasa a vencer `founder_post_approval_hours` horas después de la aprobación; si ya había vencido, no se recrea (D-88). Si admin rechaza, la reserva se libera (`releaseListingReservation`).
 
 ### Pago tardío
 
@@ -90,7 +90,7 @@ Al tocar "Pagar":
    - Las direcciones de retorno, todas hacia `/pago/resultado`.
    - Solo medios de acreditación al instante: tarjeta de crédito, tarjeta de débito y dinero en cuenta. Quedan excluidos el efectivo y los cajeros.
    - Modo binario: el pago se aprueba o se rechaza en el momento, sin quedar "en revisión".
-   - Vencimiento igual al de la reserva o, si no hay reserva, 30 minutos.
+   - Vencimiento a los `founder_checkout_minutes` minutos, haya o no reserva.
 6. Guardar el identificador del link en la orden y redirigir al dueño.
 
 Si Mercado Pago falla en el paso 5, la orden se cancela, la reserva se libera y el dueño ve un error con opción de reintentar.
@@ -99,8 +99,8 @@ Si Mercado Pago falla en el paso 5, la orden se cancela, la reserva se libera y 
 
 `/api/webhooks/mercadopago` hace lo mínimo y siempre en este orden:
 
-1. **Verificar la firma.** Sin firma válida, responder con error y no hacer nada más.
-2. **Guardar el aviso** en `payment_events`. Si su clave ya existe, responder que está todo bien y terminar: ya se procesó.
+1. **Verificar la firma.** Sin firma válida, responder 401 y no hacer nada más: el aviso no se guarda (D-80).
+2. **Guardar el aviso** en `payment_events` con la clave del aviso (el `id` de la notificación). Si esa clave ya existe y ya se procesó, responder que está todo bien y terminar. Si existe pero no se terminó de procesar (un intento anterior falló), seguir: es el reintento.
 3. **Consultar el pago** en Mercado Pago con su identificador. Lo que diga esa consulta es lo que vale.
 4. **Encontrar la orden** por la referencia externa del pago.
 5. **Aplicar** según el estado del pago (tabla siguiente).
@@ -112,6 +112,8 @@ Si Mercado Pago falla en el paso 5, la orden se cancela, la reserva se libera y 
 | Rechazado o cancelado | Deja la orden `pending`. El dueño puede reintentar con el mismo link mientras no venza |
 | Devuelto o con contracargo | Pasa la orden a `refunded` y termina la vigencia del aviso (ver devoluciones) |
 | Pendiente o en proceso | No debería ocurrir con modo binario. Se registra y se avisa a admin |
+
+Un pago cuya referencia externa no es una orden de AlquilaCerca (otra venta de la misma cuenta) se ignora sin avisar (D-91).
 
 ## Aplicar un pago aprobado
 
@@ -170,7 +172,7 @@ Como usa la misma función, da igual quién llegue primero: el aviso de pago o l
 | `pending` | "Estamos confirmando tu pago". La página vuelve a consultar sola durante un minuto |
 | `expired` o `cancelled` | "El pago no se completó", con botón para volver a intentar |
 
-Esta página no cambia ningún estado.
+Esta página no cambia ningún estado. Los parámetros con los que vuelve Mercado Pago solo eligen el texto: si dicen que el pago se rechazó, la página dice "El pago no se aprobó" y ofrece reintentar con el mismo link mientras no venza (D-86).
 
 ## Devoluciones
 
@@ -185,8 +187,9 @@ Las devoluciones se hacen a mano desde el panel de Mercado Pago. El sistema no t
 Cuando Mercado Pago informa la devolución:
 
 - La orden pasa a `refunded`, con monto y motivo. El motivo lo completa admin.
-- En una devolución total, el aviso termina su vigencia en ese momento.
-- Si la orden usaba cupo fundador, deja de contar como cupo usado.
+- En una devolución total de una publicación o una renovación, el aviso termina su vigencia en ese momento. En la de un destacado, termina el destacado. Una devolución parcial no cambia la vigencia (D-83).
+- Si la orden usaba cupo fundador, deja de contar como cupo usado, y la persona puede volver a usar uno (D-82).
+- Un contracargo se trata como una devolución total y además se avisa a admin.
 - Se registra en `audit_log`.
 
 Una baja por incumplimiento del dueño no genera devolución.
@@ -194,6 +197,39 @@ Una baja por incumplimiento del dueño no genera devolución.
 ## Facturación
 
 El panel admin lista las órdenes `paid` con fecha, monto, tipo, y nombre, apellido y DNI del pagador. Se puede exportar y marcar cada orden como facturada con su número de comprobante.
+
+## API de Mercado Pago
+
+Confirmado el 29/11/2026 contra la documentación oficial de Mercado Pago Argentina (referencia de la API de Checkout Pro, páginas de configuración de la preferencia y de notificaciones) y contra el código del SDK oficial de Node (`mercadopago/sdk-nodejs`: validador de firmas de avisos y tipos de preferencia y de pago).
+
+| Tema | Lo confirmado | Dónde se usa |
+|---|---|---|
+| Crear el link | `POST https://api.mercadopago.com/checkout/preferences` con `Authorization: Bearer <access token>`. Campos: `items[]` (`id`, `title`, `quantity`, `currency_id`, `unit_price`), `external_reference`, `notification_url`, `back_urls` (`success`, `failure`, `pending`), `auto_return` (`approved`), `binary_mode`, `payment_methods.excluded_payment_types` (lista de `{ "id": … }`), `expires`, `expiration_date_from` y `expiration_date_to` (ISO 8601 con desfase horario). La respuesta trae `id`, `init_point` y `sandbox_init_point` | `buildPreferenceBody` |
+| Modo binario | Con `binary_mode: true` el pago solo puede quedar aprobado o rechazado; los pendientes o en proceso se rechazan solos | Preferencia |
+| Medios excluidos | `ticket` (efectivo: Rapipago, Pago Fácil) y `atm` (cajeros). "Dinero en cuenta" no se puede excluir. La lista completa de tipos sale de `GET /v1/payment_methods` con las credenciales: **confirmar en la prueba real** que no quede ningún medio que no se acredite al instante | `EXCLUDED_PAYMENT_TYPES` |
+| Avisos de pago | `POST` a la `notification_url` con cuerpo JSON (`id`, `live_mode`, `type`, `date_created`, `api_version`, `action`, `data.id`); la dirección trae `data.id` y `type`. Hay que responder 200 o 201 en menos de 22 segundos; si no, Mercado Pago reintenta cada 15 minutos | `handleMercadoPagoWebhook` |
+| Firma | Cabecera `x-signature` con `ts=…,v1=…` (partes separadas por coma; clave y valor, por `=`). `v1` es un HMAC-SHA256 en hexadecimal, con la clave secreta de los avisos de la aplicación ("Tus integraciones"), sobre `id:<data.id de la dirección>;request-id:<x-request-id>;ts:<ts>;`. Las partes que faltan se omiten. Se compara en tiempo constante. La tolerancia de tiempo es opcional y no se usa (D-93) | `verifyMercadoPagoSignature` |
+| Consultar un pago | `GET /v1/payments/{id}`: `status`, `status_detail`, `external_reference`, `transaction_amount` (puede traer decimales), `currency_id`, `date_approved`, `transaction_amount_refunded` | `parsePayment` |
+| Buscar pagos | `GET /v1/payments/search?external_reference=…` (también `sort` y `criteria`). La respuesta trae `results` y `paging`. Busca en los últimos 12 meses | `searchPayments` |
+| Estados | Aprobado (`approved`), rechazado (`rejected`), cancelado (`cancelled`), pendiente (`pending`, `in_process`). Sobre `refunded`, `charged_back` y cómo se ve una devolución parcial en la API de pagos, la documentación leída no es clara: el sistema trata como devolución cualquier `refunded`, `charged_back` o `transaction_amount_refunded` mayor que cero. **Confirmar en la prueba real** | `applyPayment`, `applyRefund` |
+| Pruebas | Cuentas de prueba desde "Tus integraciones". Con tarjetas de prueba, el nombre del titular elige el resultado: `APRO` aprobado, `OTHE` rechazado | Prueba real de punta a punta |
+
+Pendiente de confirmar cuando estén las credenciales de prueba:
+
+- Si los avisos que llegan a la `notification_url` de una preferencia vienen firmados igual que los configurados en "Tus integraciones". Si no, hay que configurar la dirección de avisos en el panel.
+- Qué URL de checkout corresponde a las credenciales de prueba (`init_point` o `sandbox_init_point`). Hoy se usa `init_point`.
+- Los estados de una devolución total, parcial y de un contracargo.
+- Que la exclusión de medios deje solo tarjeta y dinero en cuenta.
+
+## Mercado Pago simulado
+
+Mientras no estén `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET`, fuera de producción el sistema usa un Mercado Pago simulado (D-89, `provider-fake.ts`):
+
+- El link de pago lleva a `/dev/mercadopago/checkout`, donde se puede pagar con tarjeta aprobada, con tarjeta rechazada, con otro monto o sin que llegue el aviso de pago.
+- Cada pago manda un aviso **firmado** a `/api/webhooks/mercadopago`, así la ruta real se ejercita completa, y después vuelve a `/pago/resultado`.
+- `/dev/mercadopago/pagos` simula las devoluciones (total, parcial y contracargo) y corre a mano la conciliación y el vencimiento.
+
+En producción sin credenciales no se puede cobrar: falla con un error claro.
 
 ## Pruebas obligatorias
 

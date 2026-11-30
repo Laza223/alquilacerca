@@ -114,7 +114,7 @@ El detalle de cada control está en [moderacion-y-privacidad](moderacion-y-priva
 
 Sin alertas, el aviso pasa a `pending_payment`. Con alguna alerta pasa a `pending_review` y el dueño ve una pantalla que explica que su aviso se está revisando, que no se le cobró nada y el plazo esperado (`review_target_hours`). Solo si hubo transición se mandan `review_started` al dueño y `admin_review_needed` a cada admin, así un doble toque no duplica emails.
 
-Hasta M3, `/publicar/plan` muestra el estado "sin precios cargados" de P-30: el aviso queda guardado y todavía no se puede pagar. Un aviso en revisión nunca llega a esa pantalla.
+Desde `pending_payment`, el dueño va a `/publicar/plan` (P-30). Si la localidad no tiene precios cargados, el aviso queda guardado y todavía no se puede pagar. Un aviso en revisión nunca llega a esa pantalla.
 
 ## 3. Pagar
 

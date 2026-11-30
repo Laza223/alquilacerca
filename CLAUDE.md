@@ -70,6 +70,7 @@ Definidos en M0. Cómo levantar el proyecto: [README](README.md#levantar-el-proy
 - Lectura pública de avisos: `src/modules/listings/public.ts` (versión con caché: `catalog`). Filtros y direcciones: `src/modules/listings/filters.ts`. Invalidar caché: `invalidateListing` en `src/modules/listings/cache.ts`.
 - Fotos: `src/modules/media/images.ts`. Sin `NEXT_PUBLIC_IMAGES_URL` salen de `/api/imagenes` (solo fuera de producción).
 - Emails: `sendEmail` en `src/modules/notifications/send-email.ts`; plantillas en `src/emails/`.
+- Pagos: `src/modules/payments/`. Crear órdenes: `createOrder` en `orders.ts`. La única función que aplica pagos: `applyPayment` en `apply-payment.ts`. Mercado Pago real en `mercadopago.ts`, simulado en `provider-fake.ts` (elige `getPaymentProvider` en `provider.ts`). Avisos de pago: `/api/webhooks/mercadopago`.
 
 ## Decisiones que no tomás solo
 

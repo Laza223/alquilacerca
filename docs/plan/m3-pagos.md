@@ -105,6 +105,19 @@ Y además:
 18. El formulario de arrepentimiento funciona sin sesión, muestra un código y manda los dos emails.
 19. Un aviso publicado se ve en su localidad en menos de un minuto desde el pago.
 
+## Estado (29/11/2026)
+
+Construido con Mercado Pago simulado. Cumplidos y con prueba automática: 1 a 11 y 13 a 19 (pruebas de integración contra Postgres real en `tests/integration/payments/` y recorrido a 360 píxeles en `tests/e2e/publish-and-pay.spec.ts`). El 12 corre de punta a punta con Mercado Pago simulado, con tarjeta aprobada y rechazada.
+
+Pendiente:
+
+- **Criterio 12 real:** necesita las credenciales de prueba de Mercado Pago y una vista previa desplegada. Al hacerlo, confirmar lo marcado como pendiente en [pagos](../designs/pagos.md#api-de-mercado-pago).
+- **Precios definitivos** y días de destacado incluidos por plan: los define Lazar. Hoy los planes se siembran sin precio y los de prueba solo están en `pnpm db:seed:demo`.
+- **Valores de producción** de las claves nuevas de `app_settings` (D-90).
+- **Vercel Pro** para la conciliación cada 10 minutos y el vencimiento cada hora.
+- **Textos legales:** la declaración jurada y el arrepentimiento usan los borradores de `docs/producto/legal.md`, sin revisión del abogado.
+- **Pasan a M5:** las pantallas de renovar y destacar y el email `featured_activated`. El módulo ya cobra y aplica renovaciones y destacados.
+
 ## Riesgos
 
 - **Detalles de la API.** Este diseño fija el comportamiento. Los nombres de campos y el formato de la firma se confirman en la tarea 8, antes de programar.

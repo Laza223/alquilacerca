@@ -296,7 +296,9 @@ Clave primaria: (`saved_search_id`, `listing_id`), más `created_at`. Evita avis
 | `list_price` | int | Precio de lista en pesos |
 | `founder_price` | int | Precio fundador en pesos |
 
-Único por (`plan_id`, `locality_id`). Si una localidad no tiene precio propio, usa el precio por defecto.
+Único por (`plan_id`, `locality_id`), con los nulos tratados como iguales (un solo precio por defecto por plan). Si una localidad no tiene precio propio, usa el precio por defecto. Sin ninguno de los dos, la localidad no tiene precios y P-30 no deja pagar.
+
+`pnpm db:seed` carga los tres planes y los tres paquetes **sin precios**: los precios los define Lazar y se cargan aparte. `pnpm db:seed:demo` carga precios de prueba evidentemente falsos (solo local y vistas previas).
 
 ### `featured_packs`
 
@@ -304,7 +306,7 @@ Clave primaria: (`saved_search_id`, `listing_id`), más `created_at`. Evita avis
 |---|---|---|
 | `id` | uuid | |
 | `days` | int | 5, 10 o 15 |
-| `price` | int | En pesos |
+| `price` | int | En pesos. Nulo: el paquete no se vende |
 | `is_active` | boolean | |
 
 ## Cobros
@@ -324,10 +326,13 @@ Una orden es un intento de cobro. Guarda el precio tal como estaba al crearla, p
 | `locality_id` | uuid | |
 | `list_price` | int | Precio de lista al crear la orden |
 | `amount` | int | Lo que se cobra |
+| `days` | int | Días de vigencia o de destacado que compra, congelados al crear la orden (D-92) |
+| `included_featured_days` | int | Días de destacado incluidos en el plan al crear la orden. Nulo: toda la vigencia |
 | `is_founder` | boolean | Si usa un cupo fundador |
 | `status` | `order_status` | Ver estados |
 | `mp_preference_id` | text | |
 | `mp_payment_id` | text | **Único.** Impide registrar dos veces el mismo pago |
+| `checkout_url` | text | Link de pago, para reintentar con el mismo mientras no venza |
 | `checkout_expires_at` | timestamptz | Vencimiento del link de pago |
 | `paid_at` | timestamptz | |
 | `refunded_at` | timestamptz | |
@@ -354,14 +359,13 @@ Una reserva está **viva** si `consumed_at` es nulo y `expires_at` es futuro.
 
 ### `payment_events`
 
-Registro de todo lo que manda Mercado Pago, tal como llega.
+Registro de los avisos de Mercado Pago con firma válida, tal como llegan. Los de firma inválida no se guardan (D-80).
 
 | Columna | Tipo | Notas |
 |---|---|---|
 | `id` | uuid | |
 | `event_key` | text | **Único.** Identificador del aviso de Mercado Pago |
 | `payment_id` | text | |
-| `signature_valid` | boolean | |
 | `payload` | jsonb | |
 | `received_at` | timestamptz | |
 | `processed_at` | timestamptz | |
@@ -411,7 +415,7 @@ Clave y valor (`jsonb`). Guarda los límites y umbrales que se ajustan sin despl
 | `value` | jsonb | Validado contra el esquema de cada clave |
 | `updated_by` | text | Quién lo cambió por última vez (`seed` o el admin) |
 
-Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
+Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. M3 suma `founder_checkout_minutes`, `founder_review_hold_days`, `founder_post_approval_hours`, `withdrawal_limit_ip` y `withdrawal_limit_email` (D-90). Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
 
 ### `rate_limits`
 
@@ -502,7 +506,7 @@ Vivienda es `apartment`, `house`, `ph` y `room`. Comercial es `shop` y `office`.
 
 1. **Un pago se registra una sola vez.** `orders.mp_payment_id` es único.
 2. **Un aviso de Mercado Pago se procesa una sola vez.** `payment_events.event_key` es único.
-3. **Una sola orden de publicación pendiente por aviso.** Índice único parcial sobre `orders(listing_id)` donde `status = 'pending'` y `kind` es `publication` o `renewal`.
+3. **Una sola orden de publicación pendiente por aviso.** Índice único parcial sobre `orders(listing_id)` donde `status = 'pending'` y `kind` es `publication` o `renewal`. Otro índice igual para `kind = 'featured'`, así comprar un destacado no choca con una renovación (D-85).
 4. **Una sola reserva viva por aviso.** Índice único parcial sobre `founder_reservations(listing_id)` donde `consumed_at` es nulo.
 5. **Un contacto por persona por aviso.** `leads` único por (`listing_id`, `user_id`).
 6. **Un reporte por persona por aviso.** `reports` único por (`listing_id`, `reporter_id`).
