@@ -6,7 +6,7 @@
  * reemplaza la orden pendiente anterior. El link de Mercado Pago se pide afuera de la transacción;
  * si falla, la orden se cancela y la reserva creada en este intento se libera.
  */
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Database, Transaction } from "@/db/client";
 import { featuredPacks, listings, orders } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
@@ -20,10 +20,11 @@ import {
   releaseReservation,
   reserveForCheckout,
 } from "./founder-quota";
-import { notifyPaymentIssue } from "./notify";
+import { loadListingSummary, notifyPaymentIssue } from "./notify";
 import { chargeFor, loadPlanOffers } from "./pricing";
 
 const MINUTE_MS = 60 * 1000;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type OrderKind = "publication" | "renewal" | "featured";
 
@@ -331,9 +332,24 @@ async function cancelAfterProviderError(
   });
 }
 
-/** Una orden del dueño, para la página de resultado. No cambia nada. */
-export async function getOwnerOrder(db: Database, orderId: string, userId: string) {
-  if (!/^[0-9a-f-]{36}$/i.test(orderId)) return null;
+export type OrderResultView = {
+  id: string;
+  status: "pending" | "paid" | "expired" | "cancelled" | "refunded";
+  kind: OrderKind;
+  amount: number;
+  /** El link de pago sigue sirviendo (para reintentar un pago rechazado). */
+  checkoutUrl: string | null;
+  listing: { code: number; title: string; path: string; status: string };
+};
+
+/** Una orden del dueño para la página de resultado (P-31). Solo lee: no cambia nada. */
+export async function getOrderResult(
+  db: Database,
+  orderId: string,
+  userId: string,
+  now: Date = new Date(),
+): Promise<OrderResultView | null> {
+  if (!UUID_RE.test(orderId)) return null;
   const [row] = await db
     .select({
       id: orders.id,
@@ -343,23 +359,25 @@ export async function getOwnerOrder(db: Database, orderId: string, userId: strin
       listingId: orders.listingId,
       checkoutUrl: orders.checkoutUrl,
       checkoutExpiresAt: orders.checkoutExpiresAt,
+      listingStatus: listings.status,
     })
     .from(orders)
+    .innerJoin(listings, eq(listings.id, orders.listingId))
     .where(and(eq(orders.id, orderId), eq(orders.userId, userId)));
-  return row ?? null;
-}
-
-/** La orden pendiente vigente de un aviso, si la hay (para reutilizar su link). */
-export async function findPendingOrder(db: Database, listingId: string, now: Date) {
-  const [row] = await db
-    .select()
-    .from(orders)
-    .where(
-      and(
-        eq(orders.listingId, listingId),
-        eq(orders.status, "pending"),
-        ne(orders.kind, "featured"),
-      ),
-    );
-  return row && row.checkoutExpiresAt > now ? row : null;
+  if (!row) return null;
+  const summary = await loadListingSummary(db, row.listingId);
+  if (!summary) return null;
+  return {
+    id: row.id,
+    status: row.status,
+    kind: row.kind,
+    amount: row.amount,
+    checkoutUrl: row.status === "pending" && row.checkoutExpiresAt > now ? row.checkoutUrl : null,
+    listing: {
+      code: summary.code,
+      title: summary.title,
+      path: summary.path,
+      status: row.listingStatus,
+    },
+  };
 }

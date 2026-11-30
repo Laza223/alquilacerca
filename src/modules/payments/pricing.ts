@@ -9,16 +9,15 @@
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 import type { Executor } from "@/db/client";
 import { featuredPacks, planPrices, plans } from "@/db/schema";
+import type { PlanOffer } from "./price-math";
 
-export type PlanOffer = {
-  planId: string;
-  code: string;
-  durationDays: number;
-  includedFeaturedDays: number | null;
-  isMostPopular: boolean;
-  listPrice: number;
-  founderPrice: number;
-};
+export {
+  chargeFor,
+  lowestListPrice,
+  monthlyPrice,
+  savingsVersus,
+  type PlanOffer,
+} from "./price-math";
 
 /** Planes activos con su precio para la localidad, en el orden de la tabla. */
 export async function loadPlanOffers(db: Executor, localityId: string): Promise<PlanOffer[]> {
@@ -64,32 +63,6 @@ export async function loadPlanOffers(db: Executor, localityId: string): Promise<
       listPrice: row.listPrice,
       founderPrice: row.founderPrice,
     }));
-}
-
-/** Lo que se cobra por un plan: precio fundador solo si corresponde. */
-export function chargeFor(offer: PlanOffer, founder: boolean): number {
-  return founder ? offer.founderPrice : offer.listPrice;
-}
-
-/** Precio por mes redondeado al peso, para la tarjeta del plan. */
-export function monthlyPrice(amount: number, durationDays: number): number {
-  return Math.round((amount * 30) / durationDays);
-}
-
-/**
- * Ahorro frente a pagar el plan más corto mes a mes, en pesos enteros. Cero si no hay ahorro.
- */
-export function savingsVersus(offer: PlanOffer, base: PlanOffer, founder: boolean): number {
-  if (offer.planId === base.planId) return 0;
-  const months = offer.durationDays / base.durationDays;
-  const baseline = Math.round(chargeFor(base, founder) * months);
-  return Math.max(0, baseline - chargeFor(offer, founder));
-}
-
-/** El menor precio de lista entre los planes: lo que muestra "desde $X". */
-export function lowestListPrice(offers: readonly PlanOffer[]): number | null {
-  if (!offers.length) return null;
-  return Math.min(...offers.map((offer) => offer.listPrice));
 }
 
 export type FeaturedPackOffer = { packId: string; days: number; price: number };

@@ -19,6 +19,7 @@ export class PaymentsNotConfiguredError extends Error {
 }
 
 let cached: PaymentProvider | undefined;
+let fakeProvider: FakeProvider | undefined;
 
 export function getPaymentProvider(): PaymentProvider {
   if (cached) return cached;
@@ -31,17 +32,23 @@ export function getPaymentProvider(): PaymentProvider {
   } else if (env.VERCEL_ENV === "production") {
     throw new PaymentsNotConfiguredError();
   } else {
-    cached = createFakeProvider({
+    fakeProvider = createFakeProvider({
       store: fileFakeStore(env.FAKE_MERCADOPAGO_DIR),
       secret: `fake-mercadopago:${env.HASH_SECRET}`,
       siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? env.BETTER_AUTH_URL,
     });
+    cached = fakeProvider;
   }
   return cached;
 }
 
 /** La simulación activa, o `null` si se habla con el Mercado Pago real. */
 export function getFakeProvider(): FakeProvider | null {
-  const provider = getPaymentProvider();
-  return provider.kind === "fake" ? (provider as FakeProvider) : null;
+  try {
+    getPaymentProvider();
+  } catch (error) {
+    if (error instanceof PaymentsNotConfiguredError) return null;
+    throw error;
+  }
+  return fakeProvider ?? null;
 }

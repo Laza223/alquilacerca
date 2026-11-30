@@ -90,6 +90,8 @@ export type FakeProvider = PaymentProvider & {
   readonly kind: "fake";
   readonly secret: string;
   getPreference(preferenceId: string): Promise<FakePreference | null>;
+  /** Todos los pagos simulados, del más nuevo al más viejo. */
+  listPayments(): Promise<ProviderPayment[]>;
   /** Simula que alguien paga el link. */
   pay(preferenceId: string, options?: FakePayOptions): Promise<ProviderPayment>;
   /** Devolución total (sin monto) o parcial (en pesos). */
@@ -174,6 +176,11 @@ export function createFakeProvider(config: {
     async getPreference(preferenceId) {
       const state = await store.read();
       return state.preferences[preferenceId] ?? null;
+    },
+
+    async listPayments() {
+      const state = await store.read();
+      return Object.values(state.payments).reverse().map(toPayment);
     },
 
     async pay(preferenceId, options = {}) {
