@@ -96,6 +96,30 @@ export function formatTime(date: Date): string {
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Número del día de Buenos Aires que contiene `date` (días desde 1970). */
+function dayNumber(date: Date): number {
+  const { year, month, day } = zonedParts(date);
+  return Math.round(Date.UTC(year, month - 1, day) / DAY_MS);
+}
+
+/**
+ * Días de calendario de Buenos Aires entre dos instantes: 0 si es el mismo día, 1 si `to` cae al
+ * día siguiente, aunque los separen pocas horas. Negativo si `to` es anterior.
+ */
+export function calendarDaysBetween(from: Date, to: Date): number {
+  return dayNumber(to) - dayNumber(from);
+}
+
+/**
+ * Días que faltan hasta `target`, redondeando para arriba: con 1 hora por delante es 1 día; con
+ * `target` ya pasado es 0. Es lo que se le muestra al dueño ("te quedan 3 días").
+ */
+export function daysUntil(target: Date, now: Date): number {
+  return Math.max(0, Math.ceil((target.getTime() - now.getTime()) / DAY_MS));
+}
+
 /** "5 minutos", "1 hora": para los mensajes de espera. */
 export function formatWait(seconds: number): string {
   const minutes = Math.max(1, Math.ceil(seconds / 60));

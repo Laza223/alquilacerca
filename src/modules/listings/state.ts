@@ -72,3 +72,19 @@ export function assertTransition(
 ): void {
   if (!canTransition(from, to, actor)) throw new InvalidTransitionError(from, to, actor);
 }
+
+/** Estados en los que el dueño edita un aviso ya publicado (M5, ver edit.ts). */
+export const EDITABLE_STATUSES = ["active", "paused", "rented", "expired"] as const;
+
+/** Un aviso que ya salió publicado y el dueño puede editar: no está en revisión ni eliminado. */
+export function isEditablePublished(row: {
+  status: ListingStatus;
+  publishedAt: Date | null;
+  deletedAt: Date | null;
+}): boolean {
+  return (
+    row.publishedAt !== null &&
+    row.deletedAt === null &&
+    (EDITABLE_STATUSES as readonly ListingStatus[]).includes(row.status)
+  );
+}

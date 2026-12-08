@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { secondsSince, track } from "@/components/tracking/track";
 import type { FieldErrors, PublishStep } from "@/modules/listings/validation";
+import { usePublishFlow, type FlowSaveResult } from "./publish-flow";
 
 export type StepSaveResult = { ok: true; next: string } | { ok: false; fieldErrors: FieldErrors };
 
@@ -13,7 +14,8 @@ type Options<T> = {
   step: PublishStep;
   propertyType: string;
   initial: T;
-  save: (values: T) => Promise<StepSaveResult>;
+  /** `confirmReview`: el dueño ya aceptó que el cambio mande el aviso a revisión (solo al editar). */
+  save: (values: T, confirmReview: boolean) => Promise<FlowSaveResult>;
   /** Campos que no se guardan en el navegador (por ejemplo, el DNI). */
   privateFields?: readonly (keyof T)[];
 };
@@ -43,10 +45,14 @@ function writeLocal(key: string, value: unknown) {
  *   o se cierra la pestaña antes de guardar.
  * - Sin conexión, el envío espera y sale solo cuando vuelve (P-20 a P-27, "Sin conexión").
  * - Al guardar bien, mide el tiempo del paso (PostHog) y pasa al siguiente.
+ * - Al editar un aviso publicado no usa el navegador ni mide el embudo, y si el cambio manda el
+ *   aviso a revisión pide confirmación antes de guardarlo.
  */
 export function useStepForm<T extends Record<string, unknown>>(options: Options<T>) {
   const { listingId, step, propertyType, initial, save, privateFields } = options;
   const router = useRouter();
+  const flow = usePublishFlow();
+  const editing = flow.mode === "edit";
   const key = storageKey(listingId, step);
   const [values, setValues] = useState<T>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -55,10 +61,11 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
   const valuesRef = useRef(values);
   const startedAt = useRef(0);
   const waitingOnline = useRef(false);
-  const submitRef = useRef<() => Promise<void>>(async () => {});
+  const submitRef = useRef<(confirmReview?: boolean) => Promise<void>>(async () => {});
 
   useEffect(() => {
     startedAt.current = Date.now();
+    if (editing) return;
     const local = readLocal<T>(key);
     if (local) {
       const merged = { ...initial, ...local };
@@ -69,7 +76,7 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
     }
     // Solo al montar: lo guardado en el navegador gana sobre lo que vino del servidor.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, editing]);
 
   const update = useCallback(
     (patch: Partial<T>) => {
@@ -78,64 +85,76 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
       setValues(next);
       const backup: Partial<T> = { ...next };
       for (const field of privateFields ?? []) delete backup[field];
-      writeLocal(key, backup);
+      if (!editing) writeLocal(key, backup);
       setErrors((current) => {
         const remaining = { ...current };
         for (const field of Object.keys(patch)) delete remaining[field];
         return remaining;
       });
     },
-    [key, privateFields],
+    [editing, key, privateFields],
   );
 
-  const submit = useCallback(async (): Promise<void> => {
-    const waitForConnection = () => {
-      setOffline(true);
-      setPending(false);
-      if (waitingOnline.current) return;
-      waitingOnline.current = true;
-      window.addEventListener(
-        "online",
-        () => {
-          waitingOnline.current = false;
-          setOffline(false);
-          void submitRef.current();
-        },
-        { once: true },
-      );
-    };
+  const submit = useCallback(
+    async (confirmReview = false): Promise<void> => {
+      const waitForConnection = () => {
+        setOffline(true);
+        setPending(false);
+        if (waitingOnline.current) return;
+        waitingOnline.current = true;
+        window.addEventListener(
+          "online",
+          () => {
+            waitingOnline.current = false;
+            setOffline(false);
+            void submitRef.current();
+          },
+          { once: true },
+        );
+      };
 
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      waitForConnection();
-      return;
-    }
-    setPending(true);
-    setErrors({});
-    let result: StepSaveResult;
-    try {
-      result = await save(valuesRef.current);
-    } catch {
-      // Una acción del servidor que no llega es un corte de conexión.
-      waitForConnection();
-      return;
-    }
-    if (!result.ok) {
-      setErrors(result.fieldErrors);
-      setPending(false);
-      return;
-    }
-    try {
-      window.localStorage.removeItem(key);
-    } catch {
-      // nada
-    }
-    track("publish_step_completed", {
-      step,
-      property_type: propertyType,
-      seconds: secondsSince(startedAt.current),
-    });
-    router.push(result.next);
-  }, [key, propertyType, router, save, step]);
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        waitForConnection();
+        return;
+      }
+      setPending(true);
+      setErrors({});
+      let result: FlowSaveResult;
+      try {
+        result = await save(valuesRef.current, confirmReview);
+      } catch {
+        // Una acción del servidor que no llega es un corte de conexión.
+        waitForConnection();
+        return;
+      }
+      if (!result.ok) {
+        setPending(false);
+        if ("reasons" in result) {
+          flow.askConfirmation(result.reasons, () => void submitRef.current(true));
+          return;
+        }
+        setErrors(result.fieldErrors);
+        return;
+      }
+      if (editing) {
+        router.push(result.next);
+        router.refresh();
+        return;
+      }
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // nada
+      }
+      track("publish_step_completed", {
+        step,
+        property_type: propertyType,
+        seconds: secondsSince(startedAt.current),
+      });
+      router.push(result.next);
+    },
+    [editing, flow, key, propertyType, router, save, step],
+  );
 
   useEffect(() => {
     submitRef.current = submit;

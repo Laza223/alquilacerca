@@ -21,6 +21,7 @@ import {
   reserveForCheckout,
 } from "./founder-quota";
 import { loadListingSummary, notifyPaymentIssue } from "./notify";
+import { featuredFits } from "./order-state";
 import { chargeFor, loadPlanOffers } from "./pricing";
 
 const MINUTE_MS = 60 * 1000;
@@ -65,6 +66,8 @@ export type CreateOrderResult =
         | "product_unavailable"
         | "profile_incomplete"
         | "founder_unavailable"
+        /** Destacado: el paquete no entra en la vigencia que le queda al aviso. */
+        | "exceeds_validity"
         | "provider_error";
     };
 
@@ -157,6 +160,8 @@ async function prepareOrder(
       status: listings.status,
       localityId: listings.localityId,
       deletedAt: listings.deletedAt,
+      expiresAt: listings.expiresAt,
+      featuredUntil: listings.featuredUntil,
     })
     .from(listings)
     .where(eq(listings.id, input.listingId))
@@ -189,6 +194,9 @@ async function prepareOrder(
       .where(and(eq(featuredPacks.id, input.packId), eq(featuredPacks.isActive, true)));
     if (!pack) return { ok: false, reason: "product_unavailable" };
     if (pack.price === null) return { ok: false, reason: "no_prices" };
+    if (!featuredFits(listing.featuredUntil, listing.expiresAt, pack.days, now)) {
+      return { ok: false, reason: "exceeds_validity" };
+    }
     listPrice = pack.price;
     amount = pack.price;
     days = pack.days;
@@ -339,7 +347,15 @@ export type OrderResultView = {
   amount: number;
   /** El link de pago sigue sirviendo (para reintentar un pago rechazado). */
   checkoutUrl: string | null;
-  listing: { code: number; title: string; path: string; status: string };
+  listing: {
+    id: string;
+    code: number;
+    title: string;
+    path: string;
+    status: string;
+    expiresAt: Date | null;
+    featuredUntil: Date | null;
+  };
 };
 
 /** Una orden del dueño para la página de resultado (P-31). Solo lee: no cambia nada. */
@@ -360,6 +376,7 @@ export async function getOrderResult(
       checkoutUrl: orders.checkoutUrl,
       checkoutExpiresAt: orders.checkoutExpiresAt,
       listingStatus: listings.status,
+      featuredUntil: listings.featuredUntil,
     })
     .from(orders)
     .innerJoin(listings, eq(listings.id, orders.listingId))
@@ -374,10 +391,13 @@ export async function getOrderResult(
     amount: row.amount,
     checkoutUrl: row.status === "pending" && row.checkoutExpiresAt > now ? row.checkoutUrl : null,
     listing: {
+      id: summary.id,
       code: summary.code,
       title: summary.title,
       path: summary.path,
       status: row.listingStatus,
+      expiresAt: summary.expiresAt,
+      featuredUntil: row.featuredUntil,
     },
   };
 }

@@ -30,7 +30,20 @@ import {
   reviewOrigin,
 } from "./enums";
 import { localities, neighborhoods } from "./geo";
-import { geographyPoint } from "./types";
+import { geographyPoint, type GeoPoint } from "./types";
+
+/**
+ * Ancla de la edición de un aviso publicado (ver docs/designs/flujos.md, "Qué se puede editar").
+ * Es contra lo que se mide "mover el pin lejos" y cuáles fotos son las originales, así varios
+ * cambios chicos seguidos no esquivan la revisión. Se fija en la primera edición y se renueva cada
+ * vez que una edición manda el aviso a revisión. Privada: no sale por la lectura pública.
+ */
+export type EditBaseline = {
+  /** Donde estaba el pin aprobado. */
+  exactPoint: GeoPoint | null;
+  /** Las fotos creadas hasta este instante (ISO) son las originales. */
+  photosAt: string;
+};
 
 /** Código público de los avisos: arranca en 1001. */
 export const listingCodeSeq = pgSequence("listing_code_seq", { startWith: 1001 });
@@ -102,6 +115,8 @@ export const listings = pgTable(
     ogImageKey: text("og_image_key"),
     ogImageVersion: integer("og_image_version").notNull().default(0),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    /** Privado. Ancla de la edición (ver `EditBaseline`). Nulo hasta la primera edición. */
+    editBaseline: jsonb("edit_baseline").$type<EditBaseline>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

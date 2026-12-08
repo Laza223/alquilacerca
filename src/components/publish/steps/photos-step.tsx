@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { secondsSince, track } from "@/components/tracking/track";
 import { PUBLISH_STEP_PATHS } from "@/modules/listings/validation";
 import { PhotoUploader, type UploaderPhoto } from "../photo-uploader";
+import { usePublishFlow } from "../publish-flow";
 import { StepFrame } from "../step-frame";
 import { registeredCount, uploadQueue } from "../upload-queue";
 
@@ -24,6 +25,8 @@ export function PhotosStep({
   turnstileSiteKey: string;
 }) {
   const router = useRouter();
+  const flow = usePublishFlow();
+  const editing = flow.mode === "edit";
   const [count, setCount] = useState(photos.length);
   const [waiting, setWaiting] = useState(false);
   const startedAt = useRef(0);
@@ -35,7 +38,11 @@ export function PhotosStep({
     <StepFrame
       step="photos"
       title="Sumá fotos"
-      description="Elegilas de la galería. Podés seguir mientras terminan de subir."
+      description={
+        editing
+          ? "Cada cambio se guarda al momento. Si te quedás sin ninguna de las fotos con las que se publicó, el aviso pasa a revisión."
+          : "Elegilas de la galería. Podés seguir mientras terminan de subir."
+      }
       backHref={PUBLISH_STEP_PATHS.conditions}
       primary={{
         label: "Seguir",
@@ -43,6 +50,11 @@ export function PhotosStep({
         pending: waiting,
         pendingLabel: "Preparando tus fotos…",
         onClick: () => {
+          if (editing && flow.backHref) {
+            router.push(flow.backHref);
+            router.refresh();
+            return;
+          }
           const next = () => {
             track("publish_step_completed", {
               step: "photos",

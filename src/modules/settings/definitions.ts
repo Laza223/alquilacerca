@@ -140,6 +140,20 @@ export const settingDefinitions = {
     schema: rateWindow,
     description: "Pedidos de arrepentimiento por email en la ventana.",
   },
+  rented_checkin_days: {
+    schema: positiveInt,
+    description:
+      "Cada cuántos días se le pregunta al dueño de un aviso publicado si ya lo alquiló. También es lo que dura en la ficha el cartel \"Disponible, confirmado el…\".",
+  },
+  expiry_reminder_days: {
+    schema: positiveInt,
+    description: "Cuántos días antes de vencer sale el recordatorio para renovar.",
+  },
+  edit_pin_review_meters: {
+    schema: positiveInt,
+    description:
+      "Metros que puede moverse el pin de un aviso publicado, desde donde estaba al aprobarse, antes de que la edición pida una nueva revisión.",
+  },
 } as const;
 
 export type SettingKey = keyof typeof settingDefinitions;

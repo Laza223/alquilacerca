@@ -8,7 +8,9 @@ import { createElement } from "react";
 import type { Executor } from "@/db/client";
 import { listings, localities, neighborhoods, user } from "@/db/schema";
 import { AdminPaymentIssueEmail, adminPaymentIssueSubject } from "@/emails/admin-payment-issue";
+import { FeaturedActivatedEmail, FEATURED_ACTIVATED_SUBJECT } from "@/emails/featured-activated";
 import { ListingPublishedEmail, LISTING_PUBLISHED_SUBJECT } from "@/emails/listing-published";
+import { ListingRenewedEmail, LISTING_RENEWED_SUBJECT } from "@/emails/listing-renewed";
 import { formatDateLong } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { normalizeEmail } from "@/lib/hash";
@@ -25,7 +27,9 @@ export type ListingSummary = {
   title: string;
   path: string;
   ownerEmail: string | null;
+  status: string;
   expiresAt: Date | null;
+  featuredUntil: Date | null;
 };
 
 export async function loadListingSummary(
@@ -39,7 +43,9 @@ export async function loadListingSummary(
       title: listings.title,
       propertyType: listings.propertyType,
       rooms: listings.rooms,
+      status: listings.status,
       expiresAt: listings.expiresAt,
+      featuredUntil: listings.featuredUntil,
       localityName: localities.name,
       neighborhoodName: neighborhoods.name,
       ownerEmail: user.email,
@@ -62,7 +68,9 @@ export async function loadListingSummary(
       neighborhoodName: row.neighborhoodName,
     }),
     ownerEmail: row.ownerEmail,
+    status: row.status,
     expiresAt: row.expiresAt,
+    featuredUntil: row.featuredUntil,
   };
 }
 
@@ -82,6 +90,54 @@ export async function sendListingPublished(
       code: summary.code,
       path: summary.path,
       expiresOn: formatDateLong(summary.expiresAt, { withYear: true }),
+    }),
+    entityId: summary.id,
+    occurrenceKey: `order:${input.orderId}`,
+  });
+}
+
+/** Email al dueño por una renovación aprobada (`listing_renewed`), una vez por orden. */
+export async function sendListingRenewed(
+  deps: NotificationDeps,
+  input: { orderId: string; listingId: string },
+  now: Date = new Date(),
+): Promise<void> {
+  const summary = await loadListingSummary(deps.db, input.listingId);
+  if (!summary?.ownerEmail || !summary.expiresAt) return;
+  await sendEmailOnce(deps.db, deps.transport, {
+    template: "listing_renewed",
+    to: summary.ownerEmail,
+    subject: LISTING_RENEWED_SUBJECT,
+    react: createElement(ListingRenewedEmail, {
+      siteUrl: deps.siteUrl,
+      title: summary.title,
+      code: summary.code,
+      panelPath: `/mi-cuenta/avisos/${summary.id}`,
+      expiresOn: formatDateLong(summary.expiresAt, { withYear: true }),
+      visible: summary.status === "active" && summary.expiresAt > now,
+    }),
+    entityId: summary.id,
+    occurrenceKey: `order:${input.orderId}`,
+  });
+}
+
+/** Email al dueño por días destacados aprobados (`featured_activated`), una vez por orden. */
+export async function sendFeaturedActivated(
+  deps: NotificationDeps,
+  input: { orderId: string; listingId: string },
+): Promise<void> {
+  const summary = await loadListingSummary(deps.db, input.listingId);
+  if (!summary?.ownerEmail || !summary.featuredUntil) return;
+  await sendEmailOnce(deps.db, deps.transport, {
+    template: "featured_activated",
+    to: summary.ownerEmail,
+    subject: FEATURED_ACTIVATED_SUBJECT,
+    react: createElement(FeaturedActivatedEmail, {
+      siteUrl: deps.siteUrl,
+      title: summary.title,
+      code: summary.code,
+      path: summary.path,
+      featuredUntilOn: formatDateLong(summary.featuredUntil, { withYear: true }),
     }),
     entityId: summary.id,
     occurrenceKey: `order:${input.orderId}`,

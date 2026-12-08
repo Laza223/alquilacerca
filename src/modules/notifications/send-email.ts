@@ -20,7 +20,10 @@ export type EmailTemplate =
   | "listing_published"
   | "listing_expired"
   | "withdrawal_received"
-  | "admin_payment_issue";
+  | "admin_payment_issue"
+  | "listing_renewed"
+  | "featured_activated"
+  | "expiry_reminder";
 
 export type EmailTransportConfig =
   | { kind: "resend"; apiKey: string; from: string }

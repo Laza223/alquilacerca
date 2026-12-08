@@ -23,6 +23,11 @@ export const REVIEW_FLAG_CODES = [
   "contact_in_text",
   "duplicate_listing",
   "price_outlier",
+  // Edición de un aviso publicado (M5, ver edit.ts).
+  "edit_locality",
+  "edit_property_type",
+  "edit_pin_moved",
+  "edit_photos_replaced",
 ] as const;
 
 export type ReviewFlagCode = (typeof REVIEW_FLAG_CODES)[number];
@@ -38,6 +43,10 @@ export const REVIEW_FLAG_LABELS: Record<ReviewFlagCode, string> = {
   contact_in_text: "Teléfono, email, enlace o dirección en el título o la descripción",
   duplicate_listing: "Parece duplicado de otro aviso activo del mismo dueño o teléfono",
   price_outlier: "Precio muy por debajo de avisos parecidos de la zona",
+  edit_locality: "El dueño cambió la localidad de un aviso publicado",
+  edit_property_type: "El dueño cambió el tipo de propiedad de un aviso publicado",
+  edit_pin_moved: "El dueño movió el pin lejos de donde estaba al aprobarse",
+  edit_photos_replaced: "El dueño reemplazó todas las fotos de un aviso publicado",
 };
 
 export type CheckSubject = {

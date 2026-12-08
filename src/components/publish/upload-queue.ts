@@ -204,6 +204,7 @@ async function runUpload(localId: string) {
     const needsToken = !verifiedListings.has(start.listingId);
     const turnstileToken = needsToken && tokenProvider ? await tokenProvider() : null;
     const permit = await postJson("/api/uploads", {
+      listingId: start.listingId,
       contentType: blob.type || "image/jpeg",
       bytes: blob.size,
       original,
@@ -217,7 +218,7 @@ async function runUpload(localId: string) {
     await putFile(upload, blob, (value) => patch(localId, { progress: value }));
     patch(localId, { status: "confirming", progress: 1 });
 
-    const confirmed = await postJson(`/api/uploads/${photoId}`);
+    const confirmed = await postJson(`/api/uploads/${photoId}`, { listingId: start.listingId });
     const photo = confirmed.photo as ConfirmedPhoto;
     patch(localId, { status: "done", photo, blob: null });
     for (const listener of completedListeners) listener(photo, start.listingId);

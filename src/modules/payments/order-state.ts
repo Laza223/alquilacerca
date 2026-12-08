@@ -54,6 +54,21 @@ export function extendedFeatured(currentFeatured: Date | null, days: number, now
 }
 
 /**
+ * ¿Entra un paquete de destacado en la vigencia que le queda al aviso? (P-53, criterio 8 de M5.)
+ * El destacado nuevo termina en `extendedFeatured`; tiene que terminar antes o justo cuando vence
+ * el aviso. Un aviso vencido no admite ninguno. La usan la pantalla y `createOrder`.
+ */
+export function featuredFits(
+  currentFeatured: Date | null,
+  expiresAt: Date | null,
+  days: number,
+  now: Date,
+): boolean {
+  if (!expiresAt || expiresAt <= now) return false;
+  return extendedFeatured(currentFeatured, days, now) <= expiresAt;
+}
+
+/**
  * Destacado incluido en un plan al publicar o renovar. `null`: toda la vigencia; `0`: nada;
  * `n`: n días sobre el destacado actual.
  */

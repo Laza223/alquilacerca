@@ -4,11 +4,11 @@ import { Info } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo } from "react";
 import type { GeoPoint } from "@/db/schema/types";
-import { saveStepAction } from "@/app/publicar/actions";
 import type { PublishLocality } from "@/modules/geo";
 import { STREET_MAX } from "@/modules/listings/validation";
 import { CheckboxRow, SelectField, TextField } from "../form-controls";
 import { LocationMap } from "../location-map";
+import { usePublishFlow } from "../publish-flow";
 import { StepFrame } from "../step-frame";
 import { useStepForm } from "../use-step-form";
 
@@ -34,16 +34,21 @@ export function LocationStep({
   localities: PublishLocality[];
   initial: Values;
 }) {
+  const flow = usePublishFlow();
   const save = useCallback(
-    (values: Values) =>
-      saveStepAction("location", {
-        localityId: values.localityId || null,
-        neighborhoodId: values.neighborhoodId || null,
-        point: values.point,
-        streetText: values.streetText,
-        showExactAddress: values.showExactAddress,
-      }),
-    [],
+    (values: Values, confirmReview: boolean) =>
+      flow.saveStep(
+        "location",
+        {
+          localityId: values.localityId || null,
+          neighborhoodId: values.neighborhoodId || null,
+          point: values.point,
+          streetText: values.streetText,
+          showExactAddress: values.showExactAddress,
+        },
+        confirmReview,
+      ),
+    [flow],
   );
   const form = useStepForm<Values>({ listingId, step: "location", propertyType, initial, save });
   const { values, update, errors } = form;
@@ -96,7 +101,10 @@ export function LocationStep({
           value={values.neighborhoodId}
           placeholder="Sin barrio"
           options={locality.neighborhoods.map((item) => ({ value: item.id, label: item.name }))}
-          onChange={(neighborhoodId) => update({ neighborhoodId, point: null })}
+          // Al editar, el pin ya está puesto: cambiar el barrio no lo borra.
+          onChange={(neighborhoodId) =>
+            update(flow.mode === "edit" ? { neighborhoodId } : { neighborhoodId, point: null })
+          }
           error={errors.neighborhoodId}
         />
       ) : null}

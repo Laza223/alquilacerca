@@ -7,12 +7,15 @@
  * manda el email `listing_expired`, una sola vez por vencimiento. Es un barrido: repetirla no
  * duplica nada, y un email que falla se reintenta en la próxima corrida.
  */
-import { and, eq, gt, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
 import { createElement } from "react";
 import { listings, orders, user } from "@/db/schema";
+import { ExpiryReminderEmail, EXPIRY_REMINDER_SUBJECT } from "@/emails/expiry-reminder";
 import { ListingExpiredEmail, LISTING_EXPIRED_SUBJECT } from "@/emails/listing-expired";
+import { formatDateLong } from "@/lib/dates";
 import type { NotificationDeps } from "@/modules/notifications/deps";
 import { sendEmailOnce } from "@/modules/notifications/send-email";
+import { getSetting } from "@/modules/settings";
 import { invalidateListing, type InvalidateListing } from "./cache";
 import { assertTransition } from "./state";
 
@@ -91,6 +94,7 @@ export async function expireListings(
           siteUrl: deps.siteUrl,
           title: listing.title ?? "Tu aviso",
           code: listing.code,
+          renewPath: `/mi-cuenta/avisos/${listing.id}/renovar`,
         }),
         entityId: listing.id,
         occurrenceKey: `expired:${listing.expiresAt.toISOString()}`,
@@ -101,4 +105,66 @@ export async function expireListings(
     }
   }
   return { expired: expired.rows.length, emailed };
+}
+
+export type ReminderReport = { candidates: number; emailed: number };
+
+/**
+ * `expiry-reminders` (M5, tarea 11): email `expiry_reminder` a los avisos publicados o pausados que
+ * vencen dentro de `expiry_reminder_days`, con el botón para renovar. Una vez por vencimiento
+ * (`occurrenceKey` = la fecha de vencimiento): si el dueño renueva, el próximo vencimiento tiene su
+ * propio recordatorio. Es un barrido: repetirlo no duplica emails.
+ */
+export async function sendExpiryReminders(
+  deps: NotificationDeps,
+  options: { now?: Date } = {},
+): Promise<ReminderReport> {
+  const now = options.now ?? new Date();
+  const { db } = deps;
+  const days = await getSetting("expiry_reminder_days", db);
+  const due = await db
+    .select({
+      id: listings.id,
+      code: listings.code,
+      title: listings.title,
+      expiresAt: listings.expiresAt,
+      email: user.email,
+    })
+    .from(listings)
+    .innerJoin(user, eq(user.id, listings.ownerId))
+    .where(
+      and(
+        inArray(listings.status, ["active", "paused"]),
+        isNull(listings.deletedAt),
+        gt(listings.expiresAt, now),
+        lte(listings.expiresAt, new Date(now.getTime() + days * DAY_MS)),
+      ),
+    )
+    .orderBy(asc(listings.expiresAt))
+    .limit(BATCH_SIZE);
+
+  let emailed = 0;
+  for (const listing of due) {
+    if (!listing.expiresAt) continue;
+    try {
+      const result = await sendEmailOnce(db, deps.transport, {
+        template: "expiry_reminder",
+        to: listing.email,
+        subject: EXPIRY_REMINDER_SUBJECT,
+        react: createElement(ExpiryReminderEmail, {
+          siteUrl: deps.siteUrl,
+          title: listing.title ?? "Tu aviso",
+          code: listing.code,
+          expiresOn: formatDateLong(listing.expiresAt, { withYear: true }),
+          renewPath: `/mi-cuenta/avisos/${listing.id}/renovar`,
+        }),
+        entityId: listing.id,
+        occurrenceKey: `reminder:${listing.expiresAt.toISOString()}`,
+      });
+      if (result.ok) emailed += 1;
+    } catch (error) {
+      console.error("No se pudo mandar el recordatorio de vencimiento", error);
+    }
+  }
+  return { candidates: due.length, emailed };
 }

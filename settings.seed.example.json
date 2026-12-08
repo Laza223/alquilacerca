@@ -29,5 +29,8 @@
   "founder_review_hold_days": null,
   "founder_post_approval_hours": null,
   "withdrawal_limit_ip": null,
-  "withdrawal_limit_email": null
+  "withdrawal_limit_email": null,
+  "rented_checkin_days": null,
+  "expiry_reminder_days": null,
+  "edit_pin_review_meters": null
 }

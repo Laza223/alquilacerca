@@ -5,6 +5,7 @@ import Link from "next/link";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { PUBLISH_STEPS, stepIndex, type PublishStep } from "@/modules/listings/validation";
+import { usePublishFlow } from "./publish-flow";
 import { UploadStatusLine } from "./upload-status";
 
 /** Barra de avance: línea fina arriba del quiz, sin números de paso (DESIGN.md). */
@@ -62,6 +63,9 @@ type StepFrameProps = {
 /**
  * Marco común de las pantallas del quiz: barra de avance, "Atrás", título y botón principal fijo
  * abajo (DESIGN.md, "Barra fija inferior"). Cada paso guarda solo.
+ *
+ * Al editar un aviso publicado no hay barra de avance, "Atrás" vuelve al índice de edición y el
+ * botón dice "Guardar cambios".
  */
 export function StepFrame({
   step,
@@ -73,14 +77,26 @@ export function StepFrame({
   offline,
   children,
 }: StepFrameProps) {
+  const flow = usePublishFlow();
+  const editing = flow.mode === "edit";
+  const back = editing ? flow.backHref : backHref;
+  const action =
+    primary && editing && flow.primaryLabel ? { ...primary, label: flow.primaryLabel } : primary;
   return (
     <div className="flex flex-1 flex-col">
-      <ProgressBar step={step} />
-      <div className="mx-auto flex w-full max-w-form flex-1 flex-col gap-6 px-4 pt-4 pb-32">
+      {editing ? null : <ProgressBar step={step} />}
+      {/* Al editar, la página de Mi cuenta ya pone el ancho y los márgenes. */}
+      <div
+        className={
+          editing
+            ? "flex flex-1 flex-col gap-6 pb-32"
+            : "mx-auto flex w-full max-w-form flex-1 flex-col gap-6 px-4 pt-4 pb-32"
+        }
+      >
         <div className="flex min-h-11 items-center justify-between gap-2">
-          {backHref ? (
+          {back ? (
             <Button asChild variant="text" size="md" className="-ml-2">
-              <Link href={backHref}>
+              <Link href={back}>
                 <ArrowLeft aria-hidden />
                 Atrás
               </Link>
@@ -102,17 +118,17 @@ export function StepFrame({
           </p>
         ) : null}
       </div>
-      {primary ? (
+      {action ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur">
           <div className="mx-auto w-full max-w-form">
             <Button
               type="button"
               block
-              onClick={primary.onClick}
-              disabled={primary.disabled || primary.pending}
-              aria-busy={primary.pending || undefined}
+              onClick={action.onClick}
+              disabled={action.disabled || action.pending}
+              aria-busy={action.pending || undefined}
             >
-              {primary.pending ? (primary.pendingLabel ?? "Guardando…") : primary.label}
+              {action.pending ? (action.pendingLabel ?? "Guardando…") : action.label}
             </Button>
           </div>
         </div>
