@@ -1,7 +1,24 @@
 import { and, eq } from "drizzle-orm";
 import type { Database } from "./client";
-import { appSettings, districts, localities, neighborhoods, provinces } from "./schema";
-import { seedDistricts, seedLocalities, seedNeighborhoods, seedProvince } from "./seed-data";
+import {
+  appSettings,
+  districts,
+  featuredPacks,
+  localities,
+  neighborhoods,
+  planPrices,
+  plans,
+  provinces,
+} from "./schema";
+import {
+  seedDefaultPlanPrices,
+  seedDistricts,
+  seedFeaturedPacks,
+  seedLocalities,
+  seedNeighborhoods,
+  seedPlans,
+  seedProvince,
+} from "./seed-data";
 import { assertNeighborhoodSlug } from "@/modules/geo/zones";
 import { isSettingKey, parseSettingValue } from "@/modules/settings/definitions";
 
@@ -78,6 +95,27 @@ export async function seed(db: Database, settings: Record<string, unknown>): Pro
         )
         .onConflictDoNothing({ target: [neighborhoods.localityId, neighborhoods.slug] });
     }
+
+    // Planes, sus precios por defecto y los paquetes de destacado (ver seed-data.ts).
+    await tx
+      .insert(plans)
+      .values(seedPlans.map((plan) => ({ ...plan })))
+      .onConflictDoNothing({ target: plans.code });
+    const planRows = await tx.select({ id: plans.id, code: plans.code }).from(plans);
+    const defaultPrices: Record<string, { listPrice: number; founderPrice: number } | undefined> =
+      seedDefaultPlanPrices;
+    for (const plan of planRows) {
+      const price = defaultPrices[plan.code];
+      if (!price) continue;
+      await tx
+        .insert(planPrices)
+        .values({ planId: plan.id, localityId: null, ...price })
+        .onConflictDoNothing({ target: [planPrices.planId, planPrices.localityId] });
+    }
+    await tx
+      .insert(featuredPacks)
+      .values(seedFeaturedPacks.map((pack) => ({ ...pack })))
+      .onConflictDoNothing({ target: featuredPacks.days });
 
     const report: SeedReport = { settingsInserted: [], settingsSkipped: [] };
     for (const [key, raw] of Object.entries(settings)) {

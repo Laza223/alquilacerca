@@ -6,7 +6,7 @@ Clasificado de alquileres publicado solo por dueños, sin inmobiliarias y sin co
 
 ## Estado
 
-M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. M4 (Contacto y cuenta) construido: contacto por WhatsApp con login, reportes, favoritos, alertas por email y Mi cuenta. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
+M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. M4 (Contacto y cuenta) construido: contacto por WhatsApp con login, reportes, favoritos, alertas por email y Mi cuenta. M3 (Pagos) construido con Mercado Pago simulado: planes, cupo fundador, declaración jurada, cobro, avisos de pago, conciliación, devoluciones y arrepentimiento; falta la prueba con las credenciales de prueba de Mercado Pago. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
 
 ## Documentación
 
@@ -80,11 +80,13 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
    | `DNI_SECRET_KEY` | Otro texto al azar de 32 caracteres o más. Obligatoria: sin ella el sitio no arranca |
    | `CRON_SECRET` | Opcional en local. Solo hace falta para llamar a mano a `/api/cron/*` (por ejemplo, para probar las alertas) |
 
+   Sin `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET` se usa Mercado Pago simulado (ver [Pagos con Mercado Pago](#pagos-con-mercado-pago)).
+
    Sin las variables `R2_*`, las fotos que subas en el quiz quedan en `.tmp/storage` y se ven desde `/api/imagenes` (solo fuera de producción).
 
    Sin `GOOGLE_CLIENT_ID` el botón de Google no aparece; el código por email funciona igual.
 
-3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta al menos `otp_limit_email` y `otp_limit_device`; para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`.
+3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta al menos `otp_limit_email` y `otp_limit_device`; para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`; para pagar, las de cupo fundador (`founder_*`), y para el arrepentimiento, `withdrawal_limit_ip` y `withdrawal_limit_email`.
 
 4. Levantá la base, aplicá las migraciones y cargá los datos iniciales:
 
@@ -96,7 +98,7 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
 
    `pnpm db:seed` se puede correr las veces que quieras: no duplica nada ni pisa lo que se haya cambiado.
 
-   Para ver el catálogo con avisos inventados, cargá también los datos de prueba (solo local y vistas previas; las fotos se generan en el momento):
+   Para ver el catálogo con avisos inventados, cargá también los datos de prueba (solo local y vistas previas; las fotos se generan en el momento). También cargan precios de prueba evidentemente falsos (11.111, 22.222…) en todas las localidades activas menos Mercedes, que usa el precio por defecto de `pnpm db:seed`:
 
    ```sh
    pnpm db:seed:demo
@@ -136,15 +138,29 @@ El quiz sube las fotos directo desde el celular al bucket, con un permiso firmad
 
 Las fotos se sirven por el subdominio de imágenes (`NEXT_PUBLIC_IMAGES_URL`), que todavía falta armar con un Worker (ver `src/modules/media/images.ts`).
 
+### Pagos con Mercado Pago
+
+Sin credenciales, fuera de producción se usa **Mercado Pago simulado**: "Pagar con Mercado Pago" lleva a `/dev/mercadopago/checkout`, donde elegís tarjeta aprobada, rechazada, otro monto o pago sin aviso. Cada opción manda un aviso de pago firmado a `/api/webhooks/mercadopago`, igual que el real. En `/dev/mercadopago/pagos` se simulan devoluciones y contracargos y se corren a mano la conciliación y el vencimiento. Los pagos simulados quedan en `.tmp/fake-mercadopago`.
+
+Para usar el Mercado Pago real (primero con credenciales de prueba):
+
+1. En "Tus integraciones" de Mercado Pago, creá la aplicación (Checkout Pro) y copiá el access token.
+2. En la misma aplicación, configurá los avisos de pago (webhooks) con el evento "Pagos", apuntando a `https://<dominio>/api/webhooks/mercadopago`, y copiá la clave secreta.
+3. Cargá `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET` en Vercel (o en `.env.local`). Con eso solo, el sitio deja de usar la simulación.
+
+Mercado Pago tiene que poder llegar al sitio para mandar los avisos: para una prueba real hace falta una vista previa desplegada. Lo confirmado de la API está en [pagos](docs/designs/pagos.md#api-de-mercado-pago).
+
 ### Tareas programadas
 
-`vercel.json` define cuatro tareas:
+`vercel.json` define seis tareas:
 
 | Tarea | Cuándo |
 |---|---|
 | `draft-reminders`, `photo-cleanup` | Una vez por día |
 | `send-alerts` (alertas instantáneas) | Cada 30 minutos. Necesita Vercel Pro: el plan Hobby solo acepta tareas diarias |
 | `send-alert-digests` (resumen diario) | Una vez por día |
+| `reconcile-orders` (pagos sin aviso) | Cada 10 minutos. Necesita Vercel Pro |
+| `expire-listings` (vencimiento de avisos y su email) | Cada hora. Necesita Vercel Pro |
 
 Vercel las llama con `Authorization: Bearer <CRON_SECRET>`: cargá `CRON_SECRET` en Vercel con un texto al azar. Para probarlas en local:
 

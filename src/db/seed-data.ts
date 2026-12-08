@@ -78,3 +78,34 @@ export type SeedNeighborhood = {
  * de prueba los carga `pnpm db:seed:demo`, solo en local y vistas previas.
  */
 export const seedNeighborhoods: readonly SeedNeighborhood[] = [];
+
+/**
+ * Planes de publicación (ver docs/designs/datos.md, "plans"), con los días de destacado incluidos que
+ * definió Lazar el 08/12/2026 (D-95). Se cambian en la base, sin desplegar: el comando de datos
+ * iniciales nunca pisa lo que ya está cargado.
+ */
+export const seedPlans = [
+  { code: "m1", durationDays: 30, includedFeaturedDays: 0, isMostPopular: false, position: 1 },
+  { code: "m2", durationDays: 60, includedFeaturedDays: 15, isMostPopular: true, position: 2 },
+  { code: "m3", durationDays: 90, includedFeaturedDays: 30, isMostPopular: false, position: 3 },
+] as const;
+
+/**
+ * Precios iniciales por defecto (todas las localidades), en pesos, definidos por Lazar el
+ * 08/12/2026 (D-95). Una localidad puede tener precio propio; admin los edita desde M6.
+ */
+export const seedDefaultPlanPrices: Record<
+  (typeof seedPlans)[number]["code"],
+  { listPrice: number; founderPrice: number }
+> = {
+  m1: { listPrice: 49_900, founderPrice: 4_990 },
+  m2: { listPrice: 59_900, founderPrice: 4_990 },
+  m3: { listPrice: 69_900, founderPrice: 4_990 },
+};
+
+/** Paquetes de días destacados que se compran aparte, con su precio en pesos (D-95). */
+export const seedFeaturedPacks = [
+  { days: 5, price: 9_900 },
+  { days: 10, price: 16_900 },
+  { days: 15, price: 22_900 },
+] as const;

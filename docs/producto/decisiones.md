@@ -78,6 +78,23 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-37 | Las devoluciones se hacen a mano desde el panel de Mercado Pago; el sistema las detecta | Botón de devolución en admin | Menos código que mueve plata | Supuesto |
 | D-38 | Facturación manual con listado exportable | Facturación automática | Fuera del alcance del MVP | Supuesto |
 | D-68 | Cobra y factura la persona titular de la cuenta de Mercado Pago del proyecto, que no es Lazar | Cobrar y facturar desde una cuenta de Lazar | La cuenta de Mercado Pago (y la de Cloudflare) es de esa persona. Los textos legales la tienen que nombrar como quien presta el servicio y cobra | Lazar |
+| D-79 | Tocar "Pagar" de nuevo reemplaza la orden pendiente y extiende la reserva hasta el vencimiento del nuevo link (`founder_checkout_minutes`). Una reserva `review_hold` que vence más tarde conserva su vencimiento | Que la reserva venza siempre a la hora del primer toque | El link de pago y la reserva duran lo mismo, así nadie paga precio fundador con la reserva ya vencida por haber vuelto atrás | Supuesto |
+| D-80 | Un aviso de pago con firma inválida responde 401 y no se guarda. Un aviso guardado que no se terminó de procesar se vuelve a procesar en el reintento. La clave del aviso es el `id` de la notificación de Mercado Pago. `payment_events` no guarda `signature_valid` | Guardar todo aviso y marcar si la firma era válida | Guardar avisos sin firma dejaría que cualquiera ocupe claves y llene la tabla. La clave por `data.id` y acción perdería la devolución de un pago ya aprobado | Supuesto |
+| D-81 | Si el cupo fundador desaparece entre ver P-30 y tocar "Pagar", no se crea orden ni link: P-30 avisa y ofrece pagar el precio de lista o esperar | Cobrar el precio de lista sin avisar | El dueño vio un precio; cobrarle otro sin avisar rompe la confianza | Supuesto |
+| D-82 | Una orden fundador devuelta (total o parcial) deja de contar como cupo usado y también como "ya usó un cupo" para esa persona | Mantener la marca de "ya usó" | La devolución deshace la compra. Si la baja fue por incumplimiento no hay devolución, así que la marca queda | Supuesto |
+| D-83 | Una devolución total de una publicación o una renovación termina la vigencia del aviso; la de un destacado termina solo el destacado. Una devolución parcial no cambia la vigencia | Terminar el aviso en cualquier devolución | Devolver un destacado no tiene por qué bajar el aviso que el dueño pagó aparte | Supuesto |
+| D-84 | Renovar con un plan aplica también los días de destacado que incluye ese plan | Destacado solo en la primera publicación | El dueño compra el mismo plan; tiene que recibir lo mismo | Supuesto |
+| D-85 | Una sola orden pendiente de destacado por aviso, con su propio índice único (aparte del de publicación y renovación) | Un solo índice para los tres tipos | Un dueño puede tener una renovación y un destacado en curso a la vez | Supuesto |
+| D-86 | P-31 usa los parámetros con los que vuelve Mercado Pago solo para elegir el texto ("El pago no se aprobó"), nunca para cambiar un estado | Ignorarlos | Sin ellos, un pago rechazado mostraría "Estamos confirmando" durante un minuto | Supuesto |
+| D-87 | Sin precios cargados para una localidad, se avisa a admin con `admin_payment_issue` una vez por localidad y por día | Un aviso por cada intento | Evita llenar el correo de admin si un dueño insiste | Supuesto |
+| D-88 | Una reserva `review_hold` que venció antes de la aprobación no se recrea al aprobar | Recrearla si quedan cupos | El tope de la revisión existe para no guardar un cupo indefinidamente. Si quedan cupos, el dueño igual los toma al pagar | Supuesto |
+| D-89 | Mercado Pago se usa detrás de una interfaz. Sin credenciales, fuera de producción, se usa un Mercado Pago simulado con su propio checkout (`/dev/mercadopago`) que manda avisos firmados a la ruta real. En producción sin credenciales, cobrar falla | Esperar las credenciales para programar | Se puede construir y probar todo M3 sin la cuenta. La simulación nunca corre en producción | Supuesto |
+| D-90 | Los plazos del cupo fundador (reserva al pagar, tope durante la revisión y plazo después de aprobar) y los límites del formulario de arrepentimiento salen de `app_settings` | Escribirlos en el código | Regla 6 de CLAUDE.md. Se ajustan sin desplegar | Supuesto |
+| D-91 | Un pago cuya referencia externa no es una orden de AlquilaCerca se ignora sin avisar a admin | Avisar todo pago desconocido | La cuenta de Mercado Pago (D-68) puede tener otras ventas | Supuesto |
+| D-92 | La orden guarda los días que compra, los días de destacado del plan y el link de pago, además del precio | Leerlos del plan al aplicar el pago | Un cambio de plan en admin no afecta una orden ya creada, igual que el precio | Supuesto |
+| D-93 | La firma de los avisos se verifica sin tolerancia de tiempo | Rechazar avisos con más de unos minutos | No está documentado si los reintentos de Mercado Pago traen la hora original. Procesar un aviso viejo es inofensivo: el pago se vuelve a consultar y aplicar es idempotente | Supuesto |
+| D-94 | Sin la cookie del dispositivo, la cuenta retoma su último borrador o su aviso listo para pagar | Retomar solo borradores, como en M2 | Al volver de Mercado Pago el dueño puede caer en otro navegador (de Instagram a Chrome). Sin esto, "Volver a intentar" lo mandaba a empezar otro aviso y no podía pagar el suyo | Decidida |
+| D-95 | Precios iniciales por defecto (todas las localidades): `m1` $49.900, `m2` $59.900 y `m3` $69.900; fundador $4.990 en los tres planes. Destacado incluido: `m1` sin destacado, `m2` 15 días y `m3` 30 días. Paquetes de destacado: 5 días $9.900, 10 días $16.900 y 15 días $22.900. Los carga `pnpm db:seed` y no pisa lo que cambie admin | Igual que SoloDueños; toda la vigencia destacada en `m2` y `m3` | Unos $10.000 abajo de SoloDueños en cada plan. Fundador simbólico pero real (D-03), que empuja al plan largo. Destacado acotado para que siga valiendo (D-07) | Lazar |
 
 ## Técnicas
 
@@ -122,8 +139,6 @@ Las tiene que cerrar Lazar. Ninguna frena la documentación.
 
 | Tema | Qué falta |
 |---|---|
-| Precios | Lista y fundador de cada plan por localidad, y precio de los paquetes de días destacados |
-| Días de Destacado incluidos | Confirmar si `m2` y `m3` incluyen toda la vigencia o una cantidad fija de días |
 | Textos legales | Revisión de un abogado (ver [legal](legal.md)) |
 | Barrios | Lista inicial de barrios de cada una de las 7 localidades |
 | Facturación | Condición fiscal de quien factura (D-68) y tipo de comprobante |

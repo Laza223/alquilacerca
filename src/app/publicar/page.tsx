@@ -4,7 +4,10 @@ import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { getDb } from "@/db/client";
+import { HighlightBadge } from "@/components/ui/badge";
+import { formatMoney } from "@/lib/money";
 import { findCurrentListing } from "@/modules/listings/drafts";
+import { founderSpotsLeft, lowestPublishedPrice } from "@/modules/payments/plan-view";
 import { readViewer } from "./_lib/context";
 
 export const metadata: Metadata = {
@@ -56,7 +59,10 @@ const LINK_NOTICES: Record<string, string> = {
     "Ese enlace es de otra cuenta. Ingresá con el email al que te llegó para seguir con ese aviso.",
 };
 
-/** P-20: qué se consigue, cómo funciona, el precio (sin cifra hasta M3) y preguntas frecuentes. */
+/**
+ * P-20: qué se consigue, cómo funciona, el precio ("desde $X" y el cupo fundador de la localidad
+ * del borrador, si hay precios cargados) y preguntas frecuentes.
+ */
 export default async function PublishStartPage({
   searchParams,
 }: {
@@ -64,8 +70,13 @@ export default async function PublishStartPage({
 }) {
   const { enlace } = await searchParams;
   const { viewer } = await readViewer();
-  const current = await findCurrentListing(getDb(), viewer);
+  const db = getDb();
+  const current = await findCurrentListing(db, viewer);
   const notice = enlace ? LINK_NOTICES[enlace] : undefined;
+  const [fromPrice, founder] = await Promise.all([
+    lowestPublishedPrice(db),
+    current?.localityId ? founderSpotsLeft(db, current.localityId) : Promise.resolve(null),
+  ]);
 
   return (
     <div className="mx-auto flex w-full max-w-form flex-col gap-10 px-4 pt-8 pb-12">
@@ -142,10 +153,34 @@ export default async function PublishStartPage({
         <h2 id="precio" className="type-h3 text-text">
           Precio
         </h2>
-        <p className="text-text">
-          Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu
-          aviso ya armado, y no se cobra nada hasta que pagás.
-        </p>
+        {fromPrice !== null ? (
+          <>
+            <p className="text-text">
+              Desde{" "}
+              <span className="font-semibold tabular-nums" data-testid="from-price">
+                {formatMoney(fromPrice)}
+              </span>
+              , con un pago único por aviso y sin suscripción. Ves el precio final al terminar, con
+              tu aviso ya armado, y no se cobra nada hasta que pagás.
+            </p>
+            {founder && founder.available > 0 ? (
+              <div className="flex flex-col gap-2 pt-2">
+                <HighlightBadge label="Cupo fundador" />
+                <p className="type-small text-text tabular-nums" data-testid="founder-spots">
+                  {founder.available === 1
+                    ? `Queda 1 cupo fundador en ${founder.localityName}.`
+                    : `Quedan ${founder.available} cupos fundador en ${founder.localityName}.`}{" "}
+                  Los primeros avisos de cada localidad pagan precio fundador.
+                </p>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <p className="text-text">
+            Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu
+            aviso ya armado, y no se cobra nada hasta que pagás.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="preguntas" className="flex flex-col gap-3">

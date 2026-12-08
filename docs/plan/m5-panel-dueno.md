@@ -6,7 +6,7 @@ Que el dueño vea qué le rindió su aviso y lo administre solo: marcarlo como a
 
 ## Depende de
 
-M3, porque renovar y destacar son cobros. Usa los contactos de M4 para las métricas; si M4 no está, el contador de contactos se muestra en cero.
+M3, porque renovar y destacar son cobros. Usa los contactos de M4 para las métricas; si M4 no está, el contador de contactos se muestra en cero. M3 ya dejó el cobro listo: `createOrder` acepta `renewal` y `featured`, y `applyPayment` aplica sus efectos (con pruebas). M5 suma las pantallas, el email `featured_activated` (enganchado en el hook `onPaid` de `PaymentDeps`) y la carga de precios de los paquetes.
 
 ## Alcance
 
