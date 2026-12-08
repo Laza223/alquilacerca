@@ -112,7 +112,7 @@ Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, res
 
 | Riesgo | Mecanismo |
 |---|---|
-| La foto trae la ubicación del celular | El celular recomprime la foto antes de subirla, y eso descarta esos datos. Igual, al confirmar la subida el servidor lee el archivo y, si trae EXIF, XMP o IPTC, lo reescribe limpio antes de marcarlo como lista: no depende de que el celular lo haya hecho. El servicio de imágenes también los quita al servirla. El archivo original nunca se sirve directo |
+| La foto trae la ubicación del celular | El celular recomprime la foto antes de subirla, y eso descarta esos datos. Igual, al confirmar la subida el servidor lee el archivo y, si trae EXIF, XMP, IPTC o C2PA, lo reescribe limpio antes de marcarlo como lista: no depende de que el celular lo haya hecho. El servicio de imágenes lo vuelve a comprobar: un archivo que todavía trae esos datos no se sirve. El archivo original nunca se sirve directo |
 | Subida usada como depósito | Verificación anti-bot antes de la primera subida, tope de fotos por borrador, tope de borradores por dispositivo y tope de tamaño por archivo |
 | Archivos sin dueño | Toda foto nace como una fila `pending`. Un barrido diario borra las que no se confirmaron en `pending_photo_ttl_hours` y las de borradores eliminados |
 | Subir otro archivo con el mismo permiso | El permiso firma el tipo, el tamaño y `If-None-Match: *`: una segunda subida falla. Al confirmar se compara el tamaño real con el pedido y, si no coincide, se borra |
@@ -120,7 +120,9 @@ Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, res
 | Contenido indebido | Reportes y baja por admin. Las fotos de un borrador no son públicas |
 | Fotos de otro aviso | Control de duplicados y reportes |
 
-El bucket es privado. La dirección de una foto de borrador no se puede adivinar y no aparece en ninguna página pública.
+El bucket es privado. La dirección de una foto de borrador no se puede adivinar y no aparece en ninguna página pública. El servicio de imágenes no consulta la base: sirve cualquier archivo del bucket con una clave de foto válida y sin metadatos, esté confirmada o no.
+
+Las fotos se sirven con caché larga. Borrar una foto del bucket no la saca de las copias ya guardadas: para eso hay que purgar la caché en Cloudflare (ver README, "Servicio de imágenes").
 
 ## DNI
 

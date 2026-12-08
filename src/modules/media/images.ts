@@ -5,25 +5,21 @@
  * de `IMAGE_WIDTHS`, así nadie puede pedir tamaños arbitrarios para generar costo, y elige
  * el formato (AVIF, WebP o JPEG) según lo que acepte el navegador.
  *
- * PENDIENTE (necesita la cuenta de Cloudflare): bucket privado de R2 y un Worker en el
- * subdominio de imágenes que valide el ancho contra esta misma lista, lea el archivo de R2,
- * lo transforme (quitando metadatos) y lo devuelva con caché larga.
+ * En producción atiende un Worker de Cloudflare (`workers/images`, reglas en `image-service.ts`)
+ * sobre un bucket privado de R2. Los anchos están en `image-rules.ts`, que usan los dos.
  *
- * Mientras tanto, sin `NEXT_PUBLIC_IMAGES_URL`, se usa `/api/imagenes/<ancho>/<clave>`:
- * genera las fotos de prueba (`demo/…`) y no funciona en producción.
+ * Sin `NEXT_PUBLIC_IMAGES_URL` se usa `/api/imagenes/<ancho>/<clave>`: genera las fotos de
+ * prueba (`demo/…`) y no funciona en producción.
  */
+import { IMAGE_WIDTHS, type ImageWidth } from "./image-rules";
+
+export { IMAGE_WIDTHS, isAllowedWidth, type ImageWidth } from "./image-rules";
+
 // Se lee directo (y no desde `@/lib/env`) porque este módulo también corre en el navegador:
 // importar `@/lib/env` sumaría el esquema de variables del servidor al JavaScript de la ficha.
 const IMAGES_URL = (process.env.NEXT_PUBLIC_IMAGES_URL ?? "").replace(/\/+$/, "");
 
-export const IMAGE_WIDTHS = [320, 480, 640, 960, 1280, 1600] as const;
-export type ImageWidth = (typeof IMAGE_WIDTHS)[number];
-
 export const LOCAL_IMAGES_PATH = "/api/imagenes";
-
-export function isAllowedWidth(width: number): width is ImageWidth {
-  return (IMAGE_WIDTHS as readonly number[]).includes(width);
-}
 
 /** El ancho permitido más chico que cubre el pedido (o el más grande que hay). */
 export function pickWidth(desired: number): ImageWidth {
