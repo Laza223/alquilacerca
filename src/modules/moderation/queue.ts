@@ -242,7 +242,10 @@ export type ReviewCase = {
   targetHours: number;
 };
 
-async function loadOwnerSummary(db: Executor, ownerId: string): Promise<OwnerSummary | null> {
+export async function loadOwnerSummary(
+  db: Executor,
+  ownerId: string,
+): Promise<OwnerSummary | null> {
   const [owner] = await db
     .select({
       id: user.id,
