@@ -6,18 +6,27 @@ export type ListingHiddenEmailProps = {
   title: string;
   code: number;
   targetHours: number;
+  /** Por qué se ocultó: reportes de visitantes (por defecto) o revisión que abrió admin. */
+  reason?: "reports" | "manual";
 };
 
 export const LISTING_HIDDEN_SUBJECT = "Pausamos tu aviso para revisarlo";
 
-/** Plantilla `listing_hidden`: el aviso quedó oculto porque superó el umbral de reportes. */
-export function ListingHiddenEmail({ siteUrl, title, code, targetHours }: ListingHiddenEmailProps) {
+/** Plantilla `listing_hidden`: el aviso quedó oculto por reportes o porque admin lo mandó a revisar. */
+export function ListingHiddenEmail({
+  siteUrl,
+  title,
+  code,
+  targetHours,
+  reason = "reports",
+}: ListingHiddenEmailProps) {
   return (
     <BaseLayout siteUrl={siteUrl} preview="Lo vamos a revisar y te escribimos">
       <Text style={emailText.heading}>Pausamos tu aviso para revisarlo</Text>
       <Text style={emailText.body}>
-        Tu aviso «{title}» (código {code}) recibió varios reportes de personas que lo vieron, así
-        que dejó de mostrarse mientras lo revisamos.
+        {reason === "manual"
+          ? `Tu aviso «${title}» (código ${code}) dejó de mostrarse mientras lo revisamos.`
+          : `Tu aviso «${title}» (código ${code}) recibió varios reportes de personas que lo vieron, así que dejó de mostrarse mientras lo revisamos.`}
       </Text>
       <Text style={emailText.body}>
         Te escribimos por acá cuando esté revisado, en general dentro de las {targetHours} horas. Si

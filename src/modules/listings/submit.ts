@@ -11,6 +11,7 @@ import { createElement } from "react";
 import { listings, localities } from "@/db/schema";
 import { AdminReviewNeededEmail, adminReviewNeededSubject } from "@/emails/admin-review-needed";
 import { ReviewStartedEmail, REVIEW_STARTED_SUBJECT } from "@/emails/review-started";
+import { isUserBanned } from "@/modules/auth/banned";
 import type { NotificationDeps } from "@/modules/notifications/deps";
 import { createReviewHold } from "@/modules/payments/founder-quota";
 import { sendEmail } from "@/modules/notifications/send-email";
@@ -34,6 +35,7 @@ export type SubmitResult =
       transitioned: boolean;
     }
   | { ok: false; reason: "incomplete"; step: PublishStep }
+  | { ok: false; reason: "banned" }
   | { ok: false; reason: "not_allowed" };
 
 export async function submitListing(
@@ -44,6 +46,8 @@ export async function submitListing(
 ): Promise<SubmitResult> {
   const { db } = deps;
   if (listing.ownerId !== userId) return { ok: false, reason: "not_allowed" };
+  // Una cuenta suspendida por admin no publica (ver moderacion-y-privacidad.md, "Sanciones").
+  if (await isUserBanned(db, userId)) return { ok: false, reason: "banned" };
   if (listing.status === "pending_payment" || listing.status === "pending_review") {
     return { ok: true, status: listing.status, flags: [], transitioned: false };
   }
