@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import type { ActionResult } from "@/modules/auth/guards";
 import type { PriceCell, PricingTable } from "@/modules/payments/prices-admin";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog, withDraftReset } from "./confirm-dialog";
 import { AdminEmpty, AdminSection } from "./page-header";
 import { AdminTable, Td, Th, Tr } from "./table";
 import { useAdminAction } from "./use-admin-action";
@@ -55,7 +55,7 @@ function Change({ before, after }: { before: string; after: string }) {
   );
 }
 
-function EditPrice({
+function EditPriceForm({
   plan,
   localityId,
   localityName,
@@ -134,7 +134,11 @@ function EditPrice({
         prefix="$"
         value={founder}
         onChange={setFounder}
-        hint="No puede superar al de lista."
+        hint={
+          list !== null && founder !== null && founder > list
+            ? undefined
+            : "No puede superar al de lista."
+        }
         error={
           list !== null && founder !== null && founder > list
             ? "El fundador no puede superar al de lista."
@@ -186,7 +190,7 @@ function RemovePrice({
   );
 }
 
-function EditFeaturedDays({
+function EditFeaturedDaysForm({
   plan,
   action,
 }: {
@@ -238,7 +242,7 @@ function EditFeaturedDays({
   );
 }
 
-function EditPack({ pack, action }: { pack: Pack; action: PricesActions["setPack"] }) {
+function EditPackForm({ pack, action }: { pack: Pack; action: PricesActions["setPack"] }) {
   const { state, run } = useAdminAction();
   const [days, setDays] = useState<number | null>(pack.days);
   const [price, setPrice] = useState<number | null>(pack.price);
@@ -444,3 +448,7 @@ export function PricesBoard({ table, actions }: { table: PricingTable; actions: 
     </div>
   );
 }
+
+const EditPrice = withDraftReset(EditPriceForm);
+const EditFeaturedDays = withDraftReset(EditFeaturedDaysForm);
+const EditPack = withDraftReset(EditPackForm);

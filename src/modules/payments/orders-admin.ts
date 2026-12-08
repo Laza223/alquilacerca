@@ -50,7 +50,9 @@ function orderSearch(q: string | undefined): SQL | undefined {
   if (/^\d{1,9}$/.test(text)) {
     return or(eq(listings.code, Number(text)), eq(orders.mpPaymentId, text));
   }
-  if (/^[0-9a-f-]{36}$/i.test(text)) return eq(orders.id, text.toLowerCase());
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text)) {
+    return eq(orders.id, text.toLowerCase());
+  }
   return or(ilike(user.email, containsPattern(text)), eq(orders.mpPaymentId, text));
 }
 
@@ -161,7 +163,7 @@ export async function getOrderDetail(
       })
       .from(withdrawalRequests)
       .where(eq(withdrawalRequests.orderId, order.id)),
-    listOpenPaymentIssues(db, 200),
+    listOpenPaymentIssues(db, 50, { orderId: order.id }),
   ]);
   return {
     id: order.id,
@@ -187,7 +189,7 @@ export async function getOrderDetail(
     payerId: order.userId,
     declaration: row.declaration?.id ? row.declaration : null,
     withdrawals,
-    issues: issues.filter((issue) => issue.orderId === order.id),
+    issues,
   };
 }
 

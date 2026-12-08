@@ -6,13 +6,14 @@
  * comprobar que quien la hace es admin y deja su entrada en `audit_log`. Los emails y la
  * invalidación de la caché van después de confirmar: si fallan, no deshacen nada.
  */
-import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 import { createElement } from "react";
 import type { Transaction } from "@/db/client";
 import {
   blockedIdentities,
   founderReservations,
   listings,
+  orders,
   reports,
   user,
   userProfiles,
@@ -153,7 +154,20 @@ export async function approveReview(
     if (owner?.bannedAt) return failure("owner_banned");
 
     const startedAt = listing.reviewStartedAt ?? now;
-    const hiddenMs = Math.max(0, now.getTime() - startedAt.getTime());
+    // Si Mercado Pago informó una devolución mientras estaba oculto, la vigencia (o el Destacado)
+    // ya quedó cortada en la fecha de la devolución: no hay tiempo pagado que devolver.
+    const [refunded] = await tx
+      .select({ id: orders.id })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.listingId, listing.id),
+          eq(orders.status, "refunded"),
+          gte(orders.refundedAt, startedAt),
+        ),
+      )
+      .limit(1);
+    const hiddenMs = refunded ? 0 : Math.max(0, now.getTime() - startedAt.getTime());
     /** Corre una fecha el tiempo oculto, si todavía no había pasado cuando se ocultó. */
     const shift = (date: Date | null) =>
       date && date > startedAt ? new Date(date.getTime() + hiddenMs) : date;

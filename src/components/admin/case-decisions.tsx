@@ -9,7 +9,7 @@ import {
   REJECTION_REASONS,
   type RejectionReason,
 } from "@/modules/moderation/labels";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog, withDraftReset } from "./confirm-dialog";
 import { TextAreaField } from "./fields";
 import { useAdminAction } from "./use-admin-action";
 
@@ -54,7 +54,7 @@ type CaseInfo = {
 };
 
 /** Aprobar. En un caso por reportes se elige qué pasa con los reportes. */
-export function ApproveCase({
+function ApproveCaseForm({
   info,
   action,
 }: {
@@ -127,7 +127,7 @@ function plural(count: number, one: string, many: string) {
  * Rechazar o dar de baja, con motivo, nota interna y mensaje opcional para el dueño. La baja
  * completa (suspender, bloquear y dar de baja lo demás) va en el mismo paso.
  */
-export function RejectCase({
+function RejectCaseForm({
   info,
   action,
   label = "Rechazar",
@@ -244,3 +244,6 @@ export function RejectCase({
     </ConfirmDialog>
   );
 }
+
+export const ApproveCase = withDraftReset(ApproveCaseForm);
+export const RejectCase = withDraftReset(RejectCaseForm);

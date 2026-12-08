@@ -10,7 +10,7 @@ import {
   REJECTION_REASONS,
   type RejectionReason,
 } from "@/modules/moderation/labels";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog, withDraftReset } from "./confirm-dialog";
 import { TextAreaField } from "./fields";
 import { useAdminAction } from "./use-admin-action";
 
@@ -26,7 +26,7 @@ function errorOf(state: ReturnType<typeof useAdminAction>["state"]) {
 }
 
 /** "Ocultar y revisar" (la pausa de admin): saca el aviso del catálogo y lo manda a la cola. */
-export function HoldListing({
+function HoldListingForm({
   listingId,
   action,
 }: {
@@ -62,7 +62,7 @@ export function HoldListing({
 }
 
 /** Suspender una cuenta: corte total. Ofrece dar de baja sus avisos (tildado por defecto). */
-export function SuspendUser({
+function SuspendUserForm({
   userId,
   activeListings,
   action,
@@ -128,7 +128,7 @@ export function SuspendUser({
 }
 
 /** Bloquear un dato de una cuenta, sin escribirlo (el DNI se bloquea sin verlo). */
-export function BlockFromUser({
+function BlockFromUserForm({
   userId,
   available,
   action,
@@ -176,7 +176,7 @@ export function BlockFromUser({
 }
 
 /** Bloquear un teléfono, un DNI o un email escribiéndolo. */
-export function BlockValueForm({
+function BlockValueFormForm({
   action,
 }: {
   action: (input: {
@@ -233,3 +233,8 @@ export function BlockValueForm({
     </ConfirmDialog>
   );
 }
+
+export const HoldListing = withDraftReset(HoldListingForm);
+export const SuspendUser = withDraftReset(SuspendUserForm);
+export const BlockFromUser = withDraftReset(BlockFromUserForm);
+export const BlockValueForm = withDraftReset(BlockValueFormForm);

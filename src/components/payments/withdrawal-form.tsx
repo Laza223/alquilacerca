@@ -135,7 +135,7 @@ export function WithdrawalForm() {
           maxLength={1000}
           rows={3}
           onChange={(event) => update({ comment: event.target.value })}
-          className="min-h-24 w-full rounded-lg border border-border bg-bg px-3 py-2 text-base text-text outline-none focus-visible:outline-2 focus-visible:outline-primary"
+          className="min-h-24 w-full rounded-lg border border-border bg-bg px-3 py-2 text-base text-text outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-solid"
         />
       </FieldShell>
       <div className="min-h-[65px]" aria-label="Verificación anti-bot">

@@ -33,7 +33,7 @@ export function TextAreaField({
         maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
-        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-bg focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger"
+        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-bg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-solid aria-invalid:border-danger"
       />
     </FieldShell>
   );

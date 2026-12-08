@@ -137,7 +137,9 @@ export async function exportOrdersCsv(
         row.listingCode,
         row.invoicedAt !== null,
         row.invoiceNumber ?? "",
-        row.refundReason
+        // Un arrepentimiento aprobado ya anota el motivo antes de que se devuelva: la columna
+        // dice "Devolución" solo cuando Mercado Pago la informó.
+        row.status === "refunded" && row.refundReason
           ? `${REFUND_REASON_LABELS[row.refundReason]}${row.refundAmount ? ` (${row.refundAmount})` : ""}`
           : row.status === "refunded"
             ? `Sin motivo${row.refundAmount ? ` (${row.refundAmount})` : ""}`

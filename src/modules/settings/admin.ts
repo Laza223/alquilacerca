@@ -43,7 +43,7 @@ export type SettingItem = {
   /** El valor como se lee ("5 MB"), o null si no está cargada. */
   display: string | null;
   updatedAt: Date | null;
-  /** Email de quien la cambió, o "Carga inicial" si vino del archivo de carga. */
+  /** Email de quien la cambió, o "la carga inicial" si vino del archivo de carga. */
   updatedBy: string | null;
 };
 
@@ -79,7 +79,7 @@ async function readRows(db: Executor): Promise<StoredRow[]> {
 
 function whoChanged(row: StoredRow): string | null {
   if (row.updatedByEmail) return row.updatedByEmail;
-  if (row.updatedBy === SEED_ACTOR) return "Carga inicial";
+  if (row.updatedBy === SEED_ACTOR) return "la carga inicial";
   return row.updatedBy;
 }
 
@@ -88,7 +88,7 @@ function buildItem(key: SettingKey, row: StoredRow | undefined): SettingItem {
   const base = {
     key,
     label: meta.label,
-    description: settingDefinitions[key].description,
+    description: meta.help ?? settingDefinitions[key].description,
     control: controlForKey(key),
     unit: meta.unit,
   };

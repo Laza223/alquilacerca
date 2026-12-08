@@ -17,7 +17,7 @@ import {
   valueFromDraft,
   type SettingDraft,
 } from "@/modules/settings/schema-introspect";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog, withDraftReset } from "./confirm-dialog";
 import { TextAreaField } from "./fields";
 import { useAdminAction } from "./use-admin-action";
 
@@ -143,13 +143,7 @@ function SettingFields({
 }
 
 /** Botón y diálogo para cambiar (o cargar) una configuración. */
-export function SettingEditor({
-  item,
-  action,
-}: {
-  item: SettingItemView;
-  action: UpdateSettingCall;
-}) {
+function SettingEditorForm({ item, action }: { item: SettingItemView; action: UpdateSettingCall }) {
   const { state, run } = useAdminAction();
   const [draft, setDraft] = useState<SettingDraft>(() =>
     draftFromValue(item.control, item.loaded && !item.invalid ? item.value : null),
@@ -233,3 +227,5 @@ export function SettingEditor({
     </ConfirmDialog>
   );
 }
+
+export const SettingEditor = withDraftReset(SettingEditorForm);

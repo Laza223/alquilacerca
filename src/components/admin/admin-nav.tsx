@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 export const ADMIN_SECTIONS = [
   { href: "/admin", label: "Tablero" },
@@ -24,8 +25,15 @@ function isCurrent(pathname: string, href: string) {
 /** Navegación del panel. En celular se desliza de costado. */
 export function AdminNav() {
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  // En celular la barra se desliza: la pestaña de la pantalla actual tiene que quedar a la vista.
+  useEffect(() => {
+    nav.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
   return (
-    <nav aria-label="Administración" className="-mx-4 overflow-x-auto px-4">
+    <nav ref={nav} aria-label="Administración" className="-mx-4 overflow-x-auto px-4">
       <ul className="flex w-max gap-1 border-b border-border">
         {ADMIN_SECTIONS.map((section) => {
           const current = isCurrent(pathname, section.href);

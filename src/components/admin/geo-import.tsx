@@ -111,8 +111,8 @@ export function GeoImport({
           className="min-h-11 w-full max-w-form rounded-lg border border-border bg-surface px-3 py-2 text-base text-text file:mr-3 file:font-semibold file:text-primary"
         />
         <p className="type-small text-text-muted">
-          Es el archivo `data/barrios/barrios-osm.json`, ya revisado. Se carga solo lo de esta
-          localidad.
+          Es el archivo de barrios que arma el script de OpenStreetMap (barrios-osm.json), ya
+          revisado. Se carga solo lo de esta localidad.
         </p>
       </div>
       {fileError ? (

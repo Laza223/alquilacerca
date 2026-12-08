@@ -9,7 +9,7 @@ import {
   REFUND_REASONS,
   type RefundReason,
 } from "@/modules/moderation/labels";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog, withDraftReset } from "./confirm-dialog";
 import { TextAreaField } from "./fields";
 import { useAdminAction } from "./use-admin-action";
 
@@ -18,7 +18,7 @@ function errorOf(state: ReturnType<typeof useAdminAction>["state"]) {
 }
 
 /** Anotar (o corregir) el número de comprobante de una orden cobrada. */
-export function InvoiceOrder({
+function InvoiceOrderForm({
   orderId,
   current,
   action,
@@ -58,7 +58,7 @@ export function InvoiceOrder({
 }
 
 /** Motivo de una devolución ya hecha en Mercado Pago. */
-export function RefundReasonForm({
+function RefundReasonFormForm({
   orderId,
   current,
   action,
@@ -98,7 +98,7 @@ export function RefundReasonForm({
 }
 
 /** Marcar resuelto un pago con problemas, contando qué se hizo. */
-export function ResolveIssue({
+function ResolveIssueForm({
   issueId,
   action,
 }: {
@@ -128,7 +128,7 @@ export function ResolveIssue({
 }
 
 /** Aprobar o rechazar un pedido de arrepentimiento. */
-export function ResolveWithdrawal({
+function ResolveWithdrawalForm({
   withdrawalId,
   hasOrder,
   action,
@@ -210,3 +210,8 @@ export function ResolveWithdrawal({
     </div>
   );
 }
+
+export const InvoiceOrder = withDraftReset(InvoiceOrderForm);
+export const RefundReasonForm = withDraftReset(RefundReasonFormForm);
+export const ResolveIssue = withDraftReset(ResolveIssueForm);
+export const ResolveWithdrawal = withDraftReset(ResolveWithdrawalForm);

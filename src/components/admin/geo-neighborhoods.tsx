@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { GeoPoint } from "@/db/schema/types";
 import type { ActionResult } from "@/modules/auth/guards";
 import type { CreateNeighborhoodInput, UpdateNeighborhoodInput } from "@/modules/geo/admin";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog, withDraftReset } from "./confirm-dialog";
 import { GeoPointPicker } from "./geo-point-picker";
 import { AdminTable, Td, Th, Tr } from "./table";
 import { useAdminAction } from "./use-admin-action";
@@ -24,7 +24,7 @@ type CreateAction = (input: CreateNeighborhoodInput) => Promise<ActionResult<{ i
 type UpdateAction = (input: UpdateNeighborhoodInput) => Promise<ActionResult<{ changed: boolean }>>;
 
 /** Alta de un barrio: nombre y centro en el mapa. La dirección sale del nombre. */
-function AddNeighborhood({
+function AddNeighborhoodForm({
   localityId,
   localityCenter,
   action,
@@ -64,7 +64,7 @@ function AddNeighborhood({
   );
 }
 
-function EditNeighborhood({
+function EditNeighborhoodForm({
   neighborhood,
   localityCenter,
   action,
@@ -168,3 +168,6 @@ export function GeoNeighborhoods({
     </div>
   );
 }
+
+const AddNeighborhood = withDraftReset(AddNeighborhoodForm);
+const EditNeighborhood = withDraftReset(EditNeighborhoodForm);

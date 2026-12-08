@@ -85,7 +85,13 @@ export const SETTING_GROUPS: readonly { id: SettingGroupId; title: string; descr
     { id: "other", title: "Otras", description: "Claves que todavía no tienen un tema asignado." },
   ];
 
-export type SettingMeta = { label: string; group: SettingGroupId; unit: SettingUnit };
+export type SettingMeta = {
+  label: string;
+  group: SettingGroupId;
+  unit: SettingUnit;
+  /** Explicación para admin cuando la de `definitions.ts` es técnica o repite el título. */
+  help?: string;
+};
 
 const count = (one: string, many: string): SettingUnit => ({ kind: "count", one, many });
 
@@ -111,16 +117,19 @@ const META: Partial<Record<SettingKey, SettingMeta>> = {
     unit: { kind: "duration", unit: "hours" },
   },
   max_photos_per_listing: {
+    help: "Cuántas fotos puede subir un dueño en cada aviso.",
     label: "Fotos por aviso",
     group: "photos",
     unit: count("foto", "fotos"),
   },
   max_photo_bytes: {
+    help: "Lo máximo que puede pesar una foto después de que el celular la achica.",
     label: "Peso máximo de una foto (comprimida)",
     group: "photos",
     unit: { kind: "bytes" },
   },
   max_original_photo_bytes: {
+    help: "Lo máximo que puede pesar una foto cuando el celular no la pudo achicar y se sube tal cual.",
     label: "Peso máximo de una foto original",
     group: "photos",
     unit: { kind: "bytes" },
@@ -166,6 +175,7 @@ const META: Partial<Record<SettingKey, SettingMeta>> = {
     unit: { kind: "times" },
   },
   report_new_account_weight: {
+    help: "Cuánto pesa el reporte de una cuenta recién creada, comparado con uno común. «Antigüedad para que un reporte pese completo» dice desde cuándo deja de ser nueva.",
     label: "Peso del reporte de una cuenta nueva",
     group: "reports",
     unit: { kind: "percent" },
@@ -186,6 +196,7 @@ const META: Partial<Record<SettingKey, SettingMeta>> = {
     unit: { kind: "per", per: "día" },
   },
   contact_anomaly_threshold: {
+    help: "Si una persona contacta esta cantidad de avisos distintos en 24 horas, su cuenta queda marcada para que la mires en Usuarios.",
     label: "Contactos raros en 24 horas",
     group: "contact",
     unit: count("aviso distinto", "avisos distintos"),

@@ -55,7 +55,7 @@ P-70 Tablero, P-71 Cola de revisión, P-72 Detalle de un caso, P-73 Localidades 
 | `src/modules/moderation/queue.ts` | Cola y detalle de casos |
 | `src/modules/moderation/decisions.ts` | Aprobar, rechazar, suspender y bloquear |
 | `src/modules/geo/admin.ts` | Alta y edición de localidades y barrios |
-| `src/modules/payments/admin.ts` | Precios, órdenes, facturación y arrepentimientos |
+| `src/modules/payments/{prices-admin,orders-admin,export,withdrawal-admin}.ts` | Precios, órdenes, facturación y arrepentimientos |
 | `src/modules/settings/admin.ts` | Edición y validación de la configuración |
 | `src/modules/moderation/dashboard.ts` | Números del tablero |
 | `src/modules/auth/guards.ts` | Comprobación de rol |

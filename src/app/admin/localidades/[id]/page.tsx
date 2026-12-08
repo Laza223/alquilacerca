@@ -75,7 +75,7 @@ export default async function LocalityPage({ params }: { params: Promise<{ id: s
               variant="danger"
               danger
               confirmTitle="¿Desactivar la localidad?"
-              confirmDescription={`Su página y sus ${locality.visibleListings} avisos visibles dejan de verse y no se puede publicar ahí. No se borra nada: la podés volver a activar.`}
+              confirmDescription={`Su página deja de verse y no se pueden empezar avisos nuevos ahí. Sus ${locality.visibleListings} avisos publicados siguen visibles hasta que venzan: ya están pagos. No se borra nada: la podés volver a activar.`}
             />
           ) : (
             <ActionButton

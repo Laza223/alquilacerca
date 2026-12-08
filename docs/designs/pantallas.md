@@ -345,7 +345,7 @@ Todas bajo `/admin`, solo para el rol `admin`. Pensadas para escritorio, usables
 - **Milestone:** M6
 - **Dirección:** `/admin/localidades`, `/admin/localidades/nueva`, `/admin/localidades/[id]`
 - **Muestra:** localidades con partido, estado, cupo fundador (límite, usados, reservados), barrios y avisos publicados.
-- **Acciones:** crear una localidad (con un partido existente o nuevo), activarla y desactivarla, editar su cupo (nunca por debajo de usados más reservados), crear y editar barrios ubicando el centro en el mapa, e importar barrios desde el archivo de OpenStreetMap revisado, eligiendo con casillas (D-132, D-133).
+- **Acciones:** crear una localidad (con un partido existente o nuevo), activarla y desactivarla, editar su cupo (nunca por debajo de usados más reservados), crear y editar barrios ubicando el centro en el mapa, e importar barrios desde el archivo de OpenStreetMap revisado, eligiendo con casillas (D-132, D-133). Desactivar no esconde los avisos ya publicados (D-136).
 
 ### P-74 Planes y precios
 

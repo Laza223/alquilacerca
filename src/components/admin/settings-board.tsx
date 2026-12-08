@@ -48,7 +48,7 @@ export function SettingsBoard({
                   ) : null}
                   {item.updatedAt ? (
                     <p className="type-small text-text-muted">
-                      Cambió {item.updatedBy ?? "alguien"} · {item.updatedAtLabel}
+                      Último cambio: {item.updatedBy ?? "alguien"} · {item.updatedAtLabel}
                     </p>
                   ) : null}
                 </div>

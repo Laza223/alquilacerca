@@ -1,9 +1,51 @@
 "use client";
 
 import { AlertDialog } from "radix-ui";
-import { useState } from "react";
+import { createContext, use, useEffect, useRef, useState } from "react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
+
+/** Lo avisa un diálogo que se cerró sin guardar (Cancelar, Escape o tocar afuera). */
+const DiscardContext = createContext<(() => void) | null>(null);
+
+/**
+ * Envuelve un formulario que vive en un `ConfirmDialog` para que, si se cancela, lo escrito se
+ * descarte: la próxima vez abre con el valor guardado y no con un borrador que parece real. Vuelve
+ * a montar el formulario y devuelve el foco al botón que abrió el diálogo.
+ */
+export function withDraftReset<P extends object>(Form: React.ComponentType<P>) {
+  function DraftReset(props: P) {
+    const [generation, setGeneration] = useState(0);
+    const box = useRef<HTMLDivElement>(null);
+    const refocus = useRef<number | null>(null);
+    useEffect(() => {
+      const index = refocus.current;
+      if (index === null) return;
+      refocus.current = null;
+      const triggers = box.current?.querySelectorAll<HTMLElement>('[aria-haspopup="dialog"]');
+      triggers?.[index]?.focus();
+    }, [generation]);
+    function discard() {
+      const triggers = Array.from(
+        box.current?.querySelectorAll<HTMLElement>('[aria-haspopup="dialog"]') ?? [],
+      );
+      const open = triggers.findIndex(
+        (trigger) => trigger.getAttribute("aria-expanded") === "true",
+      );
+      refocus.current = open === -1 ? null : open;
+      setGeneration((value) => value + 1);
+    }
+    return (
+      <DiscardContext value={discard}>
+        <div ref={box} className="contents">
+          <Form key={generation} {...props} />
+        </div>
+      </DiscardContext>
+    );
+  }
+  DraftReset.displayName = `withDraftReset(${Form.displayName ?? Form.name})`;
+  return DraftReset;
+}
 
 /**
  * Pide confirmación antes de una acción. `onConfirm` devuelve si salió bien: si no, el diálogo
@@ -33,8 +75,16 @@ export function ConfirmDialog({
   confirmDisabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const discard = use(DiscardContext);
   return (
-    <AlertDialog.Root open={open} onOpenChange={setOpen}>
+    <AlertDialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        // Cerrar por acá es cancelar: al guardar bien se cierra con `setOpen` directo.
+        if (!next) discard?.();
+      }}
+    >
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-text/50" />

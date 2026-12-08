@@ -69,11 +69,20 @@ function readIssue(row: typeof auditLog.$inferSelect): PaymentIssueRow {
   };
 }
 
-export async function listOpenPaymentIssues(db: Database, limit = 50): Promise<PaymentIssueRow[]> {
+export async function listOpenPaymentIssues(
+  db: Database,
+  limit = 50,
+  filter: { orderId?: string } = {},
+): Promise<PaymentIssueRow[]> {
   const rows = await db
     .select()
     .from(auditLog)
-    .where(openIssueCondition())
+    .where(
+      and(
+        openIssueCondition(),
+        filter.orderId ? sql`${auditLog.data}->>'orderId' = ${filter.orderId}` : undefined,
+      ),
+    )
     .orderBy(desc(auditLog.createdAt))
     .limit(limit);
   return rows.map(readIssue);

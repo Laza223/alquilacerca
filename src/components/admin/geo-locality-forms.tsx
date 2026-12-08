@@ -42,6 +42,7 @@ export function GeoLocalityCreateForm({
     event.preventDefault();
     const founderQuotaLimit = parseQuota(quota);
     const problems: Record<string, string> = {};
+    if (name.trim().length < 2) problems.name = "Escribí el nombre de la localidad.";
     if (founderQuotaLimit === null) problems.founderQuotaLimit = "Escribí el cupo como un número.";
     if (!districtId) problems.district = "Elegí un partido o creá uno nuevo.";
     if (isNewDistrict && districtName.trim().length < 2) {

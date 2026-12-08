@@ -22,7 +22,7 @@ export function FilterForm({ action, children }: { action: string; children: Rea
 }
 
 const fieldClass =
-  "h-11 w-full rounded-lg border border-border bg-surface px-3 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-bg focus-visible:outline-2 focus-visible:outline-primary";
+  "h-11 w-full rounded-lg border border-border bg-surface px-3 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-bg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary";
 
 export function FilterInput({
   name,

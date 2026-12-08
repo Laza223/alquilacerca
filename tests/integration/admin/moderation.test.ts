@@ -9,6 +9,7 @@ import {
   blockedIdentities,
   founderReservations,
   listings,
+  orders,
   reports,
   user,
   userProfiles,
@@ -504,6 +505,41 @@ describe("ocultar y revisar", () => {
     expect(
       await holdListingForReview(t.deps, admin, { listingId: listing.id, note: "otra" }),
     ).toMatchObject({ ok: false, reason: "not_allowed" });
+  });
+});
+
+describe("aprobar después de una devolución", () => {
+  it("si el pago del aviso se devolvió durante la revisión, no recupera días", async () => {
+    const listing = await activeListing();
+    const heldAt = new Date();
+    await holdListingForReview(t.deps, admin, { listingId: listing.id, note: "Revisar" }, heldAt);
+    const hidden = await getListing(listing.id);
+    // Mientras estaba oculto, admin le devolvió la plata en Mercado Pago.
+    await db.insert(orders).values({
+      userId: owner.id,
+      listingId: listing.id,
+      kind: "renewal",
+      planId: await planId(db, "m1"),
+      localityId: lujan.id,
+      listPrice: TEST_PRICES.m1.listPrice,
+      amount: TEST_PRICES.m1.listPrice,
+      days: 30,
+      status: "refunded",
+      mpPaymentId: "999000222",
+      paidAt: new Date(heldAt.getTime() - DAY),
+      refundedAt: new Date(heldAt.getTime() + HOUR),
+      checkoutExpiresAt: heldAt,
+    });
+
+    const approvedAt = new Date(heldAt.getTime() + 5 * HOUR);
+    const result = await approveReview(
+      t.deps,
+      admin,
+      { listingId: listing.id, expectedReviewStartedAt: hidden.reviewStartedAt },
+      approvedAt,
+    );
+    expect(result).toMatchObject({ ok: true, status: "active", hiddenMs: 0 });
+    expect((await getListing(listing.id)).expiresAt).toEqual(listing.expiresAt);
   });
 });
 

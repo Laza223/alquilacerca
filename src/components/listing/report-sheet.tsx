@@ -154,7 +154,7 @@ export function ReportButton({ code }: { code: number }) {
                     maxLength={REPORT_COMMENT_MAX}
                     onChange={(event) => setComment(event.target.value)}
                     rows={3}
-                    className="min-h-24 w-full rounded-lg border border-border bg-bg px-3 py-2 text-base text-text outline-none focus-visible:outline-2 focus-visible:outline-primary"
+                    className="min-h-24 w-full rounded-lg border border-border bg-bg px-3 py-2 text-base text-text outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-solid"
                   />
                   <p className="text-right type-small text-text-muted tabular-nums">
                     {comment.length}/{REPORT_COMMENT_MAX}

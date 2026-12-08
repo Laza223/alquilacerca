@@ -116,6 +116,9 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-133 | Una localidad o un barrio se desactiva, nunca se borra, y su slug no cambia. El cupo fundador no puede bajar de lo usado más lo reservado. Crear una localidad exige su centro y su cupo; activarla no exige precios, pero la pantalla avisa si faltan | Borrar; permitir cambiar el slug | Cambiar o borrar una dirección rompe enlaces e indexación | Supuesto |
 | D-134 | En P-74 el precio por defecto de un plan no se borra; el fundador no supera al de lista; los días de Destacado incluidos no superan la vigencia del plan; un paquete sin precio no se vende | Permitir dejar un plan sin precio por defecto | Una localidad sin precio propio usa el por defecto: borrarlo dejaría sin poder cobrar | Supuesto |
 | D-135 | El tablero cuenta los ingresos por fecha de pago (aunque después se devuelvan) y las devoluciones aparte, por fecha de devolución. Contactos son personas distintas que escribieron a un aviso por primera vez. Los períodos (hoy, 7 y 30 días) se cuentan en hora de Buenos Aires | Restar las devoluciones de los ingresos | Así cada número coincide con una consulta directa y no cambia hacia atrás | Supuesto |
+| D-136 | Desactivar una localidad saca su página y no deja empezar avisos nuevos ahí, pero los avisos ya publicados siguen visibles hasta vencer (están pagos) y un aviso que ya está esperando el pago lo puede completar | Ocultar también los publicados | Ocultarlos sería quitarle a un dueño algo que ya pagó. Si se quiere otra cosa, lo decide Lazar (ver decisiones abiertas) | Supuesto |
+| D-137 | Si mientras un aviso estaba oculto en revisión se devolvió un pago suyo, al aprobarlo no recupera el tiempo oculto | Correr la vigencia igual | Recuperar días es compensar algo pagado; si la plata se devolvió, serían días gratis | Supuesto |
+| D-138 | El cupo fundador de una localidad no tiene un tope máximo escrito en el código: solo no puede ser negativo ni bajar de lo usado más lo reservado | Un tope fijo de 1000 | Regla 6 de CLAUDE.md: el número lo decide Lazar en P-73 | Supuesto |
 
 ## Técnicas
 
@@ -162,5 +165,7 @@ Las tiene que cerrar Lazar. Ninguna frena la documentación.
 |---|---|
 | Textos legales | Revisión de un abogado (ver [legal](legal.md)) |
 | Barrios | Revisar la lista de `data/barrios/barrios-osm.md` (sacada de OpenStreetMap) y cargarla desde P-73 |
+| Localidad desactivada | Si al desactivar una localidad sus avisos publicados deben seguir visibles hasta vencer (D-136) o esconderse |
+| Cuenta suspendida con link de pago | Una cuenta suspendida que ya tenía un link de pago abierto puede terminar de pagar y el aviso se publica (`applyPayment` no mira la suspensión). Si debe quedar paga sin publicar y avisar a admin, como un aviso dado de baja |
 | Topes de configuración | Si se quieren máximos por clave en P-79 además de la validación actual (D-131) |
 | Facturación | Condición fiscal de quien factura (D-68) y tipo de comprobante |

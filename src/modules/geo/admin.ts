@@ -41,13 +41,13 @@ export const geoNameInput = z
   .min(2, "Escribí el nombre.")
   .max(80, "El nombre es muy largo.");
 
-/** Tope técnico del cupo fundador: evita un cero de más por error. El valor lo decide Lazar. */
-export const MAX_FOUNDER_QUOTA = 1000;
+/** Sin tope máximo escrito en el código (regla 6): el valor lo decide Lazar en P-73. */
 export const founderQuotaInput = z
   .number()
   .int("El cupo es un número entero.")
   .min(0, "El cupo no puede ser negativo.")
-  .max(MAX_FOUNDER_QUOTA, `El cupo no puede pasar de ${MAX_FOUNDER_QUOTA}.`);
+  // Límite del tipo de la columna (int de Postgres), no una regla de negocio.
+  .max(2_147_483_647, "Revisá el cupo.");
 
 export const createLocalityInput = z.object({
   name: geoNameInput,

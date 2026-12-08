@@ -26,7 +26,7 @@ export function AdminPageHeader({
         </Link>
       ) : null}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="type-h1 text-text">{title}</h1>
+        <h1 className="min-w-0 type-h1 [overflow-wrap:anywhere] text-text">{title}</h1>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </div>
       {description ? <p className="type-body text-text-muted">{description}</p> : null}
