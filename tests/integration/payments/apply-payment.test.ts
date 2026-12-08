@@ -292,6 +292,37 @@ describe("casos que no son el camino feliz", () => {
     expect(await adminIssueEmails()).toHaveLength(2);
   });
 
+  it("devolver ese pago duplicado no baja el aviso que pagó la otra orden", async () => {
+    const listing = await pendingPaymentListing(db, lujan, owner.id);
+    const now = new Date();
+    const old = await order(listing.id, {}, now);
+    const fresh = await order(listing.id, {}, now);
+    await applyPayment(t.deps, approvedPayment(fresh.orderId, fresh.amount, now, "20"), {
+      source: "webhook",
+      now,
+    });
+    await applyPayment(t.deps, approvedPayment(old.orderId, old.amount, now, "21"), {
+      source: "webhook",
+      now,
+    });
+    const before = await getListing(db, listing.id);
+
+    const later = new Date(now.getTime() + 60_000);
+    const refund: ProviderPayment = {
+      ...approvedPayment(old.orderId, old.amount, now, "21"),
+      status: "refunded",
+      statusDetail: "refunded",
+      refundedCents: old.amount * 100,
+    };
+    await applyPayment(t.deps, refund, { source: "webhook", now: later });
+
+    expect((await getOrder(db, old.orderId)).status).toBe("refunded");
+    expect((await getOrder(db, fresh.orderId)).status).toBe("paid");
+    const after = await getListing(db, listing.id);
+    expect(after.status).toBe("active");
+    expect(after.expiresAt).toEqual(before.expiresAt);
+  });
+
   it("si el aviso fue rechazado mientras tanto, la orden queda paga y no se publica", async () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const created = await order(listing.id);
