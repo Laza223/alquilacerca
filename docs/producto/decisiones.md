@@ -93,6 +93,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-91 | Un pago cuya referencia externa no es una orden de AlquilaCerca se ignora sin avisar a admin | Avisar todo pago desconocido | La cuenta de Mercado Pago (D-68) puede tener otras ventas | Supuesto |
 | D-92 | La orden guarda los días que compra, los días de destacado del plan y el link de pago, además del precio | Leerlos del plan al aplicar el pago | Un cambio de plan en admin no afecta una orden ya creada, igual que el precio | Supuesto |
 | D-93 | La firma de los avisos se verifica sin tolerancia de tiempo | Rechazar avisos con más de unos minutos | No está documentado si los reintentos de Mercado Pago traen la hora original. Procesar un aviso viejo es inofensivo: el pago se vuelve a consultar y aplicar es idempotente | Supuesto |
+| D-94 | Sin la cookie del dispositivo, la cuenta retoma su último borrador o su aviso listo para pagar | Retomar solo borradores, como en M2 | Al volver de Mercado Pago el dueño puede caer en otro navegador (de Instagram a Chrome). Sin esto, "Volver a intentar" lo mandaba a empezar otro aviso y no podía pagar el suyo | Decidida |
 
 ## Técnicas
 

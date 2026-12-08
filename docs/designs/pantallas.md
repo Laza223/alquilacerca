@@ -127,7 +127,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 - **Dirección:** `/publicar` · **Milestone:** M2
 - **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin comisión), cómo funciona en tres pasos, "desde $X", el cupo fundador de la localidad si lo hay, y preguntas frecuentes.
 - **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso" y "Empezar otro aviso".
-- **Desde M3:** "desde $X" es el precio más bajo que se pagaría hoy en la localidad del borrador (fundador si hay cupo) y el cupo fundador se muestra si quedan lugares.
+- **Desde M3:** "desde $X" es el menor precio de lista cargado (de cualquier localidad o el precio por defecto). El cupo fundador va aparte, con los lugares que quedan en la localidad del aviso en curso, si hay uno y quedan lugares.
 - **Sin precios cargados (o sin borrador con localidad):** en lugar de "desde $X" y del cupo fundador dice "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás." Entre las preguntas frecuentes: "¿Me cobran si mi aviso queda en revisión? No. Si tu aviso necesita una revisión, no se cobra nada." Textos aprobados por Lazar.
 - **Enlace vencido o de otra cuenta:** si se llega desde el enlace del email con `?enlace=vencido` o `?enlace=otra-cuenta`, un aviso lo explica arriba.
 
