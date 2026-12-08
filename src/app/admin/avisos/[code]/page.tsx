@@ -126,7 +126,10 @@ export default async function AdminListingPage({ params }: { params: Promise<{ c
       <AdminSection title="Historial">
         <ol className="flex flex-col gap-2">
           {timeline.map((event, index) => (
-            <li key={`${event.at.toISOString()}-${index}`} className="rounded-lg border border-border p-3">
+            <li
+              key={`${event.at.toISOString()}-${index}`}
+              className="rounded-lg border border-border p-3"
+            >
               <p className="font-medium text-text">{event.label}</p>
               <p className="type-small text-text-muted">
                 {formatDateTime(event.at)}
@@ -161,9 +164,7 @@ export default async function AdminListingPage({ params }: { params: Promise<{ c
                     {ORDER_KIND_LABELS[order.kind]}
                     {order.isFounder ? " · fundador" : ""}
                   </Td>
-                  <Td>
-                    {ORDER_STATUS_LABELS[order.status]}
-                  </Td>
+                  <Td>{ORDER_STATUS_LABELS[order.status]}</Td>
                   <Td className="tabular-nums">{formatMoney(order.amount)}</Td>
                 </Tr>
               ))}

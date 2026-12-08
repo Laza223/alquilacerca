@@ -43,7 +43,10 @@ export default async function AdminBlocksPage() {
                   {row.accounts.map((account, index) => (
                     <span key={account.id}>
                       {index > 0 ? ", " : ""}
-                      <Link href={`/admin/usuarios/${account.id}`} className="text-primary underline">
+                      <Link
+                        href={`/admin/usuarios/${account.id}`}
+                        className="text-primary underline"
+                      >
                         {account.email}
                       </Link>
                     </span>

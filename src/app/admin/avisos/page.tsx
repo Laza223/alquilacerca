@@ -62,7 +62,10 @@ export default async function AdminListingsPage({
           name="estado"
           label="Estado"
           defaultValue={status}
-          options={LISTING_STATUSES.map((value) => ({ value, label: LISTING_STATUS_LABELS[value] }))}
+          options={LISTING_STATUSES.map((value) => ({
+            value,
+            label: LISTING_STATUS_LABELS[value],
+          }))}
         />
         <FilterSelect
           name="localidad"
@@ -101,7 +104,10 @@ export default async function AdminListingsPage({
                 </Td>
                 <Td>{row.locality ?? "—"}</Td>
                 <Td>{row.ownerEmail ?? "—"}</Td>
-                <Td className="tabular-nums" title={row.expiresAt ? formatDateTime(row.expiresAt) : undefined}>
+                <Td
+                  className="tabular-nums"
+                  title={row.expiresAt ? formatDateTime(row.expiresAt) : undefined}
+                >
                   {row.expiresAt ? formatDate(row.expiresAt) : "—"}
                 </Td>
               </Tr>

@@ -20,7 +20,9 @@ const suspendSchema = z.object({
 export async function suspendUserAction(input: z.input<typeof suspendSchema>) {
   return runAdminAction(suspendSchema, input, async (data, admin) => {
     const result = await suspendUser(adminDeps(), admin, data);
-    return result.ok ? ok({ rejectedCodes: result.rejectedCodes }) : fail(result.reason, result.message);
+    return result.ok
+      ? ok({ rejectedCodes: result.rejectedCodes })
+      : fail(result.reason, result.message);
   });
 }
 

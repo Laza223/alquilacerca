@@ -20,9 +20,7 @@ const SUSPENDABLE = new Set(["active", "paused", "rented", "pending_review", "pe
 
 /** P-76 Ficha de una cuenta: datos, avisos, contactos recientes, marcas y acciones. */
 export default async function AdminUserPage({ params }: { params: Promise<{ id: string }> }) {
-  const admin = await requireAdmin(
-    `/admin/usuarios/${encodeURIComponent((await params).id)}`,
-  );
+  const admin = await requireAdmin(`/admin/usuarios/${encodeURIComponent((await params).id)}`);
   const { id } = await params;
   if (id.length > 200) notFound();
   const detail = await getAdminUser(getDb(), id);
@@ -177,7 +175,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         <AdminSection title="Historial de la cuenta">
           <ul className="flex flex-col gap-2">
             {history.map((item, index) => (
-              <li key={`${item.at.toISOString()}-${index}`} className="rounded-lg border border-border p-3">
+              <li
+                key={`${item.at.toISOString()}-${index}`}
+                className="rounded-lg border border-border p-3"
+              >
                 <p className="font-medium text-text">{item.action}</p>
                 <p className="type-small text-text-muted">
                   {formatDateTime(item.at)}
