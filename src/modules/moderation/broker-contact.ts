@@ -3,11 +3,11 @@
  * registro con los contactos recientes del aviso, para que admin vea quién escribió y pueda
  * suspender la cuenta (moderacion-y-privacidad.md, "Anti-inmobiliaria").
  */
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, isNull } from "drizzle-orm";
 import { createElement } from "react";
-import { leads, listings, localities } from "@/db/schema";
+import { auditLog, leads, listings, localities } from "@/db/schema";
 import { AdminReviewNeededEmail, adminReviewNeededSubject } from "@/emails/admin-review-needed";
-import { dayKey } from "@/lib/dates";
+import { dayKey, startOfDayBuenosAires } from "@/lib/dates";
 import { recordAudit } from "@/modules/audit/log";
 import type { NotificationDeps } from "@/modules/notifications/deps";
 import { sendEmailOnce } from "@/modules/notifications/send-email";
@@ -41,6 +41,19 @@ export async function reportBrokerContact(
     );
   if (!listing) return { ok: false };
 
+  // Un aviso por día y por aviso alcanza: tocar el botón de nuevo no suma filas ni emails.
+  const [already] = await db
+    .select({ id: auditLog.id })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.action, "broker_contact_reported"),
+        eq(auditLog.entityId, listing.id),
+        gte(auditLog.createdAt, startOfDayBuenosAires(now)),
+      ),
+    )
+    .limit(1);
+
   const recent = await db
     .select({
       userId: leads.userId,
@@ -52,6 +65,7 @@ export async function reportBrokerContact(
     .where(eq(leads.listingId, listing.id))
     .orderBy(desc(leads.lastContactAt))
     .limit(BROKER_REPORT_CONTACTS);
+  if (already) return { ok: true, contacts: recent.length };
 
   await recordAudit(db, {
     actorId: input.userId,

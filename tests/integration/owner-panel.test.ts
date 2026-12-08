@@ -172,6 +172,21 @@ describe("pausar y reanudar", () => {
     expect(entries[0]?.actorId).toBe(owner.id);
   });
 
+  it("dos toques a la vez: solo uno aplica (el UPDATE vuelve a exigir el estado de partida)", async () => {
+    const listing = await published();
+    const results = await Promise.all([
+      pauseListing(deps, input(listing.id)),
+      pauseListing(deps, input(listing.id)),
+      pauseListing(deps, input(listing.id)),
+    ]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    const entries = await db
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.entityId, listing.id), eq(auditLog.action, "listing_paused")));
+    expect(entries).toHaveLength(1);
+  });
+
   it("no se reanuda un aviso con la vigencia vencida", async () => {
     const listing = await published({ status: "paused", expiresAt: new Date(Date.now() - DAY) });
     expect(await resumeListing(deps, input(listing.id))).toEqual({

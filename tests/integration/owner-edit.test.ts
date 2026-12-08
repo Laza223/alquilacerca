@@ -257,6 +257,22 @@ describe("cambios que piden revisión", () => {
         description: "Llamame al 11 2345 6789",
       }),
     ).toMatchObject({ kind: "needs_confirmation", reasons: [expect.stringContaining("teléfono")] });
+
+    // Confirmado, va a revisión por el texto, pero el ancla de fotos y pin no se renueva: una
+    // revisión por el texto no aprueba fotos nuevas ni un pin movido de a poco.
+    expect(
+      await edit(
+        listing.id,
+        "title",
+        { title: "Depto luminoso", description: "Llamame al 11 2345 6789" },
+        true,
+      ),
+    ).toEqual({ ok: true, review: true });
+    const row = await current(listing.id);
+    expect(row.editBaseline).toEqual({
+      exactPoint: listing.exactPoint,
+      photosAt: listing.publishedAt!.toISOString(),
+    });
   });
 
   it("con el aviso pausado, alquilado o vencido el cambio sensible no se guarda", async () => {

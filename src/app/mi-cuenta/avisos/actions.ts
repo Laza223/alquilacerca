@@ -224,8 +224,9 @@ export async function deleteListingPhotoAction(input: unknown): Promise<PhotoAct
   );
   if (result.ok) {
     refreshPanel(parsed.data.listingId);
-    if (result.review) redirect(`${ownerListingPath(parsed.data.listingId)}?revision=1`);
-    return { ok: true };
+    return result.review
+      ? { ok: true, next: `${ownerListingPath(parsed.data.listingId)}?revision=1` }
+      : { ok: true };
   }
   if (result.kind === "needs_confirmation") return { ok: false, reasons: result.reasons };
   if (result.kind === "invalid") return { ok: false };

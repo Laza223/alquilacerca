@@ -30,8 +30,8 @@ export function ReviewStartedEmail({
       {edited ? (
         <Text style={emailText.body}>
           Cambiaste datos de tu aviso «{title}» (código {code}) que revisamos antes de volver a
-          mostrarlo. Mientras tanto no aparece en AlquilaCerca. Cuando lo aprobemos, se le suma a la
-          vigencia el tiempo que estuvo en revisión.
+          mostrarlo. Mientras tanto no aparece en AlquilaCerca. Te avisamos por email cuando lo
+          aprobemos.
         </Text>
       ) : (
         <Text style={emailText.body}>

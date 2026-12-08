@@ -176,6 +176,10 @@ export function PhotoUploader({
       setMessage(result.message ?? "No pudimos borrar la foto. Probá de nuevo.");
       return;
     }
+    if (result.next) {
+      window.location.assign(result.next);
+      return;
+    }
     if (next.length === 0) uploadQueue.markUnverified(listingId);
   }
 

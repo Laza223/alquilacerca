@@ -48,6 +48,26 @@ function PanelPaid({ order }: { order: OrderResultView }) {
   const visible =
     listing.status === "active" && listing.expiresAt !== null && listing.expiresAt > new Date();
   const featured = order.kind === "featured";
+  if (listing.unavailable) {
+    return (
+      <Shell icon={<CircleAlert className="size-7" aria-hidden />} tone="muted">
+        <div className="flex flex-col gap-3" data-testid="payment-paid-no-effect">
+          <h1 className="type-h1 text-text">Recibimos tu pago, pero no se aplicó</h1>
+          <p className="type-body text-text">
+            Tu aviso ya no está disponible (lo eliminaste o lo dimos de baja), así que no lo{" "}
+            {featured ? "destacamos" : "renovamos"}. Ya le avisamos a nuestro equipo para
+            resolverlo.
+          </p>
+          <p className="type-small text-text-muted tabular-nums">
+            Código del aviso: {listing.code}
+          </p>
+        </div>
+        <Button asChild block>
+          <Link href="/mi-cuenta/avisos">Ir a Mis avisos</Link>
+        </Button>
+      </Shell>
+    );
+  }
   return (
     <Shell icon={<CircleCheck className="size-7" aria-hidden />}>
       <div className="flex flex-col gap-3" data-testid="payment-paid" data-kind={order.kind}>

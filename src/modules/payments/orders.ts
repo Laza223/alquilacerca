@@ -355,6 +355,11 @@ export type OrderResultView = {
     status: string;
     expiresAt: Date | null;
     featuredUntil: Date | null;
+    /**
+     * El aviso fue eliminado o rechazado: un pago que llega igual queda cobrado sin efecto (caso
+     * para admin), y la pantalla no puede decir que se aplicó.
+     */
+    unavailable: boolean;
   };
 };
 
@@ -377,6 +382,7 @@ export async function getOrderResult(
       checkoutExpiresAt: orders.checkoutExpiresAt,
       listingStatus: listings.status,
       featuredUntil: listings.featuredUntil,
+      deletedAt: listings.deletedAt,
     })
     .from(orders)
     .innerJoin(listings, eq(listings.id, orders.listingId))
@@ -398,6 +404,7 @@ export async function getOrderResult(
       status: row.listingStatus,
       expiresAt: summary.expiresAt,
       featuredUntil: row.featuredUntil,
+      unavailable: row.deletedAt !== null || row.listingStatus === "rejected",
     },
   };
 }

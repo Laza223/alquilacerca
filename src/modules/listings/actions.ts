@@ -14,7 +14,6 @@ import type { Database } from "@/db/client";
 import { listingPhotos, listings, orders } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
 import type { ObjectStorage } from "@/modules/media/storage";
-import { deletePhotoRows } from "@/modules/media/uploads";
 import { releaseListingReservation } from "@/modules/payments/founder-quota";
 import { getSetting } from "@/modules/settings";
 import type { InvalidateListing } from "./cache";
@@ -210,22 +209,36 @@ export async function deleteListing(
   if (!row) return { ok: false, reason: "not_found" };
 
   if (row.status === "draft") {
-    const photos = await deps.db
-      .select({ id: listingPhotos.id, storageKey: listingPhotos.storageKey })
-      .from(listingPhotos)
-      .where(eq(listingPhotos.listingId, row.id));
-    await deletePhotoRows(deps, photos);
-    const deleted = await deps.db
-      .delete(listings)
-      .where(
-        and(
-          eq(listings.id, row.id),
-          eq(listings.ownerId, input.userId),
-          eq(listings.status, "draft"),
-        ),
-      )
-      .returning({ id: listings.id });
-    return deleted.length ? { ok: true } : { ok: false, reason: "not_allowed" };
+    // Primero se borra el aviso (con sus filas de fotos, en cascada) solo si sigue siendo borrador;
+    // recién después los archivos. Si en otra pestaña se mandó a pagar, no se toca ninguna foto.
+    const storageKeys = await deps.db.transaction(async (tx) => {
+      const [locked] = await tx
+        .select({ id: listings.id })
+        .from(listings)
+        .where(
+          and(
+            eq(listings.id, row.id),
+            eq(listings.ownerId, input.userId),
+            eq(listings.status, "draft"),
+          ),
+        )
+        .for("update");
+      if (!locked) return null;
+      const photos = await tx
+        .select({ storageKey: listingPhotos.storageKey })
+        .from(listingPhotos)
+        .where(eq(listingPhotos.listingId, row.id));
+      await tx.delete(listings).where(eq(listings.id, row.id));
+      return photos.map((photo) => photo.storageKey);
+    });
+    if (!storageKeys) return { ok: false, reason: "not_allowed" };
+    for (const key of storageKeys) {
+      // Un archivo que no se pudo borrar queda huérfano; no deshace el borrado del aviso.
+      await deps.storage.delete(key).catch((error: unknown) => {
+        console.error("[eliminar] no se pudo borrar una foto", error);
+      });
+    }
+    return { ok: true };
   }
 
   const applied = await deps.db.transaction(async (tx) => {

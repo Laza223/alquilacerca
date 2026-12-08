@@ -9,7 +9,7 @@
  */
 import { and, asc, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
 import { createElement } from "react";
-import { listings, orders, user } from "@/db/schema";
+import { emailLog, listings, orders, user } from "@/db/schema";
 import { ExpiryReminderEmail, EXPIRY_REMINDER_SUBJECT } from "@/emails/expiry-reminder";
 import { ListingExpiredEmail, LISTING_EXPIRED_SUBJECT } from "@/emails/listing-expired";
 import { formatDateLong } from "@/lib/dates";
@@ -138,6 +138,15 @@ export async function sendExpiryReminders(
         isNull(listings.deletedAt),
         gt(listings.expiresAt, now),
         lte(listings.expiresAt, new Date(now.getTime() + days * DAY_MS)),
+        // Sin los ya recordados para este vencimiento: con muchos avisos en la ventana, el tope
+        // por corrida no deja atrás a los que vencen más tarde.
+        sql`not exists (
+          select 1 from ${emailLog}
+          where ${emailLog.template} = 'expiry_reminder' and ${emailLog.entityId} = ${listings.id}
+            and ${emailLog.occurrenceKey} = 'reminder:' || to_char(
+              ${listings.expiresAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'
+            )
+        )`,
       ),
     )
     .orderBy(asc(listings.expiresAt))

@@ -140,7 +140,8 @@ describe("recordatorio de vencimiento (tarea 11)", () => {
     await publishedOn(day(-30), { expiresAt: day(2), status: "rented", rentedAt: day(-1) });
 
     expect(await sendExpiryReminders(deps, { now: start })).toEqual({ candidates: 1, emailed: 1 });
-    expect(await sendExpiryReminders(deps, { now: start })).toEqual({ candidates: 1, emailed: 0 });
+    // La segunda corrida ni lo cuenta: ya tiene su recordatorio para este vencimiento.
+    expect(await sendExpiryReminders(deps, { now: start })).toEqual({ candidates: 0, emailed: 0 });
     const emails = await readEmails(EMAIL_DIR);
     expect(emails.map((email) => email.template)).toEqual(["expiry_reminder"]);
     expect(emails[0]?.html).toContain(`/mi-cuenta/avisos/${soon.id}/renovar`);

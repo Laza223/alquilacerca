@@ -32,7 +32,9 @@ export type FlowStep = "location" | "features" | "conditions" | "title";
  */
 export type FlowSaveResult = StepActionResult | { ok: false; reasons: string[] };
 
-export type PhotoActionResult = { ok: true } | { ok: false; reasons?: string[]; message?: string };
+export type PhotoActionResult =
+  /** `next`: a dónde ir después (por ejemplo, el aviso pasó a revisión). */
+  { ok: true; next?: string } | { ok: false; reasons?: string[]; message?: string };
 
 export type PublishFlow = {
   mode: "publish" | "edit";
@@ -114,7 +116,7 @@ export function EditFlowProvider({
             <DrawerTitle>Tu aviso va a revisión</DrawerTitle>
             <DrawerDescription>
               Por este cambio, el aviso deja de verse hasta que lo revisemos. Te avisamos por email
-              cuando vuelva a estar publicado, y el tiempo en revisión se suma a la vigencia.
+              cuando vuelva a estar publicado.
             </DrawerDescription>
           </DrawerHeader>
           {reasons && reasons.length > 0 ? (

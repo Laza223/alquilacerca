@@ -52,7 +52,7 @@ describe("reportBrokerContact", () => {
       .where(
         and(eq(auditLog.action, "broker_contact_reported"), eq(auditLog.entityId, listing.id)),
       );
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(1);
     expect(entries[0]?.actorId).toBe(owner.id);
     expect(entries[0]?.data).toEqual({
       contacts: [

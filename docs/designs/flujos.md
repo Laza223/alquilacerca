@@ -202,7 +202,7 @@ Cada acción comprueba la transición contra la tabla de estados (actor `owner`)
 
 Reglas:
 
-- El pin y las fotos se comparan contra un ancla (`edit_baseline`): el lugar y el momento de la última aprobación. Varios movimientos chicos suman (D-102). Las fotos se comparan por cuáles son, no por cuántas (D-107).
+- El pin y las fotos se comparan contra un ancla (`edit_baseline`): el lugar y el momento de la última aprobación. Varios movimientos chicos suman (D-102). Al pasar a revisión se renueva solo el ancla de lo que se revisó: una revisión por el texto no vuelve aprobadas las fotos nuevas ni el pin. Las fotos se comparan por cuáles son, no por cuántas (D-107).
 - Antes de guardar un cambio que va a revisión, la pantalla lo explica y pide confirmación. Sin confirmar no se guarda nada (D-104).
 - Un cambio que va a revisión solo se guarda con el aviso publicado y vigente. Con el aviso pausado, alquilado o vencido se explica y no se guarda (D-105).
 - El tipo se cambia junto con las características, en un solo guardado (D-106).

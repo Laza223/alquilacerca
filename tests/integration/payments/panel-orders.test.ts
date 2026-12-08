@@ -8,7 +8,7 @@ import { emailLog, featuredPacks, listings } from "@/db/schema";
 import { parseCatalogFilters } from "@/modules/listings/filters";
 import { searchPublicListings } from "@/modules/listings/public";
 import { applyPayment } from "@/modules/payments/apply-payment";
-import { createOrder } from "@/modules/payments/orders";
+import { createOrder, getOrderResult } from "@/modules/payments/orders";
 import { loadFeaturedOptions, loadRenewalOptions } from "@/modules/payments/panel-offers";
 import type { ProviderPayment } from "@/modules/payments/types";
 import { testDb } from "../helpers";
@@ -227,6 +227,10 @@ describe("renovar", () => {
     );
     expect(result.outcome).toBe("paid_listing_unavailable");
     expect(await emailsOf("listing_renewed", listing.id)).toHaveLength(0);
+    // La pantalla de resultado sabe que el pago no tuvo efecto: no dice "Renovaste tu aviso".
+    const view = await getOrderResult(db, created.orderId, owner.id, now);
+    expect(view?.status).toBe("paid");
+    expect(view?.listing.unavailable).toBe(true);
   });
 });
 

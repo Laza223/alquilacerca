@@ -200,9 +200,14 @@ async function sendToReview(
   now: Date,
 ) {
   assertTransition("active", "pending_review", "system");
+  // La revisión solo renueva el ancla de lo que se revisó: una revisión por el texto no vuelve
+  // "aprobadas" las fotos nuevas ni un pin movido de a poco.
+  const anchor = editAnchor(row);
+  const codes = new Set(flags.map((flag) => flag.code));
+  const locationReviewed = codes.has("edit_locality") || codes.has("edit_pin_moved");
   const baseline: EditBaseline = {
-    exactPoint: values.exactPoint ?? row.exactPoint,
-    photosAt: now.toISOString(),
+    exactPoint: locationReviewed ? (values.exactPoint ?? row.exactPoint) : anchor.exactPoint,
+    photosAt: codes.has("edit_photos_replaced") ? now.toISOString() : anchor.photosAt,
   };
   await tx
     .update(listings)
