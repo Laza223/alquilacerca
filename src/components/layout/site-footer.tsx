@@ -97,6 +97,18 @@ export async function SiteFooter() {
       <div className="border-t border-border">
         <p className="mx-auto max-w-content px-4 py-4 type-caption font-normal text-text-muted">
           © {new Date().getFullYear()} AlquilaCerca
+          <span className="block">
+            Barrios y mapas: ©{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-primary"
+            >
+              colaboradores de OpenStreetMap
+            </a>
+            , licencia ODbL.
+          </span>
         </p>
       </div>
     </footer>

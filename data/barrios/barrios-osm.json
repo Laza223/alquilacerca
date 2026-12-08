@@ -1,0 +1,4026 @@
+{
+  "attribution": "© colaboradores de OpenStreetMap, datos bajo licencia ODbL (https://www.openstreetmap.org/copyright)",
+  "generatedAt": "2026-12-08T20:56:24.579Z",
+  "source": "Overpass API (https://overpass-api.de)",
+  "radiusM": 7000,
+  "localities": [
+    {
+      "localitySlug": "lujan",
+      "localityName": "Luján",
+      "center": {
+        "lat": -34.5661734,
+        "lng": -59.1152598
+      },
+      "neighborhoods": [
+        {
+          "name": "12 de Abril",
+          "slug": "12-de-abril",
+          "center": {
+            "lat": -34.5633995,
+            "lng": -59.0793711
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7613194611",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Ameghino",
+          "slug": "ameghino",
+          "center": {
+            "lat": -34.5607073,
+            "lng": -59.0820879
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7613194614",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Americano",
+          "slug": "americano",
+          "center": {
+            "lat": -34.5866792,
+            "lng": -59.1003353
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8717992496",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Ayres de campo",
+          "slug": "ayres-de-campo",
+          "center": {
+            "lat": -34.5481306,
+            "lng": -59.1278698
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/305905935",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Las Glicinas",
+          "slug": "barrio-las-glicinas",
+          "center": {
+            "lat": -34.5454316,
+            "lng": -59.1334042
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "relation/11645264",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Las Glicinas 2",
+          "slug": "barrio-las-glicinas-2",
+          "center": {
+            "lat": -34.5439593,
+            "lng": -59.1347158
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "relation/8832978",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Lomas Verdes",
+          "slug": "barrio-lomas-verdes",
+          "center": {
+            "lat": -34.544789,
+            "lng": -59.1316317
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "relation/8832847",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Champagnat",
+          "slug": "champagnat",
+          "center": {
+            "lat": -34.5543827,
+            "lng": -59.1271949
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627131769",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Constantini",
+          "slug": "constantini",
+          "center": {
+            "lat": -34.5700654,
+            "lng": -59.1355848
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627788914",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Ceibo",
+          "slug": "el-ceibo",
+          "center": {
+            "lat": -34.5720045,
+            "lng": -59.1389939
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627805951",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Milagro",
+          "slug": "el-milagro",
+          "center": {
+            "lat": -34.5559356,
+            "lng": -59.1030161
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8715829206",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Mirador",
+          "slug": "el-mirador",
+          "center": {
+            "lat": -34.5618402,
+            "lng": -59.101407
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/5511512513",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Trébol",
+          "slug": "el-trebol",
+          "center": {
+            "lat": -34.5787249,
+            "lng": -59.1020894
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8715974737",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Elli",
+          "slug": "elli",
+          "center": {
+            "lat": -34.5560174,
+            "lng": -59.0930879
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7613194615",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Hostería San Antonio Norte",
+          "slug": "hosteria-san-antonio-norte",
+          "center": {
+            "lat": -34.5919621,
+            "lng": -59.1336644
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8719733686",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Hostería San Antonio Sur",
+          "slug": "hosteria-san-antonio-sur",
+          "center": {
+            "lat": -34.5957278,
+            "lng": -59.1286701
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8719733685",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Juan XXIII",
+          "slug": "juan-xxiii",
+          "center": {
+            "lat": -34.5477023,
+            "lng": -59.1034453
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7613194616",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Loma",
+          "slug": "la-loma",
+          "center": {
+            "lat": -34.5506891,
+            "lng": -59.1196203
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627017991",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Palomita",
+          "slug": "la-palomita",
+          "center": {
+            "lat": -34.5610449,
+            "lng": -59.1412604
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7632654443",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Lanusse",
+          "slug": "lanusse",
+          "center": {
+            "lat": -34.5714182,
+            "lng": -59.086424
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7617702221",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Acacias",
+          "slug": "las-acacias",
+          "center": {
+            "lat": -34.568484,
+            "lng": -59.1415286
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627805962",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Casuarinas",
+          "slug": "las-casuarinas",
+          "center": {
+            "lat": -34.552748,
+            "lng": -59.1591454
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/5941688674",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Cortaderas",
+          "slug": "las-cortaderas",
+          "center": {
+            "lat": -34.5447087,
+            "lng": -59.137395
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "relation/8832850",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Marias",
+          "slug": "las-marias",
+          "center": {
+            "lat": -34.5474646,
+            "lng": -59.1316637
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/416700223",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Retamas",
+          "slug": "las-retamas",
+          "center": {
+            "lat": -34.5837975,
+            "lng": -59.0861464
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/13368317550",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Gallitos",
+          "slug": "los-gallitos",
+          "center": {
+            "lat": -34.5888277,
+            "lng": -59.1116327
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/9276419485",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Paraísos",
+          "slug": "los-paraisos",
+          "center": {
+            "lat": -34.5775346,
+            "lng": -59.0788803
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8715930647",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Luna",
+          "slug": "luna",
+          "center": {
+            "lat": -34.5945487,
+            "lng": -59.11071
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7733699607",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Monjardin Norte",
+          "slug": "monjardin-norte",
+          "center": {
+            "lat": -34.5484216,
+            "lng": -59.1352249
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/343817338",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Padre Varela",
+          "slug": "padre-varela",
+          "center": {
+            "lat": -34.5778062,
+            "lng": -59.1248024
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8716009195",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Esperanza",
+          "slug": "parque-esperanza",
+          "center": {
+            "lat": -34.56076,
+            "lng": -59.097417
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7617731174",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Lasa",
+          "slug": "parque-lasa",
+          "center": {
+            "lat": -34.5820838,
+            "lng": -59.0925408
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7717533997",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Plumas Verdes",
+          "slug": "plumas-verdes",
+          "center": {
+            "lat": -34.5465246,
+            "lng": -59.1306182
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/219816427",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Bernardo",
+          "slug": "san-bernardo",
+          "center": {
+            "lat": -34.5568745,
+            "lng": -59.1107154
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8715829205",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Cayetano",
+          "slug": "san-cayetano",
+          "center": {
+            "lat": -34.5773601,
+            "lng": -59.1182148
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8716009196",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Eduardo",
+          "slug": "san-eduardo",
+          "center": {
+            "lat": -34.5527268,
+            "lng": -59.1483963
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/2689759385",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Emilio",
+          "slug": "san-emilio",
+          "center": {
+            "lat": -34.5866991,
+            "lng": -59.1247541
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8719733687",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Fermín",
+          "slug": "san-fermin",
+          "center": {
+            "lat": -34.5466065,
+            "lng": -59.1189766
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627017998",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Francisco",
+          "slug": "san-francisco",
+          "center": {
+            "lat": -34.5466154,
+            "lng": -59.1414213
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/5941681522",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Jorge",
+          "slug": "san-jorge",
+          "center": {
+            "lat": -34.5428773,
+            "lng": -59.1178018
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627017999",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Juan de Dios",
+          "slug": "san-juan-de-dios",
+          "center": {
+            "lat": -34.5536847,
+            "lng": -59.1359711
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7633179564",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Pedro",
+          "slug": "san-pedro",
+          "center": {
+            "lat": -34.5362194,
+            "lng": -59.1230238
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/3991543457",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Ana",
+          "slug": "santa-ana",
+          "center": {
+            "lat": -34.5621847,
+            "lng": -59.0802294
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/12175651010",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Elena",
+          "slug": "santa-elena",
+          "center": {
+            "lat": -34.5668827,
+            "lng": -59.1312048
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627573051",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Marta",
+          "slug": "santa-marta",
+          "center": {
+            "lat": -34.5397731,
+            "lng": -59.1149747
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7627018000",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Sarmiento",
+          "slug": "sarmiento",
+          "center": {
+            "lat": -34.5814677,
+            "lng": -59.1086179
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8715974736",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Universidad",
+          "slug": "universidad",
+          "center": {
+            "lat": -34.5779034,
+            "lng": -59.095632
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8715974738",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Valle Verde",
+          "slug": "valle-verde",
+          "center": {
+            "lat": -34.5794778,
+            "lng": -59.0590193
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/2878887288",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa del Parque",
+          "slug": "villa-del-parque",
+          "center": {
+            "lat": -34.5667126,
+            "lng": -59.082225
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7617702222",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa María",
+          "slug": "villa-maria",
+          "center": {
+            "lat": -34.5319713,
+            "lng": -59.1208595
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7633164866",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Zapiola",
+          "slug": "zapiola",
+          "center": {
+            "lat": -34.5642632,
+            "lng": -59.0944263
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7617702220",
+          "suspicious": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "localitySlug": "jauregui",
+      "localityName": "Jáuregui",
+      "center": {
+        "lat": -34.6001591,
+        "lng": -59.1741206
+      },
+      "neighborhoods": [
+        {
+          "name": "Barrio Loreto",
+          "slug": "barrio-loreto",
+          "center": {
+            "lat": -34.6105439,
+            "lng": -59.1729936
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/7237802468",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Ombú",
+          "slug": "el-ombu",
+          "center": {
+            "lat": -34.562728,
+            "lng": -59.1857851
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/11938360061",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Pinar",
+          "slug": "el-pinar",
+          "center": {
+            "lat": -34.5488688,
+            "lng": -59.1906399
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/5729168500",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Clotilde",
+          "slug": "villa-clotilde",
+          "center": {
+            "lat": -34.5987769,
+            "lng": -59.1497791
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8719733682",
+          "suspicious": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "localitySlug": "open-door",
+      "localityName": "Open Door",
+      "center": {
+        "lat": -34.4910826,
+        "lng": -59.0754031
+      },
+      "neighborhoods": [
+        {
+          "name": "Chacras de Open Door",
+          "slug": "chacras-de-open-door",
+          "center": {
+            "lat": -34.4999858,
+            "lng": -59.0673083
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/2631658353",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Estancias del Pilar",
+          "slug": "estancias-del-pilar",
+          "center": {
+            "lat": -34.4880208,
+            "lng": -58.9959351
+          },
+          "osmPlace": "suburb",
+          "osmId": "way/1237295403",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Haras Argentino",
+          "slug": "haras-argentino",
+          "center": {
+            "lat": -34.5210529,
+            "lng": -59.1070496
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/2911822435",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Laguna",
+          "slug": "la-laguna",
+          "center": {
+            "lat": -34.4965467,
+            "lng": -59.0004307
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/572492570",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Praderas de Lujan Country Club",
+          "slug": "las-praderas-de-lujan-country-club",
+          "center": {
+            "lat": -34.5098063,
+            "lng": -59.0922031
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/2911822433",
+          "suspicious": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "localitySlug": "general-rodriguez",
+      "localityName": "General Rodríguez",
+      "center": {
+        "lat": -34.6082302,
+        "lng": -58.9522206
+      },
+      "neighborhoods": [
+        {
+          "name": "Agua de Oro",
+          "slug": "agua-de-oro",
+          "center": {
+            "lat": -34.6122809,
+            "lng": -58.8872782
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/11907555408",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Agua De Oro",
+          "slug": "agua-de-oro",
+          "center": {
+            "lat": -34.6102172,
+            "lng": -58.8880241
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1425523239",
+          "suspicious": true,
+          "reasons": ["El nombre está repetido en esta localidad."]
+        },
+        {
+          "name": "Altos del Oeste",
+          "slug": "altos-del-oeste",
+          "center": {
+            "lat": -34.6278689,
+            "lng": -58.8946911
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/3894250915",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Agua de Oro",
+          "slug": "barrio-agua-de-oro",
+          "center": {
+            "lat": -34.619148,
+            "lng": -58.89961
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/14127208949",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Bicentenario",
+          "slug": "barrio-bicentenario",
+          "center": {
+            "lat": -34.6193184,
+            "lng": -58.9775179
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11032246814",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Bicentenario",
+          "slug": "barrio-bicentenario",
+          "center": {
+            "lat": -34.6196373,
+            "lng": -58.9778633
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1366570298",
+          "suspicious": true,
+          "reasons": ["El nombre está repetido en esta localidad."]
+        },
+        {
+          "name": "Barrio La Capilla",
+          "slug": "barrio-la-capilla",
+          "center": {
+            "lat": -34.5889116,
+            "lng": -58.9594806
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/13332476116",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Casco Chico",
+          "slug": "casco-chico",
+          "center": {
+            "lat": -34.6030403,
+            "lng": -58.9840426
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1432714408",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Aguaribay",
+          "slug": "el-aguaribay",
+          "center": {
+            "lat": -34.5881661,
+            "lng": -58.8806545
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1939231008",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Casco",
+          "slug": "el-casco",
+          "center": {
+            "lat": -34.5943037,
+            "lng": -58.8844657
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/13273370673",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Quijote",
+          "slug": "el-quijote",
+          "center": {
+            "lat": -34.582124,
+            "lng": -58.8861021
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1939231040",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Güemes",
+          "slug": "guemes",
+          "center": {
+            "lat": -34.6395283,
+            "lng": -58.8869333
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/14357750404",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Fraternidad",
+          "slug": "la-fraternidad",
+          "center": {
+            "lat": -34.6003009,
+            "lng": -58.9990385
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/2666638049",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Posta",
+          "slug": "la-posta",
+          "center": {
+            "lat": -34.6205836,
+            "lng": -58.8958098
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1425523238",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Malvinas",
+          "slug": "las-malvinas",
+          "center": {
+            "lat": -34.6084693,
+            "lng": -58.9183045
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/5844706296",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Aromos",
+          "slug": "los-aromos",
+          "center": {
+            "lat": -34.5921743,
+            "lng": -58.8986342
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/4242207613",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Troncos",
+          "slug": "los-troncos",
+          "center": {
+            "lat": -34.6002573,
+            "lng": -58.8952654
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/11907513685",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Marabó",
+          "slug": "marabo",
+          "center": {
+            "lat": -34.5549681,
+            "lng": -58.9391209
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/2668105748",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Navarrini",
+          "slug": "navarrini",
+          "center": {
+            "lat": -34.5854603,
+            "lng": -59.0137267
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8630083869",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Irigoyen",
+          "slug": "parque-irigoyen",
+          "center": {
+            "lat": -34.598429,
+            "lng": -58.9710763
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/2628598443",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque La Argentina",
+          "slug": "parque-la-argentina",
+          "center": {
+            "lat": -34.6198128,
+            "lng": -58.9221578
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1425523254",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Orenese",
+          "slug": "parque-orenese",
+          "center": {
+            "lat": -34.6062861,
+            "lng": -58.9740125
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1432714409",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Rivadavia",
+          "slug": "parque-rivadavia",
+          "center": {
+            "lat": -34.6206176,
+            "lng": -58.8824997
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1425523237",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Rincón Verde",
+          "slug": "rincon-verde",
+          "center": {
+            "lat": -34.5996602,
+            "lng": -58.9894174
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1432714410",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Bernardo",
+          "slug": "san-bernardo",
+          "center": {
+            "lat": -34.6156874,
+            "lng": -58.9404506
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/5844930016",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Brigida",
+          "slug": "santa-brigida",
+          "center": {
+            "lat": -34.6114704,
+            "lng": -58.9031284
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1425523269",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Brígida",
+          "slug": "santa-brigida",
+          "center": {
+            "lat": -34.6138552,
+            "lng": -58.901825
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/13937651201",
+          "suspicious": true,
+          "reasons": ["El nombre está repetido en esta localidad."]
+        },
+        {
+          "name": "Selectos de Gaona",
+          "slug": "selectos-de-gaona",
+          "center": {
+            "lat": -34.6081341,
+            "lng": -58.8742235
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/1425523268",
+          "suspicious": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "localitySlug": "mercedes",
+      "localityName": "Mercedes",
+      "center": {
+        "lat": -34.6506717,
+        "lng": -59.4317202
+      },
+      "neighborhoods": [
+        {
+          "name": "3 de Octubre",
+          "slug": "3-de-octubre",
+          "center": {
+            "lat": -34.6623641,
+            "lng": -59.4160312
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048214",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Almafuerte",
+          "slug": "almafuerte",
+          "center": {
+            "lat": -34.6583503,
+            "lng": -59.4106408
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048241",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "América",
+          "slug": "america",
+          "center": {
+            "lat": -34.6557893,
+            "lng": -59.4415108
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116253",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Autoconstrucción",
+          "slug": "autoconstruccion",
+          "center": {
+            "lat": -34.6593785,
+            "lng": -59.4169415
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048267",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Belgrano",
+          "slug": "belgrano",
+          "center": {
+            "lat": -34.6594079,
+            "lng": -59.4622076
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048154",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Bello Horizonte",
+          "slug": "bello-horizonte",
+          "center": {
+            "lat": -34.6527266,
+            "lng": -59.4013948
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048295",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Blandengues",
+          "slug": "blandengues",
+          "center": {
+            "lat": -34.6581586,
+            "lng": -59.4149238
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048244",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Calvillo",
+          "slug": "calvillo",
+          "center": {
+            "lat": -34.6405017,
+            "lng": -59.4213597
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044886",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Comahue Oeste",
+          "slug": "comahue-oeste",
+          "center": {
+            "lat": -34.6992361,
+            "lng": -59.4322242
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119909044",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Cuartel 6",
+          "slug": "cuartel-6",
+          "center": {
+            "lat": -34.6578908,
+            "lng": -59.4559401
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048149",
+          "suspicious": true,
+          "reasons": ["Es un cuartel (división rural), no un barrio."]
+        },
+        {
+          "name": "El Rosedal",
+          "slug": "el-rosedal",
+          "center": {
+            "lat": -34.6534984,
+            "lng": -59.4077846
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048281",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Esperanza",
+          "slug": "esperanza",
+          "center": {
+            "lat": -34.6434667,
+            "lng": -59.4224069
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044885",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Este",
+          "slug": "este",
+          "center": {
+            "lat": -34.652821,
+            "lng": -59.424042
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116215",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Estrada",
+          "slug": "estrada",
+          "center": {
+            "lat": -34.6548662,
+            "lng": -59.4198911
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116213",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Eva Perón",
+          "slug": "eva-peron",
+          "center": {
+            "lat": -34.6378237,
+            "lng": -59.4167376
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044888",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Ferrocarril 2",
+          "slug": "ferrocarril-2",
+          "center": {
+            "lat": -34.6443905,
+            "lng": -59.4171042
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048106",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Gendarmería",
+          "slug": "gendarmeria",
+          "center": {
+            "lat": -34.6626161,
+            "lng": -59.4325794
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048179",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Güemes",
+          "slug": "guemes",
+          "center": {
+            "lat": -34.6445161,
+            "lng": -59.4366686
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048115",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Histórico",
+          "slug": "historico",
+          "center": {
+            "lat": -34.6528962,
+            "lng": -59.4297982
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116238",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Hospital",
+          "slug": "hospital",
+          "center": {
+            "lat": -34.6538724,
+            "lng": -59.4351063
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116245",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "José Hernández",
+          "slug": "jose-hernandez",
+          "center": {
+            "lat": -34.6530641,
+            "lng": -59.4112336
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048301",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Amistad",
+          "slug": "la-amistad",
+          "center": {
+            "lat": -34.6521797,
+            "lng": -59.444722
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048141",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Colina",
+          "slug": "la-colina",
+          "center": {
+            "lat": -34.6623482,
+            "lng": -59.4500962
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048156",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Franja",
+          "slug": "la-franja",
+          "center": {
+            "lat": -34.6470592,
+            "lng": -59.4493814
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/11119909052",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Unión",
+          "slug": "la-union",
+          "center": {
+            "lat": -34.6517898,
+            "lng": -59.419083
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116210",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Lapenta",
+          "slug": "lapenta",
+          "center": {
+            "lat": -34.6483009,
+            "lng": -59.4212233
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048109",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Acacias",
+          "slug": "las-acacias",
+          "center": {
+            "lat": -34.6435463,
+            "lng": -59.4129275
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044893",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Palmas",
+          "slug": "las-palmas",
+          "center": {
+            "lat": -34.646703,
+            "lng": -59.4023843
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119909046",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Lomas del Pacífico",
+          "slug": "lomas-del-pacifico",
+          "center": {
+            "lat": -34.6598917,
+            "lng": -59.4437865
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048155",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Lopardo",
+          "slug": "lopardo",
+          "center": {
+            "lat": -34.6591296,
+            "lng": -59.4510523
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119909031",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Álamos",
+          "slug": "los-alamos",
+          "center": {
+            "lat": -34.6547175,
+            "lng": -59.394512
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119909054",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Duraznos",
+          "slug": "los-duraznos",
+          "center": {
+            "lat": -34.6608786,
+            "lng": -59.4180265
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048262",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Robles",
+          "slug": "los-robles",
+          "center": {
+            "lat": -34.6392713,
+            "lng": -59.4182825
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044887",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Malvinas",
+          "slug": "malvinas",
+          "center": {
+            "lat": -34.6503,
+            "lng": -59.4502448
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048133",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Marchetti",
+          "slug": "marchetti",
+          "center": {
+            "lat": -34.645582,
+            "lng": -59.4532249
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048123",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Medalla Milagrosa",
+          "slug": "medalla-milagrosa",
+          "center": {
+            "lat": -34.6610651,
+            "lng": -59.4226524
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116228",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Mitre",
+          "slug": "mitre",
+          "center": {
+            "lat": -34.657843,
+            "lng": -59.4401879
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116260",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Modelo",
+          "slug": "modelo",
+          "center": {
+            "lat": -34.6623732,
+            "lng": -59.4300047
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048180",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Molino",
+          "slug": "molino",
+          "center": {
+            "lat": -34.6586716,
+            "lng": -59.4267086
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116224",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Mutti",
+          "slug": "mutti",
+          "center": {
+            "lat": -34.6581909,
+            "lng": -59.4534033
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119909025",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Norte",
+          "slug": "norte",
+          "center": {
+            "lat": -34.6472343,
+            "lng": -59.4295085
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048112",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Obrero",
+          "slug": "obrero",
+          "center": {
+            "lat": -34.6567264,
+            "lng": -59.4167636
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048274",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Oeste",
+          "slug": "oeste",
+          "center": {
+            "lat": -34.6495388,
+            "lng": -59.4353822
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116255",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Pago Chico",
+          "slug": "pago-chico",
+          "center": {
+            "lat": -34.6463478,
+            "lng": -59.4132756
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044904",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Paris Gianini",
+          "slug": "paris-gianini",
+          "center": {
+            "lat": -34.665442,
+            "lng": -59.4198924
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048190",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Oeste",
+          "slug": "parque-oeste",
+          "center": {
+            "lat": -34.6748203,
+            "lng": -59.4267235
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119909045",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Payró",
+          "slug": "payro",
+          "center": {
+            "lat": -34.6530197,
+            "lng": -59.4399925
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116246",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Peñaloza",
+          "slug": "penaloza",
+          "center": {
+            "lat": -34.6341657,
+            "lng": -59.426425
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044871",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Puente Plateado",
+          "slug": "puente-plateado",
+          "center": {
+            "lat": -34.6547352,
+            "lng": -59.3892441
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/11119909055",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Quiroga",
+          "slug": "quiroga",
+          "center": {
+            "lat": -34.6554579,
+            "lng": -59.456773
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048147",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Ravello",
+          "slug": "ravello",
+          "center": {
+            "lat": -34.6598198,
+            "lng": -59.4657437
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/11119909032",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Redes",
+          "slug": "redes",
+          "center": {
+            "lat": -34.6487846,
+            "lng": -59.4492932
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/11119909053",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Alberto",
+          "slug": "san-alberto",
+          "center": {
+            "lat": -34.6681203,
+            "lng": -59.4152591
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048205",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Antonio",
+          "slug": "san-antonio",
+          "center": {
+            "lat": -34.6550653,
+            "lng": -59.4136175
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048276",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Francisco",
+          "slug": "san-francisco",
+          "center": {
+            "lat": -34.6657693,
+            "lng": -59.4247203
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048189",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Jorge",
+          "slug": "san-jorge",
+          "center": {
+            "lat": -34.6692108,
+            "lng": -59.4041729
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119909043",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San José",
+          "slug": "san-jose",
+          "center": {
+            "lat": -34.6385191,
+            "lng": -59.4263717
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044873",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Justo",
+          "slug": "san-justo",
+          "center": {
+            "lat": -34.6439151,
+            "lng": -59.4434138
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048117",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Martín",
+          "slug": "san-martin",
+          "center": {
+            "lat": -34.6608729,
+            "lng": -59.4558736
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048152",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Teresita",
+          "slug": "santa-teresita",
+          "center": {
+            "lat": -34.6507485,
+            "lng": -59.41353
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048305",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Seminario",
+          "slug": "seminario",
+          "center": {
+            "lat": -34.6651512,
+            "lng": -59.4299147
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048181",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Soldado Balvidares",
+          "slug": "soldado-balvidares",
+          "center": {
+            "lat": -34.6562971,
+            "lng": -59.4490973
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/8604106504",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Tres Avenidas",
+          "slug": "tres-avenidas",
+          "center": {
+            "lat": -34.6598504,
+            "lng": -59.4317624
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116262",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Trocha",
+          "slug": "trocha",
+          "center": {
+            "lat": -34.6426635,
+            "lng": -59.4267537
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044881",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Unidad y Progreso",
+          "slug": "unidad-y-progreso",
+          "center": {
+            "lat": -34.6470183,
+            "lng": -59.4475605
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048121",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Unzué",
+          "slug": "unzue",
+          "center": {
+            "lat": -34.6474847,
+            "lng": -59.4408619
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048120",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Asunción",
+          "slug": "villa-asuncion",
+          "center": {
+            "lat": -34.6618029,
+            "lng": -59.4097791
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048239",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa del Parque",
+          "slug": "villa-del-parque",
+          "center": {
+            "lat": -34.6411684,
+            "lng": -59.431747
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119044878",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Industrial",
+          "slug": "villa-industrial",
+          "center": {
+            "lat": -34.6631945,
+            "lng": -59.438039
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/11119048171",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Virgen del Rosario",
+          "slug": "virgen-del-rosario",
+          "center": {
+            "lat": -34.65734,
+            "lng": -59.4224716
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119116230",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Yrigoyen",
+          "slug": "yrigoyen",
+          "center": {
+            "lat": -34.6537488,
+            "lng": -59.4494515
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/11119048146",
+          "suspicious": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "localitySlug": "moreno",
+      "localityName": "Moreno",
+      "center": {
+        "lat": -34.6396556,
+        "lng": -58.7898326
+      },
+      "neighborhoods": [
+        {
+          "name": "12 de Octubre",
+          "slug": "12-de-octubre",
+          "center": {
+            "lat": -34.6606982,
+            "lng": -58.8075163
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1335189191",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "25 de Mayo",
+          "slug": "25-de-mayo",
+          "center": {
+            "lat": -34.6029192,
+            "lng": -58.8080931
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1824982172",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "3 de Diciembre",
+          "slug": "3-de-diciembre",
+          "center": {
+            "lat": -34.6151268,
+            "lng": -58.7497549
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/3521011293",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Aberasturi",
+          "slug": "aberasturi",
+          "center": {
+            "lat": -34.6013131,
+            "lng": -58.7785524
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1907866780",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Albatros",
+          "slug": "albatros",
+          "center": {
+            "lat": -34.6787947,
+            "lng": -58.7787416
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/11188441164",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Alcorta",
+          "slug": "alcorta",
+          "center": {
+            "lat": -34.6585187,
+            "lng": -58.7807537
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1215663600",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Altos de La Reja",
+          "slug": "altos-de-la-reja",
+          "center": {
+            "lat": -34.648124,
+            "lng": -58.8461849
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1450228709",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Altos de la Torre",
+          "slug": "altos-de-la-torre",
+          "center": {
+            "lat": -34.6091612,
+            "lng": -58.7944073
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1818319448",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Altos de Merlo",
+          "slug": "altos-de-merlo",
+          "center": {
+            "lat": -34.6888671,
+            "lng": -58.749668
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6264212259",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Altos de Moreno",
+          "slug": "altos-de-moreno",
+          "center": {
+            "lat": -34.6094181,
+            "lng": -58.8116705
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6441922297",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Altos del Monte",
+          "slug": "altos-del-monte",
+          "center": {
+            "lat": -34.6396548,
+            "lng": -58.7729841
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1245027303",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Amandy",
+          "slug": "amandy",
+          "center": {
+            "lat": -34.6696075,
+            "lng": -58.7495938
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/12184732311",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Arca Este",
+          "slug": "arca-este",
+          "center": {
+            "lat": -34.6608374,
+            "lng": -58.7703093
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1215663609",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Arca Oeste",
+          "slug": "arca-oeste",
+          "center": {
+            "lat": -34.659534,
+            "lng": -58.7767856
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/2867745970",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Arco Iris",
+          "slug": "arco-iris",
+          "center": {
+            "lat": -34.6871605,
+            "lng": -58.7811829
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6264195641",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Atalaya",
+          "slug": "atalaya",
+          "center": {
+            "lat": -34.6764624,
+            "lng": -58.8335579
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1542206397",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Aurora",
+          "slug": "aurora",
+          "center": {
+            "lat": -34.6620344,
+            "lng": -58.8117296
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1334165387",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Argentino",
+          "slug": "barrio-argentino",
+          "center": {
+            "lat": -34.6498377,
+            "lng": -58.7326312
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/7504687574",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Arquitectura",
+          "slug": "barrio-arquitectura",
+          "center": {
+            "lat": -34.6444961,
+            "lng": -58.7990006
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/188998304",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio La Paz",
+          "slug": "barrio-la-paz",
+          "center": {
+            "lat": -34.6943321,
+            "lng": -58.8241244
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/8999355203",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Policial",
+          "slug": "barrio-policial",
+          "center": {
+            "lat": -34.6919875,
+            "lng": -58.8209429
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/2063163417",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Bongiovanni",
+          "slug": "bongiovanni",
+          "center": {
+            "lat": -34.6231165,
+            "lng": -58.7443874
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1778692909",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Campo Agote",
+          "slug": "campo-agote",
+          "center": {
+            "lat": -34.6714118,
+            "lng": -58.7568663
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/553164930",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Casasco Nuevo",
+          "slug": "casasco-nuevo",
+          "center": {
+            "lat": -34.6690654,
+            "lng": -58.8250517
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1403842366",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Cascallares",
+          "slug": "cascallares",
+          "center": {
+            "lat": -34.6713553,
+            "lng": -58.8226597
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1403842331",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Cascallares",
+          "slug": "cascallares",
+          "center": {
+            "lat": -34.6798938,
+            "lng": -58.8200368
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1403842338",
+          "suspicious": true,
+          "reasons": ["El nombre está repetido en esta localidad."]
+        },
+        {
+          "name": "Casco Salas",
+          "slug": "casco-salas",
+          "center": {
+            "lat": -34.6640176,
+            "lng": -58.7881552
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1205217648",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Colonia Puente Cascallares",
+          "slug": "colonia-puente-cascallares",
+          "center": {
+            "lat": -34.6869967,
+            "lng": -58.8196331
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/13393349784",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Complejo Las Catonas",
+          "slug": "complejo-las-catonas",
+          "center": {
+            "lat": -34.6116715,
+            "lng": -58.7635715
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/3009725842",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Cortejarena",
+          "slug": "cortejarena",
+          "center": {
+            "lat": -34.6265659,
+            "lng": -58.831668
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1732560060",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Cuatro Vientos",
+          "slug": "cuatro-vientos",
+          "center": {
+            "lat": -34.596883,
+            "lng": -58.7619006
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1914770263",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Dimini",
+          "slug": "dimini",
+          "center": {
+            "lat": -34.6121446,
+            "lng": -58.8143143
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1828184638",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Doctor Vera",
+          "slug": "doctor-vera",
+          "center": {
+            "lat": -34.6474182,
+            "lng": -58.8071019
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1206793067",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Don Enrique",
+          "slug": "don-enrique",
+          "center": {
+            "lat": -34.6084519,
+            "lng": -58.8324518
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1833737862",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Don Florencio",
+          "slug": "don-florencio",
+          "center": {
+            "lat": -34.6833748,
+            "lng": -58.8336118
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1542206417",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Cañon",
+          "slug": "el-canon",
+          "center": {
+            "lat": -34.658258,
+            "lng": -58.8056321
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1206793079",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Manantial",
+          "slug": "el-manantial",
+          "center": {
+            "lat": -34.681641,
+            "lng": -58.8417418
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1542206422",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Obrero",
+          "slug": "el-obrero",
+          "center": {
+            "lat": -34.6459627,
+            "lng": -58.8005297
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1698820930",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Palenque",
+          "slug": "el-palenque",
+          "center": {
+            "lat": -34.6415088,
+            "lng": -58.7271208
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/13417097148",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Parque",
+          "slug": "el-parque",
+          "center": {
+            "lat": -34.6364806,
+            "lng": -58.7957676
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1698820935",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Pato",
+          "slug": "el-pato",
+          "center": {
+            "lat": -34.6443602,
+            "lng": -58.8010076
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/234783373",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Povenir",
+          "slug": "el-povenir",
+          "center": {
+            "lat": -34.6350948,
+            "lng": -58.8341138
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1729854007",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Reencuentro",
+          "slug": "el-reencuentro",
+          "center": {
+            "lat": -34.5847827,
+            "lng": -58.7721819
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/3809040243",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "El Rodeo",
+          "slug": "el-rodeo",
+          "center": {
+            "lat": -34.6206675,
+            "lng": -58.7275232
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/1778692910",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Franciscanos",
+          "slug": "franciscanos",
+          "center": {
+            "lat": -34.6514492,
+            "lng": -58.7666336
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1252104073",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Francisco Álvarez Centro",
+          "slug": "francisco-alvarez-centro",
+          "center": {
+            "lat": -34.6341008,
+            "lng": -58.857241
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1467529345",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Gaona",
+          "slug": "gaona",
+          "center": {
+            "lat": -34.6302185,
+            "lng": -58.8213452
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1729854009",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Haras María Victoria",
+          "slug": "haras-maria-victoria",
+          "center": {
+            "lat": -34.6151901,
+            "lng": -58.8173802
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "relation/2287541",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Indaburu",
+          "slug": "indaburu",
+          "center": {
+            "lat": -34.6065525,
+            "lng": -58.7863962
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1819049766",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Indianápolis",
+          "slug": "indianapolis",
+          "center": {
+            "lat": -34.618265,
+            "lng": -58.8595466
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1734841286",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Jardines de Moreno 1",
+          "slug": "jardines-de-moreno-1",
+          "center": {
+            "lat": -34.6239231,
+            "lng": -58.8055836
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1827079365",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Jardines de Moreno 2",
+          "slug": "jardines-de-moreno-2",
+          "center": {
+            "lat": -34.6202075,
+            "lng": -58.8000626
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1815453132",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Juan Domingo Perón",
+          "slug": "juan-domingo-peron",
+          "center": {
+            "lat": -34.6020351,
+            "lng": -58.793401
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1819049773",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Bibiana",
+          "slug": "la-bibiana",
+          "center": {
+            "lat": -34.6159053,
+            "lng": -58.7680523
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1766979785",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Blanqueada",
+          "slug": "la-blanqueada",
+          "center": {
+            "lat": -34.6600415,
+            "lng": -58.792434
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1212772186",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Fiaca",
+          "slug": "la-fiaca",
+          "center": {
+            "lat": -34.6636389,
+            "lng": -58.8199666
+          },
+          "osmPlace": "quarter",
+          "osmId": "way/1013041012",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Gloria",
+          "slug": "la-gloria",
+          "center": {
+            "lat": -34.6044627,
+            "lng": -58.8177417
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/1824982143",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Gloria 2",
+          "slug": "la-gloria-2",
+          "center": {
+            "lat": -34.5982395,
+            "lng": -58.8106994
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1824982142",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Granja",
+          "slug": "la-granja",
+          "center": {
+            "lat": -34.6000615,
+            "lng": -58.7454655
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1886263562",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Loma",
+          "slug": "la-loma",
+          "center": {
+            "lat": -34.6199293,
+            "lng": -58.8088823
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1828184639",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Lomita",
+          "slug": "la-lomita",
+          "center": {
+            "lat": -34.6655574,
+            "lng": -58.8094482
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1334165383",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Lucrecia",
+          "slug": "la-lucrecia",
+          "center": {
+            "lat": -34.6645892,
+            "lng": -58.8159836
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1334165384",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Perla",
+          "slug": "la-perla",
+          "center": {
+            "lat": -34.6108022,
+            "lng": -58.7883821
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1819049781",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Perlita",
+          "slug": "la-perlita",
+          "center": {
+            "lat": -34.6251393,
+            "lng": -58.7860394
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1805680390",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Porteña",
+          "slug": "la-portena",
+          "center": {
+            "lat": -34.6722541,
+            "lng": -58.8103646
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1403842348",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Pradera",
+          "slug": "la-pradera",
+          "center": {
+            "lat": -34.692289,
+            "lng": -58.8005337
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/13393349781",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Providencia",
+          "slug": "la-providencia",
+          "center": {
+            "lat": -34.6257689,
+            "lng": -58.8613928
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1734841289",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Quebrada",
+          "slug": "la-quebrada",
+          "center": {
+            "lat": -34.6495713,
+            "lng": -58.7495524
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1261615643",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Reconquista",
+          "slug": "la-reconquista",
+          "center": {
+            "lat": -34.6741594,
+            "lng": -58.77163
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/11188441163",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Reja Centro",
+          "slug": "la-reja-centro",
+          "center": {
+            "lat": -34.6405135,
+            "lng": -58.8276579
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1450228710",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Reja Grande",
+          "slug": "la-reja-grande",
+          "center": {
+            "lat": -34.6123049,
+            "lng": -58.8436672
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1836089619",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Ribera de Cascallares",
+          "slug": "la-ribera-de-cascallares",
+          "center": {
+            "lat": -34.6797652,
+            "lng": -58.8258955
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1542206428",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Tradición",
+          "slug": "la-tradicion",
+          "center": {
+            "lat": -34.6300248,
+            "lng": -58.8529782
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1734841290",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Victoria",
+          "slug": "la-victoria",
+          "center": {
+            "lat": -34.6136376,
+            "lng": -58.7773283
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1808340581",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Victoria",
+          "slug": "la-victoria",
+          "center": {
+            "lat": -34.6846862,
+            "lng": -58.8140625
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/13393349783",
+          "suspicious": true,
+          "reasons": ["El nombre está repetido en esta localidad."]
+        },
+        {
+          "name": "Lago del Bosque",
+          "slug": "lago-del-bosque",
+          "center": {
+            "lat": -34.6573305,
+            "lng": -58.7443134
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/2145512807",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Catonas",
+          "slug": "las-catonas",
+          "center": {
+            "lat": -34.6162862,
+            "lng": -58.7592014
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1778692911",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Flores",
+          "slug": "las-flores",
+          "center": {
+            "lat": -34.6013549,
+            "lng": -58.7525279
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1872282969",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Lilas",
+          "slug": "las-lilas",
+          "center": {
+            "lat": -34.6349012,
+            "lng": -58.8090663
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1698820922",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Palmeras",
+          "slug": "las-palmeras",
+          "center": {
+            "lat": -34.6907969,
+            "lng": -58.809823
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/13393349782",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Las Piñas",
+          "slug": "las-pinas",
+          "center": {
+            "lat": -34.6747338,
+            "lng": -58.8176483
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1403842359",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Loma Florida",
+          "slug": "loma-florida",
+          "center": {
+            "lat": -34.6759137,
+            "lng": -58.7627552
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6264195642",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Loma Grande",
+          "slug": "loma-grande",
+          "center": {
+            "lat": -34.6910092,
+            "lng": -58.7640066
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6264195644",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Loma Grande",
+          "slug": "loma-grande",
+          "center": {
+            "lat": -34.6956451,
+            "lng": -58.7647867
+          },
+          "osmPlace": "quarter",
+          "osmId": "way/1359430841",
+          "suspicious": true,
+          "reasons": ["El nombre está repetido en esta localidad."]
+        },
+        {
+          "name": "Loma Grande 2do",
+          "slug": "loma-grande-2do",
+          "center": {
+            "lat": -34.6928064,
+            "lng": -58.7745933
+          },
+          "osmPlace": "quarter",
+          "osmId": "way/1359430840",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Lomas de Casasco",
+          "slug": "lomas-de-casasco",
+          "center": {
+            "lat": -34.6663344,
+            "lng": -58.8296374
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1450228711",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Lomas de Moreno",
+          "slug": "lomas-de-moreno",
+          "center": {
+            "lat": -34.6039576,
+            "lng": -58.8001492
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1824982144",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Lomas de San José",
+          "slug": "lomas-de-san-jose",
+          "center": {
+            "lat": -34.6282206,
+            "lng": -58.7905069
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1804671797",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Lomas Verdes",
+          "slug": "lomas-verdes",
+          "center": {
+            "lat": -34.618336,
+            "lng": -58.8226285
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1833737863",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Eucaliptus",
+          "slug": "los-eucaliptus",
+          "center": {
+            "lat": -34.6396029,
+            "lng": -58.8451632
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1467529350",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Granados",
+          "slug": "los-granados",
+          "center": {
+            "lat": -34.6039471,
+            "lng": -58.7485002
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/3009695742",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Indios",
+          "slug": "los-indios",
+          "center": {
+            "lat": -34.6765201,
+            "lng": -58.8209273
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/2623452943",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Limones",
+          "slug": "los-limones",
+          "center": {
+            "lat": -34.6045792,
+            "lng": -58.7569994
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1865192855",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Mirasoles",
+          "slug": "los-mirasoles",
+          "center": {
+            "lat": -34.6058145,
+            "lng": -58.7470679
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1886263564",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Nogales",
+          "slug": "los-nogales",
+          "center": {
+            "lat": -34.6500032,
+            "lng": -58.8012988
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1206793092",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Paraísos",
+          "slug": "los-paraisos",
+          "center": {
+            "lat": -34.618797,
+            "lng": -58.7768343
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1806800123",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Vascos",
+          "slug": "los-vascos",
+          "center": {
+            "lat": -34.6792654,
+            "lng": -58.7332421
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6264212270",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Luchetti 2",
+          "slug": "luchetti-2",
+          "center": {
+            "lat": -34.6500899,
+            "lng": -58.8382493
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1450228712",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Madreselva",
+          "slug": "madreselva",
+          "center": {
+            "lat": -34.6207264,
+            "lng": -58.7724158
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1766979792",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Manzanares",
+          "slug": "manzanares",
+          "center": {
+            "lat": -34.6536877,
+            "lng": -58.8460496
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1450228713",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Mariló",
+          "slug": "marilo",
+          "center": {
+            "lat": -34.6053828,
+            "lng": -58.7298158
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1892713041",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Mayo de Frutos",
+          "slug": "mayo-de-frutos",
+          "center": {
+            "lat": -34.6447042,
+            "lng": -58.8155238
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1297878938",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Mi Barrio",
+          "slug": "mi-barrio",
+          "center": {
+            "lat": -34.6205648,
+            "lng": -58.7808038
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1805680391",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Moreno 2000",
+          "slug": "moreno-2000",
+          "center": {
+            "lat": -34.6312008,
+            "lng": -58.8008461
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1698820952",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Moreno Centro Norte",
+          "slug": "moreno-centro-norte",
+          "center": {
+            "lat": -34.6441527,
+            "lng": -58.7872192
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1234269303",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Moreno Centro sur",
+          "slug": "moreno-centro-sur",
+          "center": {
+            "lat": -34.6541932,
+            "lng": -58.7894138
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1206793103",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Moreno Ciudad",
+          "slug": "moreno-ciudad",
+          "center": {
+            "lat": -34.6652284,
+            "lng": -58.8047687
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1334165385",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque El Sol",
+          "slug": "parque-el-sol",
+          "center": {
+            "lat": -34.6717934,
+            "lng": -58.7794656
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/13393349776",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Gaona",
+          "slug": "parque-gaona",
+          "center": {
+            "lat": -34.6308528,
+            "lng": -58.7758553
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1766979795",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Lavín",
+          "slug": "parque-lavin",
+          "center": {
+            "lat": -34.66039,
+            "lng": -58.8198272
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1334165381",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Monsegur",
+          "slug": "parque-monsegur",
+          "center": {
+            "lat": -34.6533284,
+            "lng": -58.8187409
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/11378871711",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Paso del Rey",
+          "slug": "parque-paso-del-rey",
+          "center": {
+            "lat": -34.6257847,
+            "lng": -58.7620726
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1766979800",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Parque Reconquista",
+          "slug": "parque-reconquista",
+          "center": {
+            "lat": -34.6710212,
+            "lng": -58.8434732
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1542206442",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Paso del Rey Centro",
+          "slug": "paso-del-rey-centro",
+          "center": {
+            "lat": -34.6533229,
+            "lng": -58.7581646
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1261615628",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Pfizer",
+          "slug": "pfizer",
+          "center": {
+            "lat": -34.6076344,
+            "lng": -58.7605712
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1865192870",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Podestá Hollywood",
+          "slug": "podesta-hollywood",
+          "center": {
+            "lat": -34.6827319,
+            "lng": -58.7569238
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6439649946",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Pompeya",
+          "slug": "pompeya",
+          "center": {
+            "lat": -34.6649844,
+            "lng": -58.7578604
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/2156890376",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Procrear Merlo",
+          "slug": "procrear-merlo",
+          "center": {
+            "lat": -34.6874103,
+            "lng": -58.7417507
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/9249563732",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Puente Márquez",
+          "slug": "puente-marquez",
+          "center": {
+            "lat": -34.6215116,
+            "lng": -58.7352562
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1778692912",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Puerta de Hierro",
+          "slug": "puerta-de-hierro",
+          "center": {
+            "lat": -34.6541516,
+            "lng": -58.8078114
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1206793105",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Rancho Grande",
+          "slug": "rancho-grande",
+          "center": {
+            "lat": -34.6383938,
+            "lng": -58.7820711
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1245027427",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Rififí",
+          "slug": "rififi",
+          "center": {
+            "lat": -34.6693329,
+            "lng": -58.8160477
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1403842376",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Samoré",
+          "slug": "samore",
+          "center": {
+            "lat": -34.6958749,
+            "lng": -58.7691661
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6264212258",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Carlos (R25)",
+          "slug": "san-carlos-r25",
+          "center": {
+            "lat": -34.619621,
+            "lng": -58.8122227
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1828184640",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Carlos R23",
+          "slug": "san-carlos-r23",
+          "center": {
+            "lat": -34.6070798,
+            "lng": -58.7713754
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1907866781",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Cayetano",
+          "slug": "san-cayetano",
+          "center": {
+            "lat": -34.6020901,
+            "lng": -58.7689494
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1914770275",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Eduardo",
+          "slug": "san-eduardo",
+          "center": {
+            "lat": -34.6838371,
+            "lng": -58.7696387
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6264195640",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Jorge",
+          "slug": "san-jorge",
+          "center": {
+            "lat": -34.6677286,
+            "lng": -58.7998673
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1334165380",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Pedro",
+          "slug": "san-pedro",
+          "center": {
+            "lat": -34.6455716,
+            "lng": -58.7432188
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1278921742",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Sanguinetti",
+          "slug": "sanguinetti",
+          "center": {
+            "lat": -34.6433441,
+            "lng": -58.7637688
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1261615664",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Elena",
+          "slug": "santa-elena",
+          "center": {
+            "lat": -34.609407,
+            "lng": -58.776891
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1815453138",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Julia",
+          "slug": "santa-julia",
+          "center": {
+            "lat": -34.6353129,
+            "lng": -58.8147074
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1729854010",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Marta",
+          "slug": "santa-marta",
+          "center": {
+            "lat": -34.6324791,
+            "lng": -58.8387655
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1729854021",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Paula",
+          "slug": "santa-paula",
+          "center": {
+            "lat": -34.5893693,
+            "lng": -58.7566591
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1914770276",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Rosa",
+          "slug": "santa-rosa",
+          "center": {
+            "lat": -34.649753,
+            "lng": -58.8080395
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1206793042",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Santa Teresa",
+          "slug": "santa-teresa",
+          "center": {
+            "lat": -34.6677383,
+            "lng": -58.8391334
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1542206448",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Satélite",
+          "slug": "satelite",
+          "center": {
+            "lat": -34.6139733,
+            "lng": -58.7825688
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1819049788",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Tierras del Morenito",
+          "slug": "tierras-del-morenito",
+          "center": {
+            "lat": -34.5809233,
+            "lng": -58.7933817
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1950287799",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Tobal",
+          "slug": "tobal",
+          "center": {
+            "lat": -34.6778082,
+            "lng": -58.7515221
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/6264195643",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Ángela",
+          "slug": "villa-angela",
+          "center": {
+            "lat": -34.5961325,
+            "lng": -58.7505455
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1886263566",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Anita",
+          "slug": "villa-anita",
+          "center": {
+            "lat": -34.638883,
+            "lng": -58.8038936
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1698820958",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Asunción",
+          "slug": "villa-asuncion",
+          "center": {
+            "lat": -34.648005,
+            "lng": -58.7724636
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1245027356",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Escobar",
+          "slug": "villa-escobar",
+          "center": {
+            "lat": -34.6430768,
+            "lng": -58.8660544
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1533341287",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa General Zapiola",
+          "slug": "villa-general-zapiola",
+          "center": {
+            "lat": -34.637127,
+            "lng": -58.7420269
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1292525051",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Herrero",
+          "slug": "villa-herrero",
+          "center": {
+            "lat": -34.6564666,
+            "lng": -58.7981084
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1206793056",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Itatí",
+          "slug": "villa-itati",
+          "center": {
+            "lat": -34.6326696,
+            "lng": -58.7341338
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1292525058",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Malaver",
+          "slug": "villa-malaver",
+          "center": {
+            "lat": -34.5921471,
+            "lng": -58.7735335
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1914770277",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Monsegur",
+          "slug": "villa-monsegur",
+          "center": {
+            "lat": -34.6555727,
+            "lng": -58.8198078
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1334165388",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Salas",
+          "slug": "villa-salas",
+          "center": {
+            "lat": -34.665763,
+            "lng": -58.7949742
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1206793099",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Sambrizzi",
+          "slug": "villa-sambrizzi",
+          "center": {
+            "lat": -34.6373871,
+            "lng": -58.7549622
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/1278921731",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Trinidad",
+          "slug": "villa-trinidad",
+          "center": {
+            "lat": -34.6110518,
+            "lng": -58.7331661
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1872282971",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villanueva",
+          "slug": "villanueva",
+          "center": {
+            "lat": -34.5832314,
+            "lng": -58.7652442
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1914770278",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villanueva Nuevo",
+          "slug": "villanueva-nuevo",
+          "center": {
+            "lat": -34.5901013,
+            "lng": -58.7648232
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/3809041542",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Yaraví",
+          "slug": "yaravi",
+          "center": {
+            "lat": -34.6172282,
+            "lng": -58.7947663
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1815453147",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Zarza",
+          "slug": "zarza",
+          "center": {
+            "lat": -34.62302,
+            "lng": -58.7834092
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/1805680392",
+          "suspicious": false,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "localitySlug": "pilar",
+      "localityName": "Pilar",
+      "center": {
+        "lat": -34.4570918,
+        "lng": -58.9141609
+      },
+      "neighborhoods": [
+        {
+          "name": "Agustoni",
+          "slug": "agustoni",
+          "center": {
+            "lat": -34.4309304,
+            "lng": -58.921839
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/11273260979",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio La Delfina",
+          "slug": "barrio-la-delfina",
+          "center": {
+            "lat": -34.4555008,
+            "lng": -58.8676818
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "node/2909213111",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Santa Elisa",
+          "slug": "barrio-santa-elisa",
+          "center": {
+            "lat": -34.3953298,
+            "lng": -58.8924326
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/772965553",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Barrio Santa Emilia",
+          "slug": "barrio-santa-emilia",
+          "center": {
+            "lat": -34.4020232,
+            "lng": -58.8761734
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "relation/9877281",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Champagnat",
+          "slug": "champagnat",
+          "center": {
+            "lat": -34.4934097,
+            "lng": -58.9850532
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/529534896",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "La Pionera",
+          "slug": "la-pionera",
+          "center": {
+            "lat": -34.4880015,
+            "lng": -58.9846084
+          },
+          "osmPlace": "neighbourhood",
+          "osmId": "way/529534899",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Los Robles del Monarca",
+          "slug": "los-robles-del-monarca",
+          "center": {
+            "lat": -34.4572876,
+            "lng": -58.8441146
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/12845260927",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Luchetti",
+          "slug": "luchetti",
+          "center": {
+            "lat": -34.4256956,
+            "lng": -58.8631322
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/13765374537",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Pellegrini",
+          "slug": "pellegrini",
+          "center": {
+            "lat": -34.4311483,
+            "lng": -58.8953133
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/2711964374",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Peruzzotti",
+          "slug": "peruzzotti",
+          "center": {
+            "lat": -34.478591,
+            "lng": -58.9156136
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/11270639162",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Pilará",
+          "slug": "pilara",
+          "center": {
+            "lat": -34.4777447,
+            "lng": -58.9494669
+          },
+          "osmPlace": "suburb",
+          "osmId": "way/1236968370",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Alejo",
+          "slug": "san-alejo",
+          "center": {
+            "lat": -34.4330166,
+            "lng": -58.9148549
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/13765388532",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "San Francisco",
+          "slug": "san-francisco",
+          "center": {
+            "lat": -34.4627123,
+            "lng": -58.9693345
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/13436348879",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Astolfi",
+          "slug": "villa-astolfi",
+          "center": {
+            "lat": -34.4823314,
+            "lng": -58.8765163
+          },
+          "osmPlace": "suburb",
+          "osmId": "node/198401946",
+          "suspicious": false,
+          "reasons": []
+        },
+        {
+          "name": "Villa Morra",
+          "slug": "villa-morra",
+          "center": {
+            "lat": -34.4526553,
+            "lng": -58.9013583
+          },
+          "osmPlace": "quarter",
+          "osmId": "node/2609026536",
+          "suspicious": false,
+          "reasons": []
+        }
+      ]
+    }
+  ]
+}

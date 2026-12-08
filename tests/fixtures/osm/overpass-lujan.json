@@ -1,0 +1,77 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API (respuesta grabada y recortada a mano para las pruebas)",
+  "osm3s": {
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 1001,
+      "lat": -34.5702,
+      "lon": -59.1101,
+      "tags": { "name": "Barrio Los Ceibos", "place": "neighbourhood" }
+    },
+    {
+      "type": "way",
+      "id": 2002,
+      "center": { "lat": -34.5655, "lon": -59.1203 },
+      "tags": { "name": "Parque Ameghino", "place": "suburb" }
+    },
+    {
+      "type": "relation",
+      "id": 3003,
+      "center": { "lat": -34.5811, "lon": -59.0902 },
+      "tags": { "name": "Cuartel 6", "place": "quarter", "type": "boundary" }
+    },
+    {
+      "type": "node",
+      "id": 1004,
+      "lat": -34.5733,
+      "lon": -59.1002,
+      "tags": { "name": "Barrio Los Ceibos", "place": "neighbourhood" }
+    },
+    {
+      "type": "node",
+      "id": 1005,
+      "lat": -34.6003,
+      "lon": -59.1745,
+      "tags": { "name": "Jáuregui", "place": "suburb" }
+    },
+    {
+      "type": "node",
+      "id": 1006,
+      "lat": -34.5601,
+      "lon": -59.1304,
+      "tags": { "name": "Casas", "place": "neighbourhood" }
+    },
+    {
+      "type": "node",
+      "id": 1007,
+      "lat": -34.5992,
+      "lon": -59.1701,
+      "tags": { "name": "Villa Flandria", "place": "neighbourhood" }
+    },
+    {
+      "type": "node",
+      "id": 1008,
+      "lat": -34.5001,
+      "lon": -59.0801,
+      "tags": { "name": "Barrio Sur", "place": "neighbourhood" }
+    },
+    {
+      "type": "node",
+      "id": 1009,
+      "lat": -34.5666,
+      "lon": -59.1166,
+      "tags": { "place": "neighbourhood" }
+    },
+    {
+      "type": "node",
+      "id": 1010,
+      "lat": -34.5677,
+      "lon": -59.1177,
+      "tags": { "name": "Pueblo Chico", "place": "village" }
+    }
+  ]
+}
