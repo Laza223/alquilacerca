@@ -233,7 +233,11 @@ export async function deleteListing(
       .update(listings)
       .set({ deletedAt: now, updatedAt: now })
       .where(
-        and(eq(listings.id, row.id), eq(listings.ownerId, input.userId), isNull(listings.deletedAt)),
+        and(
+          eq(listings.id, row.id),
+          eq(listings.ownerId, input.userId),
+          isNull(listings.deletedAt),
+        ),
       )
       .returning({ id: listings.id });
     if (!updated) return false;

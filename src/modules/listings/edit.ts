@@ -239,7 +239,8 @@ function reviewGate(
   if (!flags.length) return null;
   const live = row.status === "active" && row.expiresAt !== null && row.expiresAt > now;
   if (!live) return { ok: false, kind: "review_needs_active" };
-  if (!confirmReview) return { ok: false, kind: "needs_confirmation", reasons: ownerReasons(flags) };
+  if (!confirmReview)
+    return { ok: false, kind: "needs_confirmation", reasons: ownerReasons(flags) };
   return null;
 }
 
@@ -350,7 +351,8 @@ export async function deleteListingPhoto(
     const photo = photos.find((item) => item.id === input.photoId);
     if (!photo) return { ok: false, kind: "not_found" };
     const readyLeft = photos.filter((item) => item.status === "ready" && item.id !== photo.id);
-    if (photo.status === "ready" && readyLeft.length === 0) return { ok: false, kind: "last_photo" };
+    if (photo.status === "ready" && readyLeft.length === 0)
+      return { ok: false, kind: "last_photo" };
 
     const before = await originalPhotos(tx, row);
     const after = await originalPhotos(tx, row, photo.id);
@@ -425,4 +427,3 @@ async function sendEditReviewEmails(deps: EditDeps, listingId: string, flags: Re
     });
   }
 }
-

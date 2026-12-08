@@ -338,11 +338,7 @@ async function afterPaid(deps: PaymentDeps, event: PaidEvent, effect: PaidEffect
   }
   if (effect) {
     try {
-      await PAID_EMAILS[effect](
-        deps,
-        { orderId: event.orderId, listingId: event.listingId },
-        now,
-      );
+      await PAID_EMAILS[effect](deps, { orderId: event.orderId, listingId: event.listingId }, now);
     } catch (error) {
       console.error("No se pudo mandar el email del pago", error);
     }

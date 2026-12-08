@@ -30,7 +30,10 @@ const db = testDb();
 const EMAIL_DIR = ".tmp/test-emails-owner-edit";
 const DAY = 24 * 60 * 60 * 1000;
 const invalidated: number[] = [];
-const deps: EditDeps = { ...emailDeps(db, EMAIL_DIR), invalidate: (code) => invalidated.push(code) };
+const deps: EditDeps = {
+  ...emailDeps(db, EMAIL_DIR),
+  invalidate: (code) => invalidated.push(code),
+};
 let storage: ObjectStorage;
 let root: string;
 let lujan: TestLocality;
@@ -108,7 +111,13 @@ const conditions = (priceAmount: number) => ({
 });
 
 function location(locality: TestLocality, point = locality.center) {
-  return { localityId: locality.id, neighborhoodId: null, point, streetText: null, showExactAddress: false };
+  return {
+    localityId: locality.id,
+    neighborhoodId: null,
+    point,
+    streetText: null,
+    showExactAddress: false,
+  };
 }
 
 const edit = (
@@ -178,7 +187,10 @@ describe("cambios que piden revisión", () => {
     expect(row.reviewStartedAt).not.toBeNull();
     expect(row.reviewFlags).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ code: "edit_locality", detail: { from: lujan.id, to: moreno.id } }),
+        expect.objectContaining({
+          code: "edit_locality",
+          detail: { from: lujan.id, to: moreno.id },
+        }),
       ]),
     );
     expect((await getPublicListingPage(db, listing.code))?.state).toBe("gone");

@@ -149,8 +149,13 @@ describe("recordatorio de vencimiento (tarea 11)", () => {
   it("después de renovar, el nuevo vencimiento tiene su propio recordatorio", async () => {
     const listing = await publishedOn(day(-30), { expiresAt: day(2) });
     await sendExpiryReminders(deps, { now: start });
-    await db.update(listings).set({ expiresAt: day(32) }).where(eq(listings.id, listing.id));
+    await db
+      .update(listings)
+      .set({ expiresAt: day(32) })
+      .where(eq(listings.id, listing.id));
     expect((await sendExpiryReminders(deps, { now: day(30) })).emailed).toBe(1);
-    expect((await readEmails(EMAIL_DIR)).filter((e) => e.template === "expiry_reminder")).toHaveLength(2);
+    expect(
+      (await readEmails(EMAIL_DIR)).filter((e) => e.template === "expiry_reminder"),
+    ).toHaveLength(2);
   });
 });

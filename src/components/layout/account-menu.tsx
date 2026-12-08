@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CircleUserRound, Heart, LogOut, UserRound } from "lucide-react";
+import { Bell, CircleUserRound, Heart, LogOut, Megaphone, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,7 @@ export function AccountMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {[
+          { href: "/mi-cuenta/avisos", label: "Mis avisos", icon: Megaphone },
           { href: "/mi-cuenta/favoritos", label: "Favoritos", icon: Heart },
           { href: "/mi-cuenta/alertas", label: "Alertas", icon: Bell },
           { href: "/mi-cuenta", label: "Mi cuenta", icon: UserRound },

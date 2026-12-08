@@ -279,20 +279,18 @@ describe("eliminar", () => {
       status: "pending_payment",
     });
     const future = new Date(Date.now() + DAY);
-    await db
-      .insert(orders)
-      .values({
-        userId: owner.id,
-        listingId: listing.id,
-        kind: "renewal",
-        planId: await planId(db, "m1"),
-        localityId: lujan.id,
-        listPrice: 1000,
-        amount: 1000,
-        days: 30,
-        status: "pending",
-        checkoutExpiresAt: future,
-      });
+    await db.insert(orders).values({
+      userId: owner.id,
+      listingId: listing.id,
+      kind: "renewal",
+      planId: await planId(db, "m1"),
+      localityId: lujan.id,
+      listPrice: 1000,
+      amount: 1000,
+      days: 30,
+      status: "pending",
+      checkoutExpiresAt: future,
+    });
     await db.insert(founderReservations).values({
       localityId: lujan.id,
       listingId: listing.id,

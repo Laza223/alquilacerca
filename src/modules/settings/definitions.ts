@@ -143,7 +143,7 @@ export const settingDefinitions = {
   rented_checkin_days: {
     schema: positiveInt,
     description:
-      "Cada cuántos días se le pregunta al dueño de un aviso publicado si ya lo alquiló. También es lo que dura en la ficha el cartel \"Disponible, confirmado el…\".",
+      'Cada cuántos días se le pregunta al dueño de un aviso publicado si ya lo alquiló. También es lo que dura en la ficha el cartel "Disponible, confirmado el…".',
   },
   expiry_reminder_days: {
     schema: positiveInt,

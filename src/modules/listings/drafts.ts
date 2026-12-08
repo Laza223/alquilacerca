@@ -211,9 +211,13 @@ const CLEARED_FEATURES = {
  * borrador) y la edición de un aviso publicado (`edit.ts`), así las dos validan igual.
  */
 export type StepValues = Partial<typeof listings.$inferInsert>;
-export type BuildResult = { ok: true; values: StepValues } | { ok: false; fieldErrors: FieldErrors };
+export type BuildResult =
+  { ok: true; values: StepValues } | { ok: false; fieldErrors: FieldErrors };
 
-export function buildTypeValues(row: Pick<ListingRow, "propertyType">, input: unknown): BuildResult {
+export function buildTypeValues(
+  row: Pick<ListingRow, "propertyType">,
+  input: unknown,
+): BuildResult {
   const parsed = typeStepSchema.safeParse(input);
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
   const { propertyType } = parsed.data;
