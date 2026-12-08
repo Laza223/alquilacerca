@@ -185,28 +185,40 @@ Un reporte por "ya está alquilado" sobre un aviso activo además dispara el ema
 |---|---|---|
 | Ya lo alquilé | Pasa a `rented` | Aviso `active` o `paused` |
 | Pausar / Reanudar | Alterna entre `paused` y `active` | Vigencia no vencida |
-| Editar | Abre el quiz con los datos cargados | Cualquier estado salvo `rejected` |
+| Editar | Abre el quiz con los datos cargados, por secciones | Aviso ya publicado y en `active`, `paused`, `rented` o `expired` (D-100, D-101). Un aviso sin pagar o en revisión no se edita |
 | Renovar | Crea una orden `renewal` | Aviso `active`, `paused`, `rented` o `expired` |
 | Destacar | Crea una orden `featured` | Aviso `active`. Solo se ofrecen paquetes que entran en la vigencia que queda |
-| Eliminar | Borra o da de baja | Siempre |
-| Volver a publicar | `rented` a `active` | Vigencia no vencida |
-| Me contactó una inmobiliaria | Queda registrado con los contactos recientes del aviso y avisa a admin | Aviso con contactos |
+| Eliminar | Un borrador se borra con sus fotos. El resto queda dado de baja (`deleted_at`), libera la reserva del cupo fundador y cancela las órdenes pendientes (D-115) | Siempre, con confirmación |
+| Volver a publicar | `rented` a `active`. Si supera `max_active_listings_per_owner`, se permite y queda anotado para admin (D-113) | Vigencia no vencida |
+| Me contactó una inmobiliaria | Queda registrado con los contactos recientes del aviso y avisa a admin, una vez por día por aviso (D-116) | Aviso con contactos |
+| Seguir publicando, Pagar, Ver estado | Deja ese aviso como el aviso en curso del quiz y lo abre en su paso | Aviso todavía sin publicar |
+
+Cada acción comprueba la transición contra la tabla de estados (actor `owner`), hace un solo UPDATE que vuelve a exigir dueño, estado de partida y vigencia, y queda en `audit_log` (`listing_paused`, `listing_resumed`, `listing_rented`, `listing_republished`, `listing_deleted`). "Ya lo alquilé" queda registrado igual desde el panel y desde el email (D-114).
 
 ### Qué se puede editar
 
 - **Libre:** precio, expensas, condiciones, descripción, título, agregar o reordenar fotos.
-- **Con nueva revisión:** cambiar la localidad, cambiar el tipo de propiedad, reemplazar todas las fotos o mover el pin lejos del lugar original. El aviso pasa a `pending_review` con `review_origin = edit`. Esto evita que un aviso pago se use para publicar otra propiedad.
+- **Con nueva revisión:** cambiar la localidad, cambiar el tipo de propiedad, quedarse sin ninguna de las fotos con las que se aprobó, mover el pin a más de `edit_pin_review_meters` del lugar aprobado, o un título o descripción nuevos con palabras de inmobiliaria o datos de contacto (D-103). El aviso pasa a `pending_review` con `review_origin = edit`, `review_started_at` y `review_flags` (código `edit_locality`, `edit_property_type`, `edit_pin_moved`, `edit_photos_replaced`, `broker_keywords` o `contact_in_text`, con el antes y el después). Esto evita que un aviso pago se use para publicar otra propiedad.
 
-Cada edición regenera la imagen para compartir.
+Reglas:
+
+- El pin y las fotos se comparan contra un ancla (`edit_baseline`): el lugar y el momento de la última aprobación. Varios movimientos chicos suman (D-102). Las fotos se comparan por cuáles son, no por cuántas (D-107).
+- Antes de guardar un cambio que va a revisión, la pantalla lo explica y pide confirmación. Sin confirmar no se guarda nada (D-104).
+- Un cambio que va a revisión solo se guarda con el aviso publicado y vigente. Con el aviso pausado, alquilado o vencido se explica y no se guarda (D-105).
+- El tipo se cambia junto con las características, en un solo guardado (D-106).
+- El aviso nunca queda sin fotos.
+- Al guardar con revisión: email `review_started` al dueño y `admin_review_needed` a admin, los dos con la variante de edición.
+
+La imagen para compartir de cada aviso (D-50) llega con M7; hasta entonces editar no regenera nada (D-118).
 
 ## 9. Vencimiento y avisos fantasma
 
 | Momento | Qué pasa |
 |---|---|
-| Cada 15 días con el aviso `active` | Email "¿Ya lo alquilaste?" con dos enlaces: "Sí, ya lo alquilé" y "Todavía no". Funcionan sin iniciar sesión. Cada enlace abre una página con un botón para confirmar, porque algunos servicios de correo abren los enlaces por su cuenta |
-| El dueño responde "Todavía no" | Se guarda `last_checkin_at`. La ficha muestra "Disponible, confirmado el [fecha]" |
+| Cada `rented_checkin_days` días con el aviso `active` (contados desde lo último entre la publicación, la última respuesta y el último email, D-109) | Email "¿Ya lo alquilaste?" con dos enlaces: "Sí, ya lo alquilé" y "Todavía no". Funcionan sin iniciar sesión. Cada enlace abre una página con un botón para confirmar, porque algunos servicios de correo abren los enlaces por su cuenta |
+| El dueño responde "Todavía no" | Se guarda `last_checkin_at`. La ficha muestra "Disponible, confirmado el [fecha]" mientras la respuesta tenga menos de `rented_checkin_days` días (D-117) |
 | El dueño responde "Sí" | El aviso pasa a `rented` |
-| 3 días antes de vencer | Email de recordatorio con botón para renovar |
+| `expiry_reminder_days` días antes de vencer | Email de recordatorio con botón para renovar, una vez por fecha de vencimiento (D-110) |
 | Al vencer | El aviso deja de verse. Email de vencimiento con botón para renovar |
 | 30 días después de `rented` | La ficha deja de existir para buscadores y visitantes |
 
@@ -243,8 +255,8 @@ Todas son barridos: cada corrida lee la base, hace lo que falta y se puede repet
 |---|---|---|
 | `reconcile-orders` | Cada 10 minutos | Consulta en Mercado Pago las órdenes `pending` y aplica lo que encuentre. Pasa a `expired` las órdenes cuyo link venció |
 | `expire-listings` | Cada hora | Pasa a `expired` los avisos con vigencia vencida y manda el email |
-| `expiry-reminders` | Diaria | Email 3 días antes de vencer |
-| `rented-checkin` | Diaria | Email "¿Ya lo alquilaste?" cada 15 días |
+| `expiry-reminders` | Diaria | Email `expiry_reminder_days` antes de vencer (avisos `active` y `paused`) |
+| `rented-checkin` | Diaria | Email "¿Ya lo alquilaste?" cada `rented_checkin_days` días, con tope por corrida y los más viejos primero |
 | `draft-reminders` | Diaria | Recordatorios de borrador (`draft_reminder_hours`) y borrado de los borradores sin actividad por más de `draft_retention_days` |
 | `photo-cleanup` | Diaria | Borra fotos `pending` más viejas que `pending_photo_ttl_hours` y los archivos de avisos eliminados |
 | `send-alerts` | Cada 30 minutos | Alertas instantáneas pendientes (necesita Vercel Pro, D-78) |
@@ -262,9 +274,10 @@ Todas son barridos: cada corrida lee la base, hace lo que falta y se puede repet
 | `review_approved` | Admin aprueba | Dueño |
 | `listing_rejected` | Admin rechaza o da de baja | Dueño |
 | `listing_published` | Pago aprobado y aviso publicado | Dueño |
+| `listing_renewed` | Renovación aprobada (D-111) | Dueño |
 | `featured_activated` | Compra de días destacados aprobada | Dueño |
 | `rented_checkin` | Cada 15 días, o al recibir un reporte "ya está alquilado" | Dueño |
-| `expiry_reminder` | 3 días antes de vencer | Dueño |
+| `expiry_reminder` | `expiry_reminder_days` antes de vencer | Dueño |
 | `listing_expired` | Al vencer | Dueño |
 | `listing_hidden` | Oculto por reportes | Dueño |
 | `withdrawal_received` | Pedido de arrepentimiento recibido | Solicitante |

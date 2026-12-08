@@ -1,6 +1,6 @@
 # Registro de decisiones
 
-Última actualización: 29/11/2026
+Última actualización: 08/12/2026
 
 Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "Origen" indica quién la tomó:
 
@@ -93,6 +93,31 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-91 | Un pago cuya referencia externa no es una orden de AlquilaCerca se ignora sin avisar a admin | Avisar todo pago desconocido | La cuenta de Mercado Pago (D-68) puede tener otras ventas | Supuesto |
 | D-92 | La orden guarda los días que compra, los días de destacado del plan y el link de pago, además del precio | Leerlos del plan al aplicar el pago | Un cambio de plan en admin no afecta una orden ya creada, igual que el precio | Supuesto |
 | D-93 | La firma de los avisos se verifica sin tolerancia de tiempo | Rechazar avisos con más de unos minutos | No está documentado si los reintentos de Mercado Pago traen la hora original. Procesar un aviso viejo es inofensivo: el pago se vuelve a consultar y aplicar es idempotente | Supuesto |
+
+## Panel del dueño
+
+| # | Decisión | Descartado | Motivo | Origen |
+|---|---|---|---|---|
+| D-100 | Un aviso que todavía no se pagó no se edita desde el panel: se edita una vez publicado | Editar también "Falta pagar" y "En revisión" antes de pagar | Antes de pagar ya se puede corregir desde la vista previa del quiz. Un solo camino de edición, con sus reglas de revisión | Lazar |
+| D-101 | Un aviso en revisión no se edita | Dejar editar mientras espera | Admin aprueba lo que vio. Un cambio durante la revisión aprobaría algo que nadie miró | Supuesto |
+| D-102 | El pin y las fotos se comparan contra un ancla (`edit_baseline`: el pin y el momento de la última aprobación), no contra el último guardado | Comparar con el guardado anterior | Varios movimientos chicos del pin sumados llevan el aviso a otra propiedad sin pasar por revisión | Supuesto |
+| D-103 | Al editar, un título o descripción nuevos pasan por los controles de texto (palabras de inmobiliaria y datos de contacto). Si saltan, el cambio va a revisión | Controlar el texto solo antes de pagar | Si no, el texto se cambia después de aprobado y los controles no sirven | Supuesto |
+| D-104 | Un cambio que manda a revisión pide confirmación antes de guardarse | Guardarlo y avisar después | El aviso deja de verse: el dueño tiene que poder arrepentirse antes | Supuesto |
+| D-105 | Un cambio que manda a revisión solo se guarda con el aviso `active` y vigente. Pausado, alquilado o vencido, se explica y no se guarda | Sumar transiciones desde `paused`, `rented` o `expired` a `pending_review` | Sin transiciones nuevas, la aprobación de admin siempre vuelve a `active` y no hay que decidir a qué estado vuelve cada caso | Supuesto |
+| D-106 | Cambiar el tipo de propiedad se guarda junto con las características, en un solo paso | Guardar el tipo solo | Cada tipo pide características distintas: guardar el tipo solo dejaría un aviso publicado con datos incompletos | Supuesto |
+| D-107 | "Reemplazar todas las fotos" es quedarse sin ninguna foto anterior al ancla. Las fotos borradas se borran: admin no ve las anteriores | Contar fotos; guardar las borradas para admin | Contar se esquiva subiendo y borrando de a una. Guardar fotos borradas suma almacenamiento y datos que el dueño quiso sacar | Supuesto |
+| D-108 | Las cadencias de la consulta de alquiler y del recordatorio de vencimiento, y la distancia del pin que manda a revisión, salen de `app_settings` (`rented_checkin_days`, `expiry_reminder_days`, `edit_pin_review_meters`) | Escribir 15 días, 3 días y una distancia en el código | Regla 6 de CLAUDE.md | Supuesto |
+| D-109 | La consulta "¿Ya lo alquilaste?" se cuenta en días de Buenos Aires desde lo último entre la publicación, la última respuesta y el último email enviado. Cada corrida tiene un tope y empieza por los más viejos | Contar solo desde la publicación | El dueño que ya respondió o recibió el email no lo vuelve a recibir antes de tiempo, y un atraso no manda todo de golpe | Supuesto |
+| D-110 | El recordatorio de vencimiento sale una vez por fecha de vencimiento: después de renovar vuelve a salir para la fecha nueva | Una vez por aviso | El dueño que renovó también necesita el aviso la próxima vez | Supuesto |
+| D-111 | Email nuevo `listing_renewed` al renovar. `featured_activated` y `listing_renewed` salen desde `applyPayment` según el efecto aplicado, uno por orden, y ninguno si el pago quedó como caso para admin | Sin email al renovar; mandarlos desde el hook `onPaid` | El dueño que paga necesita la confirmación. Desde `applyPayment` se sabe qué se aplicó de verdad, y las pruebas lo ejercitan | Supuesto |
+| D-112 | Un paquete de destacado que termina después del vencimiento no se ofrece y `createOrder` lo rechaza (`exceeds_validity`) | Ofrecerlo y cortarlo al vencer | Se cobraría por días que no se usan | Supuesto |
+| D-113 | Volver a publicar por encima de `max_active_listings_per_owner` se permite y queda anotado para admin | Bloquearlo | Igual que al publicar: el límite es una señal para revisar, no un freno para el dueño legítimo | Supuesto |
+| D-114 | "Ya lo alquilé" queda en `audit_log` igual desde el panel y desde el email, con el origen | Registrar solo lo del panel | Es un cambio de estado que saca el aviso del catálogo: hay que poder ver quién y desde dónde | Supuesto |
+| D-115 | Eliminar un borrador lo borra con sus fotos. Eliminar un aviso que ya salió lo deja con `deleted_at`, libera la reserva del cupo fundador y cancela las órdenes pendientes | Borrar todo; dejar las órdenes abiertas | Lo publicado tiene pagos y registros que se conservan. Una orden abierta podría cobrar un aviso dado de baja | Supuesto |
+| D-116 | "Me contactó una inmobiliaria" anota los contactos más recientes del aviso y avisa a admin con un email por aviso y por día | Un email por cada toque | El dueño puede tocar varias veces; admin necesita el dato, no una avalancha | Supuesto |
+| D-117 | La ficha muestra "Disponible, confirmado el [fecha]" solo si la respuesta tiene menos de `rented_checkin_days` días | Mostrar la última respuesta siempre | Una confirmación vieja no dice nada sobre si sigue disponible | Supuesto |
+| D-118 | La imagen para compartir de cada aviso (D-50) llega con M7: editar en M5 no regenera nada | Hacerla en M5 | No existe todavía; M7 la genera al publicar y al editar | Supuesto |
+| D-119 | Al editar, cambiar de barrio no borra el pin, y una fecha de disponibilidad que ya pasó se precarga como "Ya" | Comportarse igual que al publicar | El pin ya está puesto y aprobado; una fecha pasada no deja guardar ningún cambio de condiciones | Supuesto |
 
 ## Técnicas
 

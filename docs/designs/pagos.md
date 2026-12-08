@@ -24,6 +24,12 @@ Este documento fija el comportamiento. Lo que se confirmó de la API de Mercado 
 
 Solo `publication` puede usar cupo fundador.
 
+Renovar y destacar se piden desde el panel del dueño (P-52 y P-53) y usan el mismo `createOrder`:
+
+- La renovación se ofrece a precio de lista, con la fecha de vencimiento que deja cada plan. La fecha sale de `renewedExpiry`, la misma función que aplica el pago.
+- El destacado solo ofrece los paquetes que terminan antes de que venza el aviso (`featuredFits`). `createOrder` aplica la misma regla y rechaza el resto con `exceeds_validity`, también si el aviso ya venció (D-112). La fecha mostrada sale de `extendedFeatured`.
+- `/pago/resultado` distingue el tipo de orden: textos, "Ir a mi aviso" y "Volver a intentar" vuelven al panel en vez de a `/publicar/plan`.
+
 ## Calcular el precio
 
 Para un aviso y un plan:
@@ -129,7 +135,7 @@ Dentro de una sola transacción:
 
 Después de confirmar la transacción, y sin que un fallo acá deshaga lo anterior:
 
-- Mandar el email de confirmación.
+- Mandar el email de confirmación según el efecto aplicado: `listing_published`, `listing_renewed` o `featured_activated`, uno por orden. Si el pago quedó como caso para admin, ningún email (D-111).
 - Generar la imagen para compartir.
 - Invalidar la caché de las páginas donde aparece el aviso.
 - Enviar el evento de compra a PostHog y a Meta.

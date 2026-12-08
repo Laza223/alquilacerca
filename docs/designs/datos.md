@@ -179,6 +179,7 @@ El WhatsApp es uno por cuenta, no uno por aviso.
 | `last_checkin_at` | timestamptz | Última respuesta a "¿ya lo alquilaste?" |
 | `og_image_key` | text | Imagen para compartir, ya generada |
 | `og_image_version` | int | Sube cada vez que se regenera |
+| `edit_baseline` | jsonb | **Privado.** Ancla de la edición: `{ exactPoint, photosAt }`, el pin y el momento de las fotos aprobadas. Nulo hasta la primera edición: vale el pin actual y `published_at` (D-102) |
 | `deleted_at` | timestamptz | Baja voluntaria de un aviso ya publicado. Con valor, el aviso no se muestra en ningún lado |
 
 Una habitación (`room`) no guarda ambientes ni dormitorios: quedan nulos.
@@ -415,7 +416,7 @@ Clave y valor (`jsonb`). Guarda los límites y umbrales que se ajustan sin despl
 | `value` | jsonb | Validado contra el esquema de cada clave |
 | `updated_by` | text | Quién lo cambió por última vez (`seed` o el admin) |
 
-Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. M3 suma `founder_checkout_minutes`, `founder_review_hold_days`, `founder_post_approval_hours`, `withdrawal_limit_ip` y `withdrawal_limit_email` (D-90). Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
+Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. M3 suma `founder_checkout_minutes`, `founder_review_hold_days`, `founder_post_approval_hours`, `withdrawal_limit_ip` y `withdrawal_limit_email` (D-90). M5 suma `rented_checkin_days`, `expiry_reminder_days` y `edit_pin_review_meters` (D-108). Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
 
 ### `rate_limits`
 
@@ -534,6 +535,7 @@ Las páginas públicas leen los avisos a través de una única función que devu
 - `whatsapp_e164`, `dni_encrypted`, `dni_hash` y el email del dueño.
 - `last_name` del dueño. La ficha muestra el nombre de pila o "Dueño/a".
 - `review_flags`, `rejection_note` y cualquier dato de moderación.
+- `edit_baseline` (guarda el pin exacto aprobado).
 
 El teléfono se entrega solo por la llamada de contacto, con sesión iniciada (ver [flujos](flujos.md)).
 
