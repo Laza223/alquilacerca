@@ -94,6 +94,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-92 | La orden guarda los días que compra, los días de destacado del plan y el link de pago, además del precio | Leerlos del plan al aplicar el pago | Un cambio de plan en admin no afecta una orden ya creada, igual que el precio | Supuesto |
 | D-93 | La firma de los avisos se verifica sin tolerancia de tiempo | Rechazar avisos con más de unos minutos | No está documentado si los reintentos de Mercado Pago traen la hora original. Procesar un aviso viejo es inofensivo: el pago se vuelve a consultar y aplicar es idempotente | Supuesto |
 | D-94 | Sin la cookie del dispositivo, la cuenta retoma su último borrador o su aviso listo para pagar | Retomar solo borradores, como en M2 | Al volver de Mercado Pago el dueño puede caer en otro navegador (de Instagram a Chrome). Sin esto, "Volver a intentar" lo mandaba a empezar otro aviso y no podía pagar el suyo | Decidida |
+| D-95 | Precios iniciales por defecto (todas las localidades): `m1` $49.900, `m2` $59.900 y `m3` $69.900; fundador $4.990 en los tres planes. Destacado incluido: `m1` sin destacado, `m2` 15 días y `m3` 30 días. Paquetes de destacado: 5 días $9.900, 10 días $16.900 y 15 días $22.900. Los carga `pnpm db:seed` y no pisa lo que cambie admin | Igual que SoloDueños; toda la vigencia destacada en `m2` y `m3` | Unos $10.000 abajo de SoloDueños en cada plan. Fundador simbólico pero real (D-03), que empuja al plan largo. Destacado acotado para que siga valiendo (D-07) | Lazar |
 
 ## Técnicas
 
@@ -138,8 +139,6 @@ Las tiene que cerrar Lazar. Ninguna frena la documentación.
 
 | Tema | Qué falta |
 |---|---|
-| Precios | Lista y fundador de cada plan por localidad, y precio de los paquetes de días destacados |
-| Días de Destacado incluidos | Confirmar si `m2` y `m3` incluyen toda la vigencia o una cantidad fija de días |
 | Textos legales | Revisión de un abogado (ver [legal](legal.md)) |
 | Barrios | Lista inicial de barrios de cada una de las 7 localidades |
 | Facturación | Condición fiscal de quien factura (D-68) y tipo de comprobante |

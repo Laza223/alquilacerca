@@ -19,8 +19,8 @@ import {
  * manda el aviso de pago firmado a la ruta real, así que el recorrido es el mismo que con Mercado
  * Pago: la página de resultado solo muestra lo que ya aplicó el aviso de pago.
  *
- * Usa los precios de prueba de `pnpm db:seed:demo` (los carga el globalSetup): Luján con precios,
- * Mercedes sin precios.
+ * Usa los precios de prueba de `pnpm db:seed:demo` (los carga el globalSetup) en Luján. Mercedes no
+ * tiene precio propio: la prueba de "sin precios" le saca por un momento el precio por defecto.
  */
 test.setTimeout(150_000);
 
@@ -123,13 +123,32 @@ test.describe("Pagar y publicar", () => {
 
   test("una localidad sin precios no deja pagar y lo explica", async ({ page }) => {
     await draftToPlan(page, "Mercedes");
-    await expect(page.getByTestId("no-prices")).toBeVisible();
-    await expect(page.getByText("Todavía no se puede publicar en Mercedes")).toBeVisible();
-    await expect(page.getByText("No se cobró nada.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Pagar con Mercado Pago" })).toHaveCount(0);
-    await expectNoHorizontalScroll(page);
+    // Sin precio propio ni precio por defecto, Mercedes queda sin precios. Se restaura al final.
+    const defaults = await query<{ plan_id: string; list_price: number; founder_price: number }>(
+      "delete from plan_prices where locality_id is null returning plan_id, list_price, founder_price",
+    );
+    try {
+      await page.reload();
+      await expectNoPrices(page);
+    } finally {
+      for (const row of defaults) {
+        await query(
+          `insert into plan_prices (plan_id, locality_id, list_price, founder_price)
+           values ($1, null, $2, $3) on conflict do nothing`,
+          [row.plan_id, row.list_price, row.founder_price],
+        );
+      }
+    }
   });
 });
+
+async function expectNoPrices(page: Page) {
+  await expect(page.getByTestId("no-prices")).toBeVisible();
+  await expect(page.getByText("Todavía no se puede publicar en Mercedes")).toBeVisible();
+  await expect(page.getByText("No se cobró nada.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pagar con Mercado Pago" })).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+}
 
 test.describe("Arrepentimiento", () => {
   test("funciona sin sesión, muestra el código y lo manda por email", async ({ page }) => {

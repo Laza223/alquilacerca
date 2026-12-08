@@ -298,7 +298,7 @@ Clave primaria: (`saved_search_id`, `listing_id`), más `created_at`. Evita avis
 
 Único por (`plan_id`, `locality_id`), con los nulos tratados como iguales (un solo precio por defecto por plan). Si una localidad no tiene precio propio, usa el precio por defecto. Sin ninguno de los dos, la localidad no tiene precios y P-30 no deja pagar.
 
-`pnpm db:seed` carga los tres planes y los tres paquetes **sin precios**: los precios los define Lazar y se cargan aparte. `pnpm db:seed:demo` carga precios de prueba evidentemente falsos (solo local y vistas previas).
+`pnpm db:seed` carga los tres planes, sus precios por defecto y los tres paquetes con precio (D-95), sin pisar lo que haya cambiado admin. `pnpm db:seed:demo` carga además precios de prueba evidentemente falsos por localidad (solo local y vistas previas).
 
 ### `featured_packs`
 
@@ -566,5 +566,5 @@ El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien 
 ### Datos de prueba
 
 `pnpm db:seed:demo` (`src/db/seed-demo.ts`) carga avisos inventados para recorrer el catálogo. Corre solo en local, en vistas previas y en las pruebas de punta a punta; con `VERCEL_ENV=production` se niega a correr. Carga dueños de prueba con teléfono, DNI y apellido falsos, barrios de prueba ("Centro", "Barrio Prueba Norte" y "Barrio Prueba Sur" en cada localidad), una localidad inactiva (Marcos Paz) y casos borde: aviso `active` vencido, `expired`, `rented` reciente y viejo, `rejected`, borrado, `paused` y `draft`. Correrlo de nuevo borra y recrea solo lo de prueba.
-- Planes `m1`, `m2` y `m3`, y paquetes de 5, 10 y 15 días destacados, sin precio hasta que Lazar los defina.
+- Planes `m1`, `m2` y `m3` con sus precios por defecto, y paquetes de 5, 10 y 15 días destacados con precio (D-95).
 - Valores de `app_settings`, desde el archivo privado (ver `app_settings`).

@@ -6,7 +6,7 @@ Clasificado de alquileres publicado solo por dueños, sin inmobiliarias y sin co
 
 ## Estado
 
-M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. M4 (Contacto y cuenta) construido: contacto por WhatsApp con login, reportes, favoritos, alertas por email y Mi cuenta. M3 (Pagos) construido con Mercado Pago simulado: planes, cupo fundador, declaración jurada, cobro, avisos de pago, conciliación, devoluciones y arrepentimiento; falta la prueba con las credenciales de prueba de Mercado Pago y los precios definitivos. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
+M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. M4 (Contacto y cuenta) construido: contacto por WhatsApp con login, reportes, favoritos, alertas por email y Mi cuenta. M3 (Pagos) construido con Mercado Pago simulado: planes, cupo fundador, declaración jurada, cobro, avisos de pago, conciliación, devoluciones y arrepentimiento; falta la prueba con las credenciales de prueba de Mercado Pago. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
 
 ## Documentación
 
@@ -98,7 +98,7 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
 
    `pnpm db:seed` se puede correr las veces que quieras: no duplica nada ni pisa lo que se haya cambiado.
 
-   Para ver el catálogo con avisos inventados, cargá también los datos de prueba (solo local y vistas previas; las fotos se generan en el momento). También cargan precios de prueba evidentemente falsos (11.111, 22.222…) en todas las localidades activas menos Mercedes, que queda sin precios para ver ese estado:
+   Para ver el catálogo con avisos inventados, cargá también los datos de prueba (solo local y vistas previas; las fotos se generan en el momento). También cargan precios de prueba evidentemente falsos (11.111, 22.222…) en todas las localidades activas menos Mercedes, que usa el precio por defecto de `pnpm db:seed`:
 
    ```sh
    pnpm db:seed:demo
