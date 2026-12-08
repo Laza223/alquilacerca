@@ -6,10 +6,12 @@ import {
   featuredPacks,
   localities,
   neighborhoods,
+  planPrices,
   plans,
   provinces,
 } from "./schema";
 import {
+  seedDefaultPlanPrices,
   seedDistricts,
   seedFeaturedPacks,
   seedLocalities,
@@ -94,11 +96,22 @@ export async function seed(db: Database, settings: Record<string, unknown>): Pro
         .onConflictDoNothing({ target: [neighborhoods.localityId, neighborhoods.slug] });
     }
 
-    // Planes y paquetes de destacado, sin precio (ver seed-data.ts).
+    // Planes, sus precios por defecto y los paquetes de destacado (ver seed-data.ts).
     await tx
       .insert(plans)
       .values(seedPlans.map((plan) => ({ ...plan })))
       .onConflictDoNothing({ target: plans.code });
+    const planRows = await tx.select({ id: plans.id, code: plans.code }).from(plans);
+    const defaultPrices: Record<string, { listPrice: number; founderPrice: number } | undefined> =
+      seedDefaultPlanPrices;
+    for (const plan of planRows) {
+      const price = defaultPrices[plan.code];
+      if (!price) continue;
+      await tx
+        .insert(planPrices)
+        .values({ planId: plan.id, localityId: null, ...price })
+        .onConflictDoNothing({ target: [planPrices.planId, planPrices.localityId] });
+    }
     await tx
       .insert(featuredPacks)
       .values(seedFeaturedPacks.map((pack) => ({ ...pack })))

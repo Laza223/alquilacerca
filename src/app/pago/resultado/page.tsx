@@ -153,8 +153,7 @@ export default async function PaymentResultPage({
         <div className="flex flex-col gap-3" data-testid="payment-paid-review">
           <h1 className="type-h1 text-text">Recibimos tu pago</h1>
           <p className="type-body text-text">
-            Tu aviso necesita una revisión antes de mostrarse. Te escribimos por email apenas esté
-            listo.
+            El pago quedó registrado. Si hace falta algo más, te escribimos por email.
           </p>
         </div>
       </Shell>

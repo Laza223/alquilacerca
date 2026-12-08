@@ -330,5 +330,9 @@ export const demoPlanPrices = {
 
 export const demoFeaturedPackPrices = { 5: 5_555, 10: 7_777, 15: 9_999 } as const;
 
-/** Localidad activa que queda sin precios, para ver el estado "sin precios cargados" de P-30. */
+/**
+ * Localidad activa sin precios de prueba propios: usa el precio por defecto de `pnpm db:seed`.
+ * La prueba de punta a punta saca por un momento el precio por defecto para ver ahí el estado
+ * "sin precios cargados" de P-30.
+ */
 export const DEMO_LOCALITY_WITHOUT_PRICES = "mercedes";

@@ -12,6 +12,23 @@ export async function lockPayment(tx: Transaction, paymentId: string) {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`mp:${paymentId}`}, 0))`);
 }
 
+/**
+ * Si el pago quedó registrado como cobrado pero sin efecto sobre el aviso (el aviso ya estaba
+ * publicado por otra orden, o fue rechazado o borrado). Su devolución no tiene que tocar el aviso.
+ */
+export async function paymentHadNoListingEffect(
+  tx: Transaction,
+  paymentId: string,
+): Promise<boolean> {
+  const rows = await tx.execute(sql`
+    select 1 from ${auditLog}
+    where action = 'payment_issue' and entity_type = 'mp_payment' and entity_id = ${paymentId}
+      and data->>'issue' in ('paid_listing_already_published', 'paid_listing_unavailable')
+    limit 1
+  `);
+  return rows.rows.length > 0;
+}
+
 /** Deja el caso en `audit_log` una sola vez por (pago, caso). */
 export async function insertIssueAudit(tx: Transaction, issue: PaymentIssue) {
   const entityId = issue.paymentId ?? issue.orderId ?? issue.listingId;

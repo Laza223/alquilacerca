@@ -10,7 +10,7 @@
  *   todavía no lo haya borrado (regla 4: nada de lo que se ve depende de una tarea programada).
  */
 import { createHash, timingSafeEqual } from "node:crypto";
-import { and, count, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import type { Database, Executor } from "@/db/client";
 import { actionTokens, listingPhotos, listings, localities, neighborhoods } from "@/db/schema";
 import { randomToken } from "@/lib/hash";
@@ -96,7 +96,8 @@ function isStaleDraft(row: Pick<ListingRow, "status" | "updatedAt">, cutoff: Dat
 
 /**
  * El aviso que la persona está cargando: el de su cookie si puede verlo, o si no el último
- * borrador de su cuenta. Devuelve avisos en cualquier estado salvo eliminados: los que ya no son
+ * borrador o aviso listo para pagar de su cuenta (así puede pagar desde otro navegador, por
+ * ejemplo al volver de Mercado Pago, D-94). Devuelve avisos en cualquier estado salvo eliminados: los que ya no son
  * borrador los usa el quiz para mandar a "En revisión" o a pagar.
  */
 export async function findCurrentListing(
@@ -119,9 +120,11 @@ export async function findCurrentListing(
     .where(
       and(
         eq(listings.ownerId, viewer.userId),
-        eq(listings.status, "draft"),
         isNull(listings.deletedAt),
-        gt(listings.updatedAt, cutoff),
+        or(
+          and(eq(listings.status, "draft"), gt(listings.updatedAt, cutoff)),
+          eq(listings.status, "pending_payment"),
+        ),
       ),
     )
     .orderBy(desc(listings.updatedAt))
