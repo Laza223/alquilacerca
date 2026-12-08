@@ -1,6 +1,6 @@
 # Registro de decisiones
 
-Última actualización: 29/11/2026
+Última actualización: 08/12/2026
 
 Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "Origen" indica quién la tomó:
 
@@ -94,6 +94,27 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-92 | La orden guarda los días que compra, los días de destacado del plan y el link de pago, además del precio | Leerlos del plan al aplicar el pago | Un cambio de plan en admin no afecta una orden ya creada, igual que el precio | Supuesto |
 | D-93 | La firma de los avisos se verifica sin tolerancia de tiempo | Rechazar avisos con más de unos minutos | No está documentado si los reintentos de Mercado Pago traen la hora original. Procesar un aviso viejo es inofensivo: el pago se vuelve a consultar y aplicar es idempotente | Supuesto |
 
+## Admin
+
+| # | Decisión | Descartado | Motivo | Origen |
+|---|---|---|---|---|
+| D-120 | El acceso a `/admin` se comprueba en tres capas: cada página y ruta empieza con `requireAdmin` (rol `admin` en la base, email en `ADMIN_EMAILS` y cuenta sin suspender), cada acción empieza con `runAdminAction` y cada función de módulo vuelve a comprobar con `assertAdminActor`. A quien no es admin se le responde 404. Una prueba lee `src/app/admin/` y falla si algo se saltea la guarda | Comprobar solo en el layout; ocultar los botones | Un layout no se vuelve a ejecutar al navegar y una acción se puede llamar sin pasar por la pantalla. Sacar un email de `ADMIN_EMAILS` corta el acceso en el acto, sin esperar a que venza la sesión | Supuesto |
+| D-121 | Suspender una cuenta es un corte total: no publica, no paga, no contacta y no reporta. Al suspender, el panel ofrece dar de baja sus otros avisos, con la casilla tildada | Suspensión que solo frena publicar | Una cuenta suspendida por estafa no puede seguir cobrando ni publicando | Lazar |
+| D-122 | "Pausar" desde admin es ocultar y mandar a revisión: el aviso pasa de `active` a `pending_review` sin origen ("revisión manual"), el dueño recibe un email y no lo puede deshacer. Si se aprueba, recupera el tiempo oculto | Una pausa de admin que el dueño puede levantar | Si admin pausa, es porque hay algo que revisar | Lazar |
+| D-123 | Al aprobar un aviso que ya estaba publicado, la vigencia y el Destacado que estuviera corriendo se corren el tiempo que estuvo oculto | Devolver solo la vigencia | El dueño pagó los dos y no los usó mientras estuvo oculto | Lazar |
+| D-124 | Aprobar un caso antes de pagar manda `review_approved` con un enlace para retomar (`/publicar/retomar/…`) | Mandar a `/publicar/plan` | Sin la cookie del navegador original, el aviso que ya no es borrador no se encuentra: el dueño tiene que poder pagar desde otro dispositivo | Supuesto |
+| D-125 | Dar de baja un aviso no cancela su orden pendiente: solo deja de ofrecer el link de pago. Si alguien paga igual, `applyPayment` deja la orden paga sin publicar y avisa a admin | Cancelar la orden | La conciliación solo mira órdenes pendientes: cancelada, un pago que llegue igual no se detectaría | Supuesto |
+| D-126 | Un caso está demorado cuando lleva en la cola más que `review_target_hours`, el mismo plazo que se le promete al dueño. La tarea `review-sla` corre una vez por día y le escribe a cada admin una sola vez por día, solo si hay casos demorados | 24 horas fijas | Regla 6 de CLAUDE.md. El plazo que se promete y el que se controla tienen que ser el mismo | Supuesto |
+| D-127 | "Ver DNI" es una acción con confirmación, nunca un enlace. Se registra `dni_viewed` antes de descifrar. Solo dos archivos descifran DNI (`moderation/identity.ts` y `payments/export.ts`) y una prueba lo vigila. Bloquear el DNI de una cuenta se hace sin verlo y se guarda solo su huella | Mostrar el DNI en la ficha | El DNI es el dato más sensible que guarda el sitio | Supuesto |
+| D-128 | La exportación de órdenes va por `POST` con rango de fechas obligatorio (un año como máximo), sin caché, con `;`, marca BOM y celdas protegidas contra fórmulas. Cada descarga queda en `audit_log` (`orders_exported`). El DNI sale de la declaración y, si la orden no tiene, del perfil | Un enlace `GET` | Un navegador puede precargar un enlace: dejaría DNI descifrados y registros que nadie pidió | Supuesto |
+| D-129 | M6 no agrega tablas ni columnas. El historial de un aviso se arma con `audit_log`, sus órdenes, sus reportes y sus fechas; cada decisión de admin guarda de qué estado a qué estado pasó | Una tabla de historial de estados | Todo lo necesario ya estaba. Sin migraciones no hay choque con M5 | Supuesto |
+| D-130 | Aprobar un arrepentimiento exige asociarlo antes a una orden cobrada y le anota a la orden el motivo `withdrawal`. "Devuelto" no se guarda: se deduce cuando la orden ya está `refunded`. El panel avisa si el email del pedido no es el de quien pagó | Marcar "devuelto" a mano | La devolución la informa Mercado Pago; el formulario no pide sesión | Supuesto |
+| D-131 | La configuración se edita sin JSON: el control sale del esquema de cada clave. Al guardar se valida con el esquema, con la coherencia entre claves (por hora no supera por día, la foto procesada no pesa más que la original, los recordatorios llegan antes del borrado) y contra la versión que se abrió (`updated_at`). Un cambio de 10 veces o más, o a cero, pide una confirmación extra. 1 MB = 1.000.000 bytes | Topes máximos escritos en el código | Regla 6 de CLAUDE.md: no se escriben umbrales. Si hacen falta topes, los decide Lazar (ver decisiones abiertas) | Supuesto |
+| D-132 | Los barrios se traen de OpenStreetMap con un script (`pnpm geo:barrios`) que busca por radio alrededor del centro de cada localidad y asigna cada barrio a la localidad más cercana. El script no carga nada: deja `data/barrios/` para revisar. Se cargan desde P-73 con casillas; los sospechosos (cuarteles, repetidos, con nombre de otra localidad o de un tipo de propiedad) vienen destildados y el servidor recalcula el slug | Buscar por el área de cada localidad; cargar directo en la base | Buscar por área daba 0 barrios en Luján. Lo que entra al sitio lo revisa una persona. Los datos de OpenStreetMap piden atribución (ODbL), que va en el pie | Supuesto |
+| D-133 | Una localidad o un barrio se desactiva, nunca se borra, y su slug no cambia. El cupo fundador no puede bajar de lo usado más lo reservado. Crear una localidad exige su centro y su cupo; activarla no exige precios, pero la pantalla avisa si faltan | Borrar; permitir cambiar el slug | Cambiar o borrar una dirección rompe enlaces e indexación | Supuesto |
+| D-134 | En P-74 el precio por defecto de un plan no se borra; el fundador no supera al de lista; los días de Destacado incluidos no superan la vigencia del plan; un paquete sin precio no se vende | Permitir dejar un plan sin precio por defecto | Una localidad sin precio propio usa el por defecto: borrarlo dejaría sin poder cobrar | Supuesto |
+| D-135 | El tablero cuenta los ingresos por fecha de pago (aunque después se devuelvan) y las devoluciones aparte, por fecha de devolución. Contactos son personas distintas que escribieron a un aviso por primera vez. Los períodos (hoy, 7 y 30 días) se cuentan en hora de Buenos Aires | Restar las devoluciones de los ingresos | Así cada número coincide con una consulta directa y no cambia hacia atrás | Supuesto |
+
 ## Técnicas
 
 | # | Decisión | Descartado | Motivo | Origen |
@@ -140,5 +161,6 @@ Las tiene que cerrar Lazar. Ninguna frena la documentación.
 | Precios | Lista y fundador de cada plan por localidad, y precio de los paquetes de días destacados |
 | Días de Destacado incluidos | Confirmar si `m2` y `m3` incluyen toda la vigencia o una cantidad fija de días |
 | Textos legales | Revisión de un abogado (ver [legal](legal.md)) |
-| Barrios | Lista inicial de barrios de cada una de las 7 localidades |
+| Barrios | Revisar la lista de `data/barrios/barrios-osm.md` (sacada de OpenStreetMap) y cargarla desde P-73 |
+| Topes de configuración | Si se quieren máximos por clave en P-79 además de la validación actual (D-131) |
 | Facturación | Condición fiscal de quien factura (D-68) y tipo de comprobante |

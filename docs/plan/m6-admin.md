@@ -31,9 +31,9 @@ P-70 Tablero, P-71 Cola de revisión, P-72 Detalle de un caso, P-73 Localidades 
 ## Tareas
 
 1. **Acceso.** Toda ruta y toda acción de `/admin` comprueba el rol en el servidor.
-2. **Cola.** P-71 con los tres orígenes, ordenada por antigüedad, y marca de los casos de más de 24 horas.
+2. **Cola.** P-71 con los tres orígenes, ordenada por antigüedad, y marca de los casos que superan `review_target_hours`.
 3. **Detalle de caso.** P-72 con el aviso, los controles o reportes, los otros avisos del dueño y sus datos.
-4. **Aprobar.** Antes de pagar: pasa a `pending_payment`, extiende la reserva `review_hold` a 48 horas y manda `review_approved`. Aviso ya publicado: vuelve a `active` y suma a la vigencia el tiempo oculto.
+4. **Aprobar.** Antes de pagar: pasa a `pending_payment`, extiende la reserva `review_hold` a `founder_post_approval_hours` y manda `review_approved`. Aviso ya publicado: vuelve a `active` y suma a la vigencia el tiempo oculto.
 5. **Rechazar.** Con motivo y nota, email `listing_rejected`. Opción de suspender la cuenta y bloquear teléfono y DNI en el mismo paso.
 6. **DNI.** Oculto por defecto. Verlo exige una acción explícita y queda en `audit_log`.
 7. **Localidades.** P-73: crear, activar y desactivar. Editar el cupo fundador viendo usados y reservados.
@@ -45,7 +45,7 @@ P-70 Tablero, P-71 Cola de revisión, P-72 Detalle de un caso, P-73 Localidades 
 13. **Arrepentimientos.** P-78: asociar el pedido a una orden, aprobar o rechazar, y email `withdrawal_resolved`.
 14. **Configuración.** P-79: cada valor de `app_settings` con su explicación, validación del tipo de dato y registro de cambios.
 15. **Tablero.** P-70 con avisos activos y cupos por localidad, ingresos, contactos, casos en cola y pagos con problemas.
-16. **Aviso de demora.** Tarea `review-sla` que avisa por email de casos con más de 24 horas.
+16. **Aviso de demora.** Tarea `review-sla` que avisa por email de casos que superan `review_target_hours`.
 17. **Registro.** Toda acción de admin queda en `audit_log`.
 
 ## Archivos principales
