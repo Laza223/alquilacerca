@@ -15,7 +15,7 @@ export function AdminTable({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-x-auto rounded-xl border border-border", className)}>
+    <div className={cn("relative overflow-x-auto rounded-xl border border-border", className)}>
       <table className="w-full min-w-max border-collapse text-left type-small">
         <caption className="sr-only">{caption}</caption>
         {children}
