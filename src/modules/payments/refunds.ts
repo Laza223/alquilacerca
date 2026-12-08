@@ -6,6 +6,8 @@
  * - La orden pasa a `refunded` con el monto. El motivo lo completa admin.
  * - Devolución total de una publicación o renovación: el aviso termina su vigencia ahora.
  *   De un destacado: termina el destacado (D-83).
+ * - Si el pago nunca cambió el aviso (ya lo había publicado otra orden, o estaba rechazado o
+ *   borrado), la devolución no toca el aviso: su vigencia la pagó otra orden.
  * - Si la orden usaba cupo fundador, deja de contar sola: ya no está `paid`.
  */
 import { eq, sql } from "drizzle-orm";
@@ -13,7 +15,7 @@ import { listings, orders } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
 import { assertTransition } from "@/modules/listings/state";
 import type { ApplyResult } from "./apply-payment";
-import { insertIssueAudit, lockPayment } from "./payment-lock";
+import { insertIssueAudit, lockPayment, paymentHadNoListingEffect } from "./payment-lock";
 import type { PaymentDeps } from "./deps";
 import { notifyPaymentIssue, type PaymentIssue } from "./notify";
 import { assertOrderTransition } from "./order-state";
@@ -82,7 +84,8 @@ export async function applyRefund(
       })
       .where(eq(orders.id, order.id));
 
-    if (total) {
+    const touchesListing = total && !(await paymentHadNoListingEffect(tx, payment.id));
+    if (touchesListing) {
       if (order.kind === "featured") {
         await tx
           .update(listings)
