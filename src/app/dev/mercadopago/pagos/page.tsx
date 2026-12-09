@@ -46,7 +46,7 @@ export default async function FakePaymentsPage() {
             className="flex flex-col gap-2 rounded-xl border border-border p-4"
           >
             <input type="hidden" name="payment" value={payment.id} />
-            <p className="font-medium text-text tabular-nums">
+            <p className="font-medium break-all text-text tabular-nums">
               Pago {payment.id} · {describeAmount(payment.amountCents)} · {payment.status}
             </p>
             <p className="type-small break-all text-text-muted">

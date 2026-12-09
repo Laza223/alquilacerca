@@ -38,9 +38,9 @@ P-30 Plan y pago, P-31 Resultado del pago, P-09 Arrepentimiento.
 4. **Cupo fundador.** Conteo de cupos usados, reserva dentro de una transacción con bloqueo de la localidad, reutilización de la reserva viva y reserva `review_hold`.
 5. **Contador público.** Cupos disponibles para P-20 y P-30, con el mensaje de "últimos cupos reservados".
 6. **Declaración.** Guardar la aceptación con versión del texto, nombre, apellido y DNI.
-7. **Orden y link de pago.** Crear la orden con el precio congelado y el link de Mercado Pago, con medios al instante, modo binario y vencimiento. Cancelar la orden pendiente anterior del mismo aviso.
+7. **Orden y link de pago.** Crear la orden con el precio congelado y la orden de Mercado Pago (API de Orders, D-140), con medios al instante, modo binario y vencimiento. Cancelar la orden pendiente anterior del mismo aviso.
 8. **Verificar con la documentación.** Antes de escribir la integración, confirmar en la documentación oficial de Mercado Pago los nombres de los campos, el formato de la firma de los avisos y los estados de pago. Anotar lo confirmado en [pagos](../designs/pagos.md).
-9. **Aviso de pago.** Ruta que verifica la firma, guarda el aviso, consulta el pago y lo aplica.
+9. **Aviso de pago.** Ruta que verifica la firma, guarda el aviso, consulta la orden de Mercado Pago y aplica sus pagos.
 10. **Aplicar pago.** Una sola función, usada por el aviso de pago y por la conciliación. Cubre los tres tipos de orden y todos los casos de la tabla "Casos que no son el camino feliz".
 11. **Efectos posteriores.** Email `listing_published`, invalidación de caché y punto de enganche para imagen, medición y alertas.
 12. **Conciliación.** Tarea `reconcile-orders`.
@@ -111,9 +111,32 @@ Construido con Mercado Pago simulado. Cumplidos y con prueba automática: 1 a 11
 
 Pendiente:
 
-- **Criterio 12 real:** necesita las credenciales de prueba de Mercado Pago y una vista previa desplegada. Al hacerlo, confirmar lo marcado como pendiente en [pagos](../designs/pagos.md#api-de-mercado-pago).
+- **Criterio 12 real:** ver [Prueba real](#prueba-real-criterio-12).
 - **Textos legales:** la declaración jurada y el arrepentimiento usan los borradores de `docs/producto/legal.md`, sin revisión del abogado.
 - **Pasan a M5:** las pantallas de renovar y destacar y el email `featured_activated`. El módulo ya cobra y aplica renovaciones y destacados.
+
+## Cambio a la API de Orders (08/12/2026)
+
+Los cobros pasaron de Preferences a Orders (D-140). Antes de programar se probó contra la API de prueba que la aplicación pueda crear órdenes, que venzan a los pocos minutos y que no ofrezcan efectivo. Hay pruebas nuevas para: un intento rechazado y otro aprobado en la misma orden, devolución parcial, contracargo y el mismo aviso dos veces. Lo confirmado de la API está en [pagos](../designs/pagos.md#api-de-mercado-pago).
+
+## Prueba real (criterio 12)
+
+Se hace una sola vez, con Orders. Antes:
+
+1. Una vista previa desplegada a la que Mercado Pago pueda llegar (sin la protección de acceso de Vercel).
+2. `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET` de prueba en ese entorno.
+3. En el panel de la aplicación, el evento "Order (Mercado Pago)" apuntando a `<vista previa>/api/webhooks/mercadopago`. No hay dirección de avisos por cobro.
+
+Se paga en una ventana de incógnito, sin cuenta de Mercado Pago. Qué comprobar:
+
+- Tarjeta rechazada (`OTHE`) y después aprobada (`APRO`) con el mismo link: el aviso queda publicado.
+- Que lleguen avisos `type=order`, que la firma valide, con qué mayúsculas llega `data.id` y qué estados trae cada paso.
+- Qué medios se ofrecen, también con una cuenta compradora de prueba con dinero en cuenta, y si se puede pagar repartido en dos medios.
+- Link vencido: entrar de nuevo no deja pagar. Dejar una pestaña abierta antes del vencimiento y tocar "Pagar" después: tampoco debería.
+- Devolución total y parcial hechas desde el panel: llega el aviso y la orden queda `refunded` con el monto.
+- La fecha de pago guardada contra la del panel, y con qué número se encuentra ese pago en el panel.
+
+El contracargo no se puede provocar en el entorno de prueba: queda probado solo con la simulación. Tampoco se sabe qué queda en la orden si se resuelve a favor del vendedor: revisar a mano el primero que llegue.
 
 ## Riesgos
 

@@ -67,7 +67,7 @@ test.describe("Pagar y publicar", () => {
     await pay.click();
 
     // Checkout simulado: el monto es el fundador del plan "Más elegido" (precio de prueba).
-    await page.waitForURL("**/dev/mercadopago/checkout?pref=*");
+    await page.waitForURL("**/dev/mercadopago/checkout?order=*");
     await expect(page.getByTestId("fake-amount")).toContainText("2.222");
     await page.getByRole("button", { name: "Pagar (tarjeta rechazada)" }).click();
 
@@ -82,7 +82,7 @@ test.describe("Pagar y publicar", () => {
 
     // Reintentar con el mismo link y pagar con tarjeta aprobada.
     await page.getByRole("link", { name: "Volver a intentar" }).click();
-    await page.waitForURL("**/dev/mercadopago/checkout?pref=*");
+    await page.waitForURL("**/dev/mercadopago/checkout?order=*");
     await page.getByRole("button", { name: "Pagar (tarjeta aprobada)" }).click();
 
     await page.waitForURL("**/pago/resultado?**");

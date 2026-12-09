@@ -130,8 +130,9 @@ const ISSUE_TEXT: Record<PaymentIssueCode, { summary: string; action: string }> 
     action: "El aviso no se publicó. Devolvé el pago desde Mercado Pago.",
   },
   unexpected_status: {
-    summary: "Un pago quedó en un estado inesperado (pendiente o en proceso)",
-    action: "Con modo binario no debería pasar. Revisalo en Mercado Pago.",
+    summary: "Un pago quedó en un estado que el sistema no sabe aplicar",
+    action:
+      "No se activó ni se cambió nada. Puede ser un cobro pendiente, un estado nuevo o una devolución sin monto informado: revisalo en Mercado Pago.",
   },
   chargeback: {
     summary: "Hubo un contracargo sobre un pago",

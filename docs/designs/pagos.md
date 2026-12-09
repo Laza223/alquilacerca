@@ -1,10 +1,12 @@
 # Pagos
 
-Última actualización: 29/11/2026
+Última actualización: 08/12/2026
 
 Define cómo se cobra, cómo se reserva el cupo fundador y qué pasa cuando algo sale distinto de lo esperado. Las tablas son las de [datos](datos.md).
 
-Este documento fija el comportamiento. Lo que se confirmó de la API de Mercado Pago está en la sección "API de Mercado Pago". El código vive en `src/modules/payments/` y la única pieza que le habla a Mercado Pago es `mercadopago.ts`.
+Este documento fija el comportamiento. Se cobra con Checkout Pro sobre la API de Orders (D-140); lo que se confirmó de la API está en la sección "API de Mercado Pago". El código vive en `src/modules/payments/` y la única pieza que le habla a Mercado Pago es `mercadopago.ts`.
+
+Hay dos "órdenes": la nuestra (tabla `orders`, un intento de cobro) y la de Mercado Pago (`ORD…`, guardada en `orders.mp_order_id`). Dentro de la orden de Mercado Pago hay un pago (`PAY…`) por cada vez que alguien intentó cobrarla.
 
 ## Principios
 
@@ -83,15 +85,17 @@ Al tocar "Pagar":
 2. Guardar la declaración jurada en `declarations` (solo en `publication`).
 3. Calcular precio y reservar cupo, como se describió arriba.
 4. Si el aviso ya tenía una orden `pending` del mismo tipo, cancelarla. Queda una sola orden pendiente por aviso.
-5. Crear el link de pago en Mercado Pago con:
-   - El identificador de la orden como referencia externa.
+5. Crear la orden en Mercado Pago, que devuelve el link de pago, con:
+   - El identificador de la orden como referencia externa y como clave de idempotencia.
    - Un solo ítem con el nombre del plan y el monto.
-   - La dirección a la que Mercado Pago manda los avisos de pago.
    - Las direcciones de retorno, todas hacia `/pago/resultado`.
    - Solo medios de acreditación al instante: tarjeta de crédito, tarjeta de débito y dinero en cuenta. Quedan excluidos el efectivo y los cajeros.
    - Modo binario: el pago se aprueba o se rechaza en el momento, sin quedar "en revisión".
+   - Reintentos permitidos: después de un rechazo se puede probar de nuevo con el mismo link (D-142).
    - Vencimiento a los `founder_checkout_minutes` minutos, haya o no reserva.
-6. Guardar el identificador del link en la orden y redirigir al dueño.
+6. Guardar en la orden el identificador de la orden de Mercado Pago y el link, y redirigir al dueño.
+
+La dirección a la que Mercado Pago manda los avisos no se puede indicar por cobro: se carga una sola vez en el panel de la aplicación.
 
 Si Mercado Pago falla en el paso 5, la orden se cancela, la reserva se libera y el dueño ve un error con opción de reintentar.
 
@@ -100,18 +104,20 @@ Si Mercado Pago falla en el paso 5, la orden se cancela, la reserva se libera y 
 `/api/webhooks/mercadopago` hace lo mínimo y siempre en este orden:
 
 1. **Verificar la firma.** Sin firma válida, responder 401 y no hacer nada más: el aviso no se guarda (D-80).
-2. **Guardar el aviso** en `payment_events` con la clave del aviso (el `id` de la notificación). Si esa clave ya existe y ya se procesó, responder que está todo bien y terminar. Si existe pero no se terminó de procesar (un intento anterior falló), seguir: es el reintento.
-3. **Consultar el pago** en Mercado Pago con su identificador. Lo que diga esa consulta es lo que vale.
-4. **Encontrar la orden** por la referencia externa del pago.
-5. **Aplicar** según el estado del pago (tabla siguiente).
-6. **Responder** que se recibió. Si algo falla entre los pasos 3 y 5, responder con error para que Mercado Pago reintente.
+2. **Guardar el aviso** en `payment_events` con su clave (D-143). Si esa clave ya existe y ya se procesó, responder que está todo bien y terminar. Si existe pero no se terminó de procesar (un intento anterior falló), seguir: es el reintento.
+3. **Consultar la orden** de Mercado Pago que nombra el aviso. Lo que diga esa consulta es lo que vale.
+4. **Aplicar cada pago** que tenga adentro, según su estado (tabla siguiente). La orden nuestra se encuentra por la referencia externa.
+5. **Responder** que se recibió. Si algo falla entre los pasos 3 y 4, responder con error para que Mercado Pago reintente.
+
+Solo se procesan avisos de órdenes (`type=order`). El resto se responde bien y se ignora.
 
 | Estado del pago | Qué hace el sistema |
 |---|---|
-| Aprobado | Aplica el pago (sección siguiente) |
-| Rechazado o cancelado | Deja la orden `pending`. El dueño puede reintentar con el mismo link mientras no venza |
+| Acreditado (`processed` / `accredited`) | Aplica el pago (sección siguiente) |
+| Rechazado o cancelado (`failed`, `canceled`, `expired`) | Deja la orden `pending`. El dueño puede reintentar con el mismo link mientras no venza |
 | Devuelto o con contracargo | Pasa la orden a `refunded` y termina la vigencia del aviso (ver devoluciones) |
-| Pendiente o en proceso | No debería ocurrir con modo binario. Se registra y se avisa a admin |
+| Pendiente, en proceso o un estado que no conocemos | No debería ocurrir con modo binario. No activa nada, se registra y se avisa a admin (D-145) |
+| La orden no tiene pagos (recién creada o vencida sin intentos) | Nada |
 
 Un pago cuya referencia externa no es una orden de AlquilaCerca (otra venta de la misma cuenta) se ignora sin avisar (D-91).
 
@@ -140,6 +146,8 @@ Después de confirmar la transacción, y sin que un fallo acá deshaga lo anteri
 | Caso | Qué pasa |
 |---|---|
 | El mismo aviso de pago llega dos veces | El segundo choca con la clave única de `payment_events` y no hace nada |
+| Un intento rechazado y después otro aprobado en la misma orden de Mercado Pago | El rechazado no hace nada; el aprobado activa, y su `PAY…` queda en `mp_payment_id` |
+| Pago repartido en dos medios | Cada parte llega con un monto distinto al de la orden: no se aplica y se avisa a admin. **Confirmar en la prueba real** si Mercado Pago lo ofrece |
 | Dos avisos distintos por el mismo pago | El segundo encuentra la orden ya `paid` con ese pago y no hace nada |
 | El dueño cierra la pestaña después de pagar | El aviso de pago activa la publicación igual. Si el aviso de pago se pierde, lo recupera la conciliación |
 | El aviso de pago nunca llega | La conciliación consulta las órdenes pendientes cada 10 minutos |
@@ -156,11 +164,13 @@ Después de confirmar la transacción, y sin que un fallo acá deshaga lo anteri
 `reconcile-orders` corre cada 10 minutos:
 
 1. Toma las órdenes `pending` creadas hace más de 5 minutos.
-2. Para cada una, busca en Mercado Pago pagos con esa referencia externa.
-3. Si encuentra uno aprobado, lo aplica con la misma función que usa el aviso de pago.
+2. Para cada una, consulta su orden en Mercado Pago (`mp_order_id`). Una orden sin ese dato no se consulta: el link nunca llegó al dueño.
+3. Pasa cada pago por la misma función que usa el aviso de pago: aplica el aprobado y avisa a admin si alguno quedó en un estado raro.
 4. Si el link venció y no hay pago, pasa la orden a `expired`.
 
 Como usa la misma función, da igual quién llegue primero: el aviso de pago o la conciliación.
+
+Si la consulta falla, la orden no vence: queda `pending` y pasa al final de la fila, para no tapar a las demás. Una orden de Mercado Pago que dice haberse cobrado y no trae el pago cuenta como consulta fallida, no como "nadie pagó".
 
 ## Página de resultado
 
@@ -191,6 +201,10 @@ Cuando Mercado Pago informa la devolución:
 - Si la orden usaba cupo fundador, deja de contar como cupo usado, y la persona puede volver a usar uno (D-82).
 - Un contracargo se trata como una devolución total y además se avisa a admin.
 - Se registra en `audit_log`.
+- Si la orden tiene dos pagos, cada uno manda por su estado: devolver el duplicado no toca el que activó el aviso (D-145).
+- Si Mercado Pago dice que hubo una devolución parcial pero no informa el monto, no se cambia nada y se avisa a admin.
+
+Las devoluciones y los contracargos solo se detectan por el aviso: la conciliación mira órdenes `pending`.
 
 Una baja por incumplimiento del dueño no genera devolución.
 
@@ -200,31 +214,40 @@ El panel admin lista las órdenes `paid` con fecha, monto, tipo, y nombre, apell
 
 ## API de Mercado Pago
 
-Confirmado el 29/11/2026 contra la documentación oficial de Mercado Pago Argentina (referencia de la API de Checkout Pro, páginas de configuración de la preferencia y de notificaciones) y contra el código del SDK oficial de Node (`mercadopago/sdk-nodejs`: validador de firmas de avisos y tipos de preferencia y de pago).
+Checkout Pro sobre la API de Orders. Confirmado el 08/12/2026 contra la documentación oficial de Mercado Pago Argentina y, donde dice **probado**, contra la API con credenciales de un usuario de prueba. Ningún pago se hizo todavía: todo lo que depende de un cobro está pendiente.
 
 | Tema | Lo confirmado | Dónde se usa |
 |---|---|---|
-| Crear el link | `POST https://api.mercadopago.com/checkout/preferences` con `Authorization: Bearer <access token>`. Campos: `items[]` (`id`, `title`, `quantity`, `currency_id`, `unit_price`), `external_reference`, `notification_url`, `back_urls` (`success`, `failure`, `pending`), `auto_return` (`approved`), `binary_mode`, `payment_methods.excluded_payment_types` (lista de `{ "id": … }`), `expires`, `expiration_date_from` y `expiration_date_to` (ISO 8601 con desfase horario). La respuesta trae `id`, `init_point` y `sandbox_init_point` | `buildPreferenceBody` |
-| Modo binario | Con `binary_mode: true` el pago solo puede quedar aprobado o rechazado; los pendientes o en proceso se rechazan solos | Preferencia |
-| Medios excluidos | `ticket` (efectivo: Rapipago, Pago Fácil) y `atm` (cajeros). "Dinero en cuenta" no se puede excluir. La lista completa de tipos sale de `GET /v1/payment_methods` con las credenciales: **confirmar en la prueba real** que no quede ningún medio que no se acredite al instante | `EXCLUDED_PAYMENT_TYPES` |
-| Avisos de pago | `POST` a la `notification_url` con cuerpo JSON (`id`, `live_mode`, `type`, `date_created`, `api_version`, `action`, `data.id`); la dirección trae `data.id` y `type`. Hay que responder 200 o 201 en menos de 22 segundos; si no, Mercado Pago reintenta cada 15 minutos | `handleMercadoPagoWebhook` |
-| Firma | Cabecera `x-signature` con `ts=…,v1=…` (partes separadas por coma; clave y valor, por `=`). `v1` es un HMAC-SHA256 en hexadecimal, con la clave secreta de los avisos de la aplicación ("Tus integraciones"), sobre `id:<data.id de la dirección>;request-id:<x-request-id>;ts:<ts>;`. Las partes que faltan se omiten. Se compara en tiempo constante. La tolerancia de tiempo es opcional y no se usa (D-93) | `verifyMercadoPagoSignature` |
-| Consultar un pago | `GET /v1/payments/{id}`: `status`, `status_detail`, `external_reference`, `transaction_amount` (puede traer decimales), `currency_id`, `date_approved`, `transaction_amount_refunded` | `parsePayment` |
-| Buscar pagos | `GET /v1/payments/search?external_reference=…` (también `sort` y `criteria`). La respuesta trae `results` y `paging`. Busca en los últimos 12 meses | `searchPayments` |
-| Estados | Aprobado (`approved`), rechazado (`rejected`), cancelado (`cancelled`), pendiente (`pending`, `in_process`). Sobre `refunded`, `charged_back` y cómo se ve una devolución parcial en la API de pagos, la documentación leída no es clara: el sistema trata como devolución cualquier `refunded`, `charged_back` o `transaction_amount_refunded` mayor que cero. **Confirmar en la prueba real** | `applyPayment`, `applyRefund` |
-| Pruebas | Cuentas de prueba desde "Tus integraciones". Con tarjetas de prueba, el nombre del titular elige el resultado: `APRO` aprobado, `OTHE` rechazado | Prueba real de punta a punta |
+| Crear la orden (probado) | `POST https://api.mercadopago.com/v1/orders` con `Authorization: Bearer <access token>` y `X-Idempotency-Key` (obligatoria). Campos: `type: "online"`, `processing_mode: "manual"`, `capture_mode`, `total_amount` (texto, "1234.00"), `external_reference` (hasta 64 caracteres), `expiration_time`, `items[]` (`title`, `quantity`, `unit_price`), `config.online` (`success_url`, `failure_url`, `pending_url`, `auto_return`, `retries.allowed`), `config.payment_method.not_allowed_types`. Responde 201 con `id` (`ORD…`) y `checkout_url` | `buildOrderBody` |
+| Idempotencia (probado) | Repetir la clave con el mismo cuerpo devuelve la misma orden; con otro cuerpo, 409 `idempotency_key_already_used` | La clave es el `id` de nuestra orden, y se pide una sola vez |
+| Ítem (probado) | `items[].external_code` admite 30 caracteres: no entra nuestro identificador y no se manda | |
+| Modo binario | `capture_mode: "automatic"`: lo pendiente o en proceso se rechaza solo | Orden |
+| Reintentos (probado) | `config.online.retries.allowed` viene en `false`. Con `true` quedan hasta 20 intentos | D-142 |
+| Vencimiento (probado) | `expiration_time` es una duración ISO 8601 (`PT1800S`) que se cuenta desde que Mercado Pago crea la orden. Con cero crea una orden ya vencida sin dar error. Vencida, entrar o recargar el link muestra que ya no está disponible. La orden sigue `created` unos minutos y después pasa a `canceled` / `expired` | `toExpirationDuration` |
+| Medios excluidos (probado) | `not_allowed_types: ["ticket", "atm"]`: el checkout ofreció solo tarjetas. La cuenta no lista ningún medio de tipo `atm` | `EXCLUDED_PAYMENT_TYPES` |
+| Avisos | Evento "Order (Mercado Pago)" del panel. La dirección trae `data.id` (`ORD…`) y `type=order`. Hay que responder 200 o 201 en menos de 22 segundos; si no, reintenta cada 15 minutos | `handleMercadoPagoWebhook` |
+| Dirección de avisos por orden (probado) | No existe: `notification_url` se rechaza con `unsupported_properties` | Se carga en el panel |
+| Firma | Cabecera `x-signature` con `ts=…,v1=…`. `v1` es un HMAC-SHA256 en hexadecimal, con la clave secreta de los avisos, sobre `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`, omitiendo lo que falte. Sobre un id con letras, la documentación y el validador oficial de Node no coinciden en pasarlo a minúsculas: se aceptan las dos formas (D-144) | `verifyMercadoPagoSignature` |
+| Consultar (probado sin pagos) | `GET /v1/orders/{id}`: `status`, `status_detail`, `external_reference`, `currency`, `last_updated_date` y, cuando hubo intentos, `transactions.payments[]` (`id`, `status`, `status_detail`, `amount`, `paid_amount`), `transactions.refunds[]` (`transaction_id`, `amount`, `status`) y `transactions.chargebacks[]` (`transaction_id`). Una orden que no existe responde 404 o 400 `invalid_path_param` | `parseOrder` |
+| Estados | Pago: `processed` (`accredited`, `partially_refunded`), `failed`, `canceled`, `expired`, `refunded`, `charged_back`, `processing`, `action_required` | `parseOrder` |
+| Fecha de aprobación | La orden no la informa. Se usa `last_updated_date` mientras está recién acreditada (D-146) | `parseOrder` |
+| Vuelta al sitio | Agrega `status` y `collection_status` (`approved`, `rejected`, `pending`, `in_process`), entre otros | `/pago/resultado` |
+| Pruebas | Credenciales de prueba, ventana de incógnito sin cuenta de Mercado Pago. El nombre del titular elige el resultado: `APRO` aprobado, `OTHE` rechazado | Prueba real de punta a punta |
 
-Pendiente de confirmar cuando estén las credenciales de prueba:
+Pendiente de confirmar en la prueba real (lista completa en [M3](../plan/m3-pagos.md#prueba-real-criterio-12)):
 
-- Si los avisos que llegan a la `notification_url` de una preferencia vienen firmados igual que los configurados en "Tus integraciones". Si no, hay que configurar la dirección de avisos en el panel.
-- Qué URL de checkout corresponde a las credenciales de prueba (`init_point` o `sandbox_init_point`). Hoy se usa `init_point`.
-- Los estados de una devolución total, parcial y de un contracargo.
-- Que la exclusión de medios deje solo tarjeta y dinero en cuenta.
+- Que lleguen avisos `type=order` y con qué firma. La tabla general de avisos de la documentación todavía lista a Checkout Pro bajo `payment`.
+- Los estados reales de un rechazo, una devolución total, una parcial y un contracargo.
+- Qué queda en la orden cuando un contracargo se resuelve a favor del vendedor. Hoy cualquier contracargo en la lista baja el aviso, como antes.
+- Con qué mayúsculas llega `data.id`: se consulta tal como llega.
+- Que una pestaña abierta antes del vencimiento no deje pagar después.
+- La fecha de aprobación contra la del panel.
 
 ## Mercado Pago simulado
 
 Mientras no estén `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET`, fuera de producción el sistema usa un Mercado Pago simulado (D-89, `provider-fake.ts`):
 
+- Imita la API de Orders: guarda órdenes con la forma de las de Mercado Pago y las lee con el mismo traductor que el real.
 - El link de pago lleva a `/dev/mercadopago/checkout`, donde se puede pagar con tarjeta aprobada, con tarjeta rechazada, con otro monto o sin que llegue el aviso de pago.
 - Cada pago manda un aviso **firmado** a `/api/webhooks/mercadopago`, así la ruta real se ejercita completa, y después vuelve a `/pago/resultado`.
 - `/dev/mercadopago/pagos` simula las devoluciones (total, parcial y contracargo) y corre a mano la conciliación y el vencimiento.
