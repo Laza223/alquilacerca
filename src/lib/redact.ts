@@ -24,18 +24,21 @@ const RULES: [RegExp, string][] = [
   [/(?<![A-Za-z0-9.-])(?:\+|%2B)?54\s?9?\d{10}(?![A-Za-z0-9])/g, "[phone]"],
   // Escritos con espacios o guiones, solo si empiezan con +54: sin eso se confunden con cualquier cosa.
   [/(?:\+|%2B)54[\s-]?(?:9[\s-]?)?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{4}(?!\d)/g, "[phone]"],
+  // Con cualquier letra (tilde, ñ) y apóstrofo: si no, se tapa media dirección o ninguna.
   // El `(?<!…)` hace que se pruebe una sola vez por palabra: sin él, un texto largo tarda segundos.
   [
-    /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+(?:@|%40)(?!\d+x\.)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,
+    /(?<![\p{L}\p{M}\p{N}._%+'-])[\p{L}\p{M}\p{N}._%+'-]+(?:@|%40)(?!\d+x\.)[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*\.[\p{L}\p{M}]{2,}/gu,
     "[email]",
   ],
   [/((?:^|[?&])(?:token|code|state|email|phone|dni|whatsapp)=)[^&#\s"']+/gi, "$1[redacted]"],
-  // Postgres repite el valor que no pudo leer.
-  [/(invalid input (?:syntax|value) for [^:]+: )"[^"]*"/g, '$1"[redacted]"'],
+  // Postgres repite el valor que no pudo leer. El nombre del tipo va con tope: sin él, un texto
+  // largo y repetido tarda segundos.
+  [/(invalid input (?:syntax|value) for [^:\n]{1,100}: )"[^"]*"/g, '$1"[redacted]"'],
   [/(out of range: )"[^"]*"/g, '$1"[redacted]"'],
   [/(value )"[^"]*"( is out of range)/g, '$1"[redacted]"$2'],
   // Sentry describe lo que se tocó con sus etiquetas, y alguna lleva el nombre de la persona.
-  [/\[(aria-label|title|alt)="[\s\S]*?"\]/g, "[$1]"],
+  // Sin cierre se tapa hasta el final: no queda a la vista ni se recorre el texto dos veces.
+  [/\[(aria-label|title|alt)="[\s\S]*?(?:"\]|$)/g, "[$1]"],
 ];
 
 // Una dirección sola, con o sin el método adelante (`GET /api/zonas?q=…`).

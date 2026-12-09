@@ -47,6 +47,14 @@ const serverSchema = z
     VERCEL_ENV: optionalString,
   })
   .superRefine((env, ctx) => {
+    // Con `console` no se manda nada y el email entero, con sus enlaces, queda en los registros.
+    if (env.VERCEL_ENV === "production" && env.EMAIL_TRANSPORT !== "resend") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["EMAIL_TRANSPORT"],
+        message: "En producción los emails salen por Resend: tiene que valer resend",
+      });
+    }
     if (env.EMAIL_TRANSPORT === "resend" && !env.RESEND_API_KEY) {
       ctx.addIssue({
         code: "custom",
