@@ -42,6 +42,8 @@ export function OfflineNotice() {
 
 export type PrimaryAction = {
   label: string;
+  /** Texto al editar un aviso publicado, si no es "Guardar cambios". */
+  editLabel?: string;
   onClick?: () => void;
   disabled?: boolean;
   pending?: boolean;
@@ -81,7 +83,9 @@ export function StepFrame({
   const editing = flow.mode === "edit";
   const back = editing ? flow.backHref : backHref;
   const action =
-    primary && editing && flow.primaryLabel ? { ...primary, label: flow.primaryLabel } : primary;
+    primary && editing && flow.primaryLabel
+      ? { ...primary, label: primary.editLabel ?? flow.primaryLabel }
+      : primary;
   return (
     <div className="flex flex-1 flex-col">
       {editing ? null : <ProgressBar step={step} />}

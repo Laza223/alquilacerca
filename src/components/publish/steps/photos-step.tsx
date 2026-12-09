@@ -46,6 +46,7 @@ export function PhotosStep({
       backHref={PUBLISH_STEP_PATHS.conditions}
       primary={{
         label: "Seguir",
+        editLabel: "Listo",
         disabled: count === 0,
         pending: waiting,
         pendingLabel: "Preparando tus fotos…",

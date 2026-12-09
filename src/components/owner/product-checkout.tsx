@@ -58,7 +58,7 @@ export function ProductCheckout(props: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-6 pb-36">
+    <div className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 type-h2 text-text">
           {props.kind === "renewal" ? "Elegí cuánto sumar" : "Elegí cuántos días"}
@@ -107,7 +107,8 @@ export function ProductCheckout(props: Props) {
             ))}
       </fieldset>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur">
+      {/* Fija abajo mientras se elige, pero dentro del contenido: al final de la página deja ver el pie. */}
+      <div className="sticky bottom-0 z-30 -mx-4 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur">
         <div className="mx-auto flex w-full max-w-form flex-col gap-2">
           {error ? (
             <p role="alert" className="type-small text-danger">

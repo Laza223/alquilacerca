@@ -130,6 +130,16 @@ test("el dueño administra su aviso desde el panel", async ({ page }) => {
   await expect(page.getByRole("radio")).toHaveCount(3);
   await expect(page.getByTestId("renewal-date").first()).toContainText("Queda publicado hasta el");
   await expectNoHorizontalScroll(page);
+  // La barra de pago no tapa el pie: el botón de arrepentimiento se puede tocar.
+  const withdrawal = page.getByRole("link", { name: "Botón de arrepentimiento" });
+  await withdrawal.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const box = (await withdrawal.boundingBox())!;
+  const onTop = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x!, y!)?.closest("a")?.textContent ?? "",
+    [box.x + box.width / 2, box.y + box.height / 2],
+  );
+  expect(onTop).toContain("arrepentimiento");
   await page.getByRole("button", { name: "Pagar con Mercado Pago" }).click();
   await payApproved(page);
   await expect(page.getByTestId("payment-paid")).toHaveAttribute("data-kind", "renewal");

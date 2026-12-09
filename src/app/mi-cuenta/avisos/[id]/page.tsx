@@ -18,6 +18,7 @@ import { OWNER_LISTINGS_PATH, ownerListingPath } from "../paths";
 export const metadata: Metadata = { title: "Mi aviso" };
 
 const longDate = (date: Date) => formatDateLong(date, { withYear: true });
+const withPeriod = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
 /** P-51: estado, vigencia, visitas, contactos, destacado y acciones. */
 export default async function OwnerListingPage({
@@ -68,11 +69,13 @@ export default async function OwnerListingPage({
       ) : null}
 
       <section aria-label="Vigencia" className="flex flex-col gap-1 type-body text-text">
-        {published && listing.expiresAt ? (
+        {published && listing.expiresAt && state.phase !== "rejected" ? (
           <p data-testid="owner-expires">
             {state.phase === "expired"
               ? `Venció el ${longDate(listing.expiresAt)}.`
-              : `Publicado hasta el ${longDate(listing.expiresAt)}.`}{" "}
+              : state.phase === "active"
+                ? `Publicado hasta el ${longDate(listing.expiresAt)}.`
+                : `Vigente hasta el ${longDate(listing.expiresAt)}.`}{" "}
             {days ? <span className="text-text-muted">{days}.</span> : null}
           </p>
         ) : null}
@@ -104,8 +107,8 @@ export default async function OwnerListingPage({
           <AlertTitle>Dimos de baja este aviso</AlertTitle>
           <AlertDescription>
             {listing.rejectionReason ? OWNER_REJECTION_TEXT[listing.rejectionReason] : null}{" "}
-            {listing.rejectionNote ?? null} Si creés que es un error, respondé el email en el que te
-            avisamos y lo volvemos a revisar.
+            {listing.rejectionNote ? withPeriod(listing.rejectionNote) : null} Si creés que es un
+            error, respondé el email en el que te avisamos y lo volvemos a revisar.
           </AlertDescription>
         </Alert>
       ) : null}

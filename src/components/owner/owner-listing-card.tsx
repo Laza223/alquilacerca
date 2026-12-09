@@ -27,11 +27,11 @@ export function OwnerListingCard({ listing }: { listing: OwnerListingSummary }) 
           {days ? <p className="type-small text-text-muted">{days}</p> : null}
           {published ? (
             <p className="flex gap-3 type-small text-text-muted tabular-nums">
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 whitespace-nowrap">
                 <Eye className="size-4" aria-hidden />
                 {listing.views === 1 ? "1 visita" : `${listing.views} visitas`}
               </span>
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 whitespace-nowrap">
                 <MessageCircle className="size-4" aria-hidden />
                 {listing.contacts === 1 ? "1 contacto" : `${listing.contacts} contactos`}
               </span>
