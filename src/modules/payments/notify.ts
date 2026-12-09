@@ -153,6 +153,7 @@ export type PaymentIssueCode =
   | "paid_listing_unavailable"
   | "unexpected_status"
   | "chargeback"
+  | "order_unverifiable"
   | "no_prices";
 
 export type PaymentIssue = {
@@ -186,13 +187,19 @@ const ISSUE_TEXT: Record<PaymentIssueCode, { summary: string; action: string }> 
     action: "El aviso no se publicó. Devolvé el pago desde Mercado Pago.",
   },
   unexpected_status: {
-    summary: "Un pago quedó en un estado inesperado (pendiente o en proceso)",
-    action: "Con modo binario no debería pasar. Revisalo en Mercado Pago.",
+    summary: "Un pago quedó en un estado que el sistema no sabe aplicar",
+    action:
+      "No se activó ni se cambió nada. Puede ser un cobro pendiente, un estado nuevo o una devolución sin monto informado: revisalo en Mercado Pago.",
   },
   chargeback: {
     summary: "Hubo un contracargo sobre un pago",
     action:
-      "La orden quedó devuelta y el aviso terminó su vigencia. Revisá el caso en Mercado Pago.",
+      "La orden quedó devuelta y el aviso perdió la vigencia que había comprado (toda si era la publicación). Revisá el caso en Mercado Pago.",
+  },
+  order_unverifiable: {
+    summary: "No se pudo confirmar si una orden se pagó",
+    action:
+      "La orden sigue pendiente y no se activó nada. Revisá en Mercado Pago si se cobró; si pasa con varias, revisá las credenciales.",
   },
   no_prices: {
     summary: "Un dueño quiso pagar en una localidad sin precios cargados",

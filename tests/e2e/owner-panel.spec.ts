@@ -61,7 +61,7 @@ async function publishPaying(page: Page): Promise<string> {
 }
 
 async function payApproved(page: Page) {
-  await page.waitForURL("**/dev/mercadopago/checkout?pref=*");
+  await page.waitForURL("**/dev/mercadopago/checkout?order=*");
   await page.getByRole("button", { name: "Pagar (tarjeta aprobada)" }).click();
   await page.waitForURL("**/pago/resultado?**");
   await expect(page.getByTestId("payment-paid")).toBeVisible({ timeout: 15_000 });

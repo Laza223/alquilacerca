@@ -127,9 +127,9 @@ export async function getOrder(db: Database, id: string) {
   return row;
 }
 
-/** Id de la preferencia simulada de una orden. */
-export async function preferenceOf(db: Database, orderId: string): Promise<string> {
+/** Id de la orden de Mercado Pago (simulada) de una orden nuestra. */
+export async function mpOrderOf(db: Database, orderId: string): Promise<string> {
   const order = await getOrder(db, orderId);
-  if (!order.mpPreferenceId) throw new Error("La orden no tiene link de pago");
-  return order.mpPreferenceId;
+  if (!order.mpOrderId) throw new Error("La orden no tiene link de pago");
+  return order.mpOrderId;
 }

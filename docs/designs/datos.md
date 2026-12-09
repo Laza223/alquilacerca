@@ -331,8 +331,8 @@ Una orden es un intento de cobro. Guarda el precio tal como estaba al crearla, p
 | `included_featured_days` | int | Días de destacado incluidos en el plan al crear la orden. Nulo: toda la vigencia |
 | `is_founder` | boolean | Si usa un cupo fundador |
 | `status` | `order_status` | Ver estados |
-| `mp_preference_id` | text | |
-| `mp_payment_id` | text | **Único.** Impide registrar dos veces el mismo pago |
+| `mp_order_id` | text | Orden de Mercado Pago (`ORD…`) |
+| `mp_payment_id` | text | **Único.** Pago que activó la orden (`PAY…`). Impide registrar dos veces el mismo pago |
 | `checkout_url` | text | Link de pago, para reintentar con el mismo mientras no venza |
 | `checkout_expires_at` | timestamptz | Vencimiento del link de pago |
 | `paid_at` | timestamptz | |
@@ -365,8 +365,8 @@ Registro de los avisos de Mercado Pago con firma válida, tal como llegan. Los d
 | Columna | Tipo | Notas |
 |---|---|---|
 | `id` | uuid | |
-| `event_key` | text | **Único.** Identificador del aviso de Mercado Pago |
-| `payment_id` | text | |
+| `event_key` | text | **Único.** Identifica un aviso de Mercado Pago (D-143) |
+| `mp_order_id` | text | Orden de Mercado Pago que informa el aviso |
 | `payload` | jsonb | |
 | `received_at` | timestamptz | |
 | `processed_at` | timestamptz | |

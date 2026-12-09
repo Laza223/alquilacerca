@@ -29,6 +29,11 @@ env:
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
   TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
   APP_SETTINGS_SEED_FILE: .tmp/settings.ci.json
+  # Medición y errores apuntando a un receptor local que levanta la prueba de privacidad
+  # (tests/e2e/telemetry-env.ts). No son claves reales y no salen de la máquina.
+  NEXT_PUBLIC_POSTHOG_KEY: phc_prueba
+  NEXT_PUBLIC_POSTHOG_HOST: http://127.0.0.1:4599
+  NEXT_PUBLIC_SENTRY_DSN: http://prueba@127.0.0.1:4599/1
 
 jobs:
   checks:
