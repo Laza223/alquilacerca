@@ -21,6 +21,7 @@ export const PAYMENT_ISSUE_LABELS: Record<PaymentIssueCode, string> = {
   paid_account_suspended: "Pago de una cuenta suspendida",
   unexpected_status: "Pago en un estado inesperado",
   chargeback: "Contracargo",
+  order_unverifiable: "Cobro que no se pudo confirmar",
   no_prices: "Localidad sin precios",
 };
 

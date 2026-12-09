@@ -30,7 +30,7 @@ import {
   paymentTestDeps,
   pendingPaymentListing,
   planId,
-  preferenceOf,
+  mpOrderOf,
   resetPaymentData,
   setPrices,
   type TestPayments,
@@ -137,7 +137,7 @@ describe("criterio 6: abrir una ciudad nueva sin tocar código", () => {
 
     const { listing, created: order } = await payFounderListing(created.id, NEW_CITY.center);
     expect(order.isFounder).toBe(true);
-    const payment = await pay.fake.pay(await preferenceOf(db, order.orderId));
+    const payment = await pay.fake.pay(await mpOrderOf(db, order.orderId));
     const applied = await applyPayment(pay.deps, payment, { source: "webhook" });
     expect(applied).toMatchObject({ outcome: "applied" });
 
@@ -292,7 +292,7 @@ describe("cupo fundador", () => {
 
     // Un cupo usado (pago) y uno reservado (orden pendiente con reserva viva).
     const paid = await payFounderListing(city.id, NEW_CITY.center);
-    await applyPayment(pay.deps, await pay.fake.pay(await preferenceOf(db, paid.created.orderId)), {
+    await applyPayment(pay.deps, await pay.fake.pay(await mpOrderOf(db, paid.created.orderId)), {
       source: "webhook",
     });
     await payFounderListing(city.id, NEW_CITY.center);

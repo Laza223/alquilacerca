@@ -31,7 +31,7 @@ import {
   paymentTestDeps,
   pendingPaymentListing,
   planId,
-  preferenceOf,
+  mpOrderOf,
   resetPaymentData,
   setPrices,
   TEST_PRICES,
@@ -79,7 +79,7 @@ async function paidOrder(account = owner) {
     expectFounder: true,
   });
   if (!created.ok) throw new Error(created.reason);
-  const payment = await pay.fake.pay(await preferenceOf(db, created.orderId));
+  const payment = await pay.fake.pay(await mpOrderOf(db, created.orderId));
   await applyPayment(pay.deps, payment, { source: "webhook" });
   return { listing, orderId: created.orderId, paymentId: payment.id };
 }
