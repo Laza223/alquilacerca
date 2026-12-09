@@ -300,9 +300,13 @@ describe("destacar", () => {
     expect(await emailsOf("featured_activated", older.id)).toHaveLength(1);
   });
 
-  it("solo se destaca un aviso publicado y vigente", async () => {
+  it("solo se destaca un aviso publicado y vigente; pausado o vencido se frena con su motivo", async () => {
     const pack = await packId(5);
-    for (const status of ["paused", "rented", "expired"] as const) {
+    for (const [status, reason] of [
+      ["paused", "listing_not_active"],
+      ["expired", "listing_not_active"],
+      ["rented", "invalid_state"],
+    ] as const) {
       const listing = await insertListing(db, lujan, { ...activeValues(owner.id), status });
       expect(
         await createOrder(t.deps, {
@@ -311,7 +315,7 @@ describe("destacar", () => {
           listingId: listing.id,
           packId: pack,
         }),
-      ).toEqual({ ok: false, reason: "invalid_state" });
+      ).toEqual({ ok: false, reason });
     }
     const lapsed = await insertListing(db, lujan, {
       ...activeValues(owner.id),
@@ -324,7 +328,7 @@ describe("destacar", () => {
         listingId: lapsed.id,
         packId: pack,
       }),
-    ).toEqual({ ok: false, reason: "exceeds_validity" });
+    ).toEqual({ ok: false, reason: "listing_not_active" });
   });
 
   it("sin precio cargado no se ofrece ningún paquete", async () => {
@@ -332,5 +336,105 @@ describe("destacar", () => {
     const listing = await insertListing(db, lujan, activeValues(owner.id));
     const options = await loadFeaturedOptions(db, listing);
     expect(options).toEqual({ packs: [], tooLong: 0, onSale: false });
+  });
+});
+
+describe("devoluciones del panel (D-118)", () => {
+  function refunded(payment: ProviderPayment): ProviderPayment {
+    return {
+      ...payment,
+      status: "refunded",
+      statusDetail: "refunded",
+      refundedCents: payment.amountCents,
+    };
+  }
+
+  it("devolver una renovación saca solo sus días (y su destacado), aunque llegue dos veces", async () => {
+    const now = new Date();
+    const listing = await insertListing(db, lujan, {
+      ...activeValues(owner.id),
+      expiresAt: new Date(now.getTime() + 10 * DAY),
+      featuredUntil: null,
+    });
+    const before = await getListing(db, listing.id);
+    const created = await createOrder(
+      t.deps,
+      { kind: "renewal", userId: owner.id, listingId: listing.id, planId: await planId(db, "m2") },
+      now,
+    );
+    if (!created.ok) throw new Error(created.reason);
+    const payment = approved(created.orderId, created.amount, now, "777000040");
+    await applyPayment(t.deps, payment, { source: "webhook", now });
+    const order = await getOrder(db, created.orderId);
+    const renewed = await getListing(db, listing.id);
+    expect(renewed.expiresAt!.getTime()).toBe(before.expiresAt!.getTime() + order.days * DAY);
+
+    const later = new Date(now.getTime() + DAY);
+    expect(
+      (await applyPayment(t.deps, refunded(payment), { source: "webhook", now: later })).outcome,
+    ).toBe("refund_applied");
+    const after = await getListing(db, listing.id);
+    expect(after.status).toBe("active");
+    expect(after.expiresAt!.getTime()).toBe(before.expiresAt!.getTime());
+    // El destacado que traía el plan también se va: no queda más allá de ahora.
+    expect((after.featuredUntil?.getTime() ?? 0) <= now.getTime()).toBe(true);
+
+    // Aplicarla de nuevo da lo mismo.
+    expect(
+      (await applyPayment(t.deps, refunded(payment), { source: "reconcile", now: later })).outcome,
+    ).toBe("refund_already_applied");
+    const again = await getListing(db, listing.id);
+    expect(again.expiresAt!.getTime()).toBe(after.expiresAt!.getTime());
+    expect(again.featuredUntil).toEqual(after.featuredUntil);
+  });
+
+  it("devolver la renovación de un aviso que estaba vencido lo vuelve a vencer", async () => {
+    const now = new Date();
+    const listing = await insertListing(db, lujan, {
+      ...activeValues(owner.id),
+      status: "expired",
+      expiresAt: new Date(now.getTime() - DAY),
+    });
+    const created = await createOrder(
+      t.deps,
+      { kind: "renewal", userId: owner.id, listingId: listing.id, planId: await planId(db, "m1") },
+      now,
+    );
+    if (!created.ok) throw new Error(created.reason);
+    const payment = approved(created.orderId, created.amount, now, "777000041");
+    await applyPayment(t.deps, payment, { source: "webhook", now });
+    expect((await getListing(db, listing.id)).status).toBe("active");
+
+    const later = new Date(now.getTime() + DAY);
+    await applyPayment(t.deps, refunded(payment), { source: "webhook", now: later });
+    const after = await getListing(db, listing.id);
+    expect(after.status).toBe("expired");
+    expect(after.expiresAt!.getTime()).toBe(now.getTime());
+  });
+
+  it("devolver un destacado saca solo los días de ese paquete", async () => {
+    const now = new Date();
+    const listing = await insertListing(db, lujan, {
+      ...activeValues(owner.id),
+      expiresAt: new Date(now.getTime() + 30 * DAY),
+      featuredUntil: new Date(now.getTime() + 3 * DAY),
+    });
+    const created = await createOrder(
+      t.deps,
+      { kind: "featured", userId: owner.id, listingId: listing.id, packId: await packId(5) },
+      now,
+    );
+    if (!created.ok) throw new Error(created.reason);
+    const payment = approved(created.orderId, created.amount, now, "777000042");
+    await applyPayment(t.deps, payment, { source: "webhook", now });
+    expect((await getListing(db, listing.id)).featuredUntil!.getTime()).toBe(
+      now.getTime() + 8 * DAY,
+    );
+
+    await applyPayment(t.deps, refunded(payment), { source: "webhook", now });
+    await applyPayment(t.deps, refunded(payment), { source: "reconcile", now });
+    expect((await getListing(db, listing.id)).featuredUntil!.getTime()).toBe(
+      now.getTime() + 3 * DAY,
+    );
   });
 });

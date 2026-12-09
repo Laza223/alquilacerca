@@ -116,7 +116,8 @@ export function EditFlowProvider({
             <DrawerTitle>Tu aviso va a revisión</DrawerTitle>
             <DrawerDescription>
               Por este cambio, el aviso deja de verse hasta que lo revisemos. Te avisamos por email
-              cuando vuelva a estar publicado.
+              cuando vuelva a estar publicado. Si lo aprobamos, le devolvemos a la vigencia el
+              tiempo que estuvo en revisión.
             </DrawerDescription>
           </DrawerHeader>
           {reasons && reasons.length > 0 ? (

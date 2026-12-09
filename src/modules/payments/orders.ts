@@ -68,6 +68,8 @@ export type CreateOrderResult =
         | "founder_unavailable"
         /** Destacado: el paquete no entra en la vigencia que le queda al aviso. */
         | "exceeds_validity"
+        /** Destacado: el aviso está pausado o vencido; primero hay que reanudarlo o renovarlo. */
+        | "listing_not_active"
         | "provider_error";
     };
 
@@ -168,6 +170,17 @@ async function prepareOrder(
     .for("update");
   if (limit === null || !listing || listing.ownerId !== input.userId) {
     return { ok: false, reason: "not_allowed" };
+  }
+  // Destacar un aviso pausado o vencido se frena acá, con su propio motivo (D-112): se pagaría por
+  // días en los que el aviso no se ve.
+  if (
+    input.kind === "featured" &&
+    !listing.deletedAt &&
+    (listing.status === "paused" ||
+      listing.status === "expired" ||
+      (listing.status === "active" && !(listing.expiresAt && listing.expiresAt > now)))
+  ) {
+    return { ok: false, reason: "listing_not_active" };
   }
   if (
     listing.deletedAt ||

@@ -187,7 +187,7 @@ Un reporte por "ya está alquilado" sobre un aviso activo además dispara el ema
 | Pausar / Reanudar | Alterna entre `paused` y `active` | Vigencia no vencida |
 | Editar | Abre el quiz con los datos cargados, por secciones | Aviso ya publicado y en `active`, `paused`, `rented` o `expired` (D-100, D-101). Un aviso sin pagar o en revisión no se edita |
 | Renovar | Crea una orden `renewal` | Aviso `active`, `paused`, `rented` o `expired` |
-| Destacar | Crea una orden `featured` | Aviso `active`. Solo se ofrecen paquetes que entran en la vigencia que queda |
+| Destacar | Crea una orden `featured` | Aviso `active` y vigente: pausado o vencido se frena y se le pide reanudarlo o renovarlo (D-112). Solo se ofrecen paquetes que entran en la vigencia que queda |
 | Eliminar | Un borrador se borra con sus fotos. El resto queda dado de baja (`deleted_at`), libera la reserva del cupo fundador y cancela las órdenes pendientes (D-115) | Siempre, con confirmación |
 | Volver a publicar | `rented` a `active`. Si supera `max_active_listings_per_owner`, se permite y queda anotado para admin (D-113) | Vigencia no vencida |
 | Me contactó una inmobiliaria | Queda registrado con los contactos recientes del aviso y avisa a admin, una vez por día por aviso (D-116) | Aviso con contactos |
@@ -209,7 +209,7 @@ Reglas:
 - El aviso nunca queda sin fotos.
 - Al guardar con revisión: email `review_started` al dueño y `admin_review_needed` a admin, los dos con la variante de edición.
 
-La imagen para compartir de cada aviso (D-50) llega con M7; hasta entonces editar no regenera nada (D-118).
+La imagen para compartir de cada aviso (D-50) llega con M7; hasta entonces editar no regenera nada.
 
 ## 9. Vencimiento y avisos fantasma
 
@@ -245,7 +245,7 @@ Reglas:
 2. Completa nombre, email, teléfono opcional, código del aviso o dato del pago y un comentario opcional.
 3. El sistema guarda el pedido, muestra un código y lo manda por email.
 4. Admin identifica el cobro y decide. Si corresponde, hace la devolución desde el panel de Mercado Pago.
-5. Cuando Mercado Pago informa la devolución, el sistema pasa la orden a `refunded`, termina la vigencia del aviso y manda el email de cierre.
+5. Cuando Mercado Pago informa la devolución, el sistema pasa la orden a `refunded`, saca la vigencia que compró esa orden (toda si era la publicación; solo sus días si era una renovación o un destacado, D-118) y manda el email de cierre.
 
 ## 12. Tareas programadas
 

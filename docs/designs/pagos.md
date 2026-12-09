@@ -27,7 +27,7 @@ Solo `publication` puede usar cupo fundador.
 Renovar y destacar se piden desde el panel del dueño (P-52 y P-53) y usan el mismo `createOrder`:
 
 - La renovación se ofrece a precio de lista, con la fecha de vencimiento que deja cada plan. La fecha sale de `renewedExpiry`, la misma función que aplica el pago.
-- El destacado solo ofrece los paquetes que terminan antes de que venza el aviso (`featuredFits`). `createOrder` aplica la misma regla y rechaza el resto con `exceeds_validity`, también si el aviso ya venció (D-112). La fecha mostrada sale de `extendedFeatured`.
+- El destacado solo ofrece los paquetes que terminan antes de que venza el aviso (`featuredFits`). `createOrder` aplica la misma regla y rechaza el resto con `exceeds_validity`. Un aviso pausado o vencido no se destaca: `createOrder` lo frena con `listing_not_active` y la pantalla le pide reanudarlo o renovarlo primero (D-112). La fecha mostrada sale de `extendedFeatured`.
 - `/pago/resultado` distingue el tipo de orden: textos, "Ir a mi aviso" y "Volver a intentar" vuelven al panel en vez de a `/publicar/plan`.
 
 ## Calcular el precio
@@ -116,7 +116,7 @@ Si Mercado Pago falla en el paso 5, la orden se cancela, la reserva se libera y 
 |---|---|
 | Aprobado | Aplica el pago (sección siguiente) |
 | Rechazado o cancelado | Deja la orden `pending`. El dueño puede reintentar con el mismo link mientras no venza |
-| Devuelto o con contracargo | Pasa la orden a `refunded` y termina la vigencia del aviso (ver devoluciones) |
+| Devuelto o con contracargo | Pasa la orden a `refunded` y saca la vigencia que compró esa orden (ver devoluciones) |
 | Pendiente o en proceso | No debería ocurrir con modo binario. Se registra y se avisa a admin |
 
 Un pago cuya referencia externa no es una orden de AlquilaCerca (otra venta de la misma cuenta) se ignora sin avisar (D-91).
@@ -193,7 +193,9 @@ Las devoluciones se hacen a mano desde el panel de Mercado Pago. El sistema no t
 Cuando Mercado Pago informa la devolución:
 
 - La orden pasa a `refunded`, con monto y motivo. El motivo lo completa admin.
-- En una devolución total de una publicación o una renovación, el aviso termina su vigencia en ese momento. En la de un destacado, termina el destacado. Una devolución parcial no cambia la vigencia (D-83).
+- En una devolución total de una publicación, el aviso termina su vigencia en ese momento (D-83).
+- En la de una renovación se sacan solo los días que compró esa orden, y los de destacado que traía el plan; si la vigencia que queda ya pasó, el aviso vence. En la de un destacado se sacan solo los días del paquete (D-118). Las cuentas están en `refundedRenewal` y `refundedFeatured` (`order-state.ts`).
+- Una devolución parcial no cambia la vigencia (D-83). Si llega dos veces, la segunda no hace nada.
 - Si la orden usaba cupo fundador, deja de contar como cupo usado, y la persona puede volver a usar uno (D-82).
 - Un contracargo se trata como una devolución total y además se avisa a admin.
 - Se registra en `audit_log`.

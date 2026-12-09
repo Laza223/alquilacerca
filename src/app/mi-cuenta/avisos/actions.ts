@@ -140,6 +140,8 @@ const CHECKOUT_ERRORS: Record<Exclude<CreateOrderResult, { ok: true }>["reason"]
   exceeds_validity:
     "Ese paquete dura más que la vigencia que le queda al aviso. Elegí uno más corto o renová primero.",
   provider_error: "Mercado Pago no respondió. No se cobró nada: probá de nuevo en un momento.",
+  listing_not_active:
+    "Para destacarlo, el aviso tiene que estar publicado: si está pausado, reanudalo; si venció, renovalo primero.",
 };
 
 /** "Pagar con Mercado Pago" en P-52 y P-53: crea la orden y devuelve el link de pago. */

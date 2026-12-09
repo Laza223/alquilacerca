@@ -1,6 +1,6 @@
 /** Reglas puras del panel del dueño sobre cobros (M5): qué paquete de destacado entra y P-31. */
 import { describe, expect, it } from "vitest";
-import { featuredFits } from "@/modules/payments/order-state";
+import { featuredFits, refundedFeatured, refundedRenewal } from "@/modules/payments/order-state";
 import { pendingOutcomeFor, retryPathFor } from "@/modules/payments/result-view";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -42,5 +42,39 @@ describe("página de resultado según el tipo de orden", () => {
     expect(pendingOutcomeFor("renewal")).toBe("se renueva tu aviso");
     expect(pendingOutcomeFor("featured")).toBe("tu aviso pasa a destacado");
     expect(pendingOutcomeFor("publication")).toBe("tu aviso se publica solo");
+  });
+});
+
+describe("devolución de una renovación o un destacado (D-118)", () => {
+  it("saca solo los días de la renovación y los de destacado que traía", () => {
+    expect(
+      refundedRenewal(
+        { expiresAt: at(70), featuredUntil: at(15) },
+        { days: 60, includedFeaturedDays: 15 },
+      ),
+    ).toEqual({ expiresAt: at(10), featuredUntil: at(0) });
+  });
+
+  it('un destacado de "toda la vigencia" no pasa del vencimiento nuevo', () => {
+    expect(
+      refundedRenewal(
+        { expiresAt: at(70), featuredUntil: at(70) },
+        { days: 60, includedFeaturedDays: null },
+      ),
+    ).toEqual({ expiresAt: at(10), featuredUntil: at(10) });
+  });
+
+  it("sin destacado en el plan, el destacado comprado aparte queda", () => {
+    expect(
+      refundedRenewal(
+        { expiresAt: at(40), featuredUntil: at(5) },
+        { days: 30, includedFeaturedDays: 0 },
+      ),
+    ).toEqual({ expiresAt: at(10), featuredUntil: at(5) });
+  });
+
+  it("un destacado devuelto resta solo sus días", () => {
+    expect(refundedFeatured(at(8), 5)).toEqual(at(3));
+    expect(refundedFeatured(null, 5)).toBeNull();
   });
 });
