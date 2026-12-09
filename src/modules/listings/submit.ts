@@ -12,6 +12,7 @@ import { listings, localities } from "@/db/schema";
 import { AdminReviewNeededEmail, adminReviewNeededSubject } from "@/emails/admin-review-needed";
 import { ReviewStartedEmail, REVIEW_STARTED_SUBJECT } from "@/emails/review-started";
 import type { NotificationDeps } from "@/modules/notifications/deps";
+import { createReviewHold } from "@/modules/payments/founder-quota";
 import { sendEmail } from "@/modules/notifications/send-email";
 import { getSetting } from "@/modules/settings";
 import { getDraftProgress, type ListingRow } from "./drafts";
@@ -84,8 +85,20 @@ export async function submitListing(
     return { ok: false, reason: "not_allowed" };
   }
 
-  // M3 engancha acá la reserva `review_hold` del cupo fundador (ver docs/designs/pagos.md).
   if (toReview) {
+    // Si quedaban cupos fundador, se guarda uno mientras dura la revisión (ver
+    // docs/designs/pagos.md, "Reserva durante una revisión"). Un fallo no frena el envío.
+    if (listing.localityId) {
+      try {
+        await createReviewHold(
+          db,
+          { listingId: listing.id, localityId: listing.localityId, userId },
+          now,
+        );
+      } catch (error) {
+        console.error("No se pudo reservar el cupo fundador durante la revisión", error);
+      }
+    }
     try {
       await sendReviewEmails(deps, listing, subject.email, flags);
     } catch (error) {

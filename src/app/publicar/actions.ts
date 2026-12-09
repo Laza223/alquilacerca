@@ -4,12 +4,13 @@
  * Acciones del quiz de publicación. Solo validan la entrada, encuentran el borrador de quien
  * pregunta y llaman a los módulos (regla 5). Toda la validación vuelve a correr en el servidor.
  */
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { getDb } from "@/db/client";
 import { serverEnv } from "@/lib/env";
 import { keyedHash, randomToken } from "@/lib/hash";
-import { DEVICE_COOKIE } from "@/modules/auth/otp-guard";
+import { clientIpFrom, DEVICE_COOKIE } from "@/modules/auth/otp-guard";
 import { dniKeys, saveOwnerProfile } from "@/modules/auth/profile";
 import {
   claimDraft,
@@ -36,6 +37,8 @@ import {
 import { getStorage } from "@/modules/media/storage";
 import { deletePhoto, reorderPhotos } from "@/modules/media/uploads";
 import { notificationDeps } from "@/modules/notifications/deps";
+import { paymentDeps } from "@/modules/payments/deps";
+import { createOrder } from "@/modules/payments/orders";
 import { draftCookieOptions } from "./_lib/cookies";
 import { pathForSubmitted, readViewer } from "./_lib/context";
 
@@ -174,4 +177,69 @@ export async function submitListingAction(): Promise<SubmitActionResult> {
     redirect(PUBLISH_STEP_PATHS[result.step]);
   }
   return { ok: false, message: "No pudimos enviar tu aviso. Probá de nuevo." };
+}
+
+// --- Plan y pago (P-30) -----------------------------------------------------------------------
+
+const checkoutSchema = z.object({
+  planId: z.uuid(),
+  /** La casilla de la declaración jurada. Sin tildarla no se puede pagar. */
+  accepted: z.literal(true),
+  /** La pantalla mostraba precio fundador. */
+  expectFounder: z.boolean(),
+});
+
+export type CheckoutActionResult =
+  | { ok: true; checkoutUrl: string }
+  | {
+      ok: false;
+      reason: "founder_unavailable" | "provider_error" | "no_prices" | "invalid" | "lost";
+      message: string;
+    };
+
+const CHECKOUT_MESSAGES: Record<Exclude<CheckoutActionResult, { ok: true }>["reason"], string> = {
+  founder_unavailable:
+    "Justo se reservó el último cupo fundador. Podés pagar el precio de lista o esperar unos minutos: si alguien no completa su pago, el cupo se libera.",
+  provider_error: "Mercado Pago no respondió. No se cobró nada: probá de nuevo en un momento.",
+  no_prices: "Todavía no se puede publicar en esta localidad: estamos cargando los precios.",
+  invalid: "Elegí un plan y tildá la declaración para seguir.",
+  lost: "No encontramos tu aviso. Volvé a empezar desde Publicar.",
+};
+
+/** "Pagar con Mercado Pago": guarda la declaración, crea la orden y devuelve el link de pago. */
+export async function startCheckoutAction(input: unknown): Promise<CheckoutActionResult> {
+  const parsed = checkoutSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid", message: CHECKOUT_MESSAGES.invalid };
+  const { viewer, user } = await readViewer();
+  if (!user) redirect(PUBLISH_STEP_PATHS.owner);
+  const listing = await findCurrentListing(getDb(), viewer);
+  if (!listing || listing.ownerId !== user.id) {
+    return { ok: false, reason: "lost", message: CHECKOUT_MESSAGES.lost };
+  }
+  if (listing.status !== "pending_payment") redirect(pathForSubmitted(listing) ?? "/publicar");
+
+  const requestHeaders = await headers();
+  const ip = clientIpFrom(requestHeaders);
+  const result = await createOrder(paymentDeps(), {
+    kind: "publication",
+    userId: user.id,
+    listingId: listing.id,
+    planId: parsed.data.planId,
+    expectFounder: parsed.data.expectFounder,
+    ipHash: ip ? keyedHash(ip, serverEnv().HASH_SECRET) : null,
+    userAgent: requestHeaders.get("user-agent"),
+  });
+  if (result.ok) return { ok: true, checkoutUrl: result.checkoutUrl };
+  switch (result.reason) {
+    case "founder_unavailable":
+    case "provider_error":
+    case "no_prices":
+      return { ok: false, reason: result.reason, message: CHECKOUT_MESSAGES[result.reason] };
+    case "profile_incomplete":
+      redirect(PUBLISH_STEP_PATHS.owner);
+    case "invalid_state":
+      redirect(pathForSubmitted(listing) ?? "/publicar");
+    default:
+      return { ok: false, reason: "invalid", message: CHECKOUT_MESSAGES.invalid };
+  }
 }

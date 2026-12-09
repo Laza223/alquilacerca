@@ -303,6 +303,23 @@ describe("asociar el borrador a la cuenta", () => {
     const { created } = await newDraft(owner.id);
     expect((await findCurrentListing(db, { userId: owner.id, cookie: null }))?.id).toBe(created.id);
   });
+
+  it("sin cookie, la cuenta retoma también su aviso listo para pagar (para pagar desde otro navegador)", async () => {
+    const owner = await createUser(db);
+    const { created } = await newDraft(owner.id);
+    await db
+      .update(listings)
+      .set({
+        status: "pending_payment",
+        localityId: (await activeLocality(db)).id,
+        updatedAt: new Date(Date.now() - 90 * 86_400_000),
+      })
+      .where(eq(listings.id, created.id));
+    expect((await findCurrentListing(db, { userId: owner.id, cookie: null }))?.id).toBe(created.id);
+
+    await db.update(listings).set({ status: "pending_review" }).where(eq(listings.id, created.id));
+    expect(await findCurrentListing(db, { userId: owner.id, cookie: null })).toBeNull();
+  });
 });
 
 describe("enlace del email para seguir desde otro dispositivo", () => {

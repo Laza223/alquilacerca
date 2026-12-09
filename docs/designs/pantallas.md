@@ -100,7 +100,8 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 - **Dirección:** `/arrepentimiento` · **Milestone:** M3
 - **Muestra:** explicación corta del derecho y el formulario: nombre y apellido, email, teléfono opcional, código del aviso o dato del pago y comentario opcional.
 - **Después de enviar:** código del pedido en pantalla y aviso de que también llegó por email.
-- **No pide sesión.**
+- **No pide sesión.** Pide Turnstile y tiene límite de envíos por IP y por email (`withdrawal_limit_ip`, `withdrawal_limit_email`).
+- **Texto:** borrador de `docs/producto/legal.md`, marcado como no final hasta la revisión del abogado.
 
 ## Acceso
 
@@ -126,7 +127,8 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 - **Dirección:** `/publicar` · **Milestone:** M2
 - **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin comisión), cómo funciona en tres pasos, "desde $X", el cupo fundador de la localidad si lo hay, y preguntas frecuentes.
 - **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso" y "Empezar otro aviso".
-- **Hasta M3 (sin precios cargados):** en lugar de "desde $X" y del cupo fundador dice "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás." Entre las preguntas frecuentes: "¿Me cobran si mi aviso queda en revisión? No. Si tu aviso necesita una revisión, no se cobra nada." Textos aprobados por Lazar.
+- **Desde M3:** "desde $X" es el menor precio de lista cargado (de cualquier localidad o el precio por defecto). El cupo fundador va aparte, con los lugares que quedan en la localidad del aviso en curso, si hay uno y quedan lugares.
+- **Sin precios cargados (o sin borrador con localidad):** en lugar de "desde $X" y del cupo fundador dice "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás." Entre las preguntas frecuentes: "¿Me cobran si mi aviso queda en revisión? No. Si tu aviso necesita una revisión, no se cobra nada." Textos aprobados por Lazar.
 - **Enlace vencido o de otra cuenta:** si se llega desde el enlace del email con `?enlace=vencido` o `?enlace=otra-cuenta`, un aviso lo explica arriba.
 
 ### P-21 Tipo
@@ -199,8 +201,9 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
   - Último cupo reservado por otra persona: aviso con las dos opciones, pagar precio de lista o esperar.
   - Sin precios cargados: mensaje de que todavía no se puede publicar en esa localidad.
   - Error de Mercado Pago: mensaje y reintentar.
-- **Nota:** el botón de pago no se habilita sin la casilla.
-- **En M2:** `/publicar/plan` muestra solo el estado "sin precios cargados", con el código del aviso y la aclaración de que no se cobró nada. M3 la reemplaza.
+- **Nota:** el botón de pago no se habilita sin la casilla. El total queda en una barra fija abajo, junto al botón.
+- **Último cupo reservado:** si al tocar "Pagar" el cupo fundador ya no está, no se crea la orden y la pantalla vuelve a mostrar los precios de lista con el aviso (D-81).
+- **Sin precios:** muestra el código del aviso y la aclaración de que no se cobró nada; a admin le llega un aviso una vez por localidad y día (D-87).
 
 ### Direcciones auxiliares del quiz
 
@@ -210,7 +213,12 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-31 Resultado del pago
 
 - **Dirección:** `/pago/resultado` · **Milestone:** M3
-- **Muestra:** según el estado de la orden: publicado (enlace a la ficha y botón para compartir), confirmando (se actualiza sola) o no completado (volver a intentar).
+- **Muestra:** según el estado de la orden: publicado (enlace a la ficha y botón para compartir), confirmando (se actualiza sola cada pocos segundos durante un minuto), rechazado (si Mercado Pago volvió diciendo que no se aprobó: reintentar con el mismo link), no completado (volver a P-30) o devuelto.
+- **Nota:** pide sesión de la cuenta dueña de la orden y no cambia nada: solo lee la orden (D-86).
+
+### Mercado Pago simulado (solo desarrollo)
+
+- `/dev/mercadopago/checkout` y `/dev/mercadopago/pagos`: existen solo cuando no hay credenciales de Mercado Pago y fuera de producción (D-89). Dan 404 en el resto.
 
 ## Cuenta
 

@@ -73,3 +73,33 @@ export const reportStatus = pgEnum("report_status", ["open", "upheld", "dismisse
 
 /** Frecuencia de una búsqueda guardada: apenas entra un aviso o un resumen diario. */
 export const alertFrequency = pgEnum("alert_frequency", ["instant", "daily"]);
+
+/** Qué compra una orden (ver docs/designs/pagos.md, "Qué se cobra"). */
+export const orderKind = pgEnum("order_kind", ["publication", "renewal", "featured"]);
+
+/** Estados de una orden. La máquina de estados está en `src/modules/payments/order-state.ts`. */
+export const orderStatus = pgEnum("order_status", [
+  "pending",
+  "paid",
+  "expired",
+  "cancelled",
+  "refunded",
+]);
+
+/** Reserva de cupo fundador: al ir a pagar o mientras el aviso está en revisión. */
+export const reservationKind = pgEnum("reservation_kind", ["checkout", "review_hold"]);
+
+/** Motivo de una devolución. Lo completa admin. */
+export const refundReason = pgEnum("refund_reason", [
+  "withdrawal",
+  "not_attributable",
+  "duplicate",
+]);
+
+/** Estados de un pedido de arrepentimiento. */
+export const withdrawalStatus = pgEnum("withdrawal_status", [
+  "received",
+  "approved",
+  "rejected",
+  "refunded",
+]);

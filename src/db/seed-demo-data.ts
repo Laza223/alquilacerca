@@ -316,3 +316,23 @@ export function buildDemoListings(localityCenters: Record<string, GeoPoint>): De
   );
   return result;
 }
+
+/**
+ * Precios **de prueba**, solo para local, vistas previas y pruebas: los números repetidos dejan
+ * claro que no son reales. Los precios definitivos los define Lazar (docs/producto/decisiones.md,
+ * "Decisiones abiertas") y nunca se escriben en el repo.
+ */
+export const demoPlanPrices = {
+  m1: { listPrice: 11_111, founderPrice: 1_111 },
+  m2: { listPrice: 22_222, founderPrice: 2_222 },
+  m3: { listPrice: 33_333, founderPrice: 3_333 },
+} as const;
+
+export const demoFeaturedPackPrices = { 5: 5_555, 10: 7_777, 15: 9_999 } as const;
+
+/**
+ * Localidad activa sin precios de prueba propios: usa el precio por defecto de `pnpm db:seed`.
+ * La prueba de punta a punta saca por un momento el precio por defecto para ver ahí el estado
+ * "sin precios cargados" de P-30.
+ */
+export const DEMO_LOCALITY_WITHOUT_PRICES = "mercedes";

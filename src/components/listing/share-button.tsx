@@ -4,11 +4,14 @@ import { Share2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-/** Compartir: usa el menú del celular si existe; si no, copia el enlace. */
-export function ShareButton({ title }: { title: string }) {
+/**
+ * Compartir: usa el menú del celular si existe; si no, copia el enlace. Sin `url`, comparte la
+ * página actual.
+ */
+export function ShareButton({ title, url: target }: { title: string; url?: string }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const url = window.location.href;
+    const url = target ? new URL(target, window.location.origin).toString() : window.location.href;
     if (navigator.share) {
       try {
         await navigator.share({ title, url });

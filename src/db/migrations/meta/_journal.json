@@ -43,6 +43,13 @@
       "when": 1795982285161,
       "tag": "0005_interaction",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795996220504,
+      "tag": "0006_payments",
+      "breakpoints": true
     }
   ]
 }

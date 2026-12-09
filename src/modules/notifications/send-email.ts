@@ -16,7 +16,11 @@ export type EmailTemplate =
   | "admin_review_needed"
   | "listing_hidden"
   | "rented_checkin"
-  | "alert_match";
+  | "alert_match"
+  | "listing_published"
+  | "listing_expired"
+  | "withdrawal_received"
+  | "admin_payment_issue";
 
 export type EmailTransportConfig =
   | { kind: "resend"; apiKey: string; from: string }

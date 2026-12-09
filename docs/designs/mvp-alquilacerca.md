@@ -55,8 +55,7 @@ SoloDueños resuelve esto a nivel nacional desde 1999, cobrándole al dueño por
 
 ## Preguntas abiertas
 
-* **Precios:** lista y fundador de cada plan, y paquetes de días destacados. Los define Lazar. El sistema arranca sin precios cargados y no deja publicar hasta que existan.
-* **Días de Destacado incluidos:** si `m2` y `m3` incluyen toda la vigencia o una cantidad fija.
+* **Precios y días de Destacado incluidos:** resueltos en D-95.
 * **Barrios:** lista inicial por localidad.
 * **Textos legales:** revisión de un abogado antes del lanzamiento.
 * **Versiones:** las versiones exactas de cada dependencia se fijan en M0 contra la documentación oficial vigente.

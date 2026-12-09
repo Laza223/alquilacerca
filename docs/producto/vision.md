@@ -26,7 +26,7 @@ Paga el dueño, una sola vez por aviso, por Mercado Pago. No hay suscripción ni
 | `m2` | 60 días | Lo anterior + Destacado + presencia en la home + pieza para redes | "Más elegido" |
 | `m3` | 90 días | Lo mismo que `m2` por más tiempo | Opción de mayor ahorro por mes |
 
-Los precios los define Lazar y se editan desde admin, por localidad. Como referencia, SoloDueños cobraba el 28/11/2026: $59.500 (1 mes), $69.500 (2 meses) y $79.500 (3 meses).
+Los precios los define Lazar y se editan desde admin, por localidad. Como referencia, SoloDueños cobraba el 28/11/2026: $59.500 (1 mes), $69.500 (2 meses) y $79.500 (3 meses). Los precios iniciales están en D-95.
 
 La vigencia se cuenta en días corridos desde que el aviso sale publicado. Pausar el aviso no frena la vigencia. Al vencer, el aviso deja de verse y el dueño puede renovarlo.
 
@@ -34,7 +34,7 @@ La vigencia se cuenta en días corridos desde que el aviso sale publicado. Pausa
 
 Un aviso ya publicado puede comprar días de Destacado aparte, desde el panel del dueño: paquetes de 5, 10 o 15 días. Los precios los define Lazar.
 
-La cantidad de días de Destacado que incluye cada plan es configurable (`plans.included_featured_days`). Arranca en "toda la vigencia" para `m2` y `m3`.
+La cantidad de días de Destacado que incluye cada plan es configurable (`plans.included_featured_days`). Arranca en 15 días para `m2` y 30 para `m3`; `m1` no incluye destacado (D-95).
 
 ### Cupo fundador
 
