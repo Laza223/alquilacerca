@@ -69,6 +69,12 @@ async function payApproved(page: Page) {
 
 const status = (page: Page) => page.getByTestId("owner-status");
 
+// La prueba de login que agota el límite de códigos puede correr justo antes: sin esto, el login
+// de esta prueba queda frenado hasta que pase la ventana.
+test.beforeAll(async () => {
+  await query("delete from rate_limits");
+});
+
 test("el dueño administra su aviso desde el panel", async ({ page }) => {
   const code = await publishPaying(page);
   const published = await listingByCode(code);
@@ -154,7 +160,12 @@ test("el dueño administra su aviso desde el panel", async ({ page }) => {
   );
 
   // P-53: con 7 días de vigencia solo se ofrece el paquete que entra (criterio 8).
-  await query(`update listings set expires_at = now() + interval '7 days' where code = $1`, [code]);
+  // Sin destacado (el plan "Más elegido" trae días de destacado, D-95) y con 7 días de vigencia.
+  await query(
+    `update listings set expires_at = now() + interval '7 days', featured_until = null
+     where code = $1`,
+    [code],
+  );
   await page.goto(`${detailPath}/destacar`);
   await expect(page.getByTestId("pack-5")).toBeVisible();
   await expect(page.getByTestId("pack-10")).toHaveCount(0);
