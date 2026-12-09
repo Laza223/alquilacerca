@@ -10,6 +10,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Database, Transaction } from "@/db/client";
 import { featuredPacks, listings, orders } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
+import { isUserBanned } from "@/modules/auth/banned";
 import { getSetting } from "@/modules/settings";
 import { recordDeclaration, type DeclarationContext } from "./declarations";
 import type { PaymentDeps } from "./deps";
@@ -65,7 +66,8 @@ export type CreateOrderResult =
         | "product_unavailable"
         | "profile_incomplete"
         | "founder_unavailable"
-        | "provider_error";
+        | "provider_error"
+        | "account_suspended";
     };
 
 type Prepared =
@@ -94,6 +96,8 @@ export async function createOrder(
     return { ok: false, reason: "not_allowed" };
   }
   const localityId = listing.localityId;
+  // Una cuenta suspendida por admin no paga nada (ver moderacion-y-privacidad.md, "Sanciones").
+  if (await isUserBanned(db, input.userId)) return { ok: false, reason: "account_suspended" };
 
   const prepared = await db.transaction((tx) => prepareOrder(tx, input, localityId, now));
   if (!prepared.ok) {
@@ -371,7 +375,12 @@ export async function getOrderResult(
     status: row.status,
     kind: row.kind,
     amount: row.amount,
-    checkoutUrl: row.status === "pending" && row.checkoutExpiresAt > now ? row.checkoutUrl : null,
+    // Un aviso dado de baja por admin ya no ofrece su link de pago (la orden sigue pendiente para
+    // que la conciliación detecte un pago que llegue igual).
+    checkoutUrl:
+      row.status === "pending" && row.checkoutExpiresAt > now && row.listingStatus !== "rejected"
+        ? row.checkoutUrl
+        : null,
     listing: {
       code: summary.code,
       title: summary.title,

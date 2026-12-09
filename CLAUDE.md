@@ -60,6 +60,7 @@ Definidos en M0. Cómo levantar el proyecto: [README](README.md#levantar-el-proy
 | `pnpm db:migrate` | Aplica migraciones |
 | `pnpm db:seed` | Carga datos iniciales (se puede repetir) |
 | `pnpm db:seed:demo` | Carga avisos de prueba (solo local y vistas previas) |
+| `pnpm geo:barrios` | Baja los barrios de OpenStreetMap a `data/barrios/` para revisar (no carga nada) |
 | `pnpm brand:wordmark`, `pnpm brand:assets` | Regeneran el wordmark y los íconos derivados del logo |
 
 ## Dónde está cada cosa
@@ -71,6 +72,7 @@ Definidos en M0. Cómo levantar el proyecto: [README](README.md#levantar-el-proy
 - Fotos: `src/modules/media/images.ts`. Sin `NEXT_PUBLIC_IMAGES_URL` salen de `/api/imagenes` (solo fuera de producción).
 - Emails: `sendEmail` en `src/modules/notifications/send-email.ts`; plantillas en `src/emails/`.
 - Pagos: `src/modules/payments/`. Crear órdenes: `createOrder` en `orders.ts`. La única función que aplica pagos: `applyPayment` en `apply-payment.ts`. Mercado Pago real en `mercadopago.ts`, simulado en `provider-fake.ts` (elige `getPaymentProvider` en `provider.ts`). Avisos de pago: `/api/webhooks/mercadopago`.
+- Admin: páginas en `src/app/admin/` (cada `page.tsx` empieza con `requireAdmin`, cada acción con `return runAdminAction(...)` de `src/app/admin/_lib/guard.ts`; lo vigila `tests/unit/admin-guards-static.test.ts`). Reglas en `src/modules/moderation/` (cola, decisiones, `revealDni`, tablero), `src/modules/geo/admin.ts`, `src/modules/payments/{prices-admin,orders-admin,export,withdrawal-admin}.ts` y `src/modules/settings/admin.ts`. Cada mutación llama `assertAdminActor` y deja `recordAudit`. Componentes en `src/components/admin/`.
 
 ## Decisiones que no tomás solo
 

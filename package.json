@@ -20,6 +20,7 @@
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:seed": "tsx scripts/db-seed.ts",
     "db:seed:demo": "tsx scripts/db-seed-demo.ts",
+    "geo:barrios": "tsx scripts/geo/fetch-neighborhoods.ts",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",

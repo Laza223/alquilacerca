@@ -16,7 +16,7 @@ export const settingDefinitions = {
       "Avisos activos de una cuenta o teléfono antes de que el siguiente vaya a revisión.",
   },
   broker_keywords: {
-    schema: z.array(z.string().min(1)),
+    schema: z.array(z.string().trim().min(1)).min(1),
     description: "Palabras que mandan un aviso a revisión por parecer de inmobiliaria.",
   },
   price_outlier_ratio: {

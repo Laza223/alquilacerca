@@ -95,6 +95,7 @@ export type PaymentIssueCode =
   | "duplicate_payment"
   | "paid_listing_already_published"
   | "paid_listing_unavailable"
+  | "paid_account_suspended"
   | "unexpected_status"
   | "chargeback"
   | "order_unverifiable"
@@ -129,6 +130,11 @@ const ISSUE_TEXT: Record<PaymentIssueCode, { summary: string; action: string }> 
   paid_listing_unavailable: {
     summary: "Se pagó un aviso que fue rechazado o dado de baja",
     action: "El aviso no se publicó. Devolvé el pago desde Mercado Pago.",
+  },
+  paid_account_suspended: {
+    summary: "Pagó una cuenta suspendida, con un link de pago que tenía abierto",
+    action:
+      "La orden quedó paga pero el aviso no cambió (ni se publicó ni se extendió). Devolvé el pago desde Mercado Pago.",
   },
   unexpected_status: {
     summary: "Un pago quedó en un estado que el sistema no sabe aplicar",

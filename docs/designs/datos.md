@@ -468,6 +468,26 @@ Registra cada acción de admin y cada cambio de estado que involucra plata: qui�
 | `entity_id` | text | Sobre cuál |
 | `data` | jsonb | Detalle: valores anteriores y nuevos |
 
+Acciones de admin (M6), todas con `actor_id`:
+
+| `action` | Sobre | Detalle en `data` |
+|---|---|---|
+| `listing_approved` | `listing` | De qué estado a qué estado, origen, inicio de la revisión, tiempo oculto, vigencia y Destacado nuevos, qué pasó con los reportes |
+| `listing_rejected` | `listing` | De qué estado, motivo, nota interna, mensaje al dueño, origen y si vino de una baja completa o de una suspensión |
+| `listing_held` | `listing` | "Ocultar y revisar": de `active` a `pending_review`, con la nota |
+| `user_suspended`, `user_reactivated` | `user` | Motivo |
+| `identity_blocked`, `identity_unblocked` | `blocked_identity` | Tipo, valor (el DNI nunca: dice "huella del DNI"), motivo y cuenta de origen |
+| `dni_viewed` | `user` o `declaration` | De dónde se leyó. Nunca el número |
+| `orders_exported` | `orders` | Rango de fechas, si eran solo las sin facturar, cantidad de filas |
+| `order_invoiced`, `order_refund_reason_set` | `order` | Antes y después |
+| `payment_issue_resolved` | `audit_log` (el `payment_issue`) | Qué hizo admin |
+| `withdrawal_linked`, `withdrawal_resolved` | `withdrawal_request` | Orden, decisión y mensaje |
+| `setting_updated` | `app_setting` | Clave, antes y después |
+| `locality_created`, `locality_updated`, `locality_activated`, `locality_deactivated`, `neighborhood_created`, `neighborhood_updated`, `neighborhoods_imported` | `locality` o `neighborhood` | Antes y después; en la importación, qué barrios se crearon |
+| `plan_price_set`, `plan_price_removed`, `plan_featured_days_set`, `featured_pack_set` | `plan` o `featured_pack` | Localidad (o por defecto), antes y después |
+
+El historial de un aviso en P-75 se arma leyendo estas filas, sus órdenes y sus reportes (D-129).
+
 ## Estados y tipos
 
 ### `listing_status`

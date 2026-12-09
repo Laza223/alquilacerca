@@ -14,6 +14,7 @@ import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Transaction } from "@/db/client";
 import { founderReservations, listings, orders } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
+import { isUserBanned } from "@/modules/auth/banned";
 import { assertTransition } from "@/modules/listings/state";
 import type { PaidEvent, PaymentDeps } from "./deps";
 import {
@@ -167,6 +168,10 @@ async function applyApproved(
       );
 
     const unavailable = listing.status === "rejected" || listing.deletedAt !== null;
+    // Una cuenta suspendida no publica ni extiende nada, aunque pague con un link que ya tenía
+    // abierto: el pago queda registrado y admin lo devuelve (D-121).
+    const ownerSuspended =
+      !unavailable && (await isUserBanned(tx, listing.ownerId ?? order.userId));
     let publishedNow = false;
     let issue: PaymentIssue | null = null;
     const lateFounder = order.isFounder && from !== "pending";
@@ -176,6 +181,12 @@ async function applyApproved(
         ...issueBase,
         code: "paid_listing_unavailable",
         details: [`Estado: ${listing.status}`],
+      };
+    } else if (ownerSuspended) {
+      issue = {
+        ...issueBase,
+        code: "paid_account_suspended",
+        details: [`Tipo de orden: ${order.kind}`, `Estado del aviso: ${listing.status}`],
       };
     } else if (order.kind === "publication") {
       if (listing.status === "pending_payment") {

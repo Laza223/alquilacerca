@@ -104,6 +104,8 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
    pnpm db:seed:demo
    ```
 
+   El mismo comando carga casos para el panel de admin: dos avisos en revisión (uno demorado), una orden cobrada y un pedido de arrepentimiento. Con `DNI_SECRET_KEY` cargada, el DNI de prueba se puede ver con "Ver DNI".
+
 5. Levantá el sitio en <http://localhost:3000>:
 
    ```sh
@@ -202,9 +204,21 @@ Para usar el Mercado Pago real (primero con credenciales de prueba):
 
 Mercado Pago tiene que poder llegar al sitio para mandar los avisos: para una prueba real hace falta una vista previa desplegada. Lo confirmado de la API está en [pagos](docs/designs/pagos.md#api-de-mercado-pago).
 
+### Panel de admin
+
+Entrá a `/admin` con una cuenta cuyo email esté en `ADMIN_EMAILS` (en local, `admin@alquilacerca.test` con el código que queda en `.tmp/emails`). Desde ahí se modera, se abren localidades, se cargan precios, se atienden órdenes y arrepentimientos y se edita la configuración. Cualquier otra cuenta recibe "no encontrada".
+
+### Barrios desde OpenStreetMap
+
+```sh
+pnpm geo:barrios
+```
+
+Pide a Overpass los barrios alrededor del centro de cada localidad (un pedido por localidad, con pausa y reintentos, y guardando las respuestas en `.tmp/osm-cache/` para no repetirlas) y deja `data/barrios/barrios-osm.json` y `data/barrios/barrios-osm.md` para revisar. No carga nada en la base: se importan desde `/admin/localidades/[id]`, eligiendo con casillas. Los datos son © colaboradores de OpenStreetMap, bajo licencia ODbL; el crédito va en el pie del sitio. Después de correrlo, `pnpm format` deja los archivos como los pide `pnpm lint`.
+
 ### Tareas programadas
 
-`vercel.json` define seis tareas:
+`vercel.json` define siete tareas:
 
 | Tarea | Cuándo |
 |---|---|
@@ -213,6 +227,7 @@ Mercado Pago tiene que poder llegar al sitio para mandar los avisos: para una pr
 | `send-alert-digests` (resumen diario) | Una vez por día |
 | `reconcile-orders` (pagos sin aviso) | Cada 10 minutos. Necesita Vercel Pro |
 | `expire-listings` (vencimiento de avisos y su email) | Cada hora. Necesita Vercel Pro |
+| `review-sla` (casos demorados en la cola, a cada admin) | Una vez por día |
 
 Vercel las llama con `Authorization: Bearer <CRON_SECRET>`: cargá `CRON_SECRET` en Vercel con un texto al azar. Para probarlas en local:
 
@@ -239,7 +254,8 @@ Las alertas solo avisan avisos publicados después de crear la alerta, y nunca e
 | `pnpm db:generate` | Genera una migración a partir del esquema |
 | `pnpm db:migrate` | Aplica migraciones |
 | `pnpm db:seed` | Carga datos iniciales |
-| `pnpm db:seed:demo` | Carga avisos de prueba (nunca en producción). Las pruebas de punta a punta lo corren solas |
+| `pnpm db:seed:demo` | Carga avisos de prueba y casos de admin (nunca en producción). Las pruebas de punta a punta lo corren solas |
+| `pnpm geo:barrios` | Baja de OpenStreetMap los barrios de cada localidad a `data/barrios/` para revisar |
 | `pnpm brand:wordmark` | Regenera los trazos del wordmark desde la tipografía |
 | `pnpm brand:assets` | Regenera ícono de pestaña, íconos de aplicación, imagen para compartir y logo de emails |
 

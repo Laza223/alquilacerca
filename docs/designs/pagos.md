@@ -156,6 +156,7 @@ Después de confirmar la transacción, y sin que un fallo acá deshaga lo anteri
 | Segundo pago aprobado para una orden ya pagada | No se aplica. Se avisa a admin para que lo devuelva |
 | Pago aprobado de una orden `publication` cuando el aviso ya se publicó con otra orden | Pasa cuando el dueño paga un link viejo y uno nuevo. La segunda orden queda `paid`, no cambia la vigencia y se avisa a admin para que la devuelva como `duplicate` |
 | Pago aprobado y el aviso fue rechazado mientras tanto | La orden queda `paid`, el aviso no se publica y se avisa a admin para devolver |
+| Pago aprobado de una cuenta suspendida (con un link de pago que ya tenía abierto) | La orden queda `paid`, el aviso no cambia (ni se publica, ni se renueva, ni se destaca) y se avisa a admin para devolver (`paid_account_suspended`, D-121). Su devolución tampoco toca el aviso |
 | Mercado Pago no responde al crear el link | Error visible con reintento. No queda reserva colgada |
 | El dueño toca "Pagar" dos veces | La segunda vez reutiliza la reserva y reemplaza la orden pendiente |
 
@@ -210,7 +211,21 @@ Una baja por incumplimiento del dueño no genera devolución.
 
 ## Facturación
 
-El panel admin lista las órdenes `paid` con fecha, monto, tipo, y nombre, apellido y DNI del pagador. Se puede exportar y marcar cada orden como facturada con su número de comprobante.
+El panel admin (P-77) lista las órdenes con fecha, monto, tipo y pagador, con un filtro de pagadas sin facturar. Cada orden se marca como facturada con su número de comprobante.
+
+La planilla para facturar se descarga por `POST` con un rango de fechas de pago (un año como máximo) y trae fecha de pago, orden, tipo, monto, si fue fundador, estado, nombre, apellido y DNI del pagador, email, aviso, comprobante y devolución. El nombre y el DNI salen de la declaración de la orden; una orden sin declaración (renovación, destacado) usa los del perfil. Va separada por `;`, con marca BOM para que Excel tome los acentos y con las celdas que empiezan con `=`, `+`, `-` o `@` protegidas. Cada descarga queda en `audit_log` como `orders_exported` (D-128).
+
+## Pagos con problemas
+
+Cada pago que no se pudo aplicar solo queda una vez en `audit_log` como `payment_issue` y le llega a admin por email. El tablero y P-77 muestran los que siguen abiertos; admin los resuelve (por lo general devolviendo en Mercado Pago) y los marca como resueltos contando qué hizo (`payment_issue_resolved`).
+
+## Arrepentimiento desde admin
+
+Admin asocia el pedido a la orden cobrada (P-78 sugiere las que coinciden por código de aviso, número de pago o email) y decide. Aprobar exige la orden asociada y le anota el motivo `withdrawal`. La persona recibe `withdrawal_resolved`. La devolución la hace admin en Mercado Pago; cuando Mercado Pago la informa, la orden pasa a `refunded` y el pedido se ve como "Devuelto" (D-130).
+
+## Precios desde admin
+
+P-74 carga el precio de lista y fundador de cada plan, por defecto y por localidad, los días de Destacado incluidos y los paquetes. Cada cambio pide confirmación, queda en `audit_log` con el antes y el después, y no toca las órdenes ya creadas (el monto vive en la orden, D-92, D-134). Un aviso dado de baja por admin deja de ofrecer su link de pago, sin cancelar la orden (D-125).
 
 ## API de Mercado Pago
 

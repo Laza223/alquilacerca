@@ -322,61 +322,73 @@ Todas bajo `/admin`, solo para el rol `admin`. Pensadas para escritorio, usables
 ### P-70 Tablero
 
 - **Milestone:** M6
-- **Muestra:** avisos activos por localidad, cupos fundador restantes por localidad, ingresos del período, contactos del período, casos en cola y cuántos superan las 24 horas, y pagos con problemas.
+- **Dirección:** `/admin`
+- **Muestra:** lo que hay que resolver (casos en cola y cuántos superan `review_target_hours`, pagos con problemas, arrepentimientos sin responder); ingresos, devoluciones y contactos del período (hoy, 7 o 30 días); avisos publicados y cupo fundador restante por localidad (D-135).
+- **Acciones:** cada número lleva a su pantalla.
 
 ### P-71 Cola de revisión
 
 - **Milestone:** M6
-- **Muestra:** lista de casos con origen (antes de pagar, reportes, edición), antigüedad y motivo.
+- **Dirección:** `/admin/revision`
+- **Muestra:** casos con origen (antes de pagar, reportes, edición o revisión manual), antigüedad, motivos y marca de "Demorado" cuando superan `review_target_hours` (D-126).
 - **Acciones:** abrir un caso. Los más viejos van primero.
 
 ### P-72 Detalle de un caso
 
 - **Milestone:** M6
-- **Muestra:** el aviso completo, los controles que saltaron o los reportes recibidos, los otros avisos del mismo dueño, y los datos del dueño con el DNI oculto hasta pedirlo.
-- **Acciones:** aprobar; rechazar con motivo; rechazar, suspender la cuenta y bloquear teléfono y DNI en un solo paso.
+- **Dirección:** `/admin/revision/[código]`
+- **Muestra:** el aviso completo (la misma vista previa que ve el dueño), los controles que saltaron o los reportes recibidos, los otros avisos del mismo dueño y de otras cuentas con el mismo teléfono, el cupo fundador de la localidad, y los datos del dueño con el DNI oculto hasta pedirlo.
+- **Acciones:** aprobar (en un caso por reportes, eligiendo si los reportes se descartan o se confirman); rechazar con motivo, nota interna y mensaje para el dueño; en el mismo paso, suspender la cuenta, bloquear teléfono y DNI y dar de baja sus otros avisos, viendo antes cuántas cuentas comparten esos datos.
 
 ### P-73 Localidades y barrios
 
 - **Milestone:** M6
-- **Muestra:** localidades con estado, cupo fundador (límite, usados, reservados) y cantidad de avisos.
-- **Acciones:** crear y activar una localidad, editar su cupo, crear y editar barrios, ubicar el centro de cada uno en el mapa.
+- **Dirección:** `/admin/localidades`, `/admin/localidades/nueva`, `/admin/localidades/[id]`
+- **Muestra:** localidades con partido, estado, cupo fundador (límite, usados, reservados), barrios y avisos publicados.
+- **Acciones:** crear una localidad (con un partido existente o nuevo), activarla y desactivarla, editar su cupo (nunca por debajo de usados más reservados), crear y editar barrios ubicando el centro en el mapa, e importar barrios desde el archivo de OpenStreetMap revisado, eligiendo con casillas (D-132, D-133). Desactivar no esconde los avisos ya publicados (D-136).
 
 ### P-74 Planes y precios
 
 - **Milestone:** M6
-- **Muestra:** precios por defecto y por localidad de cada plan (lista y fundador), días de Destacado incluidos y paquetes de días destacados.
-- **Nota:** cambiar un precio pide confirmación y no afecta órdenes ya creadas.
+- **Dirección:** `/admin/precios`
+- **Muestra:** precios por defecto y por localidad de cada plan (lista y fundador), días de Destacado incluidos y paquetes de días destacados. Lo que falta se ve como "sin precio".
+- **Nota:** cada cambio pide confirmación mostrando el antes y el después, y no afecta órdenes ya creadas (D-134).
 
 ### P-75 Avisos
 
 - **Milestone:** M6
-- **Muestra:** buscador por código, dueño, localidad y estado. Detalle con historial de estados.
-- **Acciones:** pausar, dar de baja, descargar la pieza para historias.
+- **Dirección:** `/admin/avisos`, `/admin/avisos/[código]`
+- **Muestra:** buscador por código, email del dueño, título, localidad y estado. Detalle con datos, historial (publicación, reportes, cobros y decisiones de admin con quién las tomó), órdenes y la vista previa.
+- **Acciones:** ocultar y revisar (la pausa de admin, D-122) y dar de baja, con la misma opción completa que P-72.
 
 ### P-76 Usuarios y bloqueos
 
 - **Milestone:** M6
-- **Muestra:** buscador de usuarios, sus avisos y contactos recientes, y la lista de teléfonos, DNI y emails bloqueados.
-- **Acciones:** suspender, reactivar, bloquear, desbloquear.
+- **Dirección:** `/admin/usuarios`, `/admin/usuarios/[id]`, `/admin/bloqueos`
+- **Muestra:** buscador de cuentas por email, nombre o teléfono; ficha con sus avisos, contactos recientes, marcas de contacto anómalo, DNI oculto e historial de la cuenta; y la lista de teléfonos, DNI y emails bloqueados con las cuentas que los tienen.
+- **Acciones:** suspender (ofrece dar de baja sus avisos, D-121), reactivar, bloquear un dato de la cuenta sin verlo, bloquear un dato escribiéndolo, desbloquear.
 
 ### P-77 Órdenes y facturación
 
 - **Milestone:** M6
-- **Muestra:** órdenes con estado, monto, tipo y datos del pagador. Filtro de pagadas sin facturar.
-- **Acciones:** exportar, marcar como facturada con número de comprobante, anotar el motivo de una devolución.
+- **Dirección:** `/admin/ordenes`, `/admin/ordenes/[id]`, `/admin/ordenes/exportar`
+- **Muestra:** pagos con problemas sin resolver; órdenes con estado, monto, tipo y pagador, con filtro de pagadas sin facturar; detalle con la declaración del pagador y el DNI a pedido.
+- **Acciones:** marcar un pago con problemas como resuelto, exportar la planilla para facturar (D-128), marcar como facturada con número de comprobante, anotar el motivo de una devolución.
 
 ### P-78 Arrepentimientos
 
 - **Milestone:** M6
-- **Muestra:** pedidos con su código, datos y estado.
-- **Acciones:** asociar a una orden, aprobar o rechazar, con un recordatorio de que la devolución se hace en Mercado Pago.
+- **Dirección:** `/admin/arrepentimientos`, `/admin/arrepentimientos/[id]`
+- **Muestra:** pedidos con su código, datos y estado ("Devuelto" cuando Mercado Pago ya informó la devolución), órdenes que pueden ser la del pedido, días entre el pago y el pedido, y un aviso si el email no es el de quien pagó.
+- **Acciones:** asociar a una orden, aprobar o rechazar con un mensaje, con un recordatorio de que la devolución se hace en Mercado Pago (D-130).
 
 ### P-79 Configuración
 
 - **Milestone:** M6
-- **Muestra:** los valores de `app_settings` con una explicación de cada uno.
-- **Nota:** cada cambio queda registrado con quién y cuándo.
+- **Dirección:** `/admin/configuracion`
+- **Muestra:** los valores de `app_settings` agrupados por tema, cada uno con su explicación, su valor legible ("5 MB", "3 por hora") y quién y cuándo lo cambió. Las claves sin cargar aparecen marcadas.
+- **Acciones:** editar o cargar un valor con el control que corresponde a su tipo, viendo el antes y el después. Un cambio de 10 veces o más, o a cero, pide una confirmación extra (D-131).
+- **Nota:** cada cambio queda registrado con quién y cuándo, y con el valor anterior.
 
 ## Pantallas de error
 

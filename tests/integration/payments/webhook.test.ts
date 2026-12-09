@@ -5,7 +5,7 @@
  */
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { auditLog, emailLog, paymentEvents } from "@/db/schema";
+import { auditLog, emailLog, paymentEvents, userProfiles } from "@/db/schema";
 import { createOrder } from "@/modules/payments/orders";
 import { handleMercadoPagoWebhook } from "@/modules/payments/webhook";
 import { testDb } from "../helpers";
@@ -204,6 +204,39 @@ describe("aviso de pago", () => {
       });
     }
     expect(await db.select().from(paymentEvents)).toHaveLength(0);
+  });
+});
+
+describe("cuenta suspendida (D-121)", () => {
+  it("paga con el link que tenía abierto: la orden queda paga, el aviso no se publica y admin recibe el caso, una sola vez", async () => {
+    const { owner, listing, orderId, mpOrderId, payment } = await paidButNotApplied();
+    await db
+      .update(userProfiles)
+      .set({ bannedAt: new Date() })
+      .where(eq(userProfiles.userId, owner.id));
+
+    const notification = t.fake.notification(mpOrderId);
+    const first = await deliver(notification);
+    expect(first).toEqual({
+      status: 200,
+      body: { received: true, outcome: "paid_account_suspended" },
+    });
+    expect(await getOrder(db, orderId)).toMatchObject({ status: "paid", mpPaymentId: payment.id });
+    const after = await getListing(db, listing.id);
+    expect(after.status).toBe("pending_payment");
+    expect(after.publishedAt).toBeNull();
+
+    // El mismo aviso repetido y otro aviso de la misma orden no cambian nada.
+    expect((await deliver(notification)).body.outcome).toBe("duplicate");
+    await deliver(t.fake.notification(mpOrderId));
+    expect((await getListing(db, listing.id)).status).toBe("pending_payment");
+    expect((await auditActions(orderId)).filter((a) => a === "order_paid")).toHaveLength(1);
+    expect(await adminIssueEmails()).toHaveLength(2); // uno por admin
+    const published = await db
+      .select()
+      .from(emailLog)
+      .where(eq(emailLog.template, "listing_published"));
+    expect(published).toHaveLength(0);
   });
 });
 

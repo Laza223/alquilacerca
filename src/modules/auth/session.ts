@@ -2,9 +2,12 @@ import "server-only";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db/client";
+import { serverEnv } from "@/lib/env";
 import { getAuth } from "./auth";
+import { isActiveAdmin } from "./guards";
 import { getProfile } from "./profile";
 import { safeReturnPath } from "./return-path";
+import { parseAdminEmails } from "./roles";
 
 export type CurrentUser = {
   id: string;
@@ -35,10 +38,18 @@ export async function requireUser(returnTo = "/"): Promise<CurrentUser> {
   return user;
 }
 
-/** Exige rol admin, comprobado en el servidor en cada pedido. */
+/** Emails de `ADMIN_EMAILS`, normalizados. */
+export function adminEmailSet(): ReadonlySet<string> {
+  return parseAdminEmails(serverEnv().ADMIN_EMAILS);
+}
+
+/**
+ * Exige un admin vigente, comprobado en el servidor en cada pedido: rol admin en la base, email
+ * todavía en `ADMIN_EMAILS` y cuenta no suspendida (`isActiveAdmin`).
+ */
 export async function requireAdmin(returnTo = "/admin"): Promise<CurrentUser> {
   const user = await requireUser(returnTo);
   // A quien no es admin se le responde "no encontrada": no se revela que la ruta existe.
-  if (user.role !== "admin") notFound();
+  if (!isActiveAdmin(user, adminEmailSet())) notFound();
   return user;
 }

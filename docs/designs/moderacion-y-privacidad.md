@@ -130,7 +130,9 @@ Las fotos se sirven con caché larga. Borrar una foto del bucket no la saca de l
 - Se guarda cifrado con AES-256-GCM. La clave vive en las variables de entorno (`DNI_SECRET_KEY`), fuera de la base; de ella se derivan dos claves distintas, una para cifrar y otra para la huella.
 - Para detectar repetidos y bloqueados se guarda aparte una huella no reversible (HMAC).
 - No se guarda en el navegador: el respaldo sin conexión del quiz deja ese campo afuera.
-- Solo lo ve un admin, y cada vez que lo ve queda en `audit_log`. El perfil de la persona no lo descifra: muestra "Cargado ••••••••" (D-75).
+- Solo lo ve un admin, tocando "Ver DNI" y confirmando: nunca es un enlace. Cada vez queda `dni_viewed` en `audit_log`, con quién y cuándo, antes de descifrarlo. El perfil de la persona no lo descifra: muestra "Cargado ••••••••" (D-75).
+- Solo dos lugares del código lo descifran: "Ver DNI" (`src/modules/moderation/identity.ts`) y la planilla para facturar (`src/modules/payments/export.ts`, que también deja registro). Una prueba falla si aparece otro (D-127, D-128).
+- Bloquear un DNI guarda solo su huella. Desde la ficha de una cuenta se bloquea sin verlo.
 - No se envía a ningún servicio externo.
 
 ## Medición y registro de errores
@@ -186,8 +188,11 @@ Qué queda escrito en Vercel.
 | Datos incorrectos de buena fe | Se pide corrección. El aviso sigue o vuelve tras corregir | No aplica |
 | Error del sitio que deja un aviso sin publicar | Se corrige o se devuelve | Devolución proporcional |
 | Cuenta que contacta dueños como inmobiliaria | Cuenta suspendida | No aplica |
+| Cuenta suspendida que paga con un link que ya tenía abierto | El pago se registra pero el aviso no cambia; admin recibe el caso (D-121) | Se devuelve |
 
 Todo rechazo le llega al dueño por email con el motivo y con la forma de pedir que se revise.
+
+Una cuenta suspendida no publica, no paga, no contacta y no reporta (corte total, D-121). Suspender desde el panel ofrece dar de baja sus otros avisos, con la casilla tildada; reactivarla no devuelve los avisos dados de baja. No se puede suspender a un admin ni a uno mismo. Toda sanción queda en `audit_log` con quién la aplicó.
 
 ## Configuración
 
