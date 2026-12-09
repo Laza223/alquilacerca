@@ -167,7 +167,10 @@ export async function approveReview(
         ),
       )
       .limit(1);
-    const hiddenMs = refunded ? 0 : Math.max(0, now.getTime() - startedAt.getTime());
+    // Una revisión por edición la provocó el dueño: si se le devuelve el tiempo lo decide Lazar
+    // (D-139). Mientras tanto no se corre nada.
+    const compensate = !refunded && listing.reviewOrigin !== "edit";
+    const hiddenMs = compensate ? Math.max(0, now.getTime() - startedAt.getTime()) : 0;
     /** Corre una fecha el tiempo oculto, si todavía no había pasado cuando se ocultó. */
     const shift = (date: Date | null) =>
       date && date > startedAt ? new Date(date.getTime() + hiddenMs) : date;

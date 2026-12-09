@@ -543,6 +543,27 @@ describe("aprobar después de una devolución", () => {
   });
 });
 
+describe("caso por edición", () => {
+  it("al aprobar vuelve a active sin correr la vigencia (D-139)", async () => {
+    const startedAt = new Date(Date.now() - 5 * HOUR);
+    const listing = await activeListing({
+      status: "pending_review",
+      reviewOrigin: "edit",
+      reviewStartedAt: startedAt,
+      reviewFlags: [{ code: "edit_pin_moved", detail: { meters: 900 } }],
+    });
+    const result = await approveReview(t.deps, admin, {
+      listingId: listing.id,
+      expectedReviewStartedAt: startedAt,
+    });
+    expect(result).toMatchObject({ ok: true, status: "active", hiddenMs: 0 });
+    const after = await getListing(listing.id);
+    expect(after).toMatchObject({ status: "active", reviewFlags: null, reviewedBy: admin.id });
+    expect(after.expiresAt).toEqual(listing.expiresAt);
+    expect(t.invalidated).toContain(listing.code);
+  });
+});
+
 describe("solo admin", () => {
   it("una cuenta común no puede decidir nada y no cambia nada", async () => {
     const listing = await submittedToReview();

@@ -226,7 +226,7 @@ Reglas:
 - Dar de baja por inmobiliaria permite además suspender la cuenta y bloquear teléfono y DNI en un solo paso.
 - Todo rechazo manda un email al dueño con el motivo y con cómo pedir que se revise.
 - El objetivo de respuesta es `review_target_hours`, el mismo plazo que se le promete al dueño. El tablero y la cola marcan los casos que lo superan (D-126).
-- Aprobar un aviso que nunca se publicó lo deja esperando el pago y le manda al dueño un enlace para pagar desde cualquier dispositivo (D-124). Aprobar uno que ya estaba publicado le devuelve el tiempo oculto en la vigencia y en el Destacado (D-123).
+- Aprobar un aviso que nunca se publicó lo deja esperando el pago y le manda al dueño un enlace para pagar desde cualquier dispositivo (D-124). Aprobar uno que ya estaba publicado le devuelve el tiempo oculto en la vigencia y en el Destacado (D-123), salvo que su pago se haya devuelto mientras tanto (D-137) o que la revisión la haya provocado una edición del dueño (D-139).
 - Admin puede ocultar un aviso publicado y mandarlo a revisión ("Ocultar y revisar", D-122).
 - Dar de baja no cancela la orden pendiente: solo deja de ofrecer el link de pago (D-125).
 
