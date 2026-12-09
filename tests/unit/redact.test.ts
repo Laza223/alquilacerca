@@ -42,6 +42,14 @@ describe("redactText", () => {
     ],
     ["para duenio.inventado+1@example.com.ar", "para [email]"],
     ["?mail=duenio%40example.com", "?mail=[email]"],
+    // Con tilde, ñ o apóstrofo se tapa entera, esté la letra antes o después de la arroba.
+    ["para muñoz@example.com", "para [email]"],
+    ["josé.pérez@example.com.ar", "[email]"],
+    ["josé@example.com", "[email]"],
+    ["o'brien@example.com", "[email]"],
+    ["ana@pañalera.com.ar", "[email]"],
+    // Una etiqueta cortada, sin cierre, también se tapa.
+    ['button[aria-label="Tu cuenta: Ana Inven', "button[aria-label]"],
     [
       "/api/auth/callback/google?state=abc&code=xyz",
       "/api/auth/callback/google?state=[redacted]&code=[redacted]",
@@ -78,8 +86,16 @@ describe("redactText", () => {
 
   it("no se traba con un texto largo", () => {
     const started = performance.now();
-    for (const part of ["a", "a.", "1", "%2F", "a@"]) redactText(part.repeat(40_000));
+    for (const part of ["a", "a.", "1", "%2F", "a@", "ñ", "ñ'@"]) redactText(part.repeat(40_000));
     expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
+  // El comienzo de una regla repetido sin su final: si se recorre el resto cada vez, son segundos.
+  it.each(["invalid input syntax for ", '[title="'])("no se traba con %s repetido", (part) => {
+    const text = part.repeat(Math.ceil(200_000 / part.length));
+    const started = performance.now();
+    redactText(text);
+    expect(performance.now() - started).toBeLessThan(1_000);
   });
 });
 
