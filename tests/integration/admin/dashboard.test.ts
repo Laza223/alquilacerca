@@ -72,8 +72,10 @@ async function renewal(
 
 describe("tablero", () => {
   it("cuenta lo mismo que una consulta directa", async () => {
-    // A las 15 de hoy en Buenos Aires: "hoy" incluye lo de hace una hora y no lo de ayer.
-    const now = new Date(startOfDayBuenosAires(new Date()).getTime() + 15 * HOUR);
+    // A las 15 en Buenos Aires: "hoy" incluye lo de hace una hora y no lo de ayer. Tiene que ser
+    // un momento ya pasado: la visibilidad de los avisos se mide contra el reloj de la base.
+    const today15 = startOfDayBuenosAires(new Date()).getTime() + 15 * HOUR;
+    const now = new Date(today15 <= Date.now() ? today15 : today15 - DAY);
     const since = periodStart("7", now);
 
     // Avisos: 2 visibles en Luján y 1 en Moreno; uno vencido y uno borrado no cuentan.

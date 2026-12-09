@@ -657,8 +657,10 @@ describe("DNI", () => {
 describe("aviso de demora", () => {
   it("avisa a cada admin una vez por día y solo si hay casos demorados", async () => {
     // Mediodía en Buenos Aires (15 UTC): "una hora después" tiene que seguir siendo el mismo día.
+    // Y un momento ya pasado, para no adelantarse al reloj de la base.
     const now = new Date();
     now.setUTCHours(15, 0, 0, 0);
+    if (now.getTime() > Date.now()) now.setTime(now.getTime() - 24 * HOUR);
     expect(await sendReviewSlaReminders(t.deps, now)).toEqual({ overdue: 0, sent: 0 });
 
     await submittedToReview(owner.id, new Date(now.getTime() - 25 * HOUR));
