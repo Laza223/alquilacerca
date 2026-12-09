@@ -192,6 +192,7 @@ Claves de `app_settings` que usa este documento. Los valores se cargan desde adm
 | `max_saved_searches_per_user` | Alertas por persona |
 | `action_token_days` | Días que vale un enlace de un toque de un email |
 | `otp_limit_email`, `otp_limit_device` | Pedidos de código de acceso |
+| `login_limit_ip` | Intentos de ingreso (probar un código o abrir Google) por IP |
 | `max_photos_per_listing` | Fotos por aviso |
 | `max_drafts_per_device_day` | Borradores por dispositivo |
 | `max_photo_bytes` | Tamaño máximo de una foto comprimida en el celular |

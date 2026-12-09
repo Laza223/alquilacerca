@@ -1,3 +1,4 @@
+import { getIP } from "better-auth/api";
 import { z } from "zod";
 import type { Database } from "@/db/client";
 import { keyedHash, normalizeEmail } from "@/lib/hash";
@@ -86,6 +87,55 @@ export async function guardOtpRequest(
     return { ok: false, reason: "rate_limited", retryAfterSeconds };
   }
   return { ok: true };
+}
+
+/** Rutas de Better Auth con las que una persona intenta entrar: probar un código o abrir Google. */
+export const SIGN_IN_CODE_PATH = "/sign-in/email-otp";
+export const SIGN_IN_SOCIAL_PATH = "/sign-in/social";
+export const LOGIN_ATTEMPT_PATHS: readonly string[] = [SIGN_IN_CODE_PATH, SIGN_IN_SOCIAL_PATH];
+
+export type LoginAttemptResult =
+  { ok: true } | { ok: false; reason: "rate_limited"; retryAfterSeconds: number };
+
+export type LoginAttemptDeps = {
+  db: Database;
+  hashSecret: string;
+  now?: Date;
+};
+
+/**
+ * Tope de intentos de ingreso por IP, con el valor de `app_settings` (`login_limit_ip`).
+ * Reemplaza al limitador propio de Better Auth, que cuenta en la memoria de cada instancia
+ * con valores de la librería. Acá el contador vive en `rate_limits`, igual para todas las
+ * instancias.
+ *
+ * Es una capa contra el martilleo, no la defensa contra adivinar códigos: cada código admite
+ * pocos intentos (lo fija Better Auth) y pedir códigos nuevos tiene sus propios límites.
+ * Por eso el tope puede ser holgado: detrás de una misma IP de celular hay mucha gente.
+ */
+export async function guardLoginAttempt(
+  input: { ip: string | null },
+  deps: LoginAttemptDeps,
+): Promise<LoginAttemptResult> {
+  const rule = await getSetting("login_limit_ip", deps.db);
+  const check = await consumeRateLimit(
+    deps.db,
+    `login:ip:${keyedHash(ipForLimit(input.ip) ?? "desconocida", deps.hashSecret)}`,
+    { limit: rule.max, windowSeconds: rule.windowMinutes * 60 },
+    deps.now,
+  );
+  if (check.ok) return { ok: true };
+  return { ok: false, reason: "rate_limited", retryAfterSeconds: check.retryAfterSeconds };
+}
+
+/**
+ * IP normalizada para contar intentos. Usa la misma normalización que traía el limitador de
+ * Better Auth: una IPv6 se agrupa por /64 (cada conexión recibe un /64 entero, así que rotar
+ * direcciones dentro de él no suma contadores nuevos) y una IPv4 mapeada vuelve a IPv4.
+ */
+export function ipForLimit(ip: string | null): string | null {
+  if (!ip) return null;
+  return getIP(new Headers({ "x-forwarded-for": ip }), {}) ?? ip;
 }
 
 /** Primer IP de la cadena que agrega el proxy (Vercel). */

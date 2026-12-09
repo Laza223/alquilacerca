@@ -70,6 +70,38 @@ test.describe("P-11 Código por email", () => {
     await expect(page.getByRole("button", { name: /Pedir otro código/ })).toBeVisible();
   });
 
+  test("si el servidor frena el ingreso por muchos intentos, dice cuánto esperar y deja el código escrito", async ({
+    page,
+  }) => {
+    const email = uniqueEmail("e2e-login-limit");
+    await page.goto("/ingresar/codigo?volver=%2Fno-existe");
+    await requestCode(page, email);
+    await expect(page.getByRole("heading", { name: "Escribí el código" })).toBeVisible();
+    const code = await readLoginCode(email);
+
+    // El tope real lo prueban las pruebas de integración. Acá se simula la respuesta del servidor
+    // para ver qué le muestra la pantalla a quien queda frenado.
+    const message =
+      "Hubo muchos intentos de ingreso desde tu conexión. Probá de nuevo en 1 minuto.";
+    await page.route("**/api/auth/sign-in/email-otp", (route) =>
+      route.fulfill({
+        status: 429,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "RATE_LIMITED", message }),
+      }),
+    );
+    const field = page.getByLabel("Código de 6 números");
+    await field.fill(code);
+    await expect(page.getByText(message)).toBeVisible();
+    await expect(field).toHaveValue(code);
+
+    // Pasada la espera, el mismo código entra.
+    await page.unroute("**/api/auth/sign-in/email-otp");
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.waitForURL("**/no-existe");
+    await expect(page.getByRole("button", { name: `Tu cuenta: ${email}` })).toBeVisible();
+  });
+
   test("por encima del límite pide esperar y no manda más emails", async ({ page }) => {
     const email = uniqueEmail("e2e-limit");
     await page.goto("/ingresar/codigo");

@@ -76,6 +76,7 @@ jobs:
           cat > .tmp/settings.ci.json <<'JSON'
           { "otp_limit_email": { "max": 3, "windowMinutes": 60 },
             "otp_limit_device": { "max": 100, "windowMinutes": 60 },
+            "login_limit_ip": { "max": 1000, "windowMinutes": 60 },
             "max_active_listings_per_owner": 3,
             "broker_keywords": ["palabraprueba"],
             "price_outlier_ratio": 0.5,

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { inAppBrowserName, type InAppBrowser } from "@/lib/in-app-browser";
-import { authClient } from "@/modules/auth/auth-client";
+import { authClient, googleErrorMessage } from "@/modules/auth/auth-client";
 import { GoogleIcon } from "./google-icon";
 
 type Props = {
@@ -34,7 +34,7 @@ export function LoginOptions({ returnTo, inAppBrowser, googleEnabled }: Props) {
           callbackURL: returnTo,
         });
         if (error) {
-          setGoogleError("No pudimos abrir Google. Probá con un código por email.");
+          setGoogleError(googleErrorMessage(error));
           setPending(false);
         }
       }}

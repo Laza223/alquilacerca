@@ -86,7 +86,7 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
 
    Sin `GOOGLE_CLIENT_ID` el botón de Google no aparece; el código por email funciona igual.
 
-3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta al menos `otp_limit_email` y `otp_limit_device`; para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`; para pagar, las de cupo fundador (`founder_*`), y para el arrepentimiento, `withdrawal_limit_ip` y `withdrawal_limit_email`.
+3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta `otp_limit_email`, `otp_limit_device` y `login_limit_ip` (sin esta última, el ingreso falla); para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`; para pagar, las de cupo fundador (`founder_*`), y para el arrepentimiento, `withdrawal_limit_ip` y `withdrawal_limit_email`.
 
 4. Levantá la base, aplicá las migraciones y cargá los datos iniciales:
 

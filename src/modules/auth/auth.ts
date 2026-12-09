@@ -16,9 +16,13 @@ import { sendEmail } from "@/modules/notifications/send-email";
 import {
   clientIpFrom,
   DEVICE_COOKIE,
+  guardLoginAttempt,
   guardOtpRequest,
+  LOGIN_ATTEMPT_PATHS,
   OTP_REQUEST_PATH,
   otpRequestBodySchema,
+  SIGN_IN_CODE_PATH,
+  SIGN_IN_SOCIAL_PATH,
   TURNSTILE_HEADER,
 } from "./otp-guard";
 import { ensureProfile, syncRole } from "./profile";
@@ -32,6 +36,21 @@ export const LOGIN_ERROR_CODES = {
   rateLimited: "RATE_LIMITED",
   invalidRequest: "INVALID_OTP_REQUEST",
 } as const;
+
+/**
+ * Rutas del plugin de código por email que el sitio no usa. Mandan emails o aceptan códigos sin
+ * pasar por los controles de `hooks.before` (anti-bot y límites), así que quedan apagadas (404).
+ * El ingreso usa solo `OTP_REQUEST_PATH` y `SIGN_IN_CODE_PATH`.
+ */
+const UNUSED_AUTH_PATHS = [
+  "/email-otp/request-password-reset",
+  "/email-otp/reset-password",
+  "/forget-password/email-otp",
+  "/email-otp/check-verification-otp",
+  "/email-otp/verify-email",
+  "/email-otp/request-email-change",
+  "/email-otp/change-email",
+];
 
 type CreateAuthOptions = {
   env: ServerEnv;
@@ -68,18 +87,40 @@ export function createAuth({ env, db, siteUrl, verifyTurnstile }: CreateAuthOpti
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,
     },
+    disabledPaths: UNUSED_AUTH_PATHS,
     rateLimit: {
-      // El pedido de código tiene su propio límite, guardado en `rate_limits` con valores
-      // de `app_settings` (ver otp-guard.ts). El limitador propio de Better Auth sigue
-      // activo en el resto de las rutas, por ejemplo al probar códigos.
-      customRules: { [OTP_REQUEST_PATH]: false },
+      // El pedido de código y los intentos de ingreso (probar un código, abrir Google) tienen
+      // sus propios límites, guardados en `rate_limits` con valores de `app_settings` (ver
+      // otp-guard.ts). El limitador de Better Auth cuenta en la memoria de cada instancia con
+      // valores de la librería: en esas rutas se apaga. Sigue activo en el resto.
+      customRules: {
+        [OTP_REQUEST_PATH]: false,
+        [SIGN_IN_CODE_PATH]: false,
+        [SIGN_IN_SOCIAL_PATH]: false,
+      },
     },
     hooks: {
       /**
-       * Controles del pedido de código (Turnstile y límites). Corren dentro de Better Auth,
-       * así no se pueden saltear llamando a la API directamente.
+       * Controles del pedido de código (Turnstile y límites) y de los intentos de ingreso
+       * (límite por IP). Corren dentro de Better Auth, así no se pueden saltear llamando a la
+       * API directamente.
        */
       before: createAuthMiddleware(async (ctx) => {
+        if (LOGIN_ATTEMPT_PATHS.includes(ctx.path)) {
+          const attempt = await guardLoginAttempt(
+            { ip: clientIpFrom(ctx.headers) },
+            { db, hashSecret: env.HASH_SECRET },
+          );
+          if (!attempt.ok) {
+            throw new APIError("TOO_MANY_REQUESTS", {
+              code: LOGIN_ERROR_CODES.rateLimited,
+              message: `Hubo muchos intentos de ingreso desde tu conexión. Probá de nuevo en ${formatWait(attempt.retryAfterSeconds)}.`,
+              retryAfterSeconds: attempt.retryAfterSeconds,
+            });
+          }
+          return;
+        }
+
         if (ctx.path !== OTP_REQUEST_PATH) return;
 
         const body = otpRequestBodySchema.safeParse(ctx.body);
