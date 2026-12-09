@@ -6,7 +6,7 @@ Que el dueño vea qué le rindió su aviso y lo administre solo: marcarlo como a
 
 ## Depende de
 
-M3, porque renovar y destacar son cobros. Usa los contactos de M4 para las métricas; si M4 no está, el contador de contactos se muestra en cero. M3 ya dejó el cobro listo: `createOrder` acepta `renewal` y `featured`, y `applyPayment` aplica sus efectos (con pruebas). M5 suma las pantallas, la regla de que el paquete entre en la vigencia (`featuredFits`) y los emails `featured_activated` y `listing_renewed`, que salen desde `applyPayment` según el efecto aplicado (D-111). Los precios reales de los paquetes los define Lazar: los datos de prueba traen valores de ejemplo.
+M3, porque renovar y destacar son cobros. Usa los contactos de M4 para las métricas; si M4 no está, el contador de contactos se muestra en cero. M3 ya dejó el cobro listo: `createOrder` acepta `renewal` y `featured`, y `applyPayment` aplica sus efectos (con pruebas). M5 suma las pantallas, la regla de que el paquete entre en la vigencia (`featuredFits`) y los emails `featured_activated` y `listing_renewed`, que salen desde `applyPayment` según el efecto aplicado (D-111). Los precios de los paquetes los definió Lazar (D-95) y los carga `pnpm db:seed`.
 
 ## Alcance
 
@@ -87,4 +87,4 @@ P-50 Mis avisos, P-51 Detalle de un aviso, P-52 Renovar, P-53 Destacar, P-54 Con
 - **Configuración nueva:** `rented_checkin_days`, `expiry_reminder_days` y `edit_pin_review_meters` en `app_settings` (D-108). Hay que cargarlas en producción antes de desplegar M5: sin ellas, la ficha pública y las tareas fallan.
 - **Tareas:** `rented-checkin` y `expiry-reminders`, diarias (`vercel.json`).
 - **Decisiones:** D-100 a D-119.
-- **Pendiente fuera del código:** precios reales de los paquetes de destacado, prueba en un celular real y con Mercado Pago de prueba real.
+- **Pendiente fuera del código:** prueba en un celular real y con Mercado Pago de prueba real.
