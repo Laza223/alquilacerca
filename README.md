@@ -6,7 +6,7 @@ Clasificado de alquileres publicado solo por dueños, sin inmobiliarias y sin co
 
 ## Estado
 
-M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. M4 (Contacto y cuenta) construido: contacto por WhatsApp con login, reportes, favoritos, alertas por email y Mi cuenta. M3 (Pagos) construido con Mercado Pago simulado: planes, cupo fundador, declaración jurada, cobro, avisos de pago, conciliación, devoluciones y arrepentimiento; falta la prueba con las credenciales de prueba de Mercado Pago. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
+M0 (Fundaciones) construido: proyecto, base, login, sistema de diseño, logo y estructura. M1 (Catálogo público) construido: home, listados por zona, filtros, ficha y buscador, con avisos de prueba. M2 (Publicación) construido: quiz con guardado automático, fotos, datos del dueño, vista previa y controles antes de cobrar; el pago llega con M3. M4 (Contacto y cuenta) construido: contacto por WhatsApp con login, reportes, favoritos, alertas por email y Mi cuenta. M3 (Pagos) construido con Mercado Pago simulado, sobre la API de Orders: planes, cupo fundador, declaración jurada, cobro, avisos de pago, conciliación, devoluciones y arrepentimiento; falta la prueba con las credenciales de prueba de Mercado Pago. Falta conectarlo a las cuentas de producción (Supabase, Vercel, Cloudflare, Resend, Google, Sentry y PostHog). El resto del MVP se construye en los milestones de [docs/plan](docs/plan/roadmap.md).
 
 ## Documentación
 
@@ -197,7 +197,7 @@ Sin credenciales, fuera de producción se usa **Mercado Pago simulado**: "Pagar 
 Para usar el Mercado Pago real (primero con credenciales de prueba):
 
 1. En "Tus integraciones" de Mercado Pago, creá la aplicación (Checkout Pro) y copiá el access token.
-2. En la misma aplicación, configurá los avisos de pago (webhooks) con el evento "Pagos", apuntando a `https://<dominio>/api/webhooks/mercadopago`, y copiá la clave secreta.
+2. En la misma aplicación, configurá los avisos (webhooks) con el evento "Order (Mercado Pago)", apuntando a `https://<dominio>/api/webhooks/mercadopago`, y copiá la clave secreta. Es el único lugar donde se carga esa dirección: la API de Orders no permite indicarla por cobro.
 3. Cargá `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET` en Vercel (o en `.env.local`). Con eso solo, el sitio deja de usar la simulación.
 
 Mercado Pago tiene que poder llegar al sitio para mandar los avisos: para una prueba real hace falta una vista previa desplegada. Lo confirmado de la API está en [pagos](docs/designs/pagos.md#api-de-mercado-pago).

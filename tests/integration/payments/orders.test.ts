@@ -27,7 +27,7 @@ import {
   paymentTestDeps,
   pendingPaymentListing,
   planId,
-  preferenceOf,
+  mpOrderOf,
   resetPaymentData,
   setPrices,
   type TestPayments,
@@ -99,11 +99,10 @@ describe("crear la orden", () => {
     expect(decryptText(declaration?.dniEncrypted ?? "", TEST_KEYS)).toBe("30123456");
 
     // El link de Mercado Pago (simulado) tiene la referencia, el monto y el vencimiento.
-    const preference = await t.fake.getPreference(await preferenceOf(db, order.id));
-    expect(preference).toMatchObject({ orderId: order.id, amount: 2_222 });
-    expect(preference?.returnUrl).toBe(`http://localhost:3000/pago/resultado?orden=${order.id}`);
-    expect(preference?.notificationUrl).toBe("http://localhost:3000/api/webhooks/mercadopago");
-    expect(new Date(preference?.expiresAt ?? 0).getTime()).toBe(order.checkoutExpiresAt.getTime());
+    const checkout = await t.fake.getCheckout(await mpOrderOf(db, order.id));
+    expect(checkout).toMatchObject({ orderId: order.id, amount: 2_222 });
+    expect(checkout?.returnUrl).toBe(`http://localhost:3000/pago/resultado?orden=${order.id}`);
+    expect(new Date(checkout?.expiresAt ?? 0).getTime()).toBe(order.checkoutExpiresAt.getTime());
     // Criterio 14: sin efectivo ni cajeros (el cuerpo real se prueba en la unitaria).
     expect(EXCLUDED_PAYMENT_TYPES).toEqual(["ticket", "atm"]);
 
@@ -123,7 +122,7 @@ describe("crear la orden", () => {
     const order = await getOrder(db, result.orderId);
     expect(order.amount).toBe(2_222);
     // Y el pago por el monto original se aplica.
-    const payment = await t.fake.pay(await preferenceOf(db, order.id));
+    const payment = await t.fake.pay(await mpOrderOf(db, order.id));
     expect((await applyPayment(t.deps, payment, { source: "webhook" })).outcome).toBe("applied");
     expect((await getListing(db, listing.id)).status).toBe("active");
   });
