@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { countEmailsTo, readLoginCode, requestCode, uniqueEmail } from "./helpers";
+import { countEmailsTo, enterLoginCode, readLoginCode, requestCode, uniqueEmail } from "./helpers";
 
 const INSTAGRAM_IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 357.1.0.25.100 (iPhone14,7; iOS 18_1; es_AR; es; scale=3.00; 1170x2532; 659212387)";
@@ -53,8 +53,7 @@ test.describe("P-11 Código por email", () => {
     await requestCode(page, email);
     await expect(page.getByRole("heading", { name: "Escribí el código" })).toBeVisible();
 
-    const code = await readLoginCode(email);
-    await page.getByLabel("Código de 6 números").fill(code);
+    await enterLoginCode(page, email);
 
     await page.waitForURL("**/no-existe");
     await expect(page.getByRole("button", { name: `Tu cuenta: ${email}` })).toBeVisible();
