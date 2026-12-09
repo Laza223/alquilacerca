@@ -1,5 +1,6 @@
 import nextEnv from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
+import { telemetryEnv } from "./tests/e2e/telemetry-env";
 
 nextEnv.loadEnvConfig(process.cwd());
 
@@ -36,6 +37,9 @@ export default defineConfig({
     // Playwright prueba esta dirección antes de correr el globalSetup (que carga los avisos de
     // prueba). Si probara la home, guardaría en caché una home vacía por 60 segundos.
     url: `${baseURL}/robots.txt`,
+    // Medición y errores van a un receptor local, aunque `.env.local` tenga claves reales. Solo vale
+    // para el servidor que levanta Playwright: si reusa uno tuyo, la prueba de privacidad lo avisa.
+    env: telemetryEnv,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { sentryPrivacyOptions } from "@/lib/sentry-privacy";
 
 /** Errores del servidor. Sin DSN configurado, Sentry queda apagado. */
 export async function register() {
@@ -9,6 +10,7 @@ export async function register() {
       dsn,
       environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
       tracesSampleRate: 0.1,
+      ...sentryPrivacyOptions,
     });
   }
 }

@@ -1,6 +1,25 @@
-import type { PostHog } from "posthog-js";
+import type { PostHog, PostHogConfig } from "posthog-js";
+import { redactDeep } from "@/lib/redact";
 
 let loading: Promise<PostHog | null> | null = null;
+
+/**
+ * Qué puede salir hacia PostHog. Solo lo que el sitio registra a mano y las vistas de página:
+ * nada que PostHog junte por su cuenta, porque los enlaces de WhatsApp llevan el número adentro.
+ */
+export const posthogPrivacyOptions = {
+  autocapture: false,
+  capture_dead_clicks: false,
+  capture_heatmaps: false,
+  capture_exceptions: false,
+  disable_session_recording: true,
+  disable_surveys: true,
+  // La consulta de flags manda la dirección de entrada sin pasar por `before_send`. Hoy no se usan
+  // flags; apagada, tampoco se puede prender nada de lo de arriba desde el panel de PostHog.
+  advanced_disable_flags: true,
+  // Tokens de enlaces, teléfonos y emails, en cualquier propiedad de cualquier evento.
+  before_send: (event) => redactDeep(event),
+} satisfies Partial<PostHogConfig>;
 
 /**
  * PostHog se baja recién cuando hace falta (después de pintar), así no frena la primera carga
@@ -18,6 +37,7 @@ export function getPosthog(): Promise<PostHog | null> {
       capture_pageview: false,
       capture_pageleave: true,
       person_profiles: "identified_only",
+      ...posthogPrivacyOptions,
     });
     return posthog;
   });
