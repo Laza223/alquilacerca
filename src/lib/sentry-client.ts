@@ -1,4 +1,5 @@
 import type * as SentryNamespace from "@sentry/nextjs";
+import { sentryPrivacyOptions } from "./sentry-privacy";
 
 type SentryModule = typeof SentryNamespace;
 
@@ -19,6 +20,7 @@ export function getSentry(): Promise<SentryModule | null> {
       dsn,
       environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.NODE_ENV,
       tracesSampleRate: 0.1,
+      ...sentryPrivacyOptions,
     });
     return Sentry;
   });

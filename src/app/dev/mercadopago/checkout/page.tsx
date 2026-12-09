@@ -18,14 +18,14 @@ export const dynamic = "force-dynamic";
 export default async function FakeCheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ pref?: string }>;
+  searchParams: Promise<{ order?: string }>;
 }) {
   const fake = getFakeProvider();
   if (!fake) notFound();
-  const { pref = "" } = await searchParams;
-  const preference = await fake.getPreference(pref);
-  if (!preference) notFound();
-  const expiresAt = new Date(preference.expiresAt);
+  const { order = "" } = await searchParams;
+  const checkout = await fake.getCheckout(order);
+  if (!checkout) notFound();
+  const expiresAt = new Date(checkout.expiresAt);
   const expired = expiresAt <= new Date();
 
   return (
@@ -39,9 +39,9 @@ export default async function FakeCheckoutPage({
       </Alert>
       <section className="flex flex-col gap-2 rounded-xl border border-border p-5">
         <p className="type-small text-text-muted">Vas a pagar</p>
-        <p className="text-text">{preference.title}</p>
+        <p className="text-text">{checkout.title}</p>
         <p className="text-3xl font-bold text-text tabular-nums" data-testid="fake-amount">
-          {formatMoney(preference.amount)}
+          {formatMoney(checkout.amount)}
         </p>
         <p className="type-small text-text-muted tabular-nums">
           {expired
@@ -50,7 +50,7 @@ export default async function FakeCheckoutPage({
         </p>
       </section>
       <form action={fakeCheckoutAction} className="flex flex-col gap-3">
-        <input type="hidden" name="pref" value={preference.id} />
+        <input type="hidden" name="order" value={checkout.id} />
         <Button type="submit" name="choice" value="approve" block disabled={expired}>
           Pagar (tarjeta aprobada)
         </Button>

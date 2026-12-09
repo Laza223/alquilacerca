@@ -140,7 +140,8 @@ export const orders = pgTable(
     includedFeaturedDays: integer("included_featured_days"),
     isFounder: boolean("is_founder").notNull().default(false),
     status: orderStatus("status").notNull().default("pending"),
-    mpPreferenceId: text("mp_preference_id"),
+    /** Orden de Mercado Pago (`ORD…`). */
+    mpOrderId: text("mp_order_id"),
     checkoutUrl: text("checkout_url"),
     mpPaymentId: text("mp_payment_id").unique("orders_mp_payment_id_unique"),
     checkoutExpiresAt: timestamp("checkout_expires_at", { withTimezone: true }).notNull(),
@@ -223,21 +224,22 @@ export const founderReservations = pgTable(
 ).enableRLS();
 
 /**
- * Avisos de pago de Mercado Pago con firma válida, tal como llegan. Los de firma inválida no se
- * guardan (D-80).
+ * Avisos de Mercado Pago con firma válida, tal como llegan. Los de firma inválida no se guardan
+ * (D-80).
  */
 export const paymentEvents = pgTable(
   "payment_events",
   {
     id: id(),
     eventKey: text("event_key").notNull().unique(),
-    paymentId: text("payment_id"),
+    /** Orden de Mercado Pago que informa el aviso (`ORD…`). */
+    mpOrderId: text("mp_order_id"),
     payload: jsonb("payload"),
     receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
     processedAt: timestamp("processed_at", { withTimezone: true }),
     outcome: text("outcome"),
   },
-  (t) => [index("payment_events_payment_idx").on(t.paymentId)],
+  (t) => [index("payment_events_mp_order_idx").on(t.mpOrderId)],
 ).enableRLS();
 
 /** Pedidos de arrepentimiento. No piden sesión. */

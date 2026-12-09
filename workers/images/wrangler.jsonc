@@ -1,0 +1,14 @@
+// Servicio de imágenes (ver README, "Servicio de imágenes"). Sin secretos: este archivo es público.
+{
+  "name": "alquilacerca-images",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-08",
+  // Solo por el dominio propio: la caché no funciona en workers.dev.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Cloudflare crea el registro DNS y el certificado al desplegar.
+  "routes": [{ "pattern": "img.alquilacerca.com", "custom_domain": true }],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "alquilacerca-photos" }],
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true },
+}

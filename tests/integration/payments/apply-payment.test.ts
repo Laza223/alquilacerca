@@ -35,7 +35,7 @@ import {
   paymentTestDeps,
   pendingPaymentListing,
   planId,
-  preferenceOf,
+  mpOrderOf,
   resetPaymentData,
   setPrices,
   type TestPayments,
@@ -107,7 +107,7 @@ describe("camino feliz", () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const now = new Date();
     const created = await order(listing.id, { plan: "m2", founder: true }, now);
-    const payment = await t.fake.pay(await preferenceOf(db, created.orderId), { now });
+    const payment = await t.fake.pay(await mpOrderOf(db, created.orderId), { now });
     const result = await applyPayment(t.deps, payment, { source: "webhook", now });
     expect(result).toEqual({ outcome: "applied", orderId: created.orderId });
 
@@ -129,7 +129,7 @@ describe("camino feliz", () => {
     const now = new Date();
     const whole = await pendingPaymentListing(db, lujan, owner.id);
     const created = await order(whole.id, { plan: "m3" }, now);
-    await applyPayment(t.deps, await t.fake.pay(await preferenceOf(db, created.orderId), { now }), {
+    await applyPayment(t.deps, await t.fake.pay(await mpOrderOf(db, created.orderId), { now }), {
       source: "webhook",
       now,
     });
@@ -138,7 +138,7 @@ describe("camino feliz", () => {
 
     const week = await pendingPaymentListing(db, lujan, owner.id);
     const second = await order(week.id, { plan: "m2" }, now);
-    await applyPayment(t.deps, await t.fake.pay(await preferenceOf(db, second.orderId), { now }), {
+    await applyPayment(t.deps, await t.fake.pay(await mpOrderOf(db, second.orderId), { now }), {
       source: "webhook",
       now,
     });
@@ -150,7 +150,7 @@ describe("prueba 6: monto distinto", () => {
   it("no activa el aviso y avisa a admin una sola vez, aunque se aplique dos veces", async () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const created = await order(listing.id);
-    const wrong = await t.fake.pay(await preferenceOf(db, created.orderId), { amount: 999 });
+    const wrong = await t.fake.pay(await mpOrderOf(db, created.orderId), { amount: 999 });
     const first = await applyPayment(t.deps, wrong, { source: "webhook" });
     const second = await applyPayment(t.deps, wrong, { source: "reconcile" });
     expect(first.outcome).toBe("amount_mismatch");
@@ -165,7 +165,7 @@ describe("prueba 6: monto distinto", () => {
   it("otra moneda tampoco se aplica", async () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const created = await order(listing.id);
-    const usd = await t.fake.pay(await preferenceOf(db, created.orderId), { currency: "USD" });
+    const usd = await t.fake.pay(await mpOrderOf(db, created.orderId), { currency: "USD" });
     expect((await applyPayment(t.deps, usd, { source: "webhook" })).outcome).toBe(
       "amount_mismatch",
     );

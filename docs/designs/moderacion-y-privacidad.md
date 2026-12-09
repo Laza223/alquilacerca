@@ -112,7 +112,7 @@ Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, res
 
 | Riesgo | Mecanismo |
 |---|---|
-| La foto trae la ubicación del celular | El celular recomprime la foto antes de subirla, y eso descarta esos datos. Igual, al confirmar la subida el servidor lee el archivo y, si trae EXIF, XMP o IPTC, lo reescribe limpio antes de marcarlo como lista: no depende de que el celular lo haya hecho. El servicio de imágenes también los quita al servirla. El archivo original nunca se sirve directo |
+| La foto trae la ubicación del celular | El celular recomprime la foto antes de subirla, y eso descarta esos datos. Igual, al confirmar la subida el servidor lee el archivo y, si trae EXIF, XMP, IPTC o C2PA, lo reescribe limpio antes de marcarlo como lista: no depende de que el celular lo haya hecho. El servicio de imágenes lo vuelve a comprobar: un archivo que todavía trae esos datos no se sirve. El archivo original nunca se sirve directo |
 | Subida usada como depósito | Verificación anti-bot antes de la primera subida, tope de fotos por borrador, tope de borradores por dispositivo y tope de tamaño por archivo |
 | Archivos sin dueño | Toda foto nace como una fila `pending`. Un barrido diario borra las que no se confirmaron en `pending_photo_ttl_hours` y las de borradores eliminados |
 | Subir otro archivo con el mismo permiso | El permiso firma el tipo, el tamaño y `If-None-Match: *`: una segunda subida falla. Al confirmar se compara el tamaño real con el pedido y, si no coincide, se borra |
@@ -120,7 +120,9 @@ Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, res
 | Contenido indebido | Reportes y baja por admin. Las fotos de un borrador no son públicas |
 | Fotos de otro aviso | Control de duplicados y reportes |
 
-El bucket es privado. La dirección de una foto de borrador no se puede adivinar y no aparece en ninguna página pública.
+El bucket es privado. La dirección de una foto de borrador no se puede adivinar y no aparece en ninguna página pública. El servicio de imágenes no consulta la base: sirve cualquier archivo del bucket con una clave de foto válida y sin metadatos, esté confirmada o no.
+
+Las fotos se sirven con caché larga. Borrar una foto del bucket no la saca de las copias ya guardadas: para eso hay que purgar la caché en Cloudflare (ver README, "Servicio de imágenes").
 
 ## DNI
 
@@ -132,6 +134,24 @@ El bucket es privado. La dirección de una foto de borrador no se puede adivinar
 - Solo dos lugares del código lo descifran: "Ver DNI" (`src/modules/moderation/identity.ts`) y la planilla para facturar (`src/modules/payments/export.ts`, que también deja registro). Una prueba falla si aparece otro (D-127, D-128).
 - Bloquear un DNI guarda solo su huella. Desde la ficha de una cuenta se bloquea sin verlo.
 - No se envía a ningún servicio externo.
+
+## Medición y registro de errores
+
+Qué sale hacia PostHog y Sentry. Vale para todo lo que se sume.
+
+| Regla | Dónde |
+|---|---|
+| PostHog solo recibe vistas de página y los eventos que el sitio registra a mano. Sin captura automática, grabación de pantalla, mapas de calor ni encuestas: los enlaces de WhatsApp llevan el número adentro | `src/components/tracking/posthog-client.ts` |
+| PostHog sin "feature flags": esa consulta manda la dirección de entrada sin pasar por el filtro. Si algún día hacen falta, primero hay que resolver eso. Apagados, tampoco se puede prender nada desde el panel de PostHog | `src/components/tracking/posthog-client.ts` |
+| `/ingest`, por donde pasa PostHog, no reenvía cookies, `Authorization` ni la página de origen | `src/proxy.ts` |
+| Sentry no junta cuerpo, cookies, cabeceras, variables ni datos del usuario, y no adjunta lo escrito en la consola | `src/lib/sentry-privacy.ts` |
+| A Sentry las direcciones le llegan sin la consulta (lo que va después del `?`): ahí viaja lo que se escribe en un buscador | `src/lib/sentry-privacy.ts` |
+| Antes de salir, de cada evento se recortan los tokens de los enlaces, los números de WhatsApp o con `+54`, los emails, las etiquetas de lo que se tocó (la del menú de cuenta lleva el nombre) y los valores que la base de datos pega en sus errores | `src/lib/redact.ts` |
+
+- Una ruta nueva con un secreto en la dirección se agrega en `TOKEN_PATH` (`src/lib/redact.ts`).
+- El filtro es un respaldo, no un permiso: no pongas datos personales en eventos ni en mensajes de error. No reconoce un DNI, un nombre, una calle ni un teléfono sin `+54` escritos sueltos.
+- Estos filtros cuidan lo que sale por las librerías de PostHog y Sentry. Un envío que se arme a mano desde el servidor (por ejemplo, la compra hacia PostHog o Meta) no pasa por acá: tiene que mandar solo lo necesario.
+- Pruebas que lo cuidan: `tests/unit/redact.test.ts`, `tests/unit/sentry-privacy.test.ts` y `tests/e2e/telemetry-privacy.spec.ts` (mira lo que de verdad les llega a un PostHog y un Sentry de mentira).
 
 ## Estafas al inquilino
 

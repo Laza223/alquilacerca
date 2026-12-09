@@ -9,6 +9,7 @@ import { applyPayment } from "@/modules/payments/apply-payment";
 import { getFounderCounter } from "@/modules/payments/founder-quota";
 import { createOrder } from "@/modules/payments/orders";
 import { reconcileOrders } from "@/modules/payments/reconcile";
+import type { ProviderPayment } from "@/modules/payments/types";
 import { handleMercadoPagoWebhook } from "@/modules/payments/webhook";
 import { testDb } from "../helpers";
 import {
@@ -28,7 +29,7 @@ import {
   paymentTestDeps,
   pendingPaymentListing,
   planId,
-  preferenceOf,
+  mpOrderOf,
   resetPaymentData,
   setPrices,
   type TestPayments,
@@ -71,7 +72,7 @@ describe("prueba 5: conciliación", () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const order = await publicationOrder(listing.id, created);
     // Se pagó, pero el aviso de pago nunca llegó.
-    await t.fake.pay(await preferenceOf(db, order.orderId), { now: created });
+    await t.fake.pay(await mpOrderOf(db, order.orderId), { now: created });
 
     const report = await reconcileOrders(t.deps);
     expect(report).toMatchObject({ checked: 1, applied: 1, errors: 0 });
@@ -86,9 +87,10 @@ describe("prueba 5: conciliación", () => {
     const created = new Date(Date.now() - 10 * MINUTE);
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const order = await publicationOrder(listing.id, created);
-    const payment = await t.fake.pay(await preferenceOf(db, order.orderId), { now: created });
+    const mpOrderId = await mpOrderOf(db, order.orderId);
+    await t.fake.pay(mpOrderId, { now: created });
     await reconcileOrders(t.deps);
-    const notification = t.fake.notification(payment.id);
+    const notification = t.fake.notification(mpOrderId);
     const response = await handleMercadoPagoWebhook(t.deps, {
       url: notification.url,
       headers: new Headers(notification.headers),
@@ -97,6 +99,115 @@ describe("prueba 5: conciliación", () => {
     expect(response.body.outcome).toBe("already_applied");
     const sent = await db.select().from(emailLog).where(eq(emailLog.template, "listing_published"));
     expect(sent).toHaveLength(1);
+  });
+
+  it("un cobro en un estado raro sin aviso de pago: no activa nada, avisa a admin y vence", async () => {
+    const created = new Date(Date.now() - 40 * MINUTE);
+    const listing = await pendingPaymentListing(db, lujan, owner.id);
+    const order = await publicationOrder(listing.id, created);
+    t.deps.provider = {
+      ...t.fake,
+      getPayments: async () => [
+        {
+          id: "PAYRARO",
+          status: "unknown_algo",
+          statusDetail: null,
+          externalReference: order.orderId,
+          amountCents: order.amount * 100,
+          currency: "ARS",
+          approvedAt: null,
+          refundedCents: 0,
+        },
+      ],
+    };
+
+    expect(await reconcileOrders(t.deps)).toMatchObject({ applied: 0, expired: 1, errors: 0 });
+    expect((await getListing(db, listing.id)).status).toBe("pending_payment");
+    const sent = await db
+      .select()
+      .from(emailLog)
+      .where(eq(emailLog.template, "admin_payment_issue"));
+    expect(sent).toHaveLength(2); // uno por admin
+  });
+
+  it("una orden que no se puede consultar no vence, avisa a admin una vez y pasa al final", async () => {
+    const orderCreatedAt = async (minutesAgo: number) => {
+      const listing = await pendingPaymentListing(db, lujan, owner.id);
+      return publicationOrder(listing.id, new Date(Date.now() - minutesAgo * MINUTE));
+    };
+    const broken = await orderCreatedAt(180); // link vencido hace más de una hora
+    const healthy = await orderCreatedAt(10); // link vigente
+    const brokenMp = await mpOrderOf(db, broken.orderId);
+    const healthyMp = await mpOrderOf(db, healthy.orderId);
+    const asked: string[] = [];
+    t.deps.provider = {
+      ...t.fake,
+      getPayments: async (mpOrderId) => {
+        asked.push(mpOrderId);
+        if (mpOrderId === brokenMp) throw new Error("Mercado Pago caído");
+        return [];
+      },
+    };
+
+    const now = new Date();
+    expect(await reconcileOrders(t.deps, now)).toMatchObject({ errors: 1, expired: 0 });
+    expect(await getOrder(db, broken.orderId)).toMatchObject({ status: "pending", updatedAt: now });
+    expect(await reconcileOrders(t.deps)).toMatchObject({ errors: 1, expired: 0 });
+
+    expect(asked).toEqual([brokenMp, healthyMp, healthyMp, brokenMp]);
+    const sent = await db
+      .select()
+      .from(emailLog)
+      .where(eq(emailLog.template, "admin_payment_issue"));
+    expect(sent).toHaveLength(2); // uno por admin, no uno por corrida
+  });
+
+  it("una falla apenas vencido el link todavía no avisa a admin", async () => {
+    const listing = await pendingPaymentListing(db, lujan, owner.id);
+    await publicationOrder(listing.id, new Date(Date.now() - 40 * MINUTE));
+    t.deps.provider = {
+      ...t.fake,
+      getPayments: async () => {
+        throw new Error("corte corto");
+      },
+    };
+
+    expect(await reconcileOrders(t.deps)).toMatchObject({ errors: 1, expired: 0 });
+    const sent = await db
+      .select()
+      .from(emailLog)
+      .where(eq(emailLog.template, "admin_payment_issue"));
+    expect(sent).toHaveLength(0);
+  });
+
+  it("si algo falla después de aplicar el pago, no avisa que la orden quedó sin confirmar", async () => {
+    const listing = await pendingPaymentListing(db, lujan, owner.id);
+    const order = await publicationOrder(listing.id, new Date(Date.now() - 180 * MINUTE));
+    const approved: ProviderPayment = {
+      id: "PAYBUENO",
+      status: "approved",
+      statusDetail: "accredited",
+      externalReference: order.orderId,
+      amountCents: order.amount * 100,
+      currency: "ARS",
+      approvedAt: null,
+      refundedCents: 0,
+    };
+    const exploding = { ...approved, id: "PAYROTO" };
+    Object.defineProperty(exploding, "status", {
+      get: () => {
+        throw new Error("falla al aplicar el segundo intento");
+      },
+    });
+    t.deps.provider = { ...t.fake, getPayments: async () => [approved, exploding] };
+
+    expect(await reconcileOrders(t.deps)).toMatchObject({ applied: 1, errors: 1 });
+    expect((await getOrder(db, order.orderId)).status).toBe("paid");
+    const sent = await db
+      .select()
+      .from(emailLog)
+      .where(eq(emailLog.template, "admin_payment_issue"));
+    expect(sent).toHaveLength(0);
   });
 
   it("ignora órdenes recientes y vence las que no se pagaron", async () => {
@@ -117,7 +228,7 @@ describe("prueba 10: devoluciones", () => {
   async function paidFounderListing(now: Date) {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const order = await publicationOrder(listing.id, now, true);
-    const payment = await t.fake.pay(await preferenceOf(db, order.orderId), { now });
+    const payment = await t.fake.pay(await mpOrderOf(db, order.orderId), { now });
     await applyPayment(t.deps, payment, { source: "webhook", now });
     return { listing, order, payment };
   }
@@ -206,7 +317,7 @@ describe("vencimiento de avisos", () => {
     await insertListing(db, lujan, activeValues(owner.id));
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const order = await publicationOrder(listing.id, now);
-    const payment = await t.fake.pay(await preferenceOf(db, order.orderId), { now });
+    const payment = await t.fake.pay(await mpOrderOf(db, order.orderId), { now });
     await applyPayment(t.deps, payment, { source: "webhook", now });
     await applyPayment(t.deps, await t.fake.refund(payment.id), { source: "webhook", now });
     expect(

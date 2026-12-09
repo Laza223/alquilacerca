@@ -32,7 +32,7 @@ import {
   paymentTestDeps,
   pendingPaymentListing,
   planId,
-  preferenceOf,
+  mpOrderOf,
   resetPaymentData,
   setPrices,
   type TestPayments,
@@ -80,7 +80,7 @@ async function payPublication(
     now,
   );
   if (!created.ok) throw new Error(`No se creó la orden: ${created.reason}`);
-  const payment = await t.fake.pay(await preferenceOf(db, created.orderId), { now });
+  const payment = await t.fake.pay(await mpOrderOf(db, created.orderId), { now });
   await applyPayment(t.deps, payment, { source: "webhook", now });
   return created;
 }

@@ -20,8 +20,8 @@ function fakeOrFail(): FakeProvider {
   return fake;
 }
 
-async function sendNotification(fake: FakeProvider, paymentId: string, action: string) {
-  const notification = fake.notification(paymentId, { action });
+async function sendNotification(fake: FakeProvider, mpOrderId: string, action: string) {
+  const notification = fake.notification(mpOrderId, { action });
   try {
     await fetch(notification.url, {
       method: "POST",
@@ -40,25 +40,26 @@ const choiceSchema = z
 
 export async function fakeCheckoutAction(formData: FormData) {
   const fake = fakeOrFail();
-  const preferenceId = String(formData.get("pref") ?? "");
+  const mpOrderId = String(formData.get("order") ?? "");
   const choice = choiceSchema.parse(formData.get("choice"));
-  const preference = await fake.getPreference(preferenceId);
-  if (!preference) redirect("/");
-  const back = new URL(preference.returnUrl);
+  const checkout = await fake.getCheckout(mpOrderId);
+  if (!checkout) redirect("/");
+  const back = new URL(checkout.returnUrl);
 
   if (choice === "back") {
     back.searchParams.set("status", "null");
     redirect(back.toString());
   }
-  const payment = await fake.pay(preferenceId, {
+  const payment = await fake.pay(mpOrderId, {
     status: choice === "reject" ? "rejected" : "approved",
-    amount: choice === "wrong_amount" ? Math.max(1, preference.amount - 1) : undefined,
+    amount: choice === "wrong_amount" ? Math.max(1, checkout.amount - 1) : undefined,
   });
-  if (choice !== "approve_silently") await sendNotification(fake, payment.id, "payment.created");
+  if (choice !== "approve_silently") await sendNotification(fake, mpOrderId, "order.processed");
+  back.searchParams.set("order_id", mpOrderId);
   back.searchParams.set("payment_id", payment.id);
   back.searchParams.set("status", payment.status);
   back.searchParams.set("collection_status", payment.status);
-  back.searchParams.set("external_reference", preference.orderId);
+  back.searchParams.set("external_reference", checkout.orderId);
   redirect(back.toString());
 }
 
@@ -66,12 +67,12 @@ export async function fakeRefundAction(formData: FormData) {
   const fake = fakeOrFail();
   const paymentId = String(formData.get("payment") ?? "");
   const kind = String(formData.get("kind") ?? "");
-  const current = await fake.getPayment(paymentId);
+  const current = await fake.findPayment(paymentId);
   if (!current) redirect("/dev/mercadopago/pagos");
   if (kind === "chargeback") await fake.chargeback(paymentId);
   else if (kind === "partial") await fake.refund(paymentId, Math.floor(current.amountCents / 200));
   else await fake.refund(paymentId);
-  await sendNotification(fake, paymentId, "payment.updated");
+  await sendNotification(fake, current.mpOrderId, "order.refunded");
   redirect("/dev/mercadopago/pagos");
 }
 

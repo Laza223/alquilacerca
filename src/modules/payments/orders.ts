@@ -118,23 +118,22 @@ export async function createOrder(
   }
 
   try {
-    const preference = await deps.provider.createPreference({
+    const checkout = await deps.provider.createCheckout({
       orderId: prepared.orderId,
       title: prepared.title,
       amount: prepared.amount,
       expiresAt: prepared.checkoutExpiresAt,
       now,
-      notificationUrl: `${deps.siteUrl}/api/webhooks/mercadopago`,
       returnUrl: `${deps.siteUrl}/pago/resultado?orden=${prepared.orderId}`,
     });
     await db
       .update(orders)
-      .set({ mpPreferenceId: preference.preferenceId, checkoutUrl: preference.checkoutUrl })
+      .set({ mpOrderId: checkout.mpOrderId, checkoutUrl: checkout.checkoutUrl })
       .where(eq(orders.id, prepared.orderId));
     return {
       ok: true,
       orderId: prepared.orderId,
-      checkoutUrl: preference.checkoutUrl,
+      checkoutUrl: checkout.checkoutUrl,
       amount: prepared.amount,
       isFounder: prepared.isFounder,
     };
