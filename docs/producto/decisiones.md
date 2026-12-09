@@ -1,6 +1,6 @@
 # Registro de decisiones
 
-Última actualización: 08/12/2026
+Última actualización: 09/12/2026
 
 Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "Origen" indica quién la tomó:
 
@@ -165,6 +165,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-76 | El envío de alertas reserva cada aviso en `alert_deliveries` antes de mandar el email y libera la reserva si el envío falla. Solo cuenta avisos publicados después de crear la alerta | Marcar como enviado después de mandar | Dos corridas a la vez no pueden mandar el mismo aviso dos veces, y un email que falla se reintenta en la corrida siguiente | Supuesto |
 | D-77 | La página de enlaces de un toque (P-55), los tokens `rented_yes`/`rented_no` y el email `rented_checkin` se hacen en M4 | Dejarlos para M5 | El reporte "ya está alquilado" (M4) necesita la consulta al dueño. M5 reusa lo mismo para su tarea | Supuesto |
 | D-78 | `send-alerts` corre cada 30 minutos y `send-alert-digests` una vez por día | Las dos diarias (D-65) | Una alerta instantánea que llega al día siguiente no sirve. Necesita Vercel Pro: el plan Hobby solo permite tareas diarias | Supuesto |
+| D-148 | Los intentos de ingreso (probar un código o abrir Google) tienen un tope por IP propio, sobre `rate_limits` y con el valor de `app_settings` (`login_limit_ip`). El limitador de Better Auth se apaga en esas rutas. Las rutas del plugin de código que el sitio no usa (recuperar contraseña, cambiar email, verificar email, comprobar código) quedan apagadas | Dejar el limitador de Better Auth; sacarlo sin reemplazo | El de Better Auth cuenta en la memoria de cada instancia con valores de la librería: el tope real cambia con las instancias de Vercel y en una red de celular desconocidos se frenan entre sí. Contra adivinar códigos ya protegen los intentos por código y los límites del pedido de código. Las rutas sin uso mandaban emails sin anti-bot ni límites. Si el dominio pasa por un proxy (la nube naranja de Cloudflare), todos compartirían pocas IP y hay que revisar este tope | Lazar |
 
 ## Decisiones abiertas
 

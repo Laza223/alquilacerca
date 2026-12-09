@@ -8,7 +8,7 @@ import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { query } from "./catalog-db";
-import { readLoginCode, requestCode, uniqueEmail } from "./helpers";
+import { enterLoginCode, requestCode, uniqueEmail } from "./helpers";
 import { expectNoHorizontalScroll } from "./publish-helpers";
 
 const ADMIN_EMAIL = "admin@alquilacerca.test";
@@ -17,7 +17,7 @@ const SAMPLE_UUID = "00000000-0000-4000-8000-000000000000";
 async function signIn(page: Page, email: string, back: string) {
   await page.goto(`/ingresar/codigo?volver=${encodeURIComponent(back)}`);
   await requestCode(page, email);
-  await page.getByLabel("Código de 6 números").fill(await readLoginCode(email));
+  await enterLoginCode(page, email);
   await page.waitForURL(`**${back}`);
 }
 

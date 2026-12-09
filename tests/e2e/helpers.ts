@@ -40,8 +40,27 @@ export async function readLoginCode(to: string): Promise<string> {
   return code as string;
 }
 
+const pagesWithOwnIp = new WeakSet<Page>();
+
+/**
+ * Cada página que ingresa se presenta con su propia IP. Better Auth limita los ingresos por IP
+ * (solo con el sitio compilado, como en CI) y toda la suite sale de la misma máquina: sin esto,
+ * las pruebas se frenan entre sí con un 429. El límite del sitio no cambia. En Vercel este
+ * encabezado lo escribe la plataforma, así que un visitante no puede usarlo para saltearlo.
+ */
+async function assignOwnIp(page: Page) {
+  if (pagesWithOwnIp.has(page)) return;
+  pagesWithOwnIp.add(page);
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  const ip = `10.${octet()}.${octet()}.${octet()}`;
+  await page.route("**/api/auth/**", (route) =>
+    route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": ip } }),
+  );
+}
+
 /** Completa el email y pide el código, esperando a que pase la verificación de prueba. */
 export async function requestCode(page: Page, email: string) {
+  await assignOwnIp(page);
   await page.getByLabel("Tu email").fill(email);
   // La clave de prueba de Turnstile pasa sola; esperamos a que entregue el token.
   await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
@@ -65,16 +84,29 @@ export async function readEmail(to: string, subject: RegExp): Promise<StoredEmai
   return found as StoredEmail;
 }
 
+/**
+ * Escribe el código que llegó por email y espera la respuesta del ingreso: si el servidor lo
+ * rechaza, la prueba falla acá con el estado y no más adelante esperando otra pantalla.
+ */
+export async function enterLoginCode(page: Page, email: string) {
+  const code = await readLoginCode(email);
+  const signIn = page.waitForResponse((response) =>
+    response.url().includes("/api/auth/sign-in/email-otp"),
+  );
+  await page.getByLabel("Código de 6 números").fill(code);
+  expect((await signIn).status(), "ingreso con el código").toBe(200);
+}
+
 /** Ingresa con el código por email dentro de la hoja de login (P-62) que ya está abierta. */
 export async function signInFromSheet(page: Page, email: string) {
+  await assignOwnIp(page);
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel("Tu email").fill(email);
   await expect(sheet.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
     timeout: 20_000,
   });
   await sheet.getByRole("button", { name: "Recibir código" }).click();
-  const code = await readLoginCode(email);
-  await sheet.getByLabel("Código de 6 números").fill(code);
+  await enterLoginCode(page, email);
 }
 
 /** Espera a que la verificación de prueba de la hoja abierta entregue su token. */

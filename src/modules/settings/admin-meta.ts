@@ -65,7 +65,7 @@ export const SETTING_GROUPS: readonly { id: SettingGroupId; title: string; descr
     {
       id: "access",
       title: "Ingreso y arrepentimiento",
-      description: "Límites de pedidos de código de acceso y de arrepentimiento.",
+      description: "Límites de pedidos de código, de intentos de ingreso y de arrepentimiento.",
     },
     {
       id: "founder",
@@ -210,6 +210,11 @@ const META: Partial<Record<SettingKey, SettingMeta>> = {
     label: "Códigos de acceso por dispositivo",
     group: "access",
     unit: { kind: "window", one: "pedido", many: "pedidos" },
+  },
+  login_limit_ip: {
+    label: "Intentos de ingreso por IP",
+    group: "access",
+    unit: { kind: "window", one: "intento", many: "intentos" },
   },
   withdrawal_limit_ip: {
     label: "Arrepentimientos por dispositivo",

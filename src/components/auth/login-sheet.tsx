@@ -34,7 +34,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { detectInAppBrowser, inAppBrowserName, type InAppBrowser } from "@/lib/in-app-browser";
-import { authClient } from "@/modules/auth/auth-client";
+import { authClient, googleErrorMessage } from "@/modules/auth/auth-client";
 import { EmailCodeForm } from "./email-code-form";
 import { GoogleIcon } from "./google-icon";
 
@@ -145,7 +145,7 @@ export function LoginSheetProvider({
       callbackURL: returnUrl,
     });
     if (error) {
-      setGoogleError("No pudimos abrir Google. Probá con un código por email.");
+      setGoogleError(googleErrorMessage(error));
       setGooglePending(false);
     }
   }

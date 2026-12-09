@@ -135,7 +135,7 @@ Dos formas, para cualquier usuario:
 
 Dentro del navegador interno de Facebook o Instagram el login de Google no funciona. Cuando el sitio detecta ese navegador, muestra primero el código por email y deja Google como segunda opción, con una nota que explica cómo abrir el sitio en Chrome o Safari.
 
-El pedido de códigos tiene límite por email y por dispositivo, y verificación anti-bot.
+El pedido de códigos tiene límite por email y por dispositivo, y verificación anti-bot. Probar un código y abrir Google tienen además un tope por IP (`login_limit_ip`): detrás de una misma IP de celular hay mucha gente, así que es holgado, y al pasarlo la pantalla dice cuánto esperar sin gastar el código. Cada código admite pocos intentos y después se invalida, cambie o no la IP (D-148).
 
 **Login en contexto (P-62).** Contactar, guardar, reportar y crear una alerta abren una sola hoja de ingreso, con una línea que dice para qué ("Ingresá para ver el WhatsApp del dueño"). El código por email se completa dentro de la hoja y la acción sigue sola, sin recargar ni salir de la página. Con Google, la vuelta trae la acción en la dirección (`?accion=contactar&aviso=1234`, más `frecuencia` y `localidad` para las alertas); la página la ejecuta y limpia esos parámetros (D-70).
 

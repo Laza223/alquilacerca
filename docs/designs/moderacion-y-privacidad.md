@@ -153,6 +153,23 @@ Qué sale hacia PostHog y Sentry. Vale para todo lo que se sume.
 - Estos filtros cuidan lo que sale por las librerías de PostHog y Sentry. Un envío que se arme a mano desde el servidor (por ejemplo, la compra hacia PostHog o Meta) no pasa por acá: tiene que mandar solo lo necesario.
 - Pruebas que lo cuidan: `tests/unit/redact.test.ts`, `tests/unit/sentry-privacy.test.ts` y `tests/e2e/telemetry-privacy.spec.ts` (mira lo que de verdad les llega a un PostHog y un Sentry de mentira).
 
+### Registros del servidor
+
+Qué queda escrito en Vercel.
+
+| Regla | Dónde |
+|---|---|
+| Fuera de desarrollo, todo lo que va a la consola se limpia antes de escribirse: nuestros `console.error` y los errores que nadie atrapa, que Next.js escribe solo | `src/lib/safe-log.ts`, instalado en `src/instrumentation.ts` |
+| De un error quedan el mensaje, la consulta sin sus valores, la pila, la causa y los códigos. No quedan `params`, `detail`, `where` ni ninguna otra propiedad | `src/lib/safe-log.ts` |
+| En producción los emails salen solo por Resend: con `console` el email entero, con sus enlaces, quedaría en los registros. Sin eso el sitio no compila y, si llegara a correr, falla en cuanto necesita las variables | `src/lib/env.ts` |
+
+- El filtro de textos es el mismo de arriba (`src/lib/redact.ts`), más las credenciales (`Bearer …` y claves adentro de una dirección), y tiene los mismos límites: un texto suelto con un DNI, un nombre o una calle no se reconoce.
+- Cada texto se corta en un largo máximo antes de filtrarlo: sin eso, un pedido con un texto enorme puede trabar el servidor.
+- Se limpian `console.log`, `info`, `warn`, `error`, `debug` y `trace`. No escribas registros por otro camino (`process.stdout`, `console.dir`, `console.table`).
+- En una vista previa con `EMAIL_TRANSPORT=console`, el código de acceso se sigue leyendo en los registros; los emails y los tokens de los enlaces salen tapados.
+- Fuera de nuestro alcance: Vercel anota la dirección de cada pedido, y las de `/a/<token>` y `/publicar/retomar/<token>` llevan el token.
+- Pruebas que lo cuidan: `tests/unit/safe-log.test.ts`, `tests/integration/safe-log.test.ts` (errores reales de Postgres) y `tests/unit/env.test.ts`.
+
 ## Estafas al inquilino
 
 - Aviso fijo en la ficha y antes de abrir WhatsApp: no transferir señas antes de visitar y comprobar quién es el dueño.
@@ -197,6 +214,7 @@ Claves de `app_settings` que usa este documento. Los valores se cargan desde adm
 | `max_saved_searches_per_user` | Alertas por persona |
 | `action_token_days` | Días que vale un enlace de un toque de un email |
 | `otp_limit_email`, `otp_limit_device` | Pedidos de código de acceso |
+| `login_limit_ip` | Intentos de ingreso (probar un código o abrir Google) por IP |
 | `max_photos_per_listing` | Fotos por aviso |
 | `max_drafts_per_device_day` | Borradores por dispositivo |
 | `max_photo_bytes` | Tamaño máximo de una foto comprimida en el celular |

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clientIpFrom } from "@/modules/auth/otp-guard";
+import { googleErrorMessage } from "@/modules/auth/auth-client";
+import { clientIpFrom, ipForLimit } from "@/modules/auth/otp-guard";
 import { safeReturnPath } from "@/modules/auth/return-path";
 import { parseAdminEmails, roleForEmail } from "@/modules/auth/roles";
 
@@ -40,5 +41,40 @@ describe("clientIpFrom", () => {
     );
     expect(clientIpFrom(new Headers({ "x-real-ip": "198.51.100.2" }))).toBe("198.51.100.2");
     expect(clientIpFrom(new Headers())).toBeNull();
+  });
+});
+
+describe("ipForLimit", () => {
+  it("deja igual una IPv4 y agrupa las IPv6 por /64", () => {
+    expect(ipForLimit("203.0.113.7")).toBe("203.0.113.7");
+    const a = ipForLimit("2001:db8:abcd:12:1111:2222:3333:4444");
+    const b = ipForLimit("2001:DB8:abcd:12::9");
+    const otherNetwork = ipForLimit("2001:db8:abcd:13::9");
+    expect(a).toBe(b);
+    expect(otherNetwork).not.toBe(a);
+  });
+
+  it("trata una IPv4 mapeada en IPv6 como la IPv4", () => {
+    expect(ipForLimit("::ffff:203.0.113.7")).toBe("203.0.113.7");
+  });
+
+  it("sin IP no hay nada que normalizar", () => {
+    expect(ipForLimit(null)).toBeNull();
+    expect(ipForLimit("")).toBeNull();
+  });
+});
+
+describe("googleErrorMessage", () => {
+  it("si el servidor frenó por intentos, muestra su mensaje con la espera", () => {
+    expect(
+      googleErrorMessage({ code: "RATE_LIMITED", message: "Probá de nuevo en 1 minuto." }),
+    ).toBe("Probá de nuevo en 1 minuto.");
+  });
+
+  it("ante cualquier otro error, manda al código por email", () => {
+    const fallback = "No pudimos abrir Google. Probá con un código por email.";
+    expect(googleErrorMessage({ code: "OTRO", message: "x" })).toBe(fallback);
+    expect(googleErrorMessage({ code: "RATE_LIMITED" })).toBe(fallback);
+    expect(googleErrorMessage({})).toBe(fallback);
   });
 });

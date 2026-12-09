@@ -415,7 +415,7 @@ Clave y valor (`jsonb`). Guarda los límites y umbrales que se ajustan sin despl
 | `value` | jsonb | Validado contra el esquema de cada clave |
 | `updated_by` | text | Quién lo cambió por última vez (`seed` o el admin) |
 
-Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. M3 suma `founder_checkout_minutes`, `founder_review_hold_days`, `founder_post_approval_hours`, `withdrawal_limit_ip` y `withdrawal_limit_email` (D-90). Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
+Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. M3 suma `founder_checkout_minutes`, `founder_review_hold_days`, `founder_post_approval_hours`, `withdrawal_limit_ip` y `withdrawal_limit_email` (D-90); el tope de intentos de ingreso por IP suma `login_limit_ip` (D-148). Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
 
 ### `rate_limits`
 
