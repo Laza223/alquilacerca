@@ -131,6 +131,24 @@ El bucket es privado. La dirección de una foto de borrador no se puede adivinar
 - Solo lo ve un admin, y cada vez que lo ve queda en `audit_log`. El perfil de la persona no lo descifra: muestra "Cargado ••••••••" (D-75).
 - No se envía a ningún servicio externo.
 
+## Medición y registro de errores
+
+Qué sale hacia PostHog y Sentry. Vale para todo lo que se sume.
+
+| Regla | Dónde |
+|---|---|
+| PostHog solo recibe vistas de página y los eventos que el sitio registra a mano. Sin captura automática, grabación de pantalla, mapas de calor ni encuestas: los enlaces de WhatsApp llevan el número adentro | `src/components/tracking/posthog-client.ts` |
+| PostHog sin "feature flags": esa consulta manda la dirección de entrada sin pasar por el filtro. Si algún día hacen falta, primero hay que resolver eso. Apagados, tampoco se puede prender nada desde el panel de PostHog | `src/components/tracking/posthog-client.ts` |
+| `/ingest`, por donde pasa PostHog, no reenvía cookies, `Authorization` ni la página de origen | `src/proxy.ts` |
+| Sentry no junta cuerpo, cookies, cabeceras, variables ni datos del usuario, y no adjunta lo escrito en la consola | `src/lib/sentry-privacy.ts` |
+| A Sentry las direcciones le llegan sin la consulta (lo que va después del `?`): ahí viaja lo que se escribe en un buscador | `src/lib/sentry-privacy.ts` |
+| Antes de salir, de cada evento se recortan los tokens de los enlaces, los números de WhatsApp o con `+54`, los emails, las etiquetas de lo que se tocó (la del menú de cuenta lleva el nombre) y los valores que la base de datos pega en sus errores | `src/lib/redact.ts` |
+
+- Una ruta nueva con un secreto en la dirección se agrega en `TOKEN_PATH` (`src/lib/redact.ts`).
+- El filtro es un respaldo, no un permiso: no pongas datos personales en eventos ni en mensajes de error. No reconoce un DNI, un nombre, una calle ni un teléfono sin `+54` escritos sueltos.
+- Estos filtros cuidan lo que sale por las librerías de PostHog y Sentry. Un envío que se arme a mano desde el servidor (por ejemplo, la compra hacia PostHog o Meta) no pasa por acá: tiene que mandar solo lo necesario.
+- Pruebas que lo cuidan: `tests/unit/redact.test.ts`, `tests/unit/sentry-privacy.test.ts` y `tests/e2e/telemetry-privacy.spec.ts` (mira lo que de verdad les llega a un PostHog y un Sentry de mentira).
+
 ## Estafas al inquilino
 
 - Aviso fijo en la ficha y antes de abrir WhatsApp: no transferir señas antes de visitar y comprobar quién es el dueño.
