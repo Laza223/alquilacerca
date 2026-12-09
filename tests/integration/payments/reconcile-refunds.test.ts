@@ -162,6 +162,24 @@ describe("prueba 5: conciliación", () => {
     expect(sent).toHaveLength(2); // uno por admin, no uno por corrida
   });
 
+  it("una falla apenas vencido el link todavía no avisa a admin", async () => {
+    const listing = await pendingPaymentListing(db, lujan, owner.id);
+    await publicationOrder(listing.id, new Date(Date.now() - 40 * MINUTE));
+    t.deps.provider = {
+      ...t.fake,
+      getPayments: async () => {
+        throw new Error("corte corto");
+      },
+    };
+
+    expect(await reconcileOrders(t.deps)).toMatchObject({ errors: 1, expired: 0 });
+    const sent = await db
+      .select()
+      .from(emailLog)
+      .where(eq(emailLog.template, "admin_payment_issue"));
+    expect(sent).toHaveLength(0);
+  });
+
   it("si algo falla después de aplicar el pago, no avisa que la orden quedó sin confirmar", async () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const order = await publicationOrder(listing.id, new Date(Date.now() - 180 * MINUTE));
