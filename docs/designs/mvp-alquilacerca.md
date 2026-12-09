@@ -176,6 +176,8 @@ src/
   components/           Componentes de interfaz
   emails/               Plantillas de email
   lib/                  Utilidades: teléfono, plata, fechas, slugs
+workers/
+  images/               Worker de Cloudflare que sirve las fotos
 tests/
   unit/  integration/  e2e/
 ```
@@ -233,7 +235,13 @@ Ver el recorrido en [flujos](flujos.md) y las reglas en [moderacion-y-privacidad
 - El bucket es privado. Las fotos se sirven por un subdominio de imágenes que solo acepta una lista fija de tamaños.
 - El optimizador de imágenes de Vercel no se usa. Las fichas piden las fotos directo al subdominio de imágenes.
 - Cada foto se pide en el ancho que necesita la pantalla y en un formato moderno cuando el navegador lo soporta.
-- Contrato del subdominio: `${NEXT_PUBLIC_IMAGES_URL}/<ancho>/<clave>`. Anchos permitidos: 320, 480, 640, 960, 1280 y 1600 (`src/modules/media/images.ts`). El Worker de Cloudflare tiene que rechazar cualquier otro ancho.
+- Contrato del subdominio: `${NEXT_PUBLIC_IMAGES_URL}/<ancho>/<clave>`. Anchos permitidos: 320, 480, 640, 960, 1280 y 1600 (`src/modules/media/image-rules.ts`). Cualquier otro ancho, o una clave que no sea `photos/<aviso>/<foto>`, da 404 sin tocar el bucket.
+- Lo atiende un Worker de Cloudflare (`workers/images`; las reglas, en `src/modules/media/image-service.ts`):
+  - Lee del bucket por su enlace interno (el bucket no tiene ninguna dirección pública) y transforma con el binding de Cloudflare Images, que recibe los bytes. La otra forma de transformar, `fetch` con `cf.image`, necesita una dirección que Cloudflare pueda pedir.
+  - Antes de transformar comprueba que el archivo sea un JPEG o un WebP sin EXIF, XMP, IPTC ni C2PA, que es lo que deja la limpieza del servidor (usa la misma función). Si no lo es, no se sirve. Cloudflare no documenta qué metadatos conserva este tipo de transformación, así que la garantía no puede depender de eso.
+  - Nunca agranda una foto. Elige AVIF, WebP o JPEG según el encabezado `Accept` (Cloudflare puede responder otro formato si una foto grande tarda demasiado en codificarse a AVIF).
+  - Responde con caché de un año: una clave no cambia nunca de contenido. Guarda cada ancho y formato en la caché de Cloudflare, e ignora lo que venga después de `?`. Los errores no se guardan.
+  - Si la transformación falla, por ejemplo porque se agotó el cupo gratis del mes, responde 503. No manda el archivo original.
 - Sin `NEXT_PUBLIC_IMAGES_URL` (local y vistas previas sin Cloudflare), las fotos salen de `/api/imagenes/<ancho>/<clave>`, que genera fotos de ejemplo para las claves `demo/` y responde 404 en producción.
 - El mapa de zona usa MapLibre con el estilo de OpenFreeMap. Se carga recién cuando la sección está por entrar en pantalla. Su archivo de trabajo se copia a `public/vendor/` al instalar dependencias (`scripts/copy-maplibre-worker.mjs`).
 

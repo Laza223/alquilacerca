@@ -48,12 +48,7 @@ export class StorageNotConfiguredError extends Error {
 /** Ruta que recibe las subidas del almacenamiento local. */
 export const LOCAL_UPLOAD_PATH = "/api/uploads/local";
 
-const STORAGE_KEY = /^photos\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/;
-
-/** Las claves de fotos subidas: `photos/<aviso>/<foto>`. Nada más se acepta. */
-export function isPhotoStorageKey(key: string): boolean {
-  return STORAGE_KEY.test(key);
-}
+export { isPhotoStorageKey } from "./image-rules";
 
 export function photoStorageKey(listingId: string, photoId: string): string {
   return `photos/${listingId}/${photoId}`;

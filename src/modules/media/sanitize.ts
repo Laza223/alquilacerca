@@ -8,6 +8,7 @@
  * limpio, lo deja igual para no perder calidad recomprimiendo.
  */
 import sharp, { type Metadata } from "sharp";
+import { isCleanPhoto } from "./image-metadata";
 
 /** Lado largo con el que se guarda una foto. Coincide con el ancho más grande que se sirve. */
 export const STORED_MAX_SIDE = 1600;
@@ -55,7 +56,9 @@ export async function sanitizePhoto(input: Buffer): Promise<SanitizedPhoto> {
     !hasMetadata &&
     !rotated &&
     (meta.format === "jpeg" || meta.format === "webp") &&
-    longSide <= KEEP_AS_IS_MAX_SIDE;
+    longSide <= KEEP_AS_IS_MAX_SIDE &&
+    // El mismo control que hace el servicio de imágenes: lo que él no serviría, se reescribe.
+    isCleanPhoto(input);
   if (keep) {
     return { rewritten: null, width: meta.width, height: meta.height, bytes: input.length };
   }

@@ -136,7 +136,59 @@ El quiz sube las fotos directo desde el celular al bucket, con un permiso firmad
 
 5. Opcional: una regla de ciclo de vida que borre los objetos con prefijo `photos/` que hayan quedado a medio subir (la limpieza diaria ya los borra; la regla es un respaldo).
 
-Las fotos se sirven por el subdominio de imágenes (`NEXT_PUBLIC_IMAGES_URL`), que todavía falta armar con un Worker (ver `src/modules/media/images.ts`).
+Para este proyecto el bucket se llama `alquilacerca-photos` (va en `R2_BUCKET`). Las fotos se ven por el servicio de imágenes, que es el paso siguiente.
+
+### Servicio de imágenes
+
+Un Worker de Cloudflare (`workers/images`) atiende `https://img.alquilacerca.com/<ancho>/<clave>`: lee la foto del bucket privado, la achica con Cloudflare Images y la guarda en caché. Cómo se comporta: [arquitectura, "Fotos"](docs/designs/mvp-alquilacerca.md#fotos).
+
+**Antes de desplegar**
+
+- R2 activado y el bucket `alquilacerca-photos` creado (sección anterior). Activar R2 pide un medio de pago.
+- `alquilacerca.com` como zona activa en la misma cuenta de Cloudflare, sin un registro DNS previo para `img`. El despliegue crea el registro y el certificado.
+
+**Desplegar**
+
+Wrangler, la herramienta de Cloudflare, no es una dependencia del proyecto: se corre con `pnpm dlx`, con la versión fija. Desde la raíz del repo:
+
+```sh
+pnpm dlx --allow-build=esbuild --allow-build=workerd --allow-build=sharp wrangler@4.172.0 login
+pnpm dlx --allow-build=esbuild --allow-build=workerd --allow-build=sharp wrangler@4.172.0 deploy --config workers/images/wrangler.jsonc
+```
+
+Para revisar que compila y que la configuración es válida sin subir nada, agregá `--dry-run` al segundo comando.
+
+**Conectar el sitio**
+
+En Vercel, cargá `NEXT_PUBLIC_IMAGES_URL` con `https://img.alquilacerca.com` (sin barra final), **solo en el entorno Production**, y volvé a desplegar el sitio: el valor queda fijo al compilar. En local y en las vistas previas dejala vacía, así siguen andando las fotos de prueba.
+
+**Probar después de desplegar**
+
+Subí una foto desde el sitio y pedila con cada formato. Los tres tienen que responder `200` con el `Content-Type` que corresponde:
+
+```sh
+curl -sI -H "Accept: image/avif" https://img.alquilacerca.com/640/photos/<aviso>/<foto>
+curl -sI -H "Accept: image/webp" https://img.alquilacerca.com/640/photos/<aviso>/<foto>
+curl -sI https://img.alquilacerca.com/640/photos/<aviso>/<foto>
+```
+
+Repetí el primero con `/1600/`: para fotos grandes Cloudflare puede responder otro formato en vez de AVIF, pero no un error. Un ancho fuera de la lista (por ejemplo `/700/`) tiene que dar `404`. En el panel de Cloudflare, los registros del Worker muestran las fotos que no se pudieron servir y por qué.
+
+Recomendado: una regla de límite de pedidos (*rate limiting*) sobre `img.alquilacerca.com` desde el panel. Los pedidos a fotos que no existen también cuentan para el cupo del Worker.
+
+**Sacar una foto de la caché**
+
+Si hay que bajar una foto que ya se vio, borrala del bucket y después, en el panel de Cloudflare, usá *Caching → Purge Everything* sobre `alquilacerca.com`. Quien ya la tenga en su navegador la sigue viendo.
+
+**Costo**
+
+Precios de Cloudflare consultados el 08/12/2026. Confirmalos en su documentación antes de decidir. Una foto pedida en los seis anchos son seis transformaciones, así que en el peor caso el cupo gratis alcanza para unas 800 fotos por mes.
+
+| Qué | Gratis por mes | Si se pasa |
+|---|---|---|
+| [Transformaciones de imagen](https://developers.cloudflare.com/images/pricing/) | 5.000 únicas. Cuenta cada foto en cada ancho, una vez por mes; el formato no suma | En el plan gratis no cobra, pero las transformaciones nuevas fallan y esas fotos no se ven. En el pago, USD 0,50 cada 1.000 extra |
+| [R2](https://developers.cloudflare.com/r2/pricing/) | 10 GB guardados, 1 millón de escrituras y 10 millones de lecturas. La descarga no se cobra | Se cobra el excedente: unos USD 0,02 por GB, USD 4,50 por millón de escrituras y USD 0,36 por millón de lecturas |
+| [Workers](https://developers.cloudflare.com/workers/platform/pricing/) | 100.000 pedidos **por día** y 10 ms de procesador por pedido | Plan pago desde USD 5 por mes |
 
 ### Pagos con Mercado Pago
 
@@ -215,6 +267,7 @@ Fijadas el 28/11/2026 contra la documentación oficial de cada proyecto. Todas l
 | Cloudflare Turnstile (`@marsidev/react-turnstile`) | 1.6.3 | |
 | aws4fetch | 1.0.20 | Firma los permisos de subida a R2 |
 | exif-reader | 2.0.3 | Solo en pruebas: comprueba que las fotos guardadas no tengan ubicación |
+| Wrangler | 4.172.0 | Despliega el servicio de imágenes. No se instala: se corre con `pnpm dlx` |
 | Sentry (`@sentry/nextjs`) | 11.20.0 | |
 | PostHog (`posthog-js`) | 1.455.4 | |
 | Vitest / Playwright | 5.1.2 / 1.65.1 | |
