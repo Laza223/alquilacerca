@@ -82,7 +82,7 @@ export function ListingActions({ listingId, title, phase, actions, path }: Props
           </Button>
         </form>
       ) : null}
-      {has("mark_rented") ? <MarkRentedSheet listingId={listingId} block /> : null}
+      <MarkRentedSheet listingId={listingId} available={has("mark_rented")} block />
       {has("republish") ? (
         <Button
           type="button"

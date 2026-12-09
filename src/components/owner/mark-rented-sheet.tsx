@@ -18,8 +18,19 @@ import {
 /**
  * P-54: confirmar "Ya lo alquilé". Confirmación corta y, después, un agradecimiento. Es la acción
  * más visible de un aviso publicado (P-50).
+ *
+ * Queda montada aunque el aviso ya no se pueda marcar (`available` falso): al confirmar, la acción
+ * refresca la página y, si la hoja se desmontara, el agradecimiento desaparecería antes de verse.
  */
-export function MarkRentedSheet({ listingId, block }: { listingId: string; block?: boolean }) {
+export function MarkRentedSheet({
+  listingId,
+  available,
+  block,
+}: {
+  listingId: string;
+  available: boolean;
+  block?: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -49,13 +60,16 @@ export function MarkRentedSheet({ listingId, block }: { listingId: string; block
     }
   }
 
+  if (!available && !open) return null;
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerTrigger asChild>
-        <Button type="button" block={block} data-testid="mark-rented">
-          Ya lo alquilé
-        </Button>
-      </DrawerTrigger>
+      {available ? (
+        <DrawerTrigger asChild>
+          <Button type="button" block={block} data-testid="mark-rented">
+            Ya lo alquilé
+          </Button>
+        </DrawerTrigger>
+      ) : null}
       <DrawerContent>
         {done ? (
           <>

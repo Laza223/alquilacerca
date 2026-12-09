@@ -39,9 +39,11 @@ export function OwnerListingCard({ listing }: { listing: OwnerListingSummary }) 
           ) : null}
         </div>
       </Link>
-      {state.actions.includes("mark_rented") ? (
-        <MarkRentedSheet listingId={listing.id} block />
-      ) : null}
+      <MarkRentedSheet
+        listingId={listing.id}
+        available={state.actions.includes("mark_rented")}
+        block
+      />
     </article>
   );
 }
