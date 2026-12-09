@@ -102,6 +102,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-144 | La firma de un aviso se acepta con el id en minúsculas o tal como llega | Elegir una de las dos formas | La documentación y el validador oficial no coinciden. Las dos exigen conocer la clave secreta | Supuesto |
 | D-145 | Un estado que no conocemos, o una devolución parcial sin monto, no cambia nada y avisa a admin. Con dos pagos en una orden, el estado de la orden no arrastra al otro | Interpretar por aproximación | Equivocarse acá activa sin cobrar o baja un aviso pago | Supuesto |
 | D-146 | La fecha de pago es la última modificación de la orden recién acreditada; si no se puede, la hora en que se aplicó | Usar siempre la hora en que se aplicó | La API de Orders no informa la fecha de aprobación. Con la conciliación, aplicar puede ser bastante después de cobrar | Supuesto |
+| D-147 | Si no se puede confirmar en Mercado Pago una orden con el link vencido, sigue pendiente; pasada una hora se avisa a admin una vez | Darla por vencida, o dejarlo solo en los registros del servidor | Puede haber plata cobrada sin aplicar y nadie lee los registros | Supuesto |
 
 ## Técnicas
 

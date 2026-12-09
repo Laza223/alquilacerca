@@ -250,6 +250,26 @@ describe("leer una orden", () => {
     expect(parseOrder(mpOrder("canceled", "expired"))).toEqual([]);
   });
 
+  it("una orden cobrada con un intento raro se informa, para que admin se entere", () => {
+    for (const [attempt, status] of [
+      ["estado_nuevo", "unknown_estado_nuevo"],
+      ["processing", "in_process"],
+    ]) {
+      const raw = mpOrder("processed", "accredited", { payments: [paid({ status: attempt })] });
+      expect(parseOrder(raw)).toMatchObject([{ status }]);
+    }
+  });
+
+  it("una parcial informada solo en la orden tampoco se pierde ni se toma como total", () => {
+    const noAmount = mpOrder("processed", "partially_refunded", { payments: [paid()] });
+    expect(parseOrder(noAmount)).toMatchObject([{ status: "partially_refunded" }]);
+    const withAmount = mpOrder("refunded", "partially_refunded", {
+      payments: [paid()],
+      refunds: [{ transaction_id: "PAY01APROBADO", amount: "1.00", status: "processed" }],
+    });
+    expect(parseOrder(withAmount)).toMatchObject([{ status: "approved", refundedCents: 100 }]);
+  });
+
   it("una respuesta sin la forma esperada no se interpreta", () => {
     expect(parseOrder({ nada: true })).toBeNull();
     expect(parseOrder(null)).toBeNull();

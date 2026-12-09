@@ -97,6 +97,7 @@ export type PaymentIssueCode =
   | "paid_listing_unavailable"
   | "unexpected_status"
   | "chargeback"
+  | "order_unverifiable"
   | "no_prices";
 
 export type PaymentIssue = {
@@ -138,6 +139,11 @@ const ISSUE_TEXT: Record<PaymentIssueCode, { summary: string; action: string }> 
     summary: "Hubo un contracargo sobre un pago",
     action:
       "La orden quedó devuelta y el aviso terminó su vigencia. Revisá el caso en Mercado Pago.",
+  },
+  order_unverifiable: {
+    summary: "No se pudo confirmar si una orden se pagó",
+    action:
+      "La orden sigue pendiente y no se activó nada. Revisá en Mercado Pago si se cobró; si pasa con varias, revisá las credenciales.",
   },
   no_prices: {
     summary: "Un dueño quiso pagar en una localidad sin precios cargados",

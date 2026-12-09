@@ -170,7 +170,7 @@ Después de confirmar la transacción, y sin que un fallo acá deshaga lo anteri
 
 Como usa la misma función, da igual quién llegue primero: el aviso de pago o la conciliación.
 
-Si la consulta falla, la orden no vence: queda `pending` y pasa al final de la fila, para no tapar a las demás. Una orden de Mercado Pago que dice haberse cobrado y no trae el pago cuenta como consulta fallida, no como "nadie pagó".
+Si la consulta falla, la orden no vence: queda `pending` y pasa al final de la fila, para no tapar a las demás. Si además la orden sigue pendiente y el link venció hace más de una hora, se avisa a admin una vez por orden: puede haber plata cobrada sin aplicar (D-147). Una orden de Mercado Pago que dice haberse cobrado y no trae ni el pago ni un intento que mirar cuenta como consulta fallida, no como "nadie pagó".
 
 ## Página de resultado
 

@@ -171,7 +171,9 @@ function translatePayment(
 
   // Con dos cobros, devolver uno no puede arrastrar al otro: manda el estado de cada uno. Y si el
   // detalle dice parcial, nunca se toma como total: bajaría un aviso que sigue pago.
-  const partial = payment.status_detail === "partially_refunded";
+  const partial =
+    payment.status_detail === "partially_refunded" ||
+    (onlyPaid && payment.status !== "refunded" && order.status_detail === "partially_refunded");
   const total = payment.status === "refunded" || (onlyPaid && order.status === "refunded");
   if (total && !partial) {
     return { ...base, status: "refunded", refundedCents: amountCents };
@@ -182,7 +184,7 @@ function translatePayment(
     .reduce((sum, refund) => sum + toCents(refund.amount), 0);
   const refundedCents = Math.min(refunded, amountCents);
   const detail = payment.status_detail;
-  if (detail === "partially_refunded" && refundedCents === 0) {
+  if (partial && refundedCents === 0) {
     // Dice que hubo una devolución pero no cuánto: no se adivina, lo mira admin.
     return { ...base, status: "partially_refunded" };
   }
@@ -202,8 +204,9 @@ function translatePayment(
 
 /**
  * Lee una orden de la respuesta de Mercado Pago y devuelve sus intentos de cobro. `null` si no
- * tiene la forma esperada, o si la orden dice que se cobró y no trae el pago: tomarla como "nadie
- * pagó" perdería la plata en silencio. Un intento `created` todavía no se cobró y no se informa.
+ * tiene la forma esperada, o si la orden dice que se cobró y no trae ni el pago ni un intento que
+ * haya que mirar: tomarla como "nadie pagó" perdería la plata en silencio. Un intento `created`
+ * todavía no se cobró y no se informa.
  */
 export function parseOrder(raw: unknown): ProviderPayment[] | null {
   const parsed = orderSchema.safeParse(raw);
@@ -211,8 +214,11 @@ export function parseOrder(raw: unknown): ProviderPayment[] | null {
   const order = parsed.data;
   const payments = (order.transactions?.payments ?? []).filter((p) => p.status !== "created");
   const moved = payments.filter((p) => MONEY_MOVED.has(p.status)).length;
-  if (moved === 0 && MONEY_MOVED.has(order.status)) return null;
-  return payments.map((payment) => translatePayment(order, payment, moved === 1));
+  const attempts = payments.map((payment) => translatePayment(order, payment, moved === 1));
+  const nothingToLookAt = attempts.every(
+    (a) => a.status === "rejected" || a.status === "cancelled",
+  );
+  return MONEY_MOVED.has(order.status) && nothingToLookAt ? null : attempts;
 }
 
 /**
