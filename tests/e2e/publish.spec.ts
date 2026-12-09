@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readEmail, readLoginCode, requestCode, uniqueEmail } from "./helpers";
+import { enterLoginCode, readEmail, requestCode, uniqueEmail } from "./helpers";
 import {
   group,
   expectNoHorizontalScroll,
@@ -155,7 +155,7 @@ test.describe("Publicar un aviso", () => {
     await second.waitForURL(/\/ingresar\?volver=/);
     await second.getByRole("link", { name: "Recibir un código por email" }).click();
     await requestCode(second, email);
-    await second.getByLabel("Código de 6 números").fill(await readLoginCode(email));
+    await enterLoginCode(second, email);
     await second.waitForURL("**/publicar/tus-datos");
     await expect(second.getByRole("heading", { name: "Tus datos" })).toBeVisible();
     await other.close();

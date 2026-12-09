@@ -4,12 +4,12 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { query } from "./catalog-db";
-import { countEmailsTo, readEmail, readLoginCode, requestCode, uniqueEmail } from "./helpers";
+import { countEmailsTo, enterLoginCode, readEmail, requestCode, uniqueEmail } from "./helpers";
 
 async function signIn(page: Page, email: string, back: string) {
   await page.goto(`/ingresar/codigo?volver=${encodeURIComponent(back)}`);
   await requestCode(page, email);
-  await page.getByLabel("Código de 6 números").fill(await readLoginCode(email));
+  await enterLoginCode(page, email);
   await page.waitForURL(`**${back}`);
 }
 

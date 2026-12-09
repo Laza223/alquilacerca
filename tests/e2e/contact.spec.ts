@@ -106,9 +106,10 @@ test.describe("P-61 Reporte", () => {
     await signInFromSheet(page, email);
 
     const sheet = page.getByRole("dialog");
-    await expect(sheet.getByRole("heading", { name: "Reportar este aviso" })).toBeVisible({
-      timeout: 20_000,
-    });
+    // `exact`: el título de la hoja de ingreso ("Ingresá para reportar este aviso") lo contiene.
+    await expect(
+      sheet.getByRole("heading", { name: "Reportar este aviso", exact: true }),
+    ).toBeVisible({ timeout: 20_000 });
     await sheet.getByRole("radio", { name: "Me quieren cobrar comisión" }).click();
     await waitForSheetTurnstile(page);
     await sheet.getByRole("button", { name: "Enviar reporte" }).click();
