@@ -151,6 +151,7 @@ El bucket es privado. La dirección de una foto de borrador no se puede adivinar
 | Datos incorrectos de buena fe | Se pide corrección. El aviso sigue o vuelve tras corregir | No aplica |
 | Error del sitio que deja un aviso sin publicar | Se corrige o se devuelve | Devolución proporcional |
 | Cuenta que contacta dueños como inmobiliaria | Cuenta suspendida | No aplica |
+| Cuenta suspendida que paga con un link que ya tenía abierto | El pago se registra pero el aviso no cambia; admin recibe el caso (D-121) | Se devuelve |
 
 Todo rechazo le llega al dueño por email con el motivo y con la forma de pedir que se revise.
 

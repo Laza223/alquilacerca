@@ -148,6 +148,7 @@ Después de confirmar la transacción, y sin que un fallo acá deshaga lo anteri
 | Segundo pago aprobado para una orden ya pagada | No se aplica. Se avisa a admin para que lo devuelva |
 | Pago aprobado de una orden `publication` cuando el aviso ya se publicó con otra orden | Pasa cuando el dueño paga un link viejo y uno nuevo. La segunda orden queda `paid`, no cambia la vigencia y se avisa a admin para que la devuelva como `duplicate` |
 | Pago aprobado y el aviso fue rechazado mientras tanto | La orden queda `paid`, el aviso no se publica y se avisa a admin para devolver |
+| Pago aprobado de una cuenta suspendida (con un link de pago que ya tenía abierto) | La orden queda `paid`, el aviso no cambia (ni se publica, ni se renueva, ni se destaca) y se avisa a admin para devolver (`paid_account_suspended`, D-121). Su devolución tampoco toca el aviso |
 | Mercado Pago no responde al crear el link | Error visible con reintento. No queda reserva colgada |
 | El dueño toca "Pagar" dos veces | La segunda vez reutiliza la reserva y reemplaza la orden pendiente |
 

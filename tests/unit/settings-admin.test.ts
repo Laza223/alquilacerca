@@ -118,6 +118,14 @@ describe("lo que se escribe y lo que se guarda", () => {
     expect(validateSettingValue("max_photo_bytes", -1).ok).toBe(false);
     expect(validateSettingValue("otp_limit_email", 5).ok).toBe(false);
   });
+
+  it("solo se valida la forma: listas no vacías, sin máximos de negocio", () => {
+    expect(validateSettingValue("broker_keywords", []).ok).toBe(false);
+    expect(validateSettingValue("broker_keywords", ["  "]).ok).toBe(false);
+    expect(validateSettingValue("draft_reminder_hours", []).ok).toBe(false);
+    // Un número muy grande es válido: si es razonable lo decide Lazar, no el código (regla 6).
+    expect(validateSettingValue("contact_limit_hour", 1_000_000).ok).toBe(true);
+  });
 });
 
 describe("valor legible", () => {

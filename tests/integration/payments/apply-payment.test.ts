@@ -11,6 +11,7 @@ import {
   localities,
   orders,
   plans,
+  userProfiles,
 } from "@/db/schema";
 import { applyPayment } from "@/modules/payments/apply-payment";
 import { getFounderCounter } from "@/modules/payments/founder-quota";
@@ -338,6 +339,62 @@ describe("casos que no son el camino feliz", () => {
     expect(result.outcome).toBe("paid_listing_unavailable");
     expect((await getOrder(db, created.orderId)).status).toBe("paid");
     expect((await getListing(db, listing.id)).status).toBe("rejected");
+  });
+
+  it("una cuenta suspendida que paga con un link abierto: la orden queda paga, el aviso no se publica y admin recibe el caso", async () => {
+    const listing = await pendingPaymentListing(db, lujan, owner.id);
+    const created = await order(listing.id);
+    await db
+      .update(userProfiles)
+      .set({ bannedAt: new Date() })
+      .where(eq(userProfiles.userId, owner.id));
+    const payment = approvedPayment(created.orderId, created.amount, new Date());
+
+    const first = await applyPayment(t.deps, payment, { source: "webhook" });
+    expect(first.outcome).toBe("paid_account_suspended");
+    expect((await getOrder(db, created.orderId)).status).toBe("paid");
+    const after = await getListing(db, listing.id);
+    expect(after.status).toBe("pending_payment");
+    expect(after.publishedAt).toBeNull();
+    expect(await adminIssueEmails()).toHaveLength(2); // uno por admin
+
+    // Aplicarlo de nuevo (aviso repetido o conciliación) da lo mismo.
+    const second = await applyPayment(t.deps, payment, { source: "reconcile" });
+    expect(second.outcome).toBe("already_applied");
+    expect((await getListing(db, listing.id)).status).toBe("pending_payment");
+    expect(await adminIssueEmails()).toHaveLength(2);
+    const issues = await db
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.action, "payment_issue"), eq(auditLog.entityId, payment.id)));
+    expect(issues).toHaveLength(1);
+
+    // Devolverlo no toca el aviso.
+    const refund: ProviderPayment = {
+      ...payment,
+      status: "refunded",
+      statusDetail: "refunded",
+      refundedCents: created.amount * 100,
+    };
+    await applyPayment(t.deps, refund, { source: "webhook" });
+    expect((await getOrder(db, created.orderId)).status).toBe("refunded");
+    expect((await getListing(db, listing.id)).status).toBe("pending_payment");
+  });
+
+  it("una cuenta suspendida que paga una renovación no extiende la vigencia", async () => {
+    const listing = await insertListing(db, lujan, activeValues(owner.id));
+    const created = await order(listing.id, { kind: "renewal" });
+    await db
+      .update(userProfiles)
+      .set({ bannedAt: new Date() })
+      .where(eq(userProfiles.userId, owner.id));
+    const result = await applyPayment(
+      t.deps,
+      approvedPayment(created.orderId, created.amount, new Date()),
+      { source: "webhook" },
+    );
+    expect(result.outcome).toBe("paid_account_suspended");
+    expect((await getListing(db, listing.id)).expiresAt).toEqual(listing.expiresAt);
   });
 
   it("un pago aprobado de una orden cancelada se aplica igual", async () => {

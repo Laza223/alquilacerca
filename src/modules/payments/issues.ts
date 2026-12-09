@@ -18,6 +18,7 @@ export const PAYMENT_ISSUE_LABELS: Record<PaymentIssueCode, string> = {
   duplicate_payment: "Segundo pago de una orden ya paga",
   paid_listing_already_published: "Pago de un aviso que ya estaba publicado",
   paid_listing_unavailable: "Pago de un aviso dado de baja",
+  paid_account_suspended: "Pago de una cuenta suspendida",
   unexpected_status: "Pago en un estado inesperado",
   chargeback: "Contracargo",
   no_prices: "Localidad sin precios",

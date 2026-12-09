@@ -544,7 +544,7 @@ describe("aprobar después de una devolución", () => {
 });
 
 describe("caso por edición", () => {
-  it("al aprobar vuelve a active sin correr la vigencia (D-139)", async () => {
+  it("al aprobar vuelve a active y recupera el tiempo oculto (D-139)", async () => {
     const startedAt = new Date(Date.now() - 5 * HOUR);
     const listing = await activeListing({
       status: "pending_review",
@@ -552,15 +552,48 @@ describe("caso por edición", () => {
       reviewStartedAt: startedAt,
       reviewFlags: [{ code: "edit_pin_moved", detail: { meters: 900 } }],
     });
+    const approvedAt = new Date(startedAt.getTime() + 5 * HOUR);
+    const result = await approveReview(
+      t.deps,
+      admin,
+      { listingId: listing.id, expectedReviewStartedAt: startedAt },
+      approvedAt,
+    );
+    expect(result).toMatchObject({ ok: true, status: "active", hiddenMs: 5 * HOUR });
+    const after = await getListing(listing.id);
+    expect(after).toMatchObject({ status: "active", reviewFlags: null, reviewedBy: admin.id });
+    expect(after.expiresAt).toEqual(new Date(listing.expiresAt!.getTime() + 5 * HOUR));
+    expect(t.invalidated).toContain(listing.code);
+  });
+
+  it("si la plata se devolvió durante la revisión, no recupera días", async () => {
+    const startedAt = new Date(Date.now() - 5 * HOUR);
+    const listing = await activeListing({
+      status: "pending_review",
+      reviewOrigin: "edit",
+      reviewStartedAt: startedAt,
+    });
+    await db.insert(orders).values({
+      userId: owner.id,
+      listingId: listing.id,
+      kind: "renewal",
+      planId: await planId(db, "m1"),
+      localityId: lujan.id,
+      listPrice: TEST_PRICES.m1.listPrice,
+      amount: TEST_PRICES.m1.listPrice,
+      days: 30,
+      status: "refunded",
+      mpPaymentId: "999000333",
+      paidAt: new Date(startedAt.getTime() - DAY),
+      refundedAt: new Date(startedAt.getTime() + HOUR),
+      checkoutExpiresAt: startedAt,
+    });
     const result = await approveReview(t.deps, admin, {
       listingId: listing.id,
       expectedReviewStartedAt: startedAt,
     });
     expect(result).toMatchObject({ ok: true, status: "active", hiddenMs: 0 });
-    const after = await getListing(listing.id);
-    expect(after).toMatchObject({ status: "active", reviewFlags: null, reviewedBy: admin.id });
-    expect(after.expiresAt).toEqual(listing.expiresAt);
-    expect(t.invalidated).toContain(listing.code);
+    expect((await getListing(listing.id)).expiresAt).toEqual(listing.expiresAt);
   });
 });
 
@@ -623,7 +656,9 @@ describe("DNI", () => {
 
 describe("aviso de demora", () => {
   it("avisa a cada admin una vez por día y solo si hay casos demorados", async () => {
+    // Mediodía en Buenos Aires (15 UTC): "una hora después" tiene que seguir siendo el mismo día.
     const now = new Date();
+    now.setUTCHours(15, 0, 0, 0);
     expect(await sendReviewSlaReminders(t.deps, now)).toEqual({ overdue: 0, sent: 0 });
 
     await submittedToReview(owner.id, new Date(now.getTime() - 25 * HOUR));

@@ -167,9 +167,9 @@ export async function approveReview(
         ),
       )
       .limit(1);
-    // Una revisión por edición la provocó el dueño: si se le devuelve el tiempo lo decide Lazar
-    // (D-139). Mientras tanto no se corre nada.
-    const compensate = !refunded && listing.reviewOrigin !== "edit";
+    // También en una revisión por edición del dueño (D-139): lo único que no recupera días es
+    // un aviso con la plata devuelta.
+    const compensate = !refunded;
     const hiddenMs = compensate ? Math.max(0, now.getTime() - startedAt.getTime()) : 0;
     /** Corre una fecha el tiempo oculto, si todavía no había pasado cuando se ocultó. */
     const shift = (date: Date | null) =>
