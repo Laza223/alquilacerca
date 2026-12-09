@@ -109,7 +109,9 @@ export function EmailCodeForm({
     const { error: signInError } = await authClient.signIn.emailOtp({ email, otp: value });
     if (signInError) {
       setPending(false);
-      setCode("");
+      // Si el servidor frenó el ingreso por muchos intentos, el código no se gastó: queda
+      // escrito para volver a tocar "Entrar" cuando pase la espera.
+      if (signInError.code !== "RATE_LIMITED") setCode("");
       setError(errorMessage(signInError));
       return;
     }

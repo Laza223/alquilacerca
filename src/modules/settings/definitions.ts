@@ -70,6 +70,11 @@ export const settingDefinitions = {
     schema: rateWindow,
     description: "Pedidos de código de acceso por dispositivo: máximo por ventana de minutos.",
   },
+  login_limit_ip: {
+    schema: rateWindow,
+    description:
+      "Intentos de ingreso por IP (probar un código o abrir Google): máximo por ventana de minutos.",
+  },
   max_photos_per_listing: {
     schema: positiveInt,
     description: "Fotos por aviso.",

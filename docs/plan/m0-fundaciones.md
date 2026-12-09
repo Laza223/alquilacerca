@@ -34,7 +34,7 @@ P-10 Ingresar, P-11 Código por email, barra superior, pie y pantallas de error.
 5. **Datos iniciales.** Provincia, partidos, las 7 localidades activas y los valores por defecto de `app_settings`. El comando se puede correr más de una vez sin duplicar.
 6. **Login.** Better Auth con Google y con código por email. Perfil creado al primer ingreso. Rol admin asignado por una lista de emails en las variables de entorno.
 7. **Navegador interno.** Detectar el navegador de Facebook e Instagram y, en ese caso, mostrar primero el código por email.
-8. **Protección del login.** Turnstile en el pedido de código y límites por email y por dispositivo sobre `rate_limits`.
+8. **Protección del login.** Turnstile en el pedido de código y límites por email y por dispositivo sobre `rate_limits`. Después se sumó un tope por IP a los intentos de ingreso (D-148).
 9. **Emails.** Dominio verificado en Resend, plantilla base con el logo y plantilla `login_code`.
 10. **Diseño.** Tokens de [DESIGN.md](../../DESIGN.md) en Tailwind, tipografías servidas desde el sitio y los componentes base: botones, campo, chip, etiqueta, hoja inferior, aviso, silueta de carga y estado vacío.
 11. **Logo.** Redibujar el logo como vector en sus variantes, y generar el ícono de pestaña, los íconos de aplicación y la imagen genérica para compartir.
