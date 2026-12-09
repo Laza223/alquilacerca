@@ -378,7 +378,10 @@ describe("casos que no son el camino feliz", () => {
     };
     await applyPayment(t.deps, refund, { source: "webhook" });
     expect((await getOrder(db, created.orderId)).status).toBe("refunded");
-    expect((await getListing(db, listing.id)).status).toBe("pending_payment");
+    const refunded = await getListing(db, listing.id);
+    expect(refunded.status).toBe("pending_payment");
+    expect(refunded.expiresAt).toEqual(after.expiresAt);
+    expect(refunded.publishedAt).toBeNull();
   });
 
   it("una cuenta suspendida que paga una renovación no extiende la vigencia", async () => {
@@ -388,13 +391,26 @@ describe("casos que no son el camino feliz", () => {
       .update(userProfiles)
       .set({ bannedAt: new Date() })
       .where(eq(userProfiles.userId, owner.id));
-    const result = await applyPayment(
-      t.deps,
-      approvedPayment(created.orderId, created.amount, new Date()),
-      { source: "webhook" },
-    );
+    const payment = approvedPayment(created.orderId, created.amount, new Date());
+    const result = await applyPayment(t.deps, payment, { source: "webhook" });
     expect(result.outcome).toBe("paid_account_suspended");
     expect((await getListing(db, listing.id)).expiresAt).toEqual(listing.expiresAt);
+
+    // Devolver esa renovación no vence el aviso: el pago nunca le dio días.
+    await applyPayment(
+      t.deps,
+      {
+        ...payment,
+        status: "refunded",
+        statusDetail: "refunded",
+        refundedCents: created.amount * 100,
+      },
+      { source: "webhook" },
+    );
+    expect((await getOrder(db, created.orderId)).status).toBe("refunded");
+    const after = await getListing(db, listing.id);
+    expect(after.status).toBe("active");
+    expect(after.expiresAt).toEqual(listing.expiresAt);
   });
 
   it("un pago aprobado de una orden cancelada se aplica igual", async () => {
