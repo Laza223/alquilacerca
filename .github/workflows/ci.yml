@@ -2,9 +2,11 @@
 # Si cualquier paso falla, el chequeo falla.
 name: CI
 
+# `push` solo en main (deja la caché de navegadores caliente para los PR) y `pull_request`
+# cubre el resto: así cada cambio corre una sola vez. Una rama sin PR no corre CI.
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 
 concurrency:
@@ -116,8 +118,29 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # La versión sale del lockfile (ya instalado con --frozen-lockfile). La distro entra en
+      # la clave porque Playwright baja un build distinto por versión de Ubuntu.
+      - name: Versión de Playwright para la caché
+        id: playwright-version
+        run: |
+          echo "version=$(pnpm exec playwright --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
+          echo "distro=$(. /etc/os-release && echo "$ID-$VERSION_ID")" >> "$GITHUB_OUTPUT"
+
+      - name: Caché de navegadores de Playwright
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright-version.outputs.distro }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.version }}
+
       - name: Navegador para las pruebas de punta a punta
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium
+
+      # Con caché el navegador ya está: solo faltan las librerías del sistema.
+      - name: Librerías del sistema para el navegador (con caché)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
 
       - name: Pruebas de punta a punta
         run: pnpm test:e2e
