@@ -35,10 +35,9 @@ test("criterio 8: tipo y barrio en el mismo lugar de la dirección", async ({ pa
 
   await page.goto("/buenos-aires/lujan/centro");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Alquileres en Centro, Luján");
-  for (const text of await page
-    .getByRole("list", { name: "Avisos" })
-    .locator("article")
-    .allInnerTexts()) {
+  const centroCards = page.getByRole("list", { name: "Propiedades" }).locator("article");
+  await expect(centroCards.first()).toBeVisible();
+  for (const text of await centroCards.allInnerTexts()) {
     expect(text).toMatch(/Centro, Luján/);
   }
   await expectNoOverflow(page, "listado por barrio");

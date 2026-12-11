@@ -23,16 +23,16 @@ export function ListingPublishedEmail({
   expiresOn,
 }: ListingPublishedEmailProps) {
   return (
-    <BaseLayout siteUrl={siteUrl} preview="Ya lo pueden ver los inquilinos">
+    <BaseLayout siteUrl={siteUrl} preview="Ya la pueden ver los inquilinos">
       <Text style={emailText.heading}>Tu publicación ya está en línea</Text>
       <Text style={emailText.body}>
         Recibimos tu pago. Tu publicación «{title}» (número {code}) ya aparece en AlquilaCerca y los
         inquilinos te van a escribir directo a tu WhatsApp.
       </Text>
       <EmailButton href={`${siteUrl}${path}`}>Ver mi publicación</EmailButton>
-      <Text style={emailText.body}>Queda publicado hasta el {expiresOn}.</Text>
+      <Text style={emailText.body}>Queda publicada hasta el {expiresOn}.</Text>
       <Text style={emailText.muted}>
-        Compartilo en tus redes y grupos de la zona para que lo vean más personas.
+        Compartila en tus redes y grupos de la zona para que la vean más personas.
       </Text>
       <WithdrawalRight siteUrl={siteUrl} />
     </BaseLayout>

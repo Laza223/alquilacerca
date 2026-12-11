@@ -34,7 +34,7 @@ La publicación sale al aire cuando Mercado Pago confirma el pago, normalmente e
 
 ### Mi publicación está en revisión
 
-Mientras lo revisamos no se te cobra nada. Te avisamos por email cuando haya una respuesta.
+Mientras la revisamos no se te cobra nada. Te avisamos por email cuando haya una respuesta.
 
 ### Ya lo alquilé
 

@@ -295,9 +295,7 @@ export function ListingDetail({
               <h2 id="duenio" className="type-h3 text-text">
                 {listing.ownerDisplayName}
               </h2>
-              <p className="type-small text-text-muted">
-                Publica el dueño de la propiedad, sin inmobiliarias.
-              </p>
+              <p className="type-small text-text-muted">Declaró publicar como dueño directo.</p>
               <p className="type-small text-text">No quiere ser contactado por inmobiliarias.</p>
             </div>
           </section>

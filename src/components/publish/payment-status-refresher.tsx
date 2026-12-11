@@ -12,7 +12,7 @@ const MAX_MS = 60_000;
  * durante un minuto. No cambia nada: solo mira.
  */
 export function PaymentStatusRefresher({
-  outcome = "tu publicación sale sola",
+  outcome = "tu publicación se publica sola",
 }: {
   /** Qué pasa solo si el pago se aprobó ("tu aviso se publica solo"). */
   outcome?: string;

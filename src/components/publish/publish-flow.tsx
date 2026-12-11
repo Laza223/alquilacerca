@@ -116,7 +116,7 @@ export function EditFlowProvider({
             <DrawerTitle>Tu publicación va a revisión</DrawerTitle>
             <DrawerDescription>
               Por este cambio, la publicación deja de verse hasta que la revisemos. Te avisamos por
-              email cuando vuelva a estar publicado. Si lo aprobamos, le devolvemos a la vigencia el
+              email cuando vuelva a estar en línea. Si la aprobamos, le devolvemos a la vigencia el
               tiempo que estuvo en revisión.
             </DrawerDescription>
           </DrawerHeader>

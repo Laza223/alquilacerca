@@ -92,7 +92,7 @@ export function MarkRentedSheet({
               <DrawerTitle>¿Ya lo alquilaste?</DrawerTitle>
               <DrawerDescription>
                 La publicación deja de recibir contactos y muestra el cartel “Alquilado”. Si se cae
-                el alquiler, lo volvés a publicar desde acá mientras dure la vigencia.
+                el alquiler, la volvés a publicar desde acá mientras dure la vigencia.
               </DrawerDescription>
             </DrawerHeader>
             <DrawerFooter>

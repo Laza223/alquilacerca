@@ -11,7 +11,7 @@ export function DraftResumeEmail({ siteUrl, resumeUrl }: DraftResumeEmailProps) 
     <BaseLayout siteUrl={siteUrl} preview="Seguí con tu publicación desde cualquier dispositivo">
       <Text style={emailText.heading}>Tu publicación quedó guardada</Text>
       <Text style={emailText.body}>
-        Podés seguir cargándolo cuando quieras, desde este o desde otro dispositivo.
+        Podés seguir cargándola cuando quieras, desde este o desde otro dispositivo.
       </Text>
       <EmailButton href={resumeUrl}>Seguir con mi publicación</EmailButton>
       <Text style={emailText.muted}>

@@ -29,7 +29,7 @@ export function ListingHiddenEmail({
           : `Tu publicación «${title}» (número ${code}) recibió varios reportes de personas que la vieron, así que dejó de mostrarse mientras la revisamos.`}
       </Text>
       <Text style={emailText.body}>
-        Te escribimos por acá cuando esté revisado, en general dentro de las {targetHours} horas. Si
+        Te escribimos por acá cuando esté revisada, en general dentro de las {targetHours} horas. Si
         todo está bien, vuelve a publicarse y recupera el tiempo que estuvo oculto.
       </Text>
       <Text style={emailText.muted}>

@@ -24,7 +24,7 @@ export function ReviewStartedEmail({
   return (
     <BaseLayout
       siteUrl={siteUrl}
-      preview={edited ? "Lo volvemos a mostrar apenas lo revisemos" : "No se te cobró nada"}
+      preview={edited ? "La volvemos a mostrar apenas la revisemos" : "No se te cobró nada"}
     >
       <Text style={emailText.heading}>Estamos revisando tu publicación</Text>
       {edited ? (
@@ -40,7 +40,7 @@ export function ReviewStartedEmail({
         </Text>
       )}
       <Text style={emailText.body}>
-        Te escribimos por acá cuando esté revisado, en general dentro de las {targetHours} horas.
+        Te escribimos por acá cuando esté revisada, en general dentro de las {targetHours} horas.
       </Text>
       <Text style={emailText.muted}>Si tenés dudas, respondé este email y te ayudamos.</Text>
     </BaseLayout>

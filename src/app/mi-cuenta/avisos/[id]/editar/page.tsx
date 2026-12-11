@@ -70,7 +70,7 @@ export default async function EditIndexPage({
       </div>
       <header className="flex flex-col gap-1">
         <h1 className="type-h1 text-text">Editar publicación</h1>
-        <p className="type-body text-text-muted">Código {row.code}</p>
+        <p className="type-body text-text-muted">Número de propiedad: {row.code}</p>
       </header>
       {guardado === "1" ? (
         <p role="status" className="rounded-lg bg-primary-tint px-3 py-2 type-small text-text">

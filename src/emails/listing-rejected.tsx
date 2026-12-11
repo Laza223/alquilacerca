@@ -47,7 +47,7 @@ export function ListingRejectedEmail({
       {message ? <Text style={emailText.body}>{message}</Text> : null}
       {neverPaid ? <Text style={emailText.body}>No se te cobró nada.</Text> : null}
       <Text style={emailText.muted}>
-        Si creés que es un error, respondé este email contándonos por qué y lo volvemos a revisar.
+        Si creés que es un error, respondé este email contándonos por qué y la volvemos a revisar.
       </Text>
     </BaseLayout>
   );

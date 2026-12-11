@@ -15,5 +15,5 @@ export function retryPathFor(kind: OrderKind, listingId: string): string {
 export function pendingOutcomeFor(kind: OrderKind): string {
   if (kind === "renewal") return "se renueva tu publicación";
   if (kind === "featured") return "tu publicación pasa a destacada";
-  return "tu publicación sale sola";
+  return "tu publicación se publica sola";
 }

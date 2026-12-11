@@ -40,7 +40,7 @@ export default async function InReviewPage() {
       <div className="flex flex-col gap-3">
         <h1 className="type-h1 text-text">Estamos revisando tu publicación</h1>
         <p className="type-body text-text">
-          Antes de publicarlo lo tiene que mirar una persona del equipo. No se cobró nada.
+          Antes de publicarla la tiene que mirar una persona del equipo. No se cobró nada.
         </p>
         <p className="type-body text-text-muted">
           Te avisamos por email en menos de {hoursText(targetHours)}. Si está todo bien, vas a poder

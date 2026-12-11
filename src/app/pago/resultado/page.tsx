@@ -56,8 +56,8 @@ function PanelPaid({ order }: { order: OrderResultView }) {
           <p className="type-body text-text">
             {listing.accountSuspended
               ? "Tu cuenta está suspendida"
-              : "Tu publicación ya no está disponible (lo eliminaste o lo dimos de baja)"}
-            , así que no lo {featured ? "destacamos" : "renovamos"}. Ya le avisamos a nuestro equipo
+              : "Tu publicación ya no está disponible (la eliminaste o la dimos de baja)"}
+            , así que no la {featured ? "destacamos" : "renovamos"}. Ya le avisamos a nuestro equipo
             para resolverlo.
           </p>
           <p className="type-small text-text-muted tabular-nums">

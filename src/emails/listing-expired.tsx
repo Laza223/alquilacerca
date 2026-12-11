@@ -25,7 +25,7 @@ export function ListingExpiredEmail({
         Tu publicación «{title}» (número {code}) terminó su vigencia y dejó de mostrarse.
       </Text>
       <Text style={emailText.body}>
-        Si todavía no lo alquilaste, renovalo y vuelve a publicarse apenas se apruebe el pago.
+        Si todavía no lo alquilaste, renovala y vuelve a publicarse apenas se apruebe el pago.
       </Text>
       <EmailButton href={`${siteUrl}${renewPath}`}>Renovar mi publicación</EmailButton>
       <Text style={emailText.muted}>Si ya lo alquilaste, no tenés que hacer nada.</Text>

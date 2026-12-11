@@ -56,7 +56,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ id: st
         <div role="status" className="flex flex-col gap-3 type-body text-text">
           <p>
             A tu publicación le quedan pocos días de vigencia y ningún paquete entra. Renovalo
-            primero y después destacalo.
+            primero y después destacala.
           </p>
           <Button asChild>
             <Link href={renewPath(row.id)}>Renovar</Link>

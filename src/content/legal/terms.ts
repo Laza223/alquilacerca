@@ -19,7 +19,7 @@ Para consultas y reclamos, escribinos a {{email}}.
 
 ## 2. Qué es AlquilaCerca y qué no es
 
-AlquilaCerca es un clasificado online. Los dueños publican sus propiedades en alquiler y las personas que buscan pueden verlos y escribirles.
+AlquilaCerca es un clasificado online. Los dueños publican sus propiedades en alquiler y las personas que buscan pueden verlas y escribirles.
 
 Lo que ofrecemos:
 

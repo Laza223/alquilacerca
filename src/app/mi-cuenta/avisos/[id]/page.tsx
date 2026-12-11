@@ -53,7 +53,7 @@ export default async function OwnerListingPage({
         <div className="flex min-w-0 flex-col gap-1.5">
           <OwnerStatusBadge state={state} />
           <h1 className="line-clamp-3 type-h2 text-text">{listing.title}</h1>
-          <p className="type-small text-text-muted">Código {listing.code}</p>
+          <p className="type-small text-text-muted">Número de propiedad: {listing.code}</p>
         </div>
       </header>
 
@@ -62,7 +62,7 @@ export default async function OwnerListingPage({
           <Info aria-hidden />
           <AlertTitle>Guardamos el cambio y tu publicación está en revisión</AlertTitle>
           <AlertDescription>
-            No se ve hasta que lo revisemos. Te avisamos por email cuando vuelva a estar publicado.
+            No se ve hasta que la revisemos. Te avisamos por email cuando vuelva a estar en línea.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -96,7 +96,7 @@ export default async function OwnerListingPage({
         ) : null}
         {state.phase === "pending_review" && published ? (
           <p className="text-text-muted">
-            En revisión por un cambio: no se ve hasta que lo revisemos.
+            En revisión por un cambio: no se ve hasta que la revisemos.
           </p>
         ) : null}
       </section>
@@ -106,7 +106,7 @@ export default async function OwnerListingPage({
           <AlertTitle>Dimos de baja esta publicación</AlertTitle>
           <AlertDescription>
             {listing.rejectionReason ? OWNER_REJECTION_TEXT[listing.rejectionReason] : null} Si
-            creés que es un error, respondé el email en el que te avisamos y lo volvemos a revisar.
+            creés que es un error, respondé el email en el que te avisamos y la volvemos a revisar.
           </AlertDescription>
         </Alert>
       ) : null}
