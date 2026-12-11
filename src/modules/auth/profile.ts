@@ -3,6 +3,7 @@ import type { Database } from "@/db/client";
 import { user, userProfiles } from "@/db/schema";
 import { deriveSecretKeys, encryptText, fingerprint, type SecretKeys } from "@/lib/crypto";
 import { serverEnv } from "@/lib/env";
+import { isUserBanned } from "./banned";
 import { roleForEmail, type UserRole } from "./roles";
 
 /**
@@ -68,7 +69,8 @@ export type OwnerProfileInput = {
   hideName: boolean;
 };
 
-export type SaveOwnerProfileResult = { ok: true } | { ok: false; field: "dni"; error: string };
+export type SaveOwnerProfileResult =
+  { ok: true } | { ok: false; field: "dni" | "_form"; error: string };
 
 export async function saveOwnerProfile(
   db: Database,
@@ -76,6 +78,14 @@ export async function saveOwnerProfile(
   input: OwnerProfileInput,
   keys: SecretKeys,
 ): Promise<SaveOwnerProfileResult> {
+  // El quiz también cambia el WhatsApp que usan los avisos publicados (D-121).
+  if (await isUserBanned(db, userId)) {
+    return {
+      ok: false,
+      field: "_form",
+      error: "Tu cuenta está suspendida: no podés cambiar estos datos.",
+    };
+  }
   const current = await getProfile(db, userId);
   if (!input.dni && !current?.dniHash) {
     return { ok: false, field: "dni", error: "Escribí tu DNI" };

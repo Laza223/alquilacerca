@@ -9,6 +9,8 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { listingPhotos, listings, userProfiles } from "@/db/schema";
+import { updateAccountProfile } from "@/modules/auth/account-profile";
+import { getProfile, saveOwnerProfile } from "@/modules/auth/profile";
 import {
   deleteListing,
   pauseListing,
@@ -29,6 +31,7 @@ import {
   cleanupPublishData,
   createUser,
   insertListing,
+  TEST_KEYS,
   type TestLocality,
   type TestOwner,
 } from "./publish-fixtures";
@@ -120,6 +123,27 @@ describe("cuenta suspendida (D-121)", () => {
 
     expect(await pauseListing(deps, input(first.id))).toEqual({ ok: true });
     expect(await deleteListing(deps, input(second.id))).toEqual({ ok: true });
+  });
+
+  it("no cambia el WhatsApp ni el nombre que salen en sus avisos", async () => {
+    await listing();
+    await suspend();
+    const before = await getProfile(db, owner.id);
+    const other = { firstName: "Otro", lastName: "Nombre", hideName: false };
+
+    expect(
+      await updateAccountProfile(db, owner.id, { ...other, whatsapp: "11 5555 1234" }),
+    ).toMatchObject({ ok: false });
+    expect(
+      await saveOwnerProfile(
+        db,
+        owner.id,
+        { ...other, dni: null, whatsapp: "+5491166667777" },
+        TEST_KEYS,
+      ),
+    ).toMatchObject({ ok: false, field: "_form" });
+
+    expect(await getProfile(db, owner.id)).toEqual(before);
   });
 
   it("no cambia el texto ni las fotos de un aviso publicado", async () => {
