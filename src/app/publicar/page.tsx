@@ -14,14 +14,14 @@ import { readViewer } from "./_lib/context";
 export const metadata: Metadata = {
   title: "Publicá tu alquiler",
   description:
-    "Publicá tu propiedad en alquiler como dueño directo. Te escriben a tu WhatsApp, sin comisión.",
+    "Publicá tu propiedad en alquiler como dueño directo. Te escriben a tu WhatsApp, sin inmobiliarias.",
 };
 
 const BENEFITS = [
   {
     icon: UserRound,
     title: "Sin inmobiliarias en el medio",
-    text: "Cada dueño firma que no es inmobiliaria, y las que se cuelan se dan de baja.",
+    text: "Revisamos que publique el dueño real. Si se cuela una inmobiliaria, la borramos.",
   },
   {
     icon: MessageCircle,
@@ -30,31 +30,31 @@ const BENEFITS = [
   },
   {
     icon: CircleCheck,
-    title: "0% comisión para todos",
-    text: "Acordás directo por WhatsApp con quien alquila, sin honorarios en el medio.",
+    title: "Hablás directo con quien alquila",
+    text: "Las consultas te llegan por WhatsApp y lo acordás vos, sin intermediarios.",
   },
 ];
 
 const STEPS = [
   "Cargá los datos y las fotos desde el celular. Tarda unos minutos.",
-  "Mirá cómo queda tu aviso antes de publicarlo.",
-  "Pagá y tu aviso sale publicado. Las consultas te llegan por WhatsApp.",
+  "Mirá cómo queda tu publicación antes de publicarla.",
+  "Pagá y tu publicación sale al aire. Las consultas te llegan por WhatsApp.",
 ];
 
 const FAQ = [
   {
     question: "¿Cuánto cuesta publicar?",
     answer:
-      "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás.",
+      "Publicar tiene un costo único por publicación, sin suscripción. Ves el precio al final, con tu publicación ya armada, y no se cobra nada hasta que pagás.",
   },
   {
-    question: "¿Me cobran si mi aviso queda en revisión?",
-    answer: "No. Si tu aviso necesita una revisión, no se cobra nada.",
+    question: "¿Me cobran si mi publicación queda en revisión?",
+    answer: "No. Si tu publicación necesita una revisión, no se cobra nada.",
   },
   {
     question: "¿Se ve mi dirección o mi teléfono?",
     answer:
-      "No. El aviso muestra una zona aproximada, salvo que elijas mostrar la dirección exacta. Tu número no aparece en la página: los interesados te escriben por WhatsApp desde el botón del aviso.",
+      "No. La publicación muestra una zona aproximada, salvo que elijas mostrar la dirección exacta. Tu número no aparece en la página: los interesados te escriben por WhatsApp desde el botón de la publicación.",
   },
   {
     question: "¿Puedo publicar si soy inmobiliaria?",
@@ -63,9 +63,9 @@ const FAQ = [
 ];
 
 const LINK_NOTICES: Record<string, string> = {
-  vencido: "El enlace venció o ya no sirve. Si tenías un aviso empezado, lo encontrás abajo.",
+  vencido: "El enlace venció o ya no sirve. Si tenías una publicación empezada, la encontrás abajo.",
   "otra-cuenta":
-    "Ese enlace es de otra cuenta. Ingresá con el email al que te llegó para seguir con ese aviso.",
+    "Ese enlace es de otra cuenta. Ingresá con el email al que te llegó para seguir con esa publicación.",
 };
 
 /**
@@ -92,10 +92,10 @@ export default async function PublishStartPage({
       <header className="flex flex-col gap-2.5">
         <p className="type-eyebrow text-primary">Dueño directo</p>
         <h1 className="type-display text-balance text-text">
-          Alquilá tu propiedad sin inmobiliarias llamándote
+          Alquilá tu propiedad directo, sin inmobiliarias
         </h1>
         <p className="type-body text-text-muted">
-          Publicás tus condiciones claras desde el celular y recibís consultas reales directo en tu
+          Cargá los datos y las fotos desde el celular y recibí las consultas directo en tu
           WhatsApp.
         </p>
       </header>
@@ -110,19 +110,19 @@ export default async function PublishStartPage({
         {current ? (
           <>
             <Button asChild block>
-              <Link href="/publicar/continuar">Seguir con mi aviso</Link>
+              <Link href="/publicar/continuar">Seguir con mi publicación</Link>
             </Button>
             <Button asChild variant="secondary" block>
-              <Link href="/publicar/tipo?nuevo=1">Empezar otro aviso</Link>
+              <Link href="/publicar/tipo?nuevo=1">Empezar otra publicación</Link>
             </Button>
           </>
         ) : (
           <>
             <Button asChild block>
-              <Link href="/publicar/tipo">Armar mi aviso gratis</Link>
+              <Link href="/publicar/tipo">Publicar mi propiedad</Link>
             </Button>
             <p className="text-center type-caption font-normal text-text-muted">
-              Ves cómo queda antes de elegir plan
+              Cargás los datos sin costo y pagás recién cuando la publicás
               {fromPrice !== null ? ` (desde ${formatMoney(fromPrice)})` : ""}.
             </p>
           </>
@@ -177,8 +177,8 @@ export default async function PublishStartPage({
               <span className="font-semibold tabular-nums" data-testid="from-price">
                 {formatMoney(fromPrice)}
               </span>
-              , con un pago único por aviso y sin suscripción. Ves el precio final al terminar, con
-              tu aviso ya armado, y no se cobra nada hasta que pagás.
+              , con un pago único por publicación y sin suscripción. Ves el precio final al terminar,
+              con tu publicación ya armada, y no se cobra nada hasta que pagás.
             </p>
             {founder && founder.available > 0 ? (
               <div className="flex flex-col gap-2 pt-2">
@@ -187,15 +187,15 @@ export default async function PublishStartPage({
                   {founder.available === 1
                     ? `Queda 1 lugar con descuento en ${founder.localityName}.`
                     : `Quedan ${founder.available} lugares con descuento en ${founder.localityName}.`}{" "}
-                  Es para los primeros avisos de cada localidad, uno por persona.
+                  Es para las primeras publicaciones de cada localidad, una por persona.
                 </p>
               </div>
             ) : null}
           </>
         ) : (
           <p className="text-text">
-            Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu
-            aviso ya armado, y no se cobra nada hasta que pagás.
+            Publicar tiene un costo único por publicación, sin suscripción. Ves el precio al final,
+            con tu publicación ya armada, y no se cobra nada hasta que pagás.
           </p>
         )}
       </section>

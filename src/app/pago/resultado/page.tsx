@@ -56,16 +56,16 @@ function PanelPaid({ order }: { order: OrderResultView }) {
           <p className="type-body text-text">
             {listing.accountSuspended
               ? "Tu cuenta está suspendida"
-              : "Tu aviso ya no está disponible (lo eliminaste o lo dimos de baja)"}
+              : "Tu publicación ya no está disponible (lo eliminaste o lo dimos de baja)"}
             , así que no lo {featured ? "destacamos" : "renovamos"}. Ya le avisamos a nuestro equipo
             para resolverlo.
           </p>
           <p className="type-small text-text-muted tabular-nums">
-            Código del aviso: {listing.code}
+            Número de propiedad: {listing.code}
           </p>
         </div>
         <Button asChild block>
-          <Link href="/mi-cuenta/avisos">Ir a Mis avisos</Link>
+          <Link href="/mi-cuenta/avisos">Ir a Mis publicaciones</Link>
         </Button>
       </Shell>
     );
@@ -74,29 +74,29 @@ function PanelPaid({ order }: { order: OrderResultView }) {
     <Shell icon={<CircleCheck className="size-7" aria-hidden />}>
       <div className="flex flex-col gap-3" data-testid="payment-paid" data-kind={order.kind}>
         <h1 className="type-h1 text-text">
-          {featured ? "Tu aviso ya está destacado" : "Renovaste tu aviso"}
+          {featured ? "Tu publicación ya está destacada" : "Renovaste tu publicación"}
         </h1>
         <p className="type-body text-text">
           {featured
             ? listing.featuredUntil
-              ? `Recibimos tu pago. Tu aviso aparece entre los primeros de su zona hasta el ${formatDateLong(listing.featuredUntil, { withYear: true })}.`
+              ? `Recibimos tu pago. Tu publicación aparece entre las primeras de su zona hasta el ${formatDateLong(listing.featuredUntil, { withYear: true })}.`
               : "Recibimos tu pago."
             : listing.expiresAt
-              ? `Recibimos tu pago. Tu aviso ahora vence el ${formatDateLong(listing.expiresAt, { withYear: true })}.`
+              ? `Recibimos tu pago. Tu publicación ahora vence el ${formatDateLong(listing.expiresAt, { withYear: true })}.`
               : "Recibimos tu pago."}
         </p>
         {!featured && !visible ? (
           <p className="type-body text-text-muted">
             {listing.status === "pending_review"
-              ? "Tu aviso está en revisión: vuelve a mostrarse apenas lo revisemos."
-              : "Tu aviso no se está mostrando. Podés volver a publicarlo desde Mis avisos."}
+              ? "Tu publicación está en revisión: vuelve a mostrarse apenas la revisemos."
+              : "Tu publicación no se está mostrando. Podés volver a publicarla desde Mis publicaciones."}
           </p>
         ) : null}
-        <p className="type-small text-text-muted tabular-nums">Código del aviso: {listing.code}</p>
+        <p className="type-small text-text-muted tabular-nums">Número de propiedad: {listing.code}</p>
       </div>
       <div className="flex flex-col gap-3">
         <Button asChild block>
-          <Link href={panelPath}>Ir a mi aviso</Link>
+          <Link href={panelPath}>Ir a mi publicación</Link>
         </Button>
         {visible ? (
           <Button asChild variant="secondary" block>
@@ -148,18 +148,18 @@ export default async function PaymentResultPage({
     return (
       <Shell icon={<CircleCheck className="size-7" aria-hidden />}>
         <div className="flex flex-col gap-3" data-testid="payment-paid">
-          <h1 className="type-h1 text-text">Tu aviso ya está publicado</h1>
+          <h1 className="type-h1 text-text">Tu publicación ya está en línea</h1>
           <p className="type-body text-text">
-            Recibimos tu pago. Los inquilinos ya pueden ver tu aviso y te van a escribir a tu
+            Recibimos tu pago. Los inquilinos ya pueden ver tu publicación y te van a escribir a tu
             WhatsApp.
           </p>
           <p className="type-small text-text-muted tabular-nums">
-            Código del aviso: {order.listing.code}
+            Número de propiedad: {order.listing.code}
           </p>
         </div>
         <div className="flex flex-col gap-3">
           <Button asChild block>
-            <Link href={order.listing.path}>Ver mi aviso</Link>
+            <Link href={order.listing.path}>Ver mi publicación</Link>
           </Button>
           <div className="flex justify-center">
             <ShareButton title={order.listing.title} url={order.listing.path} />

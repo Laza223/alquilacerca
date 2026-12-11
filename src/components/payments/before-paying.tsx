@@ -19,7 +19,7 @@ export function BeforePaying() {
           genera devolución.
         </li>
         <li>
-          Si el aviso incumple las reglas, se da de baja sin devolución. Los errores de buena fe
+          Si la publicación incumple las reglas, se da de baja sin devolución. Los errores de buena fe
           primero te pedimos corregirlos.
         </li>
       </ul>

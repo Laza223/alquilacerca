@@ -230,7 +230,7 @@ async function hideForReports(
 
 async function sendHiddenEmails(deps: NotificationDeps, listing: ReportedListing) {
   const { db, transport, siteUrl } = deps;
-  const title = listing.title ?? "Tu aviso";
+  const title = listing.title ?? "Tu publicación";
   const targetHours = await getSetting("review_target_hours", db);
   await sendEmail(db, transport, {
     template: "listing_hidden",

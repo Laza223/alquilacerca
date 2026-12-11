@@ -180,7 +180,7 @@ export type SaveResult = { ok: true } | { ok: false; fieldErrors: FieldErrors };
 
 const NOT_EDITABLE: SaveResult = {
   ok: false,
-  fieldErrors: { _form: "Este aviso ya no se puede editar desde acá." },
+  fieldErrors: { _form: "Esta publicación ya no se puede editar desde acá." },
 };
 
 async function updateDraft(

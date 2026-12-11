@@ -40,7 +40,7 @@ export function PhotosStep({
       title="Sumá fotos"
       description={
         editing
-          ? "Cada cambio se guarda al momento. Si te quedás sin ninguna de las fotos con las que se publicó, el aviso pasa a revisión."
+          ? "Cada cambio se guarda al momento. Si te quedás sin ninguna de las fotos con las que se publicó, la publicación pasa a revisión."
           : "Elegilas de la galería. Podés seguir mientras terminan de subir."
       }
       backHref={PUBLISH_STEP_PATHS.conditions}

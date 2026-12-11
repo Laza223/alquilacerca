@@ -8,12 +8,12 @@ import { PUBLISH_STEP_PATHS } from "@/modules/listings/validation";
 import { notificationDeps } from "@/modules/notifications/deps";
 import { pathForSubmitted, readViewer } from "../_lib/context";
 
-export const metadata: Metadata = { title: "Seguir con mi aviso", robots: { index: false } };
+export const metadata: Metadata = { title: "Seguir con mi publicación", robots: { index: false } };
 
 /**
  * Retoma el aviso en el paso que falta. Si la persona acaba de iniciar sesión con un borrador
  * anónimo, lo asocia a su cuenta y le manda el email con el enlace para seguir (una sola vez).
- * Es el destino del login del paso 7 y de "Seguir con mi aviso".
+ * Es el destino del login del paso 7 y de "Seguir con mi publicación".
  */
 export default async function ContinuePage() {
   const { viewer, user } = await readViewer();

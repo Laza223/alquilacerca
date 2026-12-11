@@ -43,7 +43,7 @@ export function OwnerStep(props: Props) {
       <StepFrame
         step="owner"
         title="Ingresá para seguir"
-        description="Así guardamos tu aviso en tu cuenta y te avisamos cuando haya novedades. Lo que cargaste no se pierde."
+        description="Así guardamos tu publicación en tu cuenta y te avisamos cuando haya novedades. Lo que cargaste no se pierde."
         backHref={PUBLISH_STEP_PATHS.title}
       >
         <LoginOptions
@@ -104,15 +104,15 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
       offline={form.offline}
       formError={errors._form}
       primary={{
-        label: "Ver vista previa del aviso",
+        label: "Ver vista previa de la publicación",
         onClick: () => void form.submit(),
         pending: form.pending,
       }}
     >
       <p className="type-small text-text-muted">
         Para publicar necesitamos tu nombre, apellido, DNI y WhatsApp. Tu WhatsApp se lo damos a
-        quienes tengan cuenta y quieran contactarte por este aviso. Tu nombre de pila aparece en el
-        aviso, salvo que lo ocultes. Tu DNI no se publica. Al seguir aceptás esto y que tus datos se
+        quienes tengan cuenta y quieran contactarte por esta publicación. Tu nombre de pila aparece
+        en la publicación, salvo que lo ocultes. Tu DNI no se publica. Al seguir aceptás esto y que tus datos se
         traten como explica la{" "}
         <Link
           href="/privacidad"
@@ -146,7 +146,7 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
           id={dniId}
           label="DNI"
           error={errors.dni}
-          hint="No se publica. Lo guardamos cifrado para evitar avisos falsos."
+          hint="No se publica. Lo guardamos cifrado para evitar publicaciones falsas."
         >
           <Input
             id={dniId}
@@ -208,8 +208,8 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
         </Button>
       )}
       <CheckboxRow
-        label="Ocultar mi nombre en el aviso"
-        hint="En el aviso no va a aparecer tu nombre."
+        label="Ocultar mi nombre en la publicación"
+        hint="En la publicación no va a aparecer tu nombre."
         checked={values.hideName}
         onChange={(hideName) => update({ hideName })}
       />

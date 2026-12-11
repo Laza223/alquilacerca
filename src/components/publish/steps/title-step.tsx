@@ -72,7 +72,7 @@ export function TitleStep({
       <p className="flex items-start gap-2 rounded-lg bg-warning-tint px-3 py-2 type-small text-warning-text">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         No escribas teléfonos, emails ni direcciones: los interesados te escriben por WhatsApp desde
-        el aviso.
+        la publicación.
       </p>
     </StepFrame>
   );

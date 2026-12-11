@@ -129,7 +129,7 @@ async function sendReviewEmails(
           .then((rows) => rows[0]?.name ?? "")
       : Promise.resolve(""),
   ]);
-  const title = listing.title ?? "Tu aviso";
+  const title = listing.title ?? "Tu publicación";
   await sendEmail(db, transport, {
     template: "review_started",
     to: ownerEmail,

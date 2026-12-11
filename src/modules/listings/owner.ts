@@ -156,7 +156,7 @@ export const OWNER_REJECTION_TEXT: Record<
 > = {
   broker: "Parece publicado por una inmobiliaria o un intermediario.",
   fake: "Los datos o las fotos no parecen reales.",
-  duplicate: "Ya hay otro aviso igual.",
+  duplicate: "Ya hay otra publicación igual.",
   prohibited_content: "Tiene contenido que no se permite publicar.",
   other: "No cumple las reglas de publicación.",
 };
@@ -255,7 +255,7 @@ function toSummary(row: SummaryRow, now: Date): OwnerListingSummary {
   return {
     id: row.id,
     code: row.code,
-    title: row.title ?? "Aviso sin título",
+    title: row.title ?? "Publicación sin título",
     propertyType: row.propertyType,
     status: row.status,
     localityName: row.localityName,

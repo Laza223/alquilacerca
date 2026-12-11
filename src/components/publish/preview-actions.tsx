@@ -29,14 +29,14 @@ const EDIT_LINKS = [
   { label: "Tus datos", href: PUBLISH_STEP_PATHS.owner },
 ] as const;
 
-/** Franja de arriba de P-28: barra de avance y "Así se va a ver tu aviso". */
+/** Franja de arriba de P-28: barra de avance y "Así se va a ver tu publicación". */
 export function PreviewBanner() {
   return (
     <div className="flex flex-col">
       <ProgressBar step="preview" />
       <div className="flex items-center gap-2 border-b border-border bg-surface px-4 py-3 text-text">
         <Eye className="size-5 shrink-0 text-text-muted" aria-hidden />
-        <p className="font-medium">Así se va a ver tu aviso</p>
+        <p className="font-medium">Así se va a ver tu publicación</p>
       </div>
     </div>
   );

@@ -114,7 +114,7 @@ export async function requestUpload(
   }
   const data = parsed.data;
   if (!photosEditable(listing)) {
-    return fail(409, "not_editable", "Este aviso ya no se puede editar desde acá.");
+    return fail(409, "not_editable", "Esta publicación ya no se puede editar desde acá.");
   }
   if (await frozenBySuspension(deps.db, listing)) {
     return fail(403, "not_editable", SUSPENDED_MESSAGE);
@@ -157,7 +157,7 @@ export async function requestUpload(
       .from(listings)
       .where(and(eq(listings.id, listing.id), photosEditableWhere()))
       .for("update");
-    if (!locked) return fail(409, "not_editable", "Este aviso ya no se puede editar desde acá.");
+    if (!locked) return fail(409, "not_editable", "Esta publicación ya no se puede editar desde acá.");
 
     const [counted] = await tx
       .select({ value: sql<number>`count(*)::int` })

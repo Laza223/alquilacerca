@@ -92,7 +92,7 @@ export async function expireListings(
         subject: LISTING_EXPIRED_SUBJECT,
         react: createElement(ListingExpiredEmail, {
           siteUrl: deps.siteUrl,
-          title: listing.title ?? "Tu aviso",
+          title: listing.title ?? "Tu publicación",
           code: listing.code,
           renewPath: `/mi-cuenta/avisos/${listing.id}/renovar`,
         }),
@@ -162,7 +162,7 @@ export async function sendExpiryReminders(
         subject: EXPIRY_REMINDER_SUBJECT,
         react: createElement(ExpiryReminderEmail, {
           siteUrl: deps.siteUrl,
-          title: listing.title ?? "Tu aviso",
+          title: listing.title ?? "Tu publicación",
           code: listing.code,
           expiresOn: formatDateLong(listing.expiresAt, { withYear: true }),
           renewPath: `/mi-cuenta/avisos/${listing.id}/renovar`,
