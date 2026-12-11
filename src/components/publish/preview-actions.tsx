@@ -164,9 +164,11 @@ export function PreviewActions({
               </ul>
             </DrawerContent>
           </Drawer>
+          {/* `flex-1 min-w-0` y no `block`: el botón base no se achica (`shrink-0`), así que con
+              `w-full` más "Editar" y el hueco se salía por la derecha de la pantalla. */}
           <Button
             type="button"
-            block
+            className="min-w-0 flex-1"
             disabled={pending || waiting}
             aria-busy={pending || waiting || undefined}
             onClick={() => (uploading > 0 ? submitWhenUploaded() : void submit())}

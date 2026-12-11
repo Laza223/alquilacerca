@@ -15,6 +15,7 @@ import type * as React from "react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { imageUrl } from "@/modules/media/images";
+import { PHOTO_INPUT_ACCEPT } from "./image-format";
 import { usePublishFlow, type PhotoActionResult } from "./publish-flow";
 import {
   unfinishedFor,
@@ -36,8 +37,6 @@ type Props = {
   /** Avisa cuántas fotos hay (listas más las que suben), para habilitar "Seguir". */
   onCountChange?: (count: number) => void;
 };
-
-const ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif";
 
 function move<T>(list: readonly T[], from: number, to: number): T[] {
   const next = [...list];
@@ -224,7 +223,7 @@ export function PhotoUploader({
       <input
         ref={inputRef}
         type="file"
-        accept={ACCEPT}
+        accept={PHOTO_INPUT_ACCEPT}
         multiple
         className="sr-only"
         tabIndex={-1}

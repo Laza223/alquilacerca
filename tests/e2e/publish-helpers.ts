@@ -43,6 +43,39 @@ export async function expectNoHorizontalScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+/**
+ * Ningún botón, enlace ni campo visible se sale por los costados de la pantalla. Las barras
+ * `fixed` no cuentan en `scrollWidth`, así que `expectNoHorizontalScroll` no las ve: un botón
+ * cortado en una barra fija pasó desapercibido. Se ignora lo que vive dentro de una zona que
+ * se desliza (carruseles, pestañas) o que recorta su contenido.
+ */
+export async function expectNothingOffScreen(page: Page) {
+  const offenders = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const clips = (element: Element) => {
+      for (let node = element.parentElement; node; node = node.parentElement) {
+        const { overflowX } = getComputedStyle(node);
+        if (overflowX === "auto" || overflowX === "scroll" || overflowX === "hidden") return true;
+      }
+      return false;
+    };
+    return [...document.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea")]
+      .filter((element) => {
+        // Lo que es solo para lectores de pantalla (el link "Ir al contenido") está afuera a propósito.
+        if (element.closest(".sr-only")) return false;
+        const rect = element.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2 || clips(element)) return false;
+        return rect.right > width + 0.5 || rect.left < -0.5;
+      })
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        const label = (element.textContent ?? "").trim().slice(0, 40) || element.tagName;
+        return `${label} (${Math.round(rect.left)}–${Math.round(rect.right)} de ${width})`;
+      });
+  });
+  expect(offenders, "hay elementos fuera de la pantalla").toEqual([]);
+}
+
 export async function startDraft(page: Page) {
   await page.goto("/publicar");
   await expect(
@@ -97,6 +130,14 @@ export async function fillConditions(page: Page) {
   await group(page, /^Garantías/)
     .getByRole("button", { name: "Recibo de sueldo" })
     .click();
+  // "Otro" deja escribir un valor que no está entre los botones (acá, 3 meses de adelanto).
+  const advance = group(page, /^Meses de adelanto/);
+  await advance.getByRole("button", { name: "Otro" }).click();
+  await advance.getByRole("textbox", { name: /otro valor en meses/ }).fill("3");
+  await expect(advance.getByRole("button", { name: "Otro" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expectNoHorizontalScroll(page);
   await page.getByRole("button", { name: "Guardar y subir fotos" }).click();
   await page.waitForURL("**/publicar/fotos");

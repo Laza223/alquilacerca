@@ -67,6 +67,10 @@ export async function seed(db: Database, settings: Record<string, unknown>): Pro
             slug: l.slug,
             status: "active" as const,
             center: l.center,
+            // Sin valor, la columna pone su valor por defecto.
+            ...(l.founderQuotaLimit === undefined
+              ? {}
+              : { founderQuotaLimit: l.founderQuotaLimit }),
             activatedAt: now,
           };
         }),

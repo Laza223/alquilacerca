@@ -124,9 +124,9 @@ test("P-05 buscador libre y búsqueda por código", async ({ page }) => {
 });
 
 test("P-07 localidad todavía no disponible", async ({ page }) => {
-  await page.goto("/buenos-aires/marcos-paz");
+  await page.goto("/buenos-aires/general-las-heras");
   await expect(
-    page.getByRole("heading", { name: "Todavía no llegamos a Marcos Paz" }),
+    page.getByRole("heading", { name: "Todavía no llegamos a General Las Heras" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Avisame cuando lleguen" })).toBeVisible();
   await expectNoOverflow(page, "localidad inactiva");

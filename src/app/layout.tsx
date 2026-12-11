@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import type * as React from "react";
 import { LoginSheetProvider } from "@/components/auth/login-sheet";
+import { FlowAwareFooter } from "@/components/layout/flow-aware-footer";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { FavoritesProvider } from "@/components/listing/favorites-provider";
@@ -67,7 +68,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <main id="contenido" className="flex flex-1 flex-col">
               {children}
             </main>
-            <SiteFooter />
+            <FlowAwareFooter>
+              <SiteFooter />
+            </FlowAwareFooter>
           </FavoritesProvider>
         </LoginSheetProvider>
         <AnalyticsPageviews />
