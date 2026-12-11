@@ -11,11 +11,14 @@ async function expectNoOverflow(page: Page, label: string) {
 test("P-01 home: localidades con cantidad, destacados y recientes", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Alquilá sin inmobiliarias ni comisión en tu zona",
+    "Alquileres dueño directo en tu zona",
   );
   const localities = page.getByRole("navigation", { name: "Localidades" }).first();
   await expect(localities.getByRole("link", { name: /Luján/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recién publicados" })).toBeVisible();
+  // Una localidad sin propiedades no muestra "0 propiedades": solo su nombre.
+  await expect(page.getByText(/\b0 propiedades\b/)).toHaveCount(0);
+  await expect(page.getByText(/\bavisos?\b/i)).toHaveCount(0);
   await expect(page.locator("main article").first()).toBeVisible();
   await expectNoOverflow(page, "home");
 });
@@ -25,7 +28,7 @@ test("criterio 8: tipo y barrio en el mismo lugar de la dirección", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Departamentos en alquiler en Luján",
   );
-  const cards = page.getByRole("list", { name: "Avisos" }).locator("article");
+  const cards = page.getByRole("list", { name: "Propiedades" }).locator("article");
   await expect(cards.first()).toBeVisible();
   for (const text of await cards.allInnerTexts()) expect(text).toMatch(/Departamento/);
   await expectNoOverflow(page, "listado por tipo");
@@ -50,13 +53,13 @@ test("P-03 filtros: cuenta antes de aplicar y lleva a la dirección de la zona",
   await page.getByRole("button", { name: "Filtros" }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("button", { name: "Acepta mascotas" }).click();
-  const apply = sheet.getByRole("button", { name: /^Ver \d+ avisos?$/ });
+  const apply = sheet.getByRole("button", { name: /^Ver \d+ propiedad(es)?$/ });
   await expect(apply).toBeVisible();
   const count = Number((await apply.innerText()).replace(/\D/g, ""));
   await apply.click();
   await expect(page).toHaveURL(/\/buenos-aires\/lujan\?mascotas=1$/);
   await expect(
-    page.getByText(`${count} aviso${count === 1 ? "" : "s"} con tus filtros`),
+    page.getByText(`${count} propiedad${count === 1 ? "" : "es"} con tus filtros`),
   ).toBeVisible();
   await expectNoOverflow(page, "filtros aplicados");
 });
@@ -65,7 +68,7 @@ test("P-04 ficha: datos, mapa que se carga al llegar y barra fija", async ({ pag
   const [code] = await visibleCodes("lujan");
   await page.goto(`/propiedad/${code}`);
   await expect(page).toHaveURL(new RegExp(`/propiedad/[a-z0-9-]+-${code}$`));
-  await expect(page.getByText(`Código del aviso: ${code}`)).toBeVisible();
+  await expect(page.getByText(`Número de propiedad: ${code}`)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Condiciones" })).toBeVisible();
   await expect(page.getByText("No quiere ser contactado por inmobiliarias.")).toBeVisible();
   await expect(page.getByText("Cuidate de las estafas")).toBeVisible();
@@ -81,14 +84,14 @@ test("P-04 ficha: datos, mapa que se carga al llegar y barra fija", async ({ pag
   await expectNoOverflow(page, "ficha");
 });
 
-test("criterio 7 (P-06): una ficha vencida responde que no existe y muestra avisos de la zona", async ({
+test("criterio 7 (P-06): una ficha vencida responde que no existe y muestra propiedades de la zona", async ({
   page,
 }) => {
   const code = await expiredActiveCode();
   const response = await page.goto(`/propiedad/${code}`);
   expect(response?.status()).toBe(404);
   await expect(
-    page.getByRole("heading", { name: "Este aviso ya no está disponible" }),
+    page.getByRole("heading", { name: "Esta propiedad ya no está disponible" }),
   ).toBeVisible();
   await expect(page.locator("main article").first()).toBeVisible();
   // Next.js suma su propio noindex en los 404; todas las etiquetas tienen que decir noindex.
@@ -113,12 +116,12 @@ test("P-05 buscador libre y búsqueda por código", async ({ page }) => {
   await expectNoOverflow(page, "buscador");
 
   const [code] = await visibleCodes("pilar");
-  await page.getByLabel("¿Tenés el código de un aviso?").fill(String(code));
-  await page.getByRole("button", { name: "Ir al aviso" }).click();
+  await page.getByLabel("Número de propiedad").fill(String(code));
+  await page.getByRole("button", { name: "Ir a la propiedad" }).click();
   await expect(page).toHaveURL(new RegExp(`/propiedad/.+-${code}$`));
 
   await page.goto("/buscar?codigo=7");
-  await expect(page.getByText("No encontramos un aviso con el código")).toBeVisible();
+  await expect(page.getByText("No encontramos una propiedad con el número")).toBeVisible();
 });
 
 test("P-07 localidad todavía no disponible", async ({ page }) => {

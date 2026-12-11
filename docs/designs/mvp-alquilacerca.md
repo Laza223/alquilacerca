@@ -26,7 +26,7 @@ El contexto de negocio está en [visión](../producto/vision.md) y el porqué de
 
 ## El problema
 
-Quien busca alquiler de dueño directo en el Corredor Oeste de Buenos Aires usa grupos de Facebook: avisos viejos, datos incompletos, sin filtros y con estafas. Quien publica ahí recibe mensajes repetidos y llamadas de inmobiliarias.
+Quien busca alquiler de dueño directo en Luján, Moreno, Pilar y zona usa grupos de Facebook: avisos viejos, datos incompletos, sin filtros y con estafas. Quien publica ahí recibe mensajes repetidos y llamadas de inmobiliarias.
 
 SoloDueños resuelve esto a nivel nacional desde 1999, cobrándole al dueño por publicar. Tiene poca presencia en la zona. AlquilaCerca replica ese modelo con foco local y pensado para el celular.
 

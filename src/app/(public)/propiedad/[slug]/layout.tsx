@@ -77,8 +77,8 @@ export default async function ListingLayout({
         </EmptyContent>
       </Empty>
       {similar.length > 0 && (
-        <section aria-labelledby="avisos-zona" className="flex flex-col gap-4">
-          <h2 id="avisos-zona" className="type-h2 text-text">
+        <section aria-labelledby="propiedades-zona" className="flex flex-col gap-4">
+          <h2 id="propiedades-zona" className="type-h2 text-text">
             Propiedades en {page.zone.localityName}
           </h2>
           <ListingGrid listings={similar} />

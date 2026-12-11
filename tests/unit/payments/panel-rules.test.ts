@@ -39,9 +39,9 @@ describe("página de resultado según el tipo de orden", () => {
   });
 
   it("dice qué pasa solo cuando se confirma", () => {
-    expect(pendingOutcomeFor("renewal")).toBe("se renueva tu aviso");
-    expect(pendingOutcomeFor("featured")).toBe("tu aviso pasa a destacado");
-    expect(pendingOutcomeFor("publication")).toBe("tu aviso se publica solo");
+    expect(pendingOutcomeFor("renewal")).toBe("se renueva tu publicación");
+    expect(pendingOutcomeFor("featured")).toBe("tu publicación pasa a destacada");
+    expect(pendingOutcomeFor("publication")).toBe("tu publicación sale sola");
   });
 });
 

@@ -74,7 +74,7 @@ export async function updateAccountProfile(
     const fieldErrors: Partial<Record<keyof AccountProfileInput, string>> = {};
     if (!data.firstName) fieldErrors.firstName = "Escribí tu nombre";
     if (!data.lastName) fieldErrors.lastName = "Escribí tu apellido";
-    if (!whatsappE164) fieldErrors.whatsapp = "Escribí tu WhatsApp: lo usan tus avisos";
+    if (!whatsappE164) fieldErrors.whatsapp = "Escribí tu WhatsApp: lo usan tus publicaciones";
     if (Object.keys(fieldErrors).length) return { ok: false, fieldErrors };
   }
 

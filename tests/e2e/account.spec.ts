@@ -51,7 +51,7 @@ test("favorito, alerta desde el listado, email de la tarea, baja y perfil", asyn
 
   // P-40 resume lo guardado.
   await page.goto("/mi-cuenta");
-  await expect(page.getByRole("main")).toContainText("1 aviso guardado");
+  await expect(page.getByRole("main")).toContainText("1 propiedad guardada");
   await expect(page.getByRole("main")).toContainText("1 alerta");
 
   await page.goto("/mi-cuenta/favoritos");

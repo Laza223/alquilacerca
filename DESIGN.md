@@ -241,6 +241,8 @@ Archivos que derivan del isotipo (`pnpm brand:assets`): ícono de pestaña en ve
 
 Español rioplatense con voseo. Frases cortas, sin tecnicismos y sin exclamaciones.
 
+**Regla del abuelo:** una persona de 70 años, o un dueño que nunca publicó online, tiene que entender cada botón, título y aclaración a la primera lectura. Sin lenguaje de clasificado viejo ni de inmobiliaria, y sin muletillas ("sin fricción", "experiencia única", "solución integral"). Las frases tienen que tener un referente claro: "¿Tenés una casa, depto o local para alquilar? Publicalo vos", no "¿Sos dueño? Publicala vos".
+
 | En vez de | Se escribe |
 |---|---|
 | Publique su propiedad | Publicá tu propiedad |
@@ -248,18 +250,23 @@ Español rioplatense con voseo. Frases cortas, sin tecnicismos y sin exclamacion
 | Marcar como alquilado | Ya lo alquilé |
 | Enviar mensaje | Contactar por WhatsApp |
 | Error de validación | Revisá el teléfono: va sin 0 y sin 15 |
-| Su aviso ha sido publicado exitosamente | Tu aviso ya está publicado |
+| Su aviso ha sido publicado exitosamente | Tu publicación ya está en línea |
+| Alquilá sin comisión inmobiliaria | Alquilá sin inmobiliarias |
 
 ### Glosario
 
 | Término | Uso |
 |---|---|
-| Aviso | La publicación de una propiedad. No "listing", no "anuncio" |
+| Propiedad | Lo que ve, busca y contacta el inquilino ("Número de propiedad", "Reportar esta propiedad"). No "aviso", no "listing", no "anuncio" |
+| Publicación | Lo que gestiona el dueño: estado, panel, pago y emails ("Mis publicaciones", "Tu publicación está en revisión") |
 | Dueño | Quien publica. No "propietario" en la interfaz |
 | Inquilino | Quien busca |
 | Expensas | Siempre en plural |
-| Ambientes | Abreviado "amb." en tarjetas |
-| Destacado | El aviso con prioridad |
+| Ambientes | Siempre completo ("2 ambientes", "Monoambiente"), nunca "amb." |
+| Destacado | La publicación con prioridad |
+| Cantidades | "1 propiedad", "2 propiedades"; nunca "1 propiedades". Una localidad vacía muestra solo su nombre, sin "0 propiedades" |
+| Gratis y precio | Buscar y escribirle al dueño es gratis. Publicar es pago: se dice con claridad ("Armalo sin costo y pagás recién cuando lo publicás") |
+| Evitar | "sin comisión", "0% comisión", "honorarios" en títulos, hero y beneficios (decir "sin inmobiliarias" o "sin gastos de inmobiliaria"); "Corredor Oeste" (decir "tu zona" o Luján, Moreno, Pilar y zona); "corredores", "sitio de avisos" |
 | N% OFF de estreno | La promoción de lanzamiento por localidad (D-153). En el código y en el panel admin sigue siendo "cupo fundador" |
 
 ### Formatos

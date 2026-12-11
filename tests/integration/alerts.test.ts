@@ -190,7 +190,7 @@ describe("envío de alertas", () => {
     const sent = await readEmails(EMAIL_DIR);
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ template: "alert_match", to: "inquilina@alquilacerca.test" });
-    expect(sent[0]!.subject).toBe("Hay un aviso nuevo en Luján");
+    expect(sent[0]!.subject).toBe("Hay una propiedad nueva en Luján");
     expect(sent[0]!.text).toContain("Depto nuevo en Luján");
     expect(sent[0]!.html).toContain(`-${listing.code}`);
     expect(sent[0]!.html).not.toContain(PHONE.slice(1));
@@ -241,8 +241,8 @@ describe("envío de alertas", () => {
     await sendAlerts(deps, "instant");
     const sent = await readEmails(EMAIL_DIR);
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.subject).toBe("Hay 7 avisos nuevos en Luján");
-    expect(sent[0]!.text).toContain("Y 2 avisos más.");
+    expect(sent[0]!.subject).toBe("Hay 7 propiedades nuevas en Luján");
+    expect(sent[0]!.text).toContain("Y 2 propiedades más.");
   });
 
   it("si el email falla, libera la reserva y la corrida siguiente reintenta", async () => {

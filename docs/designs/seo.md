@@ -65,7 +65,7 @@ Una página de zona vacía o casi vacía le resta calidad al sitio ante los busc
 
 | Página | Título | Descripción |
 |---|---|---|
-| Home | Alquileres dueño directo en [zona principal] sin comisión · AlquilaCerca | Qué es el sitio y dónde opera |
+| Home | Alquileres dueño directo en Luján, Moreno, Pilar y zona · AlquilaCerca | Qué es el sitio y dónde opera |
 | Localidad | Alquileres en [localidad] dueño directo · AlquilaCerca | Cantidad de avisos, rango de precios y tipos disponibles |
 | Tipo en localidad | [Tipo en plural] en alquiler en [localidad], dueño directo | Cantidad y rango de precios |
 | Barrio | Alquileres en [barrio], [localidad] · dueño directo | Cantidad y rango de precios |
@@ -89,7 +89,7 @@ Cada aviso tiene su propia imagen para cuando el enlace se comparte en WhatsApp 
 | Aspecto | Definición |
 |---|---|
 | Tamaño | 1200 × 630 píxeles |
-| Contenido | Foto de portada, precio grande, tipo y ambientes, barrio y localidad, sello "Dueño directo · 0% comisión" y logo |
+| Contenido | Foto de portada, precio grande, tipo y ambientes, barrio y localidad, sello "Dueño directo" y logo |
 | Lo que no lleva | Calle, teléfono, nombre del dueño |
 | Formato | JPG de menos de 300 KB, para que WhatsApp lo muestre siempre |
 | Cuándo se genera | Al publicarse el aviso y cada vez que cambia el precio, el título o la portada |
