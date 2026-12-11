@@ -65,7 +65,7 @@ Lo que el sistema guarda al aceptar: fecha y hora, versión del texto, nombre, a
 
 ### Defensa del consumidor
 
-- Botón de arrepentimiento visible en el pie de todas las páginas.
+- Botón de arrepentimiento visible en el pie de todas las páginas, salvo en los pasos del quiz de publicar, el ingreso y la edición de un aviso (D-156); sigue en el plan y el pago. Consultar con el abogado si alcanza (duda #11).
 - Baja por el mismo medio por el que se contrató.
 - Precios mostrados en pesos, finales, antes de pagar.
 

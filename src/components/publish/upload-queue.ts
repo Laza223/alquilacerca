@@ -9,7 +9,9 @@
  * verificación anti-bot. Sin conexión, la cola se pausa y sigue cuando vuelve.
  */
 import { useSyncExternalStore } from "react";
+import { track } from "@/components/tracking/track";
 import { compressImage } from "./compress";
+import { isHeicFile, PLAN_B_TYPES } from "./image-format";
 
 export type UploadStatus =
   "waiting" | "compressing" | "uploading" | "confirming" | "done" | "error";
@@ -45,7 +47,6 @@ export type QueueSnapshot = {
 };
 
 const CONCURRENCY = 2;
-const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 class UploadError extends Error {
   constructor(
@@ -186,11 +187,22 @@ async function prepare(item: Internal): Promise<{ blob: Blob; original: boolean 
     return { blob, original: false };
   } catch {
     // Plan B: se sube la original y el servidor la achica y le saca los datos.
-    if (!ACCEPTED_TYPES.has(item.file.type)) {
-      throw new UploadError("Esa foto no se puede usar. Probá con otra.", false);
+    if (PLAN_B_TYPES.has(item.file.type)) {
+      patch(item.localId, { blob: item.file, original: true });
+      return { blob: item.file, original: true };
     }
-    patch(item.localId, { blob: item.file, original: true });
-    return { blob: item.file, original: true };
+    const heic = await isHeicFile(item.file);
+    track("photo_upload_failed", {
+      stage: "compress",
+      type: item.file.type || "sin_tipo",
+      heic,
+    });
+    throw new UploadError(
+      heic
+        ? "No pudimos abrir esta foto HEIC. Sacala de nuevo como JPEG o probá desde otro navegador."
+        : "No pudimos leer esta foto. Probá con una en JPG o PNG.",
+      false,
+    );
   }
 }
 
@@ -225,6 +237,15 @@ async function runUpload(localId: string) {
   } catch (error) {
     const known = error instanceof UploadError ? error : null;
     if (known?.code === "captcha") verifiedListings.delete(start.listingId);
+    // Se registran los rechazos del servidor y lo inesperado. No los cortes de red ni la
+    // compresión, que ya se registró en `prepare`.
+    if (!known || known.code) {
+      track("photo_upload_failed", {
+        stage: "upload",
+        type: start.file.type || "sin_tipo",
+        code: known?.code ?? "unknown",
+      });
+    }
     patch(localId, {
       status: "error",
       error: known?.message ?? "No se pudo subir. Tocá para reintentar.",

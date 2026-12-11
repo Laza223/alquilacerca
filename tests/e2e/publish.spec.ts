@@ -3,6 +3,7 @@ import { enterLoginCode, readEmail, requestCode, uniqueEmail } from "./helpers";
 import {
   group,
   expectNoHorizontalScroll,
+  expectNothingOffScreen,
   startDraft,
   fillLocation,
   fillFeatures,
@@ -31,6 +32,8 @@ test.describe("Publicar un aviso", () => {
   }) => {
     const email = uniqueEmail("e2e-publicar");
     await startDraft(page);
+    // En el quiz no hay pie: sumaba scroll y hacía perder el campo que se estaba completando.
+    await expect(page.getByRole("contentinfo")).toHaveCount(0);
     await fillLocation(page);
     await fillFeatures(page);
     await fillConditions(page);
@@ -52,12 +55,18 @@ test.describe("Publicar un aviso", () => {
     await expect(
       page.getByRole("heading", { name: /Depto 2 ambientes en Luján/, level: 1 }),
     ).toBeVisible();
+    await expect(page.getByText("3 meses de adelanto")).toBeVisible();
     await expect(page.getByText("Reportar este aviso")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Contactar por WhatsApp" }).first(),
     ).toBeDisabled();
     await expect(page.locator("body")).not.toContainText("2323");
     await expectNoHorizontalScroll(page);
+    // La barra fija de abajo ("Editar" y "Confirmar y seguir") entra completa, a 360 y a 320.
+    await expectNothingOffScreen(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expectNothingOffScreen(page);
+    await page.setViewportSize({ width: 360, height: 760 });
 
     await page.getByRole("button", { name: "Confirmar y seguir" }).click();
     await page.waitForURL("**/publicar/plan");
@@ -67,6 +76,10 @@ test.describe("Publicar un aviso", () => {
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Pagar con Mercado Pago" })).toBeDisabled();
     await expectNoHorizontalScroll(page);
+    // Donde se cobra el pie sigue: ahí están los botones de arrepentimiento y de baja.
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name: "Botón de arrepentimiento" }),
+    ).toBeVisible();
 
     // Al asociarse el borrador, llegó el email para seguir desde otro dispositivo.
     const resume = await readEmail(email, /Tu aviso quedó guardado/);

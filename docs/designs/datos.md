@@ -581,12 +581,13 @@ El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien 
 ## Datos iniciales
 
 - Provincia Buenos Aires.
-- Partidos: Luján, General Rodríguez, Mercedes, Moreno y Pilar.
-- Localidades activas: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar, con su centro tomado de OpenStreetMap.
+- Partidos: Luján, General Rodríguez, Mercedes, Moreno, Pilar, Marcos Paz y Merlo.
+- Localidades activas: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno, Pilar, Marcos Paz, Merlo, Torres, Pueblo Nuevo, Carlos Keen, Olivera y Cortínez, con su centro tomado de OpenStreetMap.
+- Cupo fundador: 10 en las ciudades y 0 en las localidades chicas (Jáuregui, Open Door, Torres, Pueblo Nuevo, Carlos Keen, Olivera y Cortínez), que cobran precio de lista (D-155). Lo fija `founderQuotaLimit` en `src/db/seed-data.ts`; la siembra no pisa lo que admin cambió en P-73.
 - Barrios de cada localidad: los carga Lazar (ver decisiones abiertas en [decisiones](../producto/decisiones.md)). Hasta entonces `seedNeighborhoods` queda vacío en `src/db/seed-data.ts`.
 
 ### Datos de prueba
 
-`pnpm db:seed:demo` (`src/db/seed-demo.ts`) carga avisos inventados para recorrer el catálogo. Corre solo en local, en vistas previas y en las pruebas de punta a punta; con `VERCEL_ENV=production` se niega a correr. Carga dueños de prueba con teléfono, DNI y apellido falsos, barrios de prueba ("Centro", "Barrio Prueba Norte" y "Barrio Prueba Sur" en cada localidad), una localidad inactiva (Marcos Paz) y casos borde: aviso `active` vencido, `expired`, `rented` reciente y viejo, `rejected`, borrado, `paused` y `draft`. Correrlo de nuevo borra y recrea solo lo de prueba.
+`pnpm db:seed:demo` (`src/db/seed-demo.ts`) carga avisos inventados para recorrer el catálogo. Corre solo en local, en vistas previas y en las pruebas de punta a punta; con `VERCEL_ENV=production` se niega a correr. Carga dueños de prueba con teléfono, DNI y apellido falsos, barrios de prueba ("Centro", "Barrio Prueba Norte" y "Barrio Prueba Sur" en cada localidad), una localidad inactiva (General Las Heras) y casos borde: aviso `active` vencido, `expired`, `rented` reciente y viejo, `rejected`, borrado, `paused` y `draft`. Correrlo de nuevo borra y recrea solo lo de prueba.
 - Planes `m1`, `m2` y `m3` con sus precios por defecto, y paquetes de 5, 10 y 15 días destacados con precio (D-95).
 - Valores de `app_settings`, desde el archivo privado (ver `app_settings`).

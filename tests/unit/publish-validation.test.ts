@@ -150,6 +150,34 @@ describe("esquemas de cada paso", () => {
     );
   });
 
+  it("condiciones: los meses de depósito, adelanto, contrato y ajuste admiten valores fuera de los botones", () => {
+    const parse = (changes: Record<string, number | null>) =>
+      conditionsStepSchema.safeParse({ ...conditions, ...changes });
+    expect(parse({ depositMonths: 4.5, advanceMonths: 3, contractMonths: 60 }).success).toBe(true);
+    expect(parse({ adjustmentMonths: 5 }).success).toBe(true);
+    expect(parse({ depositMonths: 12, advanceMonths: 12 }).success).toBe(true);
+
+    const tooMuch = parse({ depositMonths: 13, advanceMonths: 13 });
+    expect(tooMuch.success).toBe(false);
+    if (!tooMuch.success) {
+      expect(fieldErrorsFrom(tooMuch.error)).toMatchObject({
+        depositMonths: "Hasta 12 meses",
+        advanceMonths: "Hasta 12 meses",
+      });
+    }
+    const wrongStep = parse({ depositMonths: 1.3, advanceMonths: 1.5 });
+    expect(wrongStep.success).toBe(false);
+    if (!wrongStep.success) {
+      expect(fieldErrorsFrom(wrongStep.error)).toMatchObject({
+        depositMonths: "Escribí meses enteros o medios meses (1, 1,5, 2…)",
+        advanceMonths: "Escribí meses enteros",
+      });
+    }
+    expect(parse({ advanceMonths: -1 }).success).toBe(false);
+    expect(parse({ contractMonths: 121 }).success).toBe(false);
+    expect(parse({ adjustmentMonths: 25 }).success).toBe(false);
+  });
+
   it("condiciones: la disponibilidad no puede ser una fecha pasada", () => {
     const result = conditionsStepSchema.safeParse({ ...conditions, availableFrom: "2020-01-01" });
     expect(result.success).toBe(false);

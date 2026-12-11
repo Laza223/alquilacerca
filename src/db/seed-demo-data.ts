@@ -65,12 +65,15 @@ export const demoNeighborhoods = [
   },
 ] as const;
 
-/** Localidad inactiva de prueba, para ver "Todavía no llegamos". */
+/**
+ * Localidad inactiva de prueba, para ver "Todavía no llegamos". Tiene que ser una que el sitio no
+ * haya abierto (no puede estar en `seedLocalities`).
+ */
 export const demoInactiveLocality = {
-  district: { name: "Marcos Paz", slug: "marcos-paz" },
-  name: "Marcos Paz",
-  slug: "marcos-paz",
-  center: { lat: -34.7808, lng: -58.8378 },
+  district: { name: "General Las Heras", slug: "general-las-heras" },
+  name: "General Las Heras",
+  slug: "general-las-heras",
+  center: { lat: -34.9268133, lng: -58.947319 },
 } as const;
 
 export function neighborhoodCenter(localityCenter: GeoPoint, slug: string): GeoPoint {

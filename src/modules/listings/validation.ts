@@ -69,8 +69,13 @@ export const BATHROOM_CHOICES = [1, 2, 3, 4] as const;
 export const COMMERCIAL_BATHROOM_CHOICES = [0, 1, 2, 3] as const;
 export const ADJUSTMENT_MONTH_CHOICES = [1, 2, 3, 4, 6, 12] as const;
 export const CONTRACT_MONTH_CHOICES = [6, 12, 24, 36] as const;
-export const DEPOSIT_MONTH_CHOICES = [0, 1, 1.5, 2] as const;
-export const ADVANCE_MONTH_CHOICES = [0, 1, 2] as const;
+export const DEPOSIT_MONTH_CHOICES = [0, 1, 1.5, 2, 3] as const;
+export const ADVANCE_MONTH_CHOICES = [0, 1, 2, 3] as const;
+/** Tope de lo que se puede escribir con "Otro" en cada campo de meses (los botones son atajos). */
+export const ADJUSTMENT_MONTHS_MAX = 24;
+export const CONTRACT_MONTHS_MAX = 120;
+export const DEPOSIT_MONTHS_MAX = 12;
+export const ADVANCE_MONTHS_MAX = 12;
 
 // --- Ayudas ---------------------------------------------------------------------------
 
@@ -191,11 +196,31 @@ export const conditionsStepSchema = z
       .transform((values) => [...new Set(values)]),
     /** Nulo: disponible ya. */
     availableFrom: isoDate.nullable(),
-    adjustmentMonths: z.number().int().min(1).max(24).nullable(),
+    adjustmentMonths: z
+      .number()
+      .int("Escribí meses enteros")
+      .min(1, "Desde 1 mes")
+      .max(ADJUSTMENT_MONTHS_MAX, `Hasta ${ADJUSTMENT_MONTHS_MAX} meses`)
+      .nullable(),
     adjustmentIndex: z.enum(ADJUSTMENT_INDEXES).nullable(),
-    contractMonths: z.number().int().min(1).max(120).nullable(),
-    depositMonths: z.number().min(0).max(12).multipleOf(0.5).nullable(),
-    advanceMonths: z.number().int().min(0).max(12).nullable(),
+    contractMonths: z
+      .number()
+      .int("Escribí meses enteros")
+      .min(1, "Desde 1 mes")
+      .max(CONTRACT_MONTHS_MAX, `Hasta ${CONTRACT_MONTHS_MAX} meses`)
+      .nullable(),
+    depositMonths: z
+      .number()
+      .min(0, "No puede ser negativo")
+      .max(DEPOSIT_MONTHS_MAX, `Hasta ${DEPOSIT_MONTHS_MAX} meses`)
+      .multipleOf(0.5, "Escribí meses enteros o medios meses (1, 1,5, 2…)")
+      .nullable(),
+    advanceMonths: z
+      .number()
+      .int("Escribí meses enteros")
+      .min(0, "No puede ser negativo")
+      .max(ADVANCE_MONTHS_MAX, `Hasta ${ADVANCE_MONTHS_MAX} meses`)
+      .nullable(),
   })
   .superRefine((value, ctx) => {
     if (value.noExpenses && value.expensesAmount !== null) {
