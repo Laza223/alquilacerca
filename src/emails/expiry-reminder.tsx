@@ -11,7 +11,7 @@ export type ExpiryReminderEmailProps = {
   renewPath: string;
 };
 
-export const EXPIRY_REMINDER_SUBJECT = "Tu aviso vence en unos días";
+export const EXPIRY_REMINDER_SUBJECT = "Tu publicación vence en unos días";
 
 /** Plantilla `expiry_reminder`: unos días antes de vencer, con botón para renovar. */
 export function ExpiryReminderEmail({
@@ -23,15 +23,15 @@ export function ExpiryReminderEmail({
 }: ExpiryReminderEmailProps) {
   return (
     <BaseLayout siteUrl={siteUrl} preview={`Vence el ${expiresOn}`}>
-      <Text style={emailText.heading}>Tu aviso vence el {expiresOn}</Text>
+      <Text style={emailText.heading}>Tu publicación vence el {expiresOn}</Text>
       <Text style={emailText.body}>
-        Tu aviso «{title}» (código {code}) deja de mostrarse el {expiresOn}. Si todavía no lo
-        alquilaste, renovalo y los días se suman a los que le quedan.
+        Tu publicación «{title}» (número {code}) deja de mostrarse el {expiresOn}. Si todavía no la
+        alquilaste, renovala y los días se suman a los que le quedan.
       </Text>
-      <EmailButton href={`${siteUrl}${renewPath}`}>Renovar mi aviso</EmailButton>
+      <EmailButton href={`${siteUrl}${renewPath}`}>Renovar mi publicación</EmailButton>
       <Text style={emailText.muted}>
-        Si ya lo alquilaste, marcalo como alquilado desde tu cuenta y no te escribimos más por este
-        aviso.
+        Si ya lo alquilaste, marcalo como alquilado desde tu cuenta y no te escribimos más por esta
+        publicación.
       </Text>
     </BaseLayout>
   );

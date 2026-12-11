@@ -11,7 +11,7 @@ import { loadFeaturedOptions } from "@/modules/payments/panel-offers";
 import { loadOwnerRow } from "../../_lib/load";
 import { featurePath, ownerListingPath, renewPath } from "../../paths";
 
-export const metadata: Metadata = { title: "Destacar aviso" };
+export const metadata: Metadata = { title: "Destacar publicación" };
 
 /**
  * P-53: paquetes de días destacado con su precio y hasta cuándo quedaría destacado. Solo los que
@@ -36,12 +36,12 @@ export default async function FeaturePage({ params }: { params: Promise<{ id: st
         <Button asChild variant="text" size="md" className="-ml-2">
           <Link href={ownerListingPath(row.id)}>
             <ArrowLeft aria-hidden />
-            Mi aviso
+            Mi publicación
           </Link>
         </Button>
       </div>
       <header className="flex flex-col gap-1">
-        <h1 className="type-h1 text-text">Destacar aviso</h1>
+        <h1 className="type-h1 text-text">Destacar publicación</h1>
         <p className="type-body text-text-muted">
           {featuredNow
             ? `Ya está destacado hasta el ${formatDateLong(featuredNow, { withYear: true })}: los días nuevos se suman.`
@@ -55,7 +55,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ id: st
       ) : offer.packs.length === 0 ? (
         <div role="status" className="flex flex-col gap-3 type-body text-text">
           <p>
-            A tu aviso le quedan pocos días de vigencia y ningún paquete entra. Renovalo primero y
+            A tu publicación le quedan pocos días de vigencia y ningún paquete entra. Renovalo primero y
             después destacalo.
           </p>
           <Button asChild>
@@ -66,7 +66,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ id: st
         <>
           {offer.tooLong > 0 ? (
             <p className="type-small text-text-muted">
-              Mostramos solo los paquetes que entran en la vigencia que le queda al aviso.
+              Mostramos solo los paquetes que entran en la vigencia que le queda a la publicación.
             </p>
           ) : null}
           <ProductCheckout

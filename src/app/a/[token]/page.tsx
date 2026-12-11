@@ -50,11 +50,11 @@ export default async function OneTapPage({ params }: Props) {
     label = "Darme de baja";
   } else if (info.action === "rented_yes") {
     title = "¿Ya alquilaste tu propiedad?";
-    detail = "Tu aviso deja de recibir contactos y muestra el cartel “Alquilado”.";
+    detail = "Tu publicación deja de recibir contactos y muestra el cartel “Alquilado”.";
     label = "Sí, ya lo alquilé";
   } else {
     title = "¿Tu propiedad sigue disponible?";
-    detail = "Tu aviso sigue publicado y muestra que lo confirmaste hoy.";
+    detail = "Tu publicación sigue activa y muestra que lo confirmaste hoy.";
     label = "Sí, sigue disponible";
   }
 

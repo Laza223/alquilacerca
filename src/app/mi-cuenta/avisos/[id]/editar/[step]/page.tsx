@@ -19,7 +19,7 @@ import { getSetting } from "@/modules/settings";
 import { loadEditableRow } from "../../../_lib/load";
 import { EDIT_PATH_STEPS, editIndexPath, editStepPath, type EditPathStep } from "../../../paths";
 
-export const metadata: Metadata = { title: "Editar aviso" };
+export const metadata: Metadata = { title: "Editar publicación" };
 
 const isEditPathStep = (value: string): value is EditPathStep => value in EDIT_PATH_STEPS;
 const isPropertyType = (value: string | undefined): value is PropertyType =>

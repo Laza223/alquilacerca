@@ -42,7 +42,7 @@ CancellationReceivedEmail.PreviewProps = {
   siteUrl: "http://localhost:3000",
   fullName: "Ana Prueba",
   requestCode: "BAJA-7K2M9P",
-  referenceText: "Baja del aviso 1001",
+  referenceText: "Baja de la propiedad 1001",
 } satisfies CancellationReceivedEmailProps;
 
 export default CancellationReceivedEmail;

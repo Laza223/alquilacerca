@@ -12,7 +12,7 @@ export type FeaturedActivatedEmailProps = {
   featuredUntilOn: string;
 };
 
-export const FEATURED_ACTIVATED_SUBJECT = "Tu aviso ya está destacado";
+export const FEATURED_ACTIVATED_SUBJECT = "Tu publicación ya está destacada";
 
 /** Plantilla `featured_activated`: se aprobó el pago de días destacados. */
 export function FeaturedActivatedEmail({
@@ -24,12 +24,12 @@ export function FeaturedActivatedEmail({
 }: FeaturedActivatedEmailProps) {
   return (
     <BaseLayout siteUrl={siteUrl} preview={`Destacado hasta el ${featuredUntilOn}`}>
-      <Text style={emailText.heading}>Tu aviso ya está destacado</Text>
+      <Text style={emailText.heading}>Tu publicación ya está destacada</Text>
       <Text style={emailText.body}>
-        Recibimos tu pago. Tu aviso «{title}» (código {code}) aparece entre los primeros de su zona
+        Recibimos tu pago. Tu publicación «{title}» (número {code}) aparece entre las primeras de su zona
         hasta el {featuredUntilOn}.
       </Text>
-      <EmailButton href={`${siteUrl}${path}`}>Ver mi aviso</EmailButton>
+      <EmailButton href={`${siteUrl}${path}`}>Ver mi publicación</EmailButton>
       <WithdrawalRight siteUrl={siteUrl} />
     </BaseLayout>
   );

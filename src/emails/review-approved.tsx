@@ -20,7 +20,7 @@ export type ReviewApprovedEmailProps = {
 };
 
 export function reviewApprovedSubject(kind: ReviewApprovedEmailProps["kind"]) {
-  return kind === "can_pay" ? "Tu aviso ya se puede publicar" : "Tu aviso volvió a publicarse";
+  return kind === "can_pay" ? "Tu publicación ya se puede publicar" : "Tu publicación volvió a estar en línea";
 }
 
 /** Plantilla `review_approved`: admin aprobó la revisión. */
@@ -37,25 +37,25 @@ export function ReviewApprovedEmail({
   if (kind === "republished") {
     return (
       <BaseLayout siteUrl={siteUrl} preview="Ya se ve de nuevo en AlquilaCerca">
-        <Text style={emailText.heading}>Tu aviso volvió a publicarse</Text>
+        <Text style={emailText.heading}>Tu publicación volvió a estar en línea</Text>
         <Text style={emailText.body}>
-          Revisamos tu aviso «{title}» (código {code}) y ya se ve de nuevo en AlquilaCerca.
+          Revisamos tu publicación «{title}» (número {code}) y ya se ve de nuevo en AlquilaCerca.
         </Text>
         {expiresOn ? (
           <Text style={emailText.body}>
             Le sumamos el tiempo que estuvo oculto: ahora vence el {expiresOn}.
           </Text>
         ) : null}
-        {listingUrl ? <EmailButton href={listingUrl}>Ver mi aviso</EmailButton> : null}
+        {listingUrl ? <EmailButton href={listingUrl}>Ver mi publicación</EmailButton> : null}
         <Text style={emailText.muted}>Si tenés dudas, respondé este email.</Text>
       </BaseLayout>
     );
   }
   return (
-    <BaseLayout siteUrl={siteUrl} preview="Ya podés elegir tu plan y publicarlo">
-      <Text style={emailText.heading}>Tu aviso ya se puede publicar</Text>
+    <BaseLayout siteUrl={siteUrl} preview="Ya podés elegir tu plan y publicarla">
+      <Text style={emailText.heading}>Tu publicación ya se puede publicar</Text>
       <Text style={emailText.body}>
-        Revisamos tu aviso «{title}» (código {code}) y está todo bien. Para publicarlo, elegí tu
+        Revisamos tu publicación «{title}» (número {code}) y está todo bien. Para publicarla, elegí tu
         plan y pagá.
       </Text>
       {founderUntil ? (
@@ -65,7 +65,7 @@ export function ReviewApprovedEmail({
       ) : null}
       {continueUrl ? <EmailButton href={continueUrl}>Elegir mi plan</EmailButton> : null}
       <Text style={emailText.muted}>
-        El enlace te pide ingresar con la misma cuenta con la que cargaste el aviso.
+        El enlace te pide ingresar con la misma cuenta con la que cargaste la publicación.
       </Text>
     </BaseLayout>
   );

@@ -25,14 +25,14 @@ export async function confirmOneTapAction(token: unknown): Promise<OneTapResult>
     case "rented_yes": {
       const result = await applyCheckinAnswer(db, consumed.entityId, "rented");
       return result.ok
-        ? { ok: true, message: "Listo, marcamos tu aviso como alquilado." }
-        : { ok: false, message: "Tu aviso ya no está publicado, así que no hizo falta marcarlo." };
+        ? { ok: true, message: "Listo, marcamos tu publicación como alquilada." }
+        : { ok: false, message: "Tu publicación ya no está activa, así que no hizo falta marcarla." };
     }
     case "rented_no": {
       const result = await applyCheckinAnswer(db, consumed.entityId, "available");
       return result.ok
-        ? { ok: true, message: "Gracias, tu aviso sigue publicado." }
-        : { ok: false, message: "Tu aviso ya no está publicado." };
+        ? { ok: true, message: "Gracias, tu publicación sigue activa." }
+        : { ok: false, message: "Tu publicación ya no está activa." };
     }
   }
 }

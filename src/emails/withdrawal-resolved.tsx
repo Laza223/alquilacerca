@@ -41,7 +41,7 @@ export function WithdrawalResolvedEmail({
             banco o tarjeta, puede tardar unos días en verse.
           </Text>
           <Text style={emailText.body}>
-            Cuando se haga la devolución, el aviso deja de publicarse.
+            Cuando se haga la devolución, la publicación deja de mostrarse.
           </Text>
         </>
       ) : null}

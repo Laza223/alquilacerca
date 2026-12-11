@@ -12,7 +12,7 @@ export type ListingPublishedEmailProps = {
   expiresOn: string;
 };
 
-export const LISTING_PUBLISHED_SUBJECT = "Tu aviso ya está publicado";
+export const LISTING_PUBLISHED_SUBJECT = "Tu publicación ya está en línea";
 
 /** Plantilla `listing_published`: el pago se aprobó y el aviso salió publicado. */
 export function ListingPublishedEmail({
@@ -24,12 +24,12 @@ export function ListingPublishedEmail({
 }: ListingPublishedEmailProps) {
   return (
     <BaseLayout siteUrl={siteUrl} preview="Ya lo pueden ver los inquilinos">
-      <Text style={emailText.heading}>Tu aviso ya está publicado</Text>
+      <Text style={emailText.heading}>Tu publicación ya está en línea</Text>
       <Text style={emailText.body}>
-        Recibimos tu pago. Tu aviso «{title}» (código {code}) ya aparece en AlquilaCerca y los
+        Recibimos tu pago. Tu publicación «{title}» (número {code}) ya aparece en AlquilaCerca y los
         inquilinos te van a escribir directo a tu WhatsApp.
       </Text>
-      <EmailButton href={`${siteUrl}${path}`}>Ver mi aviso</EmailButton>
+      <EmailButton href={`${siteUrl}${path}`}>Ver mi publicación</EmailButton>
       <Text style={emailText.body}>Queda publicado hasta el {expiresOn}.</Text>
       <Text style={emailText.muted}>
         Compartilo en tus redes y grupos de la zona para que lo vean más personas.

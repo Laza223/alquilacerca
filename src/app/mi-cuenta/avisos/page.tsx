@@ -17,7 +17,7 @@ import { requireUser } from "@/modules/auth/session";
 import { listOwnerListings } from "@/modules/listings/owner";
 import { OWNER_LISTINGS_PATH } from "./paths";
 
-export const metadata: Metadata = { title: "Mis avisos" };
+export const metadata: Metadata = { title: "Mis publicaciones" };
 
 /** P-50: una tarjeta por aviso, con "Ya lo alquilé" como acción más visible. */
 export default async function OwnerListingsPage() {
@@ -27,7 +27,7 @@ export default async function OwnerListingsPage() {
     <>
       <BackToAccount />
       <div className="flex items-center justify-between gap-3">
-        <h1 className="type-h1 text-text">Mis avisos</h1>
+        <h1 className="type-h1 text-text">Mis publicaciones</h1>
         {listings.length > 0 ? (
           <Button asChild variant="secondary" size="md">
             <Link href="/publicar/tipo?nuevo=1">Publicar otro</Link>
@@ -52,7 +52,7 @@ export default async function OwnerListingsPage() {
           </EmptyContent>
         </Empty>
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="Tus avisos">
+        <ul className="flex flex-col gap-3" aria-label="Tus publicaciones">
           {listings.map((listing) => (
             <li key={listing.id}>
               <OwnerListingCard listing={listing} />

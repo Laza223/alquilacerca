@@ -237,7 +237,7 @@ function DeleteSheet({ listingId, draft }: { listingId: string; draft: boolean }
       </DrawerTrigger>
       <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>¿Eliminar el aviso?</DrawerTitle>
+          <DrawerTitle>¿Eliminar la publicación?</DrawerTitle>
           <DrawerDescription>
             {draft
               ? "Se borra el borrador con sus fotos. No se puede deshacer."

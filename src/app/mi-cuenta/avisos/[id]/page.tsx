@@ -15,7 +15,7 @@ import { requireUser } from "@/modules/auth/session";
 import { getOwnerListing, OWNER_REJECTION_TEXT } from "@/modules/listings/owner";
 import { OWNER_LISTINGS_PATH, ownerListingPath } from "../paths";
 
-export const metadata: Metadata = { title: "Mi aviso" };
+export const metadata: Metadata = { title: "Mi publicación" };
 
 const longDate = (date: Date) => formatDateLong(date, { withYear: true });
 
@@ -41,7 +41,7 @@ export default async function OwnerListingPage({
         <Button asChild variant="text" size="md" className="-ml-2">
           <Link href={OWNER_LISTINGS_PATH}>
             <ArrowLeft aria-hidden />
-            Mis avisos
+            Mis publicaciones
           </Link>
         </Button>
       </div>
@@ -60,7 +60,7 @@ export default async function OwnerListingPage({
       {revision === "1" && listing.status === "pending_review" ? (
         <Alert data-testid="edit-in-review">
           <Info aria-hidden />
-          <AlertTitle>Guardamos el cambio y tu aviso está en revisión</AlertTitle>
+          <AlertTitle>Guardamos el cambio y tu publicación está en revisión</AlertTitle>
           <AlertDescription>
             No se ve hasta que lo revisemos. Te avisamos por email cuando vuelva a estar publicado.
           </AlertDescription>
@@ -103,7 +103,7 @@ export default async function OwnerListingPage({
 
       {state.phase === "rejected" ? (
         <Alert variant="danger">
-          <AlertTitle>Dimos de baja este aviso</AlertTitle>
+          <AlertTitle>Dimos de baja esta publicación</AlertTitle>
           <AlertDescription>
             {listing.rejectionReason ? OWNER_REJECTION_TEXT[listing.rejectionReason] : null} Si
             creés que es un error, respondé el email en el que te avisamos y lo volvemos a revisar.

@@ -14,7 +14,7 @@ export type ListingRenewedEmailProps = {
   visible: boolean;
 };
 
-export const LISTING_RENEWED_SUBJECT = "Renovaste tu aviso";
+export const LISTING_RENEWED_SUBJECT = "Renovaste tu publicación";
 
 /** Plantilla `listing_renewed`: se aprobó el pago de una renovación. */
 export function ListingRenewedEmail({
@@ -27,19 +27,19 @@ export function ListingRenewedEmail({
 }: ListingRenewedEmailProps) {
   return (
     <BaseLayout siteUrl={siteUrl} preview={`Ahora vence el ${expiresOn}`}>
-      <Text style={emailText.heading}>Renovaste tu aviso</Text>
+      <Text style={emailText.heading}>Renovaste tu publicación</Text>
       <Text style={emailText.body}>
-        Recibimos tu pago. Tu aviso «{title}» (código {code}) ahora vence el {expiresOn}.
+        Recibimos tu pago. Tu publicación «{title}» (número {code}) ahora vence el {expiresOn}.
       </Text>
       {visible ? (
-        <Text style={emailText.body}>Ya está publicado y los inquilinos lo pueden ver.</Text>
+        <Text style={emailText.body}>Ya está en línea y los inquilinos la pueden ver.</Text>
       ) : (
         <Text style={emailText.body}>
-          Tu aviso está pausado o marcado como alquilado: volvé a publicarlo desde tu cuenta cuando
+          Tu publicación está pausada o marcada como alquilada: volvé a publicarla desde tu cuenta cuando
           quieras.
         </Text>
       )}
-      <EmailButton href={`${siteUrl}${panelPath}`}>Ver mi aviso</EmailButton>
+      <EmailButton href={`${siteUrl}${panelPath}`}>Ver mi publicación</EmailButton>
       <WithdrawalRight siteUrl={siteUrl} />
     </BaseLayout>
   );
