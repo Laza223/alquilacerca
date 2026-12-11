@@ -18,7 +18,7 @@ import {
   CONTRACT_MONTH_CHOICES,
   DEPOSIT_MONTH_CHOICES,
 } from "@/modules/listings/validation";
-import { ChoiceChips, MultiChoiceChips, type ChipOption } from "../choice-chips";
+import { ChoiceChips, MultiChoiceChips, NumberChoiceChips, type ChipOption } from "../choice-chips";
 import { FieldShell, MoneyField } from "../form-controls";
 import { usePublishFlow } from "../publish-flow";
 import { StepFrame } from "../step-frame";
@@ -168,7 +168,7 @@ export function ConditionsStep({
           </FieldShell>
         ) : null}
       </div>
-      <ChoiceChips
+      <NumberChoiceChips
         legend="Ajuste cada"
         optional
         options={months(ADJUSTMENT_MONTH_CHOICES)}
@@ -187,7 +187,7 @@ export function ConditionsStep({
         onChange={(adjustmentIndex) => update({ adjustmentIndex })}
         error={errors.adjustmentIndex}
       />
-      <ChoiceChips
+      <NumberChoiceChips
         legend="Duración del contrato"
         optional
         options={months(CONTRACT_MONTH_CHOICES)}
@@ -195,15 +195,16 @@ export function ConditionsStep({
         onChange={(contractMonths) => update({ contractMonths })}
         error={errors.contractMonths}
       />
-      <ChoiceChips
+      <NumberChoiceChips
         legend="Meses de depósito"
         optional
+        decimal
         options={months(DEPOSIT_MONTH_CHOICES, "Sin depósito")}
         value={values.depositMonths}
         onChange={(depositMonths) => update({ depositMonths })}
         error={errors.depositMonths}
       />
-      <ChoiceChips
+      <NumberChoiceChips
         legend="Meses de adelanto"
         optional
         options={months(ADVANCE_MONTH_CHOICES, "Sin adelanto")}
