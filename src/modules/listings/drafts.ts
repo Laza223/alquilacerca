@@ -11,7 +11,7 @@
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { and, count, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
-import type { Database } from "@/db/client";
+import type { Database, Executor } from "@/db/client";
 import { actionTokens, listingPhotos, listings, localities, neighborhoods } from "@/db/schema";
 import { randomToken } from "@/lib/hash";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -209,24 +209,31 @@ const CLEARED_FEATURES = {
   attributes: null,
 } satisfies Partial<typeof listings.$inferInsert>;
 
-export async function saveTypeStep(
-  db: Database,
-  row: ListingRow,
+/**
+ * Validación y armado de los valores de cada paso, sin guardar. Las usan el quiz (sobre un
+ * borrador) y la edición de un aviso publicado (`edit.ts`), así las dos validan igual.
+ */
+export type StepValues = Partial<typeof listings.$inferInsert>;
+export type BuildResult =
+  { ok: true; values: StepValues } | { ok: false; fieldErrors: FieldErrors };
+
+export function buildTypeValues(
+  row: Pick<ListingRow, "propertyType">,
   input: unknown,
-): Promise<SaveResult> {
+): BuildResult {
   const parsed = typeStepSchema.safeParse(input);
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
   const { propertyType } = parsed.data;
   const shapeChanged = featureShape(propertyType) !== featureShape(row.propertyType);
-  return updateDraft(db, row.id, { propertyType, ...(shapeChanged ? CLEARED_FEATURES : {}) });
+  return { ok: true, values: { propertyType, ...(shapeChanged ? CLEARED_FEATURES : {}) } };
 }
 
-export async function saveLocationStep(
-  db: Database,
-  row: ListingRow,
+export async function buildLocationValues(
+  db: Executor,
+  row: Pick<ListingRow, "exactPoint" | "publicPoint">,
   input: unknown,
   random: () => number = Math.random,
-): Promise<SaveResult> {
+): Promise<BuildResult> {
   const parsed = locationStepSchema.safeParse(input);
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
   const data = parsed.data;
@@ -260,14 +267,80 @@ export async function saveLocationStep(
     exactPoint,
     random,
   );
-  return updateDraft(db, row.id, {
-    localityId: data.localityId,
-    neighborhoodId: data.neighborhoodId,
-    exactPoint,
-    publicPoint,
-    streetText: data.streetText,
-    showExactAddress: data.showExactAddress,
-  });
+  return {
+    ok: true,
+    values: {
+      localityId: data.localityId,
+      neighborhoodId: data.neighborhoodId,
+      exactPoint,
+      publicPoint,
+      streetText: data.streetText,
+      showExactAddress: data.showExactAddress,
+    },
+  };
+}
+
+/** Características según el tipo (el actual o el nuevo, si la edición cambia el tipo). */
+export function buildFeaturesValues(propertyType: PropertyType, input: unknown): BuildResult {
+  const shape = featureShape(propertyType);
+  const parsed = featuresSchemaFor(propertyType).safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
+
+  if (shape === "commercial") {
+    const data = commercialFeaturesSchema.parse(input);
+    return {
+      ok: true,
+      values: {
+        ...CLEARED_FEATURES,
+        areaM2: data.areaM2,
+        bathrooms: data.bathrooms,
+        attributes: {
+          has_storefront: data.hasStorefront,
+          has_storage: data.hasStorage,
+          allowed_use: data.allowedUse,
+        },
+      },
+    };
+  }
+  if (shape === "room") {
+    const data = roomFeaturesSchema.parse(input);
+    return { ok: true, values: { ...CLEARED_FEATURES, ...data } };
+  }
+  const data = housingFeaturesSchema.parse(input);
+  return { ok: true, values: { ...CLEARED_FEATURES, ...data } };
+}
+
+export function buildConditionsValues(input: unknown): BuildResult {
+  const parsed = conditionsStepSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
+  return { ok: true, values: parsed.data };
+}
+
+export function buildTitleValues(input: unknown): BuildResult {
+  const parsed = titleStepSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
+  return { ok: true, values: parsed.data };
+}
+
+async function saveBuilt(db: Database, id: string, built: BuildResult): Promise<SaveResult> {
+  return built.ok ? updateDraft(db, id, built.values) : built;
+}
+
+export async function saveTypeStep(
+  db: Database,
+  row: ListingRow,
+  input: unknown,
+): Promise<SaveResult> {
+  return saveBuilt(db, row.id, buildTypeValues(row, input));
+}
+
+export async function saveLocationStep(
+  db: Database,
+  row: ListingRow,
+  input: unknown,
+  random: () => number = Math.random,
+): Promise<SaveResult> {
+  return saveBuilt(db, row.id, await buildLocationValues(db, row, input, random));
 }
 
 export async function saveFeaturesStep(
@@ -275,29 +348,7 @@ export async function saveFeaturesStep(
   row: ListingRow,
   input: unknown,
 ): Promise<SaveResult> {
-  const shape = featureShape(row.propertyType);
-  const parsed = featuresSchemaFor(row.propertyType).safeParse(input);
-  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
-
-  if (shape === "commercial") {
-    const data = commercialFeaturesSchema.parse(input);
-    return updateDraft(db, row.id, {
-      ...CLEARED_FEATURES,
-      areaM2: data.areaM2,
-      bathrooms: data.bathrooms,
-      attributes: {
-        has_storefront: data.hasStorefront,
-        has_storage: data.hasStorage,
-        allowed_use: data.allowedUse,
-      },
-    });
-  }
-  if (shape === "room") {
-    const data = roomFeaturesSchema.parse(input);
-    return updateDraft(db, row.id, { ...CLEARED_FEATURES, ...data });
-  }
-  const data = housingFeaturesSchema.parse(input);
-  return updateDraft(db, row.id, { ...CLEARED_FEATURES, ...data });
+  return saveBuilt(db, row.id, buildFeaturesValues(row.propertyType, input));
 }
 
 export async function saveConditionsStep(
@@ -305,9 +356,7 @@ export async function saveConditionsStep(
   row: ListingRow,
   input: unknown,
 ): Promise<SaveResult> {
-  const parsed = conditionsStepSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
-  return updateDraft(db, row.id, parsed.data);
+  return saveBuilt(db, row.id, buildConditionsValues(input));
 }
 
 export async function saveTitleStep(
@@ -315,9 +364,7 @@ export async function saveTitleStep(
   row: ListingRow,
   input: unknown,
 ): Promise<SaveResult> {
-  const parsed = titleStepSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
-  return updateDraft(db, row.id, parsed.data);
+  return saveBuilt(db, row.id, buildTitleValues(input));
 }
 
 // --- Progreso ----------------------------------------------------------------------------------

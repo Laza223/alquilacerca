@@ -225,7 +225,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-40 Mi cuenta
 
 - **Dirección:** `/mi-cuenta` · **Milestone:** M4, con la parte del dueño en M5
-- **Muestra:** accesos a Mis avisos, Favoritos, Alertas y Perfil. Si la persona tiene avisos, Mis avisos va primero. En M4 están Favoritos (con la cantidad), Alertas (con la cantidad) y Perfil; Mis avisos llega con M5.
+- **Muestra:** accesos a Mis avisos, Favoritos, Alertas y Perfil. Si la persona tiene avisos, Mis avisos va primero. Mis avisos muestra la cantidad de avisos; sin avisos va antes de Perfil y ofrece publicar. El menú de la cuenta también lleva a Mis avisos.
 - **Nota:** todas las páginas de `/mi-cuenta` piden sesión y no se indexan.
 
 ### P-41 Favoritos
@@ -265,18 +265,27 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 
 ### P-52 Renovar
 
-- **Milestone:** M5
+- **Dirección:** `/mi-cuenta/avisos/[id]/renovar` · **Milestone:** M5
 - **Muestra:** los tres planes a precio de lista y la nueva fecha de vencimiento que resulta de cada uno.
 
 ### P-53 Destacar
 
-- **Milestone:** M5
+- **Dirección:** `/mi-cuenta/avisos/[id]/destacar` · **Milestone:** M5
 - **Muestra:** paquetes de 5, 10 y 15 días con su precio y hasta qué fecha quedaría destacado. Solo aparecen los que entran en la vigencia que queda.
+- **Ninguno entra:** explica que le quedan pocos días y ofrece renovar primero.
 
 ### P-54 Confirmar "Ya lo alquilé"
 
 - **Milestone:** M5
 - **Muestra:** confirmación corta, la aclaración de que el aviso deja de recibir contactos y que se puede volver a publicar mientras dure la vigencia. Después de confirmar, un agradecimiento.
+
+### P-56 Editar aviso
+
+- **Dirección:** `/mi-cuenta/avisos/[id]/editar` y `/mi-cuenta/avisos/[id]/editar/[paso]` (`tipo`, `ubicacion`, `caracteristicas`, `condiciones`, `fotos`, `titulo`) · **Milestone:** M5
+- **Muestra:** un índice con las secciones del aviso y qué cambios mandan a revisión. Cada sección abre el mismo paso del quiz, sin barra de avance, con "Atrás" al índice y "Guardar cambios".
+- **Cambio que va a revisión:** una hoja explica que el aviso deja de verse hasta que se revise, con los motivos, y pide confirmar. Después del guardado con revisión vuelve a P-51 con el aviso "En revisión".
+- **Tipo:** elegir un tipo lleva a Características con el tipo nuevo, y se guardan juntos.
+- **Nota:** solo avisos ya publicados y en `active`, `paused`, `rented` o `expired` (D-100, D-101). No respalda lo escrito en el navegador.
 
 ### P-55 Enlace de un toque
 

@@ -88,7 +88,8 @@ Un programa que quiera juntar teléfonos necesita una cuenta por cada tanda, res
 
 - La ficha muestra un cartel: el dueño no quiere ser contactado por inmobiliarias.
 - El mensaje de WhatsApp sale con el enlace del aviso, así el dueño sabe de dónde viene el contacto.
-- El dueño puede avisar desde su panel que lo contactó una inmobiliaria. Admin ve los contactos recientes de ese aviso y puede suspender la cuenta.
+- El dueño puede avisar desde su panel que lo contactó una inmobiliaria. Queda en `audit_log` (`broker_contact_reported`) con los contactos más recientes del aviso (cuenta, primer y último contacto, cantidad), y admin recibe un email por aviso y por día. Admin ve esos contactos y puede suspender la cuenta (D-116).
+- Editar un aviso publicado vuelve a pasar el título y la descripción nuevos por los controles de texto (palabras de inmobiliaria y datos de contacto). Si saltan, el cambio va a revisión (D-103).
 - El patrón "una cuenta contacta muchos avisos y no guarda ni busca nada" es la señal principal.
 
 ## Reportes

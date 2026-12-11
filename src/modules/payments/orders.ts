@@ -22,6 +22,8 @@ import {
   reserveForCheckout,
 } from "./founder-quota";
 import { loadListingSummary, notifyPaymentIssue } from "./notify";
+import { featuredFits } from "./order-state";
+import { orderPaidWhileSuspended } from "./payment-lock";
 import { chargeFor, loadPlanOffers } from "./pricing";
 
 const MINUTE_MS = 60 * 1000;
@@ -66,6 +68,10 @@ export type CreateOrderResult =
         | "product_unavailable"
         | "profile_incomplete"
         | "founder_unavailable"
+        /** Destacado: el paquete no entra en la vigencia que le queda al aviso. */
+        | "exceeds_validity"
+        /** Destacado: el aviso está pausado o vencido; primero hay que reanudarlo o renovarlo. */
+        | "listing_not_active"
         | "provider_error"
         | "account_suspended";
     };
@@ -160,12 +166,25 @@ async function prepareOrder(
       status: listings.status,
       localityId: listings.localityId,
       deletedAt: listings.deletedAt,
+      expiresAt: listings.expiresAt,
+      featuredUntil: listings.featuredUntil,
     })
     .from(listings)
     .where(eq(listings.id, input.listingId))
     .for("update");
   if (limit === null || !listing || listing.ownerId !== input.userId) {
     return { ok: false, reason: "not_allowed" };
+  }
+  // Destacar un aviso pausado o vencido se frena acá, con su propio motivo (D-112): se pagaría por
+  // días en los que el aviso no se ve.
+  if (
+    input.kind === "featured" &&
+    !listing.deletedAt &&
+    (listing.status === "paused" ||
+      listing.status === "expired" ||
+      (listing.status === "active" && !(listing.expiresAt && listing.expiresAt > now)))
+  ) {
+    return { ok: false, reason: "listing_not_active" };
   }
   if (
     listing.deletedAt ||
@@ -192,6 +211,9 @@ async function prepareOrder(
       .where(and(eq(featuredPacks.id, input.packId), eq(featuredPacks.isActive, true)));
     if (!pack) return { ok: false, reason: "product_unavailable" };
     if (pack.price === null) return { ok: false, reason: "no_prices" };
+    if (!featuredFits(listing.featuredUntil, listing.expiresAt, pack.days, now)) {
+      return { ok: false, reason: "exceeds_validity" };
+    }
     listPrice = pack.price;
     amount = pack.price;
     days = pack.days;
@@ -342,7 +364,22 @@ export type OrderResultView = {
   amount: number;
   /** El link de pago sigue sirviendo (para reintentar un pago rechazado). */
   checkoutUrl: string | null;
-  listing: { code: number; title: string; path: string; status: string };
+  listing: {
+    id: string;
+    code: number;
+    title: string;
+    path: string;
+    status: string;
+    expiresAt: Date | null;
+    featuredUntil: Date | null;
+    /**
+     * El aviso fue eliminado o rechazado, o se pagó con la cuenta suspendida: el pago queda cobrado
+     * sin efecto (caso para admin), y la pantalla no puede decir que se aplicó.
+     */
+    unavailable: boolean;
+    /** El motivo de `unavailable` fue la suspensión de la cuenta. */
+    accountSuspended: boolean;
+  };
 };
 
 /** Una orden del dueño para la página de resultado (P-31). Solo lee: no cambia nada. */
@@ -363,6 +400,8 @@ export async function getOrderResult(
       checkoutUrl: orders.checkoutUrl,
       checkoutExpiresAt: orders.checkoutExpiresAt,
       listingStatus: listings.status,
+      featuredUntil: listings.featuredUntil,
+      deletedAt: listings.deletedAt,
     })
     .from(orders)
     .innerJoin(listings, eq(listings.id, orders.listingId))
@@ -370,6 +409,7 @@ export async function getOrderResult(
   if (!row) return null;
   const summary = await loadListingSummary(db, row.listingId);
   if (!summary) return null;
+  const accountSuspended = await orderPaidWhileSuspended(db, row.id);
   return {
     id: row.id,
     status: row.status,
@@ -382,10 +422,15 @@ export async function getOrderResult(
         ? row.checkoutUrl
         : null,
     listing: {
+      id: summary.id,
       code: summary.code,
       title: summary.title,
       path: summary.path,
       status: row.listingStatus,
+      expiresAt: summary.expiresAt,
+      featuredUntil: row.featuredUntil,
+      unavailable: accountSuspended || row.deletedAt !== null || row.listingStatus === "rejected",
+      accountSuspended,
     },
   };
 }

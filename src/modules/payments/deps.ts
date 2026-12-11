@@ -11,6 +11,11 @@ export type PaidEvent = {
   listingCode: number;
   amount: number;
   isFounder: boolean;
+  /**
+   * El pago tuvo efecto sobre el aviso (publicó, renovó o destacó). Falso si quedó como un caso
+   * para admin (aviso rechazado o eliminado, publicación duplicada): esa plata se devuelve.
+   */
+  effectApplied: boolean;
 };
 
 /**

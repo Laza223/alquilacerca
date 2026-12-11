@@ -4,8 +4,9 @@
  * informa el pago devuelto (o con contracargo). Lo llama solo `applyPayment`.
  *
  * - La orden pasa a `refunded` con el monto. El motivo lo completa admin.
- * - Devolución total de una publicación o renovación: el aviso termina su vigencia ahora.
- *   De un destacado: termina el destacado (D-83).
+ * - Devolución total de una publicación: el aviso termina su vigencia ahora (D-83).
+ * - De una renovación o un destacado: se sacan solo los días que compró esa orden (D-118). Si la
+ *   vigencia que queda ya pasó, el aviso vence.
  * - Si el pago nunca cambió el aviso (ya lo había publicado otra orden, o estaba rechazado o
  *   borrado), la devolución no toca el aviso: su vigencia la pagó otra orden.
  * - Si la orden usaba cupo fundador, deja de contar sola: ya no está `paid`.
@@ -18,7 +19,7 @@ import type { ApplyResult } from "./apply-payment";
 import { insertIssueAudit, lockPayment, paymentHadNoListingEffect } from "./payment-lock";
 import type { PaymentDeps } from "./deps";
 import { notifyPaymentIssue, type PaymentIssue } from "./notify";
-import { assertOrderTransition } from "./order-state";
+import { assertOrderTransition, refundedFeatured, refundedRenewal } from "./order-state";
 import type { ProviderPayment } from "./types";
 
 type RefundTx =
@@ -90,7 +91,21 @@ export async function applyRefund(
         await tx
           .update(listings)
           .set({
-            featuredUntil: sql`least(${listings.featuredUntil}, ${now.toISOString()})`,
+            featuredUntil: refundedFeatured(listing.featuredUntil, order.days),
+            updatedAt: now,
+          })
+          .where(eq(listings.id, listing.id));
+      } else if (order.kind === "renewal") {
+        const next = refundedRenewal(listing, order);
+        const ended = next.expiresAt === null || next.expiresAt <= now;
+        const expire = ended && (listing.status === "active" || listing.status === "paused");
+        if (expire) assertTransition(listing.status, "expired", "system");
+        await tx
+          .update(listings)
+          .set({
+            status: expire ? "expired" : listing.status,
+            expiresAt: next.expiresAt,
+            featuredUntil: next.featuredUntil,
             updatedAt: now,
           })
           .where(eq(listings.id, listing.id));

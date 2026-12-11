@@ -86,7 +86,7 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
 
    Sin `GOOGLE_CLIENT_ID` el botón de Google no aparece; el código por email funciona igual.
 
-3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta `otp_limit_email`, `otp_limit_device` y `login_limit_ip` (sin esta última, el ingreso falla); para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`; para pagar, las de cupo fundador (`founder_*`), y para el arrepentimiento, `withdrawal_limit_ip` y `withdrawal_limit_email`.
+3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta `otp_limit_email`, `otp_limit_device` y `login_limit_ip` (sin esta última, el ingreso falla); para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`; para pagar, las de cupo fundador (`founder_*`), para el arrepentimiento, `withdrawal_limit_ip` y `withdrawal_limit_email`, y para el panel del dueño, `rented_checkin_days`, `expiry_reminder_days` y `edit_pin_review_meters` (la ficha pública también lee `rented_checkin_days`).
 
 4. Levantá la base, aplicá las migraciones y cargá los datos iniciales:
 
@@ -227,6 +227,8 @@ Pide a Overpass los barrios alrededor del centro de cada localidad (un pedido po
 | `send-alert-digests` (resumen diario) | Una vez por día |
 | `reconcile-orders` (pagos sin aviso) | Cada 10 minutos. Necesita Vercel Pro |
 | `expire-listings` (vencimiento de avisos y su email) | Cada hora. Necesita Vercel Pro |
+| `rented-checkin` ("¿Ya lo alquilaste?") | Una vez por día |
+| `expiry-reminders` (recordatorio antes de vencer) | Una vez por día |
 | `review-sla` (casos demorados en la cola, a cada admin) | Una vez por día |
 
 Vercel las llama con `Authorization: Bearer <CRON_SECRET>`: cargá `CRON_SECRET` en Vercel con un texto al azar. Para probarlas en local:

@@ -1,19 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getDb } from "@/db/client";
 import { clientIpFrom } from "@/modules/auth/otp-guard";
-import { findCurrentListing } from "@/modules/listings/drafts";
 import { StorageNotConfiguredError } from "@/modules/media/storage";
 import { requestUpload } from "@/modules/media/uploads";
-import { readViewer } from "@/app/publicar/_lib/context";
 import { uploadDeps } from "./_deps";
+import { resolveUploadListing } from "./_listing";
 
 export const dynamic = "force-dynamic";
 
-/** Permiso de subida de una foto del borrador de quien pregunta (ver `requestUpload`). */
+/** Permiso de subida de una foto de un aviso de quien pregunta (ver `requestUpload`). */
 export async function POST(request: NextRequest) {
   const body: unknown = await request.json().catch(() => null);
-  const { viewer } = await readViewer();
-  const listing = await findCurrentListing(getDb(), viewer);
+  const listing = await resolveUploadListing(body);
   if (!listing) {
     return NextResponse.json({ message: "No encontramos tu aviso." }, { status: 404 });
   }

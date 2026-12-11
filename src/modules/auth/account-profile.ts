@@ -12,6 +12,7 @@ import type { Database } from "@/db/client";
 import { blockedIdentities, listings, userProfiles } from "@/db/schema";
 import { normalizeArPhone, PHONE_ERROR_MESSAGE } from "@/lib/phone";
 import { invalidateListing, type InvalidateListing } from "@/modules/listings/cache";
+import { isUserBanned } from "./banned";
 import { NAME_MAX } from "@/modules/listings/validation";
 
 const optionalName = z
@@ -48,6 +49,14 @@ export async function updateAccountProfile(
     return { ok: false, fieldErrors };
   }
   const data = parsed.data;
+
+  // El nombre y el WhatsApp salen en sus avisos publicados: suspendida, no los cambia (D-121).
+  if (await isUserBanned(db, userId)) {
+    return {
+      ok: false,
+      fieldErrors: { whatsapp: "Tu cuenta está suspendida: no podés cambiar estos datos." },
+    };
+  }
 
   let whatsappE164: string | null = null;
   if (data.whatsapp.trim()) {

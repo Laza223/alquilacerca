@@ -14,8 +14,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type * as React from "react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
-import { deletePhotoAction, reorderPhotosAction } from "@/app/publicar/actions";
 import { imageUrl } from "@/modules/media/images";
+import { usePublishFlow, type PhotoActionResult } from "./publish-flow";
 import {
   unfinishedFor,
   uploadQueue,
@@ -72,6 +72,7 @@ export function PhotoUploader({
     return [...initialPhotos, ...finished];
   });
   const [message, setMessage] = useState<string | null>(null);
+  const flow = usePublishFlow();
   const [dragId, setDragId] = useState<string | null>(null);
   const photosRef = useRef(photos);
   useEffect(() => {
@@ -149,7 +150,7 @@ export function PhotoUploader({
   async function saveOrder(next: UploaderPhoto[]) {
     const previous = photosRef.current;
     setPhotos(next);
-    const result = await reorderPhotosAction(next.map((photo) => photo.id)).catch(() => ({
+    const result = await flow.reorderPhotos(next.map((photo) => photo.id)).catch(() => ({
       ok: false,
     }));
     if (!result.ok) {
@@ -158,14 +159,25 @@ export function PhotoUploader({
     }
   }
 
-  async function remove(photo: UploaderPhoto) {
+  async function remove(photo: UploaderPhoto, confirmReview = false) {
     const previous = photosRef.current;
     const next = previous.filter((item) => item.id !== photo.id);
     setPhotos(next);
-    const result = await deletePhotoAction(photo.id).catch(() => ({ ok: false }));
+    const result: PhotoActionResult = await flow
+      .deletePhoto(photo.id, confirmReview)
+      .catch(() => ({ ok: false }));
     if (!result.ok) {
       setPhotos(previous);
-      setMessage("No pudimos borrar la foto. Probá de nuevo.");
+      if (result.reasons) {
+        // Al editar: borrar la última foto original manda el aviso a revisión.
+        flow.askConfirmation(result.reasons, () => void remove(photo, true));
+        return;
+      }
+      setMessage(result.message ?? "No pudimos borrar la foto. Probá de nuevo.");
+      return;
+    }
+    if (result.next) {
+      window.location.assign(result.next);
       return;
     }
     if (next.length === 0) uploadQueue.markUnverified(listingId);

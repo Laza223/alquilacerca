@@ -7,6 +7,7 @@ import { secondsSince, track } from "@/components/tracking/track";
 import { cn } from "cn";
 import { chooseTypeAction } from "@/app/publicar/actions";
 import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES, type PropertyType } from "@/modules/listings/labels";
+import { usePublishFlow } from "../publish-flow";
 import { StepFrame } from "../step-frame";
 
 const ICONS: Record<PropertyType, typeof House> = {
@@ -18,9 +19,22 @@ const ICONS: Record<PropertyType, typeof House> = {
   office: Building,
 };
 
-/** P-21: seis opciones grandes. Elegir avanza solo, sin botón. */
-export function TypeStep({ current, fresh }: { current: PropertyType | null; fresh: boolean }) {
+/**
+ * P-21: seis opciones grandes. Elegir avanza solo, sin botón.
+ * Al editar no guarda nada: lleva a las características con el tipo nuevo (`?tipo=`), que se guarda
+ * junto con ellas.
+ */
+export function TypeStep({
+  current,
+  fresh,
+  featuresHref,
+}: {
+  current: PropertyType | null;
+  fresh: boolean;
+  featuresHref?: string;
+}) {
   const router = useRouter();
+  const flow = usePublishFlow();
   const [selected, setSelected] = useState<PropertyType | null>(current);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +48,10 @@ export function TypeStep({ current, fresh }: { current: PropertyType | null; fre
     setSelected(propertyType);
     setPending(true);
     setError(null);
+    if (flow.mode === "edit" && featuresHref) {
+      router.push(`${featuresHref}?tipo=${propertyType}`);
+      return;
+    }
     try {
       const result = await chooseTypeAction({ propertyType, fresh });
       if (!result.ok) {
@@ -54,7 +72,17 @@ export function TypeStep({ current, fresh }: { current: PropertyType | null; fre
   }
 
   return (
-    <StepFrame step="type" title="¿Qué vas a alquilar?" backHref="/publicar" formError={error}>
+    <StepFrame
+      step="type"
+      title={flow.mode === "edit" ? "¿Qué tipo de propiedad es?" : "¿Qué vas a alquilar?"}
+      description={
+        flow.mode === "edit"
+          ? "Cambiar el tipo manda el aviso a revisión. Después revisás las características."
+          : undefined
+      }
+      backHref="/publicar"
+      formError={error}
+    >
       <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Tipo de propiedad">
         {PROPERTY_TYPES.map((type) => {
           const Icon = ICONS[type];

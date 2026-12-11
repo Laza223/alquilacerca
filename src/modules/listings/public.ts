@@ -28,6 +28,7 @@ import {
 import type { GeoPoint } from "@/db/schema/types";
 import type { Currency } from "@/lib/money";
 import type { PropertyType } from "@/lib/slugs";
+import { getSetting } from "@/modules/settings";
 import { cachedRead, CATALOG_TAG, listingTag } from "./cache";
 import { CATALOG_PAGE_SIZE, type CatalogFilters } from "./filters";
 import type { AdjustmentIndex, Guarantee } from "./labels";
@@ -462,9 +463,30 @@ export async function getPublicListingPage(
     return { state: "gone", zone: toZoneRef(row), propertyType: row.propertyType };
   }
 
-  const photos = await readyPhotos(db, eq(listings.code, code));
+  const [photos, checkinDays] = await Promise.all([
+    readyPhotos(db, eq(listings.code, code)),
+    getSetting("rented_checkin_days", db),
+  ]);
   const status = row.pageState === "rented" ? "rented" : "active";
-  return { state: row.pageState, listing: toDetail(row, row.publicPoint, photos, status) };
+  const listing = toDetail(row, row.publicPoint, photos, status);
+  return {
+    state: row.pageState,
+    listing: { ...listing, lastCheckinAt: recentCheckin(row.lastCheckinAt, checkinDays) },
+  };
+}
+
+/**
+ * "Disponible, confirmado el …" (M5, tarea 10): la respuesta del dueño se muestra mientras sea
+ * reciente, es decir dentro del plazo en que se le vuelve a preguntar (`rented_checkin_days`).
+ */
+export function recentCheckin(
+  lastCheckinAt: Date | null,
+  checkinDays: number,
+  now: Date = new Date(),
+): string | null {
+  if (!lastCheckinAt) return null;
+  const age = now.getTime() - lastCheckinAt.getTime();
+  return age <= checkinDays * 24 * 60 * 60 * 1000 ? lastCheckinAt.toISOString() : null;
 }
 
 /**

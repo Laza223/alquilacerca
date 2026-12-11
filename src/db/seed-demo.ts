@@ -7,12 +7,14 @@ import { createHash } from "node:crypto";
 import { and, eq, inArray, like, sql } from "drizzle-orm";
 import type { Database, Transaction } from "./client";
 import {
+  declarations,
   districts,
   featuredPacks,
   listingPhotos,
   listings,
   localities,
   neighborhoods,
+  orders,
   planPrices,
   plans,
   provinces,
@@ -228,7 +230,15 @@ export async function seedDemo(db: Database, now: Date = new Date()): Promise<De
       )
       .onConflictDoNothing({ target: userProfiles.userId });
 
-    // Avisos: se borran y se recrean los de prueba (las fotos y visitas caen en cascada).
+    // Avisos: se borran y se recrean los de prueba (las fotos y visitas caen en cascada). Antes,
+    // las órdenes y declaraciones que alguien haya creado probando renovar o destacar desde el
+    // panel con una cuenta de prueba: no caen en cascada (el historial de cobros se conserva).
+    const demoListings = tx
+      .select({ id: listings.id })
+      .from(listings)
+      .where(like(listings.ownerId, `${DEMO_OWNER_PREFIX}%`));
+    await tx.delete(orders).where(inArray(orders.listingId, demoListings));
+    await tx.delete(declarations).where(inArray(declarations.listingId, demoListings));
     await tx.delete(listings).where(like(listings.ownerId, `${DEMO_OWNER_PREFIX}%`));
 
     const specs = buildDemoListings(centers);

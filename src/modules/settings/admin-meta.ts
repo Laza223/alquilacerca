@@ -75,7 +75,7 @@ export const SETTING_GROUPS: readonly { id: SettingGroupId; title: string; descr
     {
       id: "emails",
       title: "Emails y alertas",
-      description: "Alertas guardadas y enlaces de un toque de los emails.",
+      description: "Alertas guardadas, recordatorios al dueño y enlaces de un toque de los emails.",
     },
     {
       id: "search",
@@ -250,6 +250,21 @@ const META: Partial<Record<SettingKey, SettingMeta>> = {
     label: "Vida de los enlaces de un toque",
     group: "emails",
     unit: { kind: "duration", unit: "days" },
+  },
+  rented_checkin_days: {
+    label: "Cada cuánto preguntar «¿Ya lo alquilaste?»",
+    group: "emails",
+    unit: { kind: "duration", unit: "days" },
+  },
+  expiry_reminder_days: {
+    label: "Recordatorio antes de vencer",
+    group: "emails",
+    unit: { kind: "duration", unit: "days" },
+  },
+  edit_pin_review_meters: {
+    label: "Cuánto puede moverse el pin sin revisión",
+    group: "moderation",
+    unit: count("metro", "metros"),
   },
   min_listings_to_index: {
     label: "Avisos para indexar una zona",

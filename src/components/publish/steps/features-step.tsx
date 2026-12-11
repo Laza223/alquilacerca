@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback } from "react";
-import { saveStepAction } from "@/app/publicar/actions";
 import {
   ALLOWED_USE_MAX,
   BATHROOM_CHOICES,
@@ -12,6 +11,7 @@ import {
 } from "@/modules/listings/validation";
 import { ChoiceChips, YesNoChips, type ChipOption } from "../choice-chips";
 import { TextField } from "../form-controls";
+import { usePublishFlow } from "../publish-flow";
 import { StepFrame } from "../step-frame";
 import { useStepForm } from "../use-step-form";
 
@@ -68,15 +68,26 @@ export function FeaturesStep({
   propertyType,
   shape,
   initial,
+  newPropertyType,
 }: {
   listingId: string;
   propertyType: string;
   shape: FeatureShape;
   initial: FeaturesValues;
+  /** Al editar: el tipo nuevo, que se guarda junto con las características. */
+  newPropertyType?: string;
 }) {
+  const flow = usePublishFlow();
   const save = useCallback(
-    (values: FeaturesValues) => saveStepAction("features", payload(shape, values)),
-    [shape],
+    (values: FeaturesValues, confirmReview: boolean) =>
+      flow.saveStep(
+        "features",
+        newPropertyType
+          ? { ...payload(shape, values), propertyType: newPropertyType }
+          : payload(shape, values),
+        confirmReview,
+      ),
+    [flow, newPropertyType, shape],
   );
   const form = useStepForm<FeaturesValues>({
     listingId,

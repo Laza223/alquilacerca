@@ -26,6 +26,12 @@ Hay dos "órdenes": la nuestra (tabla `orders`, un intento de cobro) y la de Mer
 
 Solo `publication` puede usar cupo fundador.
 
+Renovar y destacar se piden desde el panel del dueño (P-52 y P-53) y usan el mismo `createOrder`:
+
+- La renovación se ofrece a precio de lista, con la fecha de vencimiento que deja cada plan. La fecha sale de `renewedExpiry`, la misma función que aplica el pago.
+- El destacado solo ofrece los paquetes que terminan antes de que venza el aviso (`featuredFits`). `createOrder` aplica la misma regla y rechaza el resto con `exceeds_validity`. Un aviso pausado o vencido no se destaca: `createOrder` lo frena con `listing_not_active` y la pantalla le pide reanudarlo o renovarlo primero (D-112). La fecha mostrada sale de `extendedFeatured`.
+- `/pago/resultado` distingue el tipo de orden: textos, "Ir a mi aviso" y "Volver a intentar" vuelven al panel en vez de a `/publicar/plan`.
+
 ## Calcular el precio
 
 Para un aviso y un plan:
@@ -115,7 +121,7 @@ Solo se procesan avisos de órdenes (`type=order`). El resto se responde bien y 
 |---|---|
 | Acreditado (`processed` / `accredited`) | Aplica el pago (sección siguiente) |
 | Rechazado o cancelado (`failed`, `canceled`, `expired`) | Deja la orden `pending`. El dueño puede reintentar con el mismo link mientras no venza |
-| Devuelto o con contracargo | Pasa la orden a `refunded` y termina la vigencia del aviso (ver devoluciones) |
+| Devuelto o con contracargo | Pasa la orden a `refunded` y saca la vigencia que compró esa orden (ver devoluciones) |
 | Pendiente, en proceso o un estado que no conocemos | No debería ocurrir con modo binario. No activa nada, se registra y se avisa a admin (D-145) |
 | La orden no tiene pagos (recién creada o vencida sin intentos) | Nada |
 
@@ -135,7 +141,7 @@ Dentro de una sola transacción:
 
 Después de confirmar la transacción, y sin que un fallo acá deshaga lo anterior:
 
-- Mandar el email de confirmación.
+- Mandar el email de confirmación según el efecto aplicado: `listing_published`, `listing_renewed` o `featured_activated`, uno por orden. Si el pago quedó como caso para admin, ningún email (D-111).
 - Generar la imagen para compartir.
 - Invalidar la caché de las páginas donde aparece el aviso.
 - Enviar el evento de compra a PostHog y a Meta.
@@ -198,7 +204,9 @@ Las devoluciones se hacen a mano desde el panel de Mercado Pago. El sistema no t
 Cuando Mercado Pago informa la devolución:
 
 - La orden pasa a `refunded`, con monto y motivo. El motivo lo completa admin.
-- En una devolución total de una publicación o una renovación, el aviso termina su vigencia en ese momento. En la de un destacado, termina el destacado. Una devolución parcial no cambia la vigencia (D-83).
+- En una devolución total de una publicación, el aviso termina su vigencia en ese momento (D-83).
+- En la de una renovación se sacan solo los días que compró esa orden, y los de destacado que traía el plan; si la vigencia que queda ya pasó, el aviso vence. En la de un destacado se sacan solo los días del paquete (D-118). Las cuentas están en `refundedRenewal` y `refundedFeatured` (`order-state.ts`).
+- Una devolución parcial no cambia la vigencia (D-83). Si llega dos veces, la segunda no hace nada.
 - Si la orden usaba cupo fundador, deja de contar como cupo usado, y la persona puede volver a usar uno (D-82).
 - Un contracargo se trata como una devolución total y además se avisa a admin.
 - Se registra en `audit_log`.

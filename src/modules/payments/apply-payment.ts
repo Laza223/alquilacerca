@@ -20,7 +20,9 @@ import type { PaidEvent, PaymentDeps } from "./deps";
 import {
   describeAmount,
   notifyPaymentIssue,
+  sendFeaturedActivated,
   sendListingPublished,
+  sendListingRenewed,
   type PaymentIssue,
   type PaymentIssueCode,
 } from "./notify";
@@ -81,9 +83,12 @@ type ApprovedTx =
   | {
       kind: "applied";
       event: PaidEvent;
-      publishedNow: boolean;
+      /** Qué cambió en el aviso. Nulo si el pago quedó como un caso para admin. */
+      effect: PaidEffect;
       issue: PaymentIssue | null;
     };
+
+type PaidEffect = "published" | "renewed" | "featured" | null;
 
 async function applyApproved(
   deps: PaymentDeps,
@@ -173,6 +178,7 @@ async function applyApproved(
     const ownerSuspended =
       !unavailable && (await isUserBanned(tx, listing.ownerId ?? order.userId));
     let publishedNow = false;
+    let effect: PaidEffect = null;
     let issue: PaymentIssue | null = null;
     const lateFounder = order.isFounder && from !== "pending";
 
@@ -208,6 +214,7 @@ async function applyApproved(
           })
           .where(eq(listings.id, listing.id));
         publishedNow = true;
+        effect = "published";
       } else {
         issue = {
           ...issueBase,
@@ -233,6 +240,7 @@ async function applyApproved(
           updatedAt: now,
         })
         .where(eq(listings.id, listing.id));
+      effect = "renewed";
     } else {
       await tx
         .update(listings)
@@ -241,6 +249,7 @@ async function applyApproved(
           updatedAt: now,
         })
         .where(eq(listings.id, listing.id));
+      effect = "featured";
     }
 
     // El cupo: una orden fundador consume la reserva (aunque haya vencido: pago tardío);
@@ -290,7 +299,7 @@ async function applyApproved(
 
     return {
       kind: "applied",
-      publishedNow,
+      effect,
       issue,
       event: {
         orderId: order.id,
@@ -299,6 +308,7 @@ async function applyApproved(
         listingCode: listing.code,
         amount: order.amount,
         isFounder: order.isFounder,
+        effectApplied: effect !== null,
       },
     };
   });
@@ -310,7 +320,7 @@ async function applyApproved(
   }
 
   // Efectos posteriores: ya está confirmado; un fallo acá no deshace nada.
-  await afterPaid(deps, result.event, result.publishedNow);
+  await afterPaid(deps, result.event, result.effect, now);
   if (result.issue) {
     await notifyPaymentIssue(deps, result.issue, payment.id);
     return { outcome: result.issue.code, orderId: result.event.orderId };
@@ -318,17 +328,30 @@ async function applyApproved(
   return { outcome: "applied", orderId: result.event.orderId };
 }
 
-async function afterPaid(deps: PaymentDeps, event: PaidEvent, publishedNow: boolean) {
+/** Email al dueño según lo que cambió el pago. Ninguno si el pago quedó como caso para admin. */
+type PaidEmail = (
+  deps: PaymentDeps,
+  input: { orderId: string; listingId: string },
+  now: Date,
+) => Promise<void>;
+
+const PAID_EMAILS: Record<NonNullable<PaidEffect>, PaidEmail> = {
+  published: (deps, input) => sendListingPublished(deps, input),
+  renewed: (deps, input, now) => sendListingRenewed(deps, input, now),
+  featured: (deps, input) => sendFeaturedActivated(deps, input),
+};
+
+async function afterPaid(deps: PaymentDeps, event: PaidEvent, effect: PaidEffect, now: Date) {
   try {
     deps.invalidate(event.listingCode);
   } catch (error) {
     console.error("No se pudo invalidar la caché del aviso", error);
   }
-  if (publishedNow) {
+  if (effect) {
     try {
-      await sendListingPublished(deps, { orderId: event.orderId, listingId: event.listingId });
+      await PAID_EMAILS[effect](deps, { orderId: event.orderId, listingId: event.listingId }, now);
     } catch (error) {
-      console.error("No se pudo mandar el email de publicación", error);
+      console.error("No se pudo mandar el email del pago", error);
     }
   }
   try {

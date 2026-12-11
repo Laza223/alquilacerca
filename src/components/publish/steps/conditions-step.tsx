@@ -3,7 +3,6 @@
 import { useCallback, useId } from "react";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
-import { saveStepAction } from "@/app/publicar/actions";
 import {
   ADJUSTMENT_INDEX_LABELS,
   ADJUSTMENT_INDEXES,
@@ -21,6 +20,7 @@ import {
 } from "@/modules/listings/validation";
 import { ChoiceChips, MultiChoiceChips, type ChipOption } from "../choice-chips";
 import { FieldShell, MoneyField } from "../form-controls";
+import { usePublishFlow } from "../publish-flow";
 import { StepFrame } from "../step-frame";
 import { useStepForm } from "../use-step-form";
 
@@ -69,7 +69,12 @@ export function ConditionsStep({
   propertyType: string;
   initial: ConditionsValues;
 }) {
-  const save = useCallback((values: ConditionsValues) => saveStepAction("conditions", values), []);
+  const flow = usePublishFlow();
+  const save = useCallback(
+    (values: ConditionsValues, confirmReview: boolean) =>
+      flow.saveStep("conditions", values, confirmReview),
+    [flow],
+  );
   const form = useStepForm<ConditionsValues>({
     listingId,
     step: "conditions",

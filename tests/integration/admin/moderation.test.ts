@@ -6,6 +6,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
+  auditLog,
   blockedIdentities,
   founderReservations,
   listings,
@@ -540,6 +541,63 @@ describe("aprobar después de una devolución", () => {
     );
     expect(result).toMatchObject({ ok: true, status: "active", hiddenMs: 0 });
     expect((await getListing(listing.id)).expiresAt).toEqual(listing.expiresAt);
+  });
+});
+
+describe("aprobar después de devolver un pago que nunca tocó el aviso", () => {
+  it("un duplicado devuelto no le saca el tiempo oculto", async () => {
+    const startedAt = new Date(Date.now() - 5 * HOUR);
+    const listing = await activeListing({
+      status: "pending_review",
+      reviewOrigin: "edit",
+      reviewStartedAt: startedAt,
+    });
+    await db.insert(orders).values({
+      userId: owner.id,
+      listingId: listing.id,
+      kind: "renewal",
+      planId: await planId(db, "m1"),
+      localityId: lujan.id,
+      listPrice: TEST_PRICES.m1.listPrice,
+      amount: TEST_PRICES.m1.listPrice,
+      days: 30,
+      status: "refunded",
+      mpPaymentId: "999000444",
+      paidAt: new Date(startedAt.getTime() - DAY),
+      refundedAt: new Date(startedAt.getTime() + HOUR),
+      checkoutExpiresAt: startedAt,
+    });
+    await db.insert(auditLog).values({
+      action: "payment_issue",
+      entityType: "mp_payment",
+      entityId: "999000444",
+      data: { issue: "paid_listing_already_published" },
+    });
+
+    const result = await approveReview(
+      t.deps,
+      admin,
+      { listingId: listing.id, expectedReviewStartedAt: startedAt },
+      new Date(startedAt.getTime() + 5 * HOUR),
+    );
+    expect(result).toMatchObject({ ok: true, status: "active", hiddenMs: 5 * HOUR });
+  });
+
+  it("sin vigencia no le avisa al dueño que volvió a publicarse", async () => {
+    const startedAt = new Date(Date.now() - 5 * HOUR);
+    const listing = await activeListing({
+      status: "pending_review",
+      reviewOrigin: "edit",
+      reviewStartedAt: startedAt,
+      expiresAt: new Date(startedAt.getTime() - HOUR),
+    });
+
+    const result = await approveReview(t.deps, admin, {
+      listingId: listing.id,
+      expectedReviewStartedAt: startedAt,
+    });
+    expect(result).toMatchObject({ ok: true, status: "active" });
+    expect((await t.emails()).filter((email) => email.template === "review_approved")).toEqual([]);
   });
 });
 

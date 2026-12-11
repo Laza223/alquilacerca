@@ -5,8 +5,10 @@ import { ShareButton } from "@/components/listing/share-button";
 import { PaymentStatusRefresher } from "@/components/publish/payment-status-refresher";
 import { Button } from "@/components/ui/button";
 import { getDb } from "@/db/client";
+import { formatDateLong } from "@/lib/dates";
 import { requireUser } from "@/modules/auth/session";
-import { getOrderResult } from "@/modules/payments/orders";
+import { getOrderResult, type OrderResultView } from "@/modules/payments/orders";
+import { pendingOutcomeFor, retryPathFor } from "@/modules/payments/result-view";
 
 export const metadata: Metadata = { title: "Resultado del pago", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -39,6 +41,73 @@ function Shell({
   );
 }
 
+/** Renovación o destacado ya pagos: el resultado se muestra sobre el panel del aviso. */
+function PanelPaid({ order }: { order: OrderResultView }) {
+  const { listing } = order;
+  const panelPath = `/mi-cuenta/avisos/${listing.id}`;
+  const visible =
+    listing.status === "active" && listing.expiresAt !== null && listing.expiresAt > new Date();
+  const featured = order.kind === "featured";
+  if (listing.unavailable) {
+    return (
+      <Shell icon={<CircleAlert className="size-7" aria-hidden />} tone="muted">
+        <div className="flex flex-col gap-3" data-testid="payment-paid-no-effect">
+          <h1 className="type-h1 text-text">Recibimos tu pago, pero no se aplicó</h1>
+          <p className="type-body text-text">
+            {listing.accountSuspended
+              ? "Tu cuenta está suspendida"
+              : "Tu aviso ya no está disponible (lo eliminaste o lo dimos de baja)"}
+            , así que no lo {featured ? "destacamos" : "renovamos"}. Ya le avisamos a nuestro equipo
+            para resolverlo.
+          </p>
+          <p className="type-small text-text-muted tabular-nums">
+            Código del aviso: {listing.code}
+          </p>
+        </div>
+        <Button asChild block>
+          <Link href="/mi-cuenta/avisos">Ir a Mis avisos</Link>
+        </Button>
+      </Shell>
+    );
+  }
+  return (
+    <Shell icon={<CircleCheck className="size-7" aria-hidden />}>
+      <div className="flex flex-col gap-3" data-testid="payment-paid" data-kind={order.kind}>
+        <h1 className="type-h1 text-text">
+          {featured ? "Tu aviso ya está destacado" : "Renovaste tu aviso"}
+        </h1>
+        <p className="type-body text-text">
+          {featured
+            ? listing.featuredUntil
+              ? `Recibimos tu pago. Tu aviso aparece entre los primeros de su zona hasta el ${formatDateLong(listing.featuredUntil, { withYear: true })}.`
+              : "Recibimos tu pago."
+            : listing.expiresAt
+              ? `Recibimos tu pago. Tu aviso ahora vence el ${formatDateLong(listing.expiresAt, { withYear: true })}.`
+              : "Recibimos tu pago."}
+        </p>
+        {!featured && !visible ? (
+          <p className="type-body text-text-muted">
+            {listing.status === "pending_review"
+              ? "Tu aviso está en revisión: vuelve a mostrarse apenas lo revisemos."
+              : "Tu aviso no se está mostrando. Podés volver a publicarlo desde Mis avisos."}
+          </p>
+        ) : null}
+        <p className="type-small text-text-muted tabular-nums">Código del aviso: {listing.code}</p>
+      </div>
+      <div className="flex flex-col gap-3">
+        <Button asChild block>
+          <Link href={panelPath}>Ir a mi aviso</Link>
+        </Button>
+        {visible ? (
+          <Button asChild variant="secondary" block>
+            <Link href={listing.path}>Ver la ficha</Link>
+          </Button>
+        ) : null}
+      </div>
+    </Shell>
+  );
+}
+
 /**
  * P-31: lee el estado de la orden en la base y lo muestra. **No activa nada**: el aviso se publica
  * cuando Mercado Pago confirma el pago al servidor, aunque nadie abra esta página.
@@ -67,6 +136,12 @@ export default async function PaymentResultPage({
         </Button>
       </Shell>
     );
+  }
+
+  const retryPath = retryPathFor(order.kind, order.listing.id);
+
+  if (order.status === "paid" && order.kind !== "publication") {
+    return <PanelPaid order={order} />;
   }
 
   if (order.status === "paid" && order.listing.status === "active") {
@@ -125,7 +200,7 @@ export default async function PaymentResultPage({
               </Button>
             ) : (
               <Button asChild block>
-                <Link href="/publicar/plan">Volver a intentar</Link>
+                <Link href={retryPath}>Volver a intentar</Link>
               </Button>
             )}
           </div>
@@ -137,9 +212,9 @@ export default async function PaymentResultPage({
         <div className="flex flex-col gap-3" data-testid="payment-pending">
           <h1 className="type-h1 text-text">Estamos confirmando tu pago</h1>
           <p className="type-body text-text">
-            Mercado Pago nos está avisando. Apenas se confirme, tu aviso sale publicado.
+            Mercado Pago nos está avisando. Apenas se confirme, {pendingOutcomeFor(order.kind)}.
           </p>
-          <PaymentStatusRefresher />
+          <PaymentStatusRefresher outcome={pendingOutcomeFor(order.kind)} />
         </div>
       </Shell>
     );
@@ -164,7 +239,7 @@ export default async function PaymentResultPage({
         <p className="type-body text-text">No se cobró nada. Podés volver a intentarlo.</p>
       </div>
       <Button asChild block>
-        <Link href="/publicar/plan">Volver a intentar</Link>
+        <Link href={retryPath}>Volver a intentar</Link>
       </Button>
     </Shell>
   );

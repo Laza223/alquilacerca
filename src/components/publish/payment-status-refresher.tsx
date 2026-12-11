@@ -11,7 +11,12 @@ const MAX_MS = 60_000;
  * P-31 "Estamos confirmando tu pago": vuelve a pedir la página (que lee la orden en la base)
  * durante un minuto. No cambia nada: solo mira.
  */
-export function PaymentStatusRefresher() {
+export function PaymentStatusRefresher({
+  outcome = "tu aviso se publica solo",
+}: {
+  /** Qué pasa solo si el pago se aprobó ("tu aviso se publica solo"). */
+  outcome?: string;
+}) {
   const router = useRouter();
   const [gaveUp, setGaveUp] = useState(false);
 
@@ -30,8 +35,8 @@ export function PaymentStatusRefresher() {
 
   return gaveUp ? (
     <p role="status" className="type-small text-text-muted">
-      Está tardando más de lo normal. No hace falta que esperes acá: si el pago se aprobó, tu aviso
-      se publica solo y te llega un email.
+      Está tardando más de lo normal. No hace falta que esperes acá: si el pago se aprobó, {outcome}{" "}
+      y te llega un email.
     </p>
   ) : (
     <p role="status" aria-live="polite" className="type-small text-text-muted">

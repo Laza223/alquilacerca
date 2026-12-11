@@ -54,6 +54,21 @@ export function extendedFeatured(currentFeatured: Date | null, days: number, now
 }
 
 /**
+ * ¿Entra un paquete de destacado en la vigencia que le queda al aviso? (P-53, criterio 8 de M5.)
+ * El destacado nuevo termina en `extendedFeatured`; tiene que terminar antes o justo cuando vence
+ * el aviso. Un aviso vencido no admite ninguno. La usan la pantalla y `createOrder`.
+ */
+export function featuredFits(
+  currentFeatured: Date | null,
+  expiresAt: Date | null,
+  days: number,
+  now: Date,
+): boolean {
+  if (!expiresAt || expiresAt <= now) return false;
+  return extendedFeatured(currentFeatured, days, now) <= expiresAt;
+}
+
+/**
  * Destacado incluido en un plan al publicar o renovar. `null`: toda la vigencia; `0`: nada;
  * `n`: n días sobre el destacado actual.
  */
@@ -68,4 +83,27 @@ export function featuredFromPlan(
   }
   if (includedDays === 0) return currentFeatured;
   return extendedFeatured(currentFeatured, includedDays, now);
+}
+
+/**
+ * Devolución total de una renovación (D-118): se sacan solo los días que compró esa orden, no
+ * toda la vigencia. También los días de destacado que traía el plan; si el plan destacaba "toda la
+ * vigencia", el destacado no pasa del vencimiento nuevo. Pura: la usa `applyRefund`.
+ */
+export function refundedRenewal(
+  listing: { expiresAt: Date | null; featuredUntil: Date | null },
+  order: { days: number; includedFeaturedDays: number | null },
+): { expiresAt: Date | null; featuredUntil: Date | null } {
+  const expiresAt = listing.expiresAt ? addDays(listing.expiresAt, -order.days) : null;
+  let featuredUntil = listing.featuredUntil;
+  if (featuredUntil && order.includedFeaturedDays) {
+    featuredUntil = addDays(featuredUntil, -order.includedFeaturedDays);
+  }
+  if (featuredUntil && expiresAt && featuredUntil > expiresAt) featuredUntil = expiresAt;
+  return { expiresAt, featuredUntil };
+}
+
+/** Devolución total de un destacado (D-118): se sacan solo los días de ese paquete. */
+export function refundedFeatured(featuredUntil: Date | null, days: number): Date | null {
+  return featuredUntil ? addDays(featuredUntil, -days) : null;
 }

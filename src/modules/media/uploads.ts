@@ -1,5 +1,6 @@
 /**
- * Subida de fotos de un borrador (ver docs/designs/flujos.md, "Fotos").
+ * Subida de fotos de un borrador o de un aviso publicado que se está editando (ver
+ * docs/designs/flujos.md, "Fotos" y "Qué se puede editar").
  *
  * 1. `requestUpload`: valida tipo y tamaño, aplica el tope de fotos por aviso, pide Turnstile antes
  *    de la primera foto, crea la fila `pending` y recién después entrega el permiso de subida. Así
@@ -9,12 +10,14 @@
  *    (sin ubicación) y pasa la foto a `ready`.
  */
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, max, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, max, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "@/db/client";
 import { listingPhotos, listings } from "@/db/schema";
 import type { TurnstileVerifier } from "@/lib/turnstile";
+import { isUserBanned } from "@/modules/auth/banned";
 import type { ListingRow } from "@/modules/listings/drafts";
+import { EDITABLE_STATUSES, isEditablePublished } from "@/modules/listings/state";
 import { getSetting } from "@/modules/settings";
 import { InvalidImageError, sanitizePhoto } from "./sanitize";
 import { photoStorageKey, type ObjectStorage, type UploadTarget } from "./storage";
@@ -66,6 +69,37 @@ function freshPendingOrReady(listingId: string, freshFrom: Date) {
   );
 }
 
+/**
+ * Se le pueden sumar, ordenar o borrar fotos: un borrador o un aviso publicado editable. El borrado
+ * de una foto de un aviso publicado pasa por `deleteListingPhoto` (edit.ts), que cuida que no se
+ * reemplacen todas sin revisión.
+ */
+export function photosEditable(
+  listing: Pick<ListingRow, "status" | "publishedAt" | "deletedAt">,
+): boolean {
+  return listing.status === "draft" || isEditablePublished(listing);
+}
+
+/** Una cuenta suspendida no cambia las fotos de un aviso que ya salió (D-121). */
+async function frozenBySuspension(db: Database, listing: ListingRow): Promise<boolean> {
+  if (!listing.publishedAt || !listing.ownerId) return false;
+  return isUserBanned(db, listing.ownerId);
+}
+
+const SUSPENDED_MESSAGE = "Tu cuenta está suspendida: no podés cambiar las fotos.";
+
+/** La misma regla, como condición de la consulta (para bloquear la fila). */
+function photosEditableWhere() {
+  return or(
+    eq(listings.status, "draft"),
+    and(
+      isNotNull(listings.publishedAt),
+      isNull(listings.deletedAt),
+      inArray(listings.status, [...EDITABLE_STATUSES]),
+    ),
+  );
+}
+
 export type RequestUploadResult = { ok: true; photoId: string; upload: UploadTarget } | UploadError;
 
 export async function requestUpload(
@@ -79,8 +113,11 @@ export async function requestUpload(
     return fail(400, "invalid", "Ese archivo no es una foto que se pueda subir. Probá con otra.");
   }
   const data = parsed.data;
-  if (listing.status !== "draft") {
+  if (!photosEditable(listing)) {
     return fail(409, "not_editable", "Este aviso ya no se puede editar desde acá.");
+  }
+  if (await frozenBySuspension(deps.db, listing)) {
+    return fail(403, "not_editable", SUSPENDED_MESSAGE);
   }
 
   const { db } = deps;
@@ -118,7 +155,7 @@ export async function requestUpload(
     const [locked] = await tx
       .select({ id: listings.id })
       .from(listings)
-      .where(and(eq(listings.id, listing.id), eq(listings.status, "draft")))
+      .where(and(eq(listings.id, listing.id), photosEditableWhere()))
       .for("update");
     if (!locked) return fail(409, "not_editable", "Este aviso ya no se puede editar desde acá.");
 
@@ -177,6 +214,9 @@ export async function confirmUpload(
   listing: ListingRow,
   photoId: string,
 ): Promise<ConfirmUploadResult> {
+  if (await frozenBySuspension(deps.db, listing)) {
+    return fail(403, "not_editable", SUSPENDED_MESSAGE);
+  }
   if (!z.uuid().safeParse(photoId).success)
     return fail(404, "not_found", "No encontramos la foto.");
   const [photo] = await deps.db
@@ -262,7 +302,7 @@ export async function reorderPhotos(
   listing: ListingRow,
   orderedIds: string[],
 ): Promise<{ ok: boolean }> {
-  if (listing.status !== "draft") return { ok: false };
+  if (!photosEditable(listing) || (await frozenBySuspension(db, listing))) return { ok: false };
   const ready = await db
     .select({ id: listingPhotos.id })
     .from(listingPhotos)

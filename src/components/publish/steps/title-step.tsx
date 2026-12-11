@@ -2,9 +2,9 @@
 
 import { TriangleAlert } from "lucide-react";
 import { useCallback, useId } from "react";
-import { saveStepAction } from "@/app/publicar/actions";
 import { DESCRIPTION_MAX, PUBLISH_STEP_PATHS, TITLE_MAX } from "@/modules/listings/validation";
 import { FieldShell, TextField } from "../form-controls";
+import { usePublishFlow } from "../publish-flow";
 import { StepFrame } from "../step-frame";
 import { useStepForm } from "../use-step-form";
 
@@ -20,7 +20,11 @@ export function TitleStep({
   propertyType: string;
   initial: Values;
 }) {
-  const save = useCallback((values: Values) => saveStepAction("title", values), []);
+  const flow = usePublishFlow();
+  const save = useCallback(
+    (values: Values, confirmReview: boolean) => flow.saveStep("title", values, confirmReview),
+    [flow],
+  );
   const form = useStepForm<Values>({ listingId, step: "title", propertyType, initial, save });
   const { values, update, errors } = form;
   const descriptionId = useId();

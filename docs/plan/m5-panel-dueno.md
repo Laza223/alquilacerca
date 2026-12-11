@@ -6,7 +6,7 @@ Que el dueño vea qué le rindió su aviso y lo administre solo: marcarlo como a
 
 ## Depende de
 
-M3, porque renovar y destacar son cobros. Usa los contactos de M4 para las métricas; si M4 no está, el contador de contactos se muestra en cero. M3 ya dejó el cobro listo: `createOrder` acepta `renewal` y `featured`, y `applyPayment` aplica sus efectos (con pruebas). M5 suma las pantallas, el email `featured_activated` (enganchado en el hook `onPaid` de `PaymentDeps`) y la carga de precios de los paquetes.
+M3, porque renovar y destacar son cobros. Usa los contactos de M4 para las métricas; si M4 no está, el contador de contactos se muestra en cero. M3 ya dejó el cobro listo: `createOrder` acepta `renewal` y `featured`, y `applyPayment` aplica sus efectos (con pruebas). M5 suma las pantallas, la regla de que el paquete entre en la vigencia (`featuredFits`) y los emails `featured_activated` y `listing_renewed`, que salen desde `applyPayment` según el efecto aplicado (D-111). Los precios de los paquetes los definió Lazar (D-95) y los carga `pnpm db:seed`.
 
 ## Alcance
 
@@ -55,7 +55,11 @@ P-50 Mis avisos, P-51 Detalle de un aviso, P-52 Renovar, P-53 Destacar, P-54 Con
 | `src/app/a/[token]/` | P-55 |
 | `src/app/api/cron/rented-checkin/route.ts`, `src/app/api/cron/expiry-reminders/route.ts` | Tareas programadas |
 | `src/components/owner/` | Tarjeta de aviso propio, métricas y menú de acciones |
-| `src/emails/` | `rented_checkin`, `expiry_reminder`, `featured_activated` |
+| `src/emails/` | `rented_checkin`, `expiry_reminder`, `featured_activated`, `listing_renewed` |
+| `src/app/mi-cuenta/avisos/[id]/editar/` | Índice de la edición y cada paso (P-56) |
+| `src/components/publish/publish-flow.tsx` | Modo edición del quiz: mismos pasos, otro guardado y la hoja de confirmación |
+| `src/modules/payments/panel-offers.ts` | Opciones de renovar y destacar con la fecha que deja cada una |
+| `src/modules/moderation/broker-contact.ts` | "Me contactó una inmobiliaria" |
 
 ## Criterios de aceptación
 
@@ -76,3 +80,11 @@ P-50 Mis avisos, P-51 Detalle de un aviso, P-52 Renovar, P-53 Destacar, P-54 Con
 
 - **Edición usada para reciclar avisos.** Es la razón de la nueva revisión. La detección de "reemplazó todas las fotos" tiene que comparar las fotos, no solo contarlas.
 - **Enlaces de un toque abiertos por programas de correo.** Algunos servicios abren los enlaces para revisarlos. La acción se confirma al cargar la página con un toque de la persona, no con la sola visita del enlace.
+
+## Cómo quedó
+
+- **Edición:** solo avisos ya publicados y no en revisión (D-100, D-101). Los cambios que van a revisión se miden contra un ancla (`listings.edit_baseline`, D-102), piden confirmación (D-104) y solo se guardan con el aviso publicado (D-105). Reglas completas en [flujos](../designs/flujos.md#qué-se-puede-editar).
+- **Configuración nueva:** `rented_checkin_days`, `expiry_reminder_days` y `edit_pin_review_meters` en `app_settings` (D-108). Hay que cargarlas en producción antes de desplegar M5: sin ellas, la ficha pública y las tareas fallan.
+- **Tareas:** `rented-checkin` y `expiry-reminders`, diarias (`vercel.json`).
+- **Decisiones:** D-100 a D-119.
+- **Pendiente fuera del código:** prueba en un celular real y con Mercado Pago de prueba real.

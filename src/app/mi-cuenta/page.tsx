@@ -1,4 +1,4 @@
-import { Bell, ChevronRight, Heart, ShieldCheck, UserRound } from "lucide-react";
+import { Bell, ChevronRight, Heart, Megaphone, ShieldCheck, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { count, eq } from "drizzle-orm";
@@ -6,21 +6,35 @@ import { getDb } from "@/db/client";
 import { favorites, savedSearches } from "@/db/schema";
 import { isActiveAdmin } from "@/modules/auth/guards";
 import { adminEmailSet, requireUser } from "@/modules/auth/session";
+import { countOwnerListings } from "@/modules/listings/owner";
 
 export const metadata: Metadata = { title: { absolute: "Mi cuenta · AlquilaCerca" } };
 
-/** P-40: accesos a Favoritos, Alertas y Perfil. "Mis avisos" se suma con el panel del dueño (M5). */
+/** P-40: accesos a Mis avisos, Favoritos, Alertas y Perfil. Con avisos, Mis avisos va primero. */
 export default async function AccountPage() {
   const user = await requireUser("/mi-cuenta");
   const db = getDb();
-  const [[favoriteCount], [alertCount]] = await Promise.all([
+  const [[favoriteCount], [alertCount], listingsTotal] = await Promise.all([
     db.select({ value: count() }).from(favorites).where(eq(favorites.userId, user.id)),
     db.select({ value: count() }).from(savedSearches).where(eq(savedSearches.userId, user.id)),
+    countOwnerListings(db, user.id),
   ]);
   const favoritesTotal = favoriteCount?.value ?? 0;
   const alertsTotal = alertCount?.value ?? 0;
 
+  const ownerEntry = {
+    href: "/mi-cuenta/avisos",
+    icon: Megaphone,
+    title: "Mis avisos",
+    detail:
+      listingsTotal === 0
+        ? "Publicá tu propiedad"
+        : listingsTotal === 1
+          ? "1 aviso"
+          : `${listingsTotal} avisos`,
+  };
   const entries = [
+    ...(listingsTotal > 0 ? [ownerEntry] : []),
     {
       href: "/mi-cuenta/favoritos",
       icon: Heart,
@@ -43,6 +57,7 @@ export default async function AccountPage() {
             ? "1 alerta"
             : `${alertsTotal} alertas`,
     },
+    ...(listingsTotal > 0 ? [] : [ownerEntry]),
     {
       href: "/mi-cuenta/perfil",
       icon: UserRound,

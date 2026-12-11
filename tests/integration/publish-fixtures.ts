@@ -38,6 +38,9 @@ export const PUBLISH_TEST_SETTINGS = {
   founder_checkout_minutes: 30,
   founder_review_hold_days: 7,
   founder_post_approval_hours: 48,
+  rented_checkin_days: 15,
+  expiry_reminder_days: 3,
+  edit_pin_review_meters: 300,
 } satisfies Partial<Record<SettingKey, unknown>>;
 
 export async function setSettings(db: Database, values: Partial<Record<SettingKey, unknown>>) {

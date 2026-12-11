@@ -29,6 +29,14 @@
     {
       "path": "/api/cron/expire-listings",
       "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/rented-checkin",
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/expiry-reminders",
+      "schedule": "30 14 * * *"
     }
   ]
 }
