@@ -78,9 +78,9 @@ export default async function AccountPage() {
             <li key={href}>
               <Link
                 href={href}
-                className="flex min-h-16 items-center gap-4 rounded-xl border border-border p-4 text-text hover:bg-surface"
+                className="flex min-h-16 items-center gap-4 rounded-xl border border-border bg-card p-4 text-text shadow-card transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-surface"
               >
-                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface text-text">
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -96,7 +96,7 @@ export default async function AccountPage() {
       {isActiveAdmin(user, adminEmailSet()) ? (
         <Link
           href="/admin"
-          className="flex min-h-16 items-center gap-4 rounded-xl border border-border p-4 text-text hover:bg-surface"
+          className="flex min-h-16 items-center gap-4 rounded-xl border border-border bg-card p-4 text-text shadow-card transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-surface"
         >
           <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-text">
             <ShieldCheck className="size-5" aria-hidden />

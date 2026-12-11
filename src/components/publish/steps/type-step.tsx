@@ -96,14 +96,17 @@ export function TypeStep({
               disabled={pending}
               onClick={() => choose(type)}
               className={cn(
-                "flex min-h-28 flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-4 text-center font-medium text-text transition-colors motion-reduce:transition-none",
+                "flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-4 text-center font-medium text-text shadow-card transition-[transform,background-color,border-color,box-shadow] duration-150 active:scale-[0.98] motion-reduce:transition-none",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60",
                 isSelected
                   ? "border-primary bg-primary-tint"
-                  : "border-border bg-bg hover:border-primary/50",
+                  : "border-border bg-card hover:border-border-strong hover:shadow-card-hover",
               )}
             >
-              <Icon className="size-8 text-primary" aria-hidden />
+              <Icon
+                className={cn("size-8", isSelected ? "text-primary" : "text-text-muted")}
+                aria-hidden
+              />
               {PROPERTY_TYPE_LABELS[type].short}
             </button>
           );

@@ -66,7 +66,7 @@ export async function requestCode(page: Page, email: string) {
   await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
     timeout: 20_000,
   });
-  await page.getByRole("button", { name: "Recibir código" }).click();
+  await page.getByRole("button", { name: "Enviar código de acceso" }).click();
 }
 
 /** Espera el último email a `to` cuyo asunto coincide y lo devuelve. */
@@ -105,7 +105,7 @@ export async function signInFromSheet(page: Page, email: string) {
   await expect(sheet.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
     timeout: 20_000,
   });
-  await sheet.getByRole("button", { name: "Recibir código" }).click();
+  await sheet.getByRole("button", { name: "Enviar código de acceso" }).click();
   await enterLoginCode(page, email);
 }
 

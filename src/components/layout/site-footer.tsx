@@ -16,7 +16,7 @@ const PROPERTY_TYPES = [
 ] as const;
 
 const linkClass =
-  "inline-flex min-h-11 items-center text-text-muted underline-offset-4 hover:text-primary hover:underline";
+  "inline-flex min-h-11 items-center text-text-muted transition-colors underline-offset-4 hover:text-text hover:underline";
 
 /**
  * Pie: localidades activas, tipos de propiedad, ayuda, términos, privacidad, el email de atención
@@ -30,8 +30,7 @@ export async function SiteFooter() {
         <div className="flex flex-col gap-3">
           <Logo variant="horizontal" size="sm" />
           <p className="type-small text-text-muted">
-            Alquileres publicados solo por dueños. Sin inmobiliarias y sin comisión para el
-            inquilino.
+            Alquileres de dueño directo. No admitimos inmobiliarias ni comisiones al inquilino.
           </p>
         </div>
 
@@ -96,12 +95,14 @@ export async function SiteFooter() {
               </li>
             ) : null}
           </ul>
-          <Button asChild variant="secondary" size="md" className="mt-4 self-start">
-            <Link href="/arrepentimiento">Botón de arrepentimiento</Link>
-          </Button>
-          <Button asChild variant="secondary" size="md" className="mt-3 self-start">
-            <Link href="/baja">Botón de baja de servicio</Link>
-          </Button>
+          <div className="mt-4 flex flex-col items-start gap-2">
+            <Button asChild variant="secondary" size="md">
+              <Link href="/arrepentimiento">Botón de arrepentimiento</Link>
+            </Button>
+            <Button asChild variant="secondary" size="md">
+              <Link href="/baja">Botón de baja de servicio</Link>
+            </Button>
+          </div>
         </nav>
       </div>
       <div className="border-t border-border">

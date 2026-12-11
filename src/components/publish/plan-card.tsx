@@ -29,9 +29,9 @@ export function PlanCard({
   return (
     <label
       className={cn(
-        "relative flex cursor-pointer flex-col gap-3 rounded-xl border bg-bg p-4 transition-colors",
+        "relative flex cursor-pointer flex-col gap-3 rounded-xl border bg-card p-4 shadow-card transition-[border-color,box-shadow,transform] duration-150 active:scale-[0.99]",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary",
-        checked ? "border-primary ring-1 ring-primary" : "border-border",
+        checked ? "border-primary ring-1 ring-primary" : "border-border hover:border-border-strong",
       )}
       data-testid={`plan-${plan.durationDays}`}
     >
@@ -65,26 +65,24 @@ export function PlanCard({
             {formatMoney(plan.listPrice)}
           </span>
         ) : null}
-        <span className="text-[28px] leading-8 font-bold text-text tabular-nums">
-          {formatMoney(plan.amount)}
-        </span>
+        <span className="type-price text-text">{formatMoney(plan.amount)}</span>
         <span className="type-small text-text-muted tabular-nums">
           {formatMoney(plan.monthly)} por mes · pago único
         </span>
       </div>
       <ul className="flex flex-col gap-1 type-small text-text">
         <li className="flex items-center gap-2">
-          <Check className="size-4 shrink-0 text-primary" aria-hidden />
+          <Check className="size-4 shrink-0 text-text-muted" aria-hidden />
           Publicado {plan.durationDays} días
         </li>
         {featured ? (
           <li className="flex items-center gap-2">
-            <Check className="size-4 shrink-0 text-primary" aria-hidden />
+            <Check className="size-4 shrink-0 text-text-muted" aria-hidden />
             {featured}
           </li>
         ) : null}
         {plan.savings > 0 ? (
-          <li className="flex items-center gap-2 font-medium text-primary tabular-nums">
+          <li className="flex items-center gap-2 font-medium text-success tabular-nums">
             <Check className="size-4 shrink-0" aria-hidden />
             Ahorrás {formatMoney(plan.savings)}
           </li>

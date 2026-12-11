@@ -13,7 +13,7 @@ export function OwnerListingCard({ listing }: { listing: OwnerListingSummary }) 
   const published = listing.publishedAt !== null;
   return (
     <article
-      className="flex flex-col gap-3 rounded-xl border border-border bg-bg p-3"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card"
       data-testid="owner-listing"
       data-code={listing.code}
     >

@@ -23,19 +23,22 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  /* Base */
-  --color-bg: #ffffff;
-  --color-surface: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
+  /* Base cálida: lienzo piedra clara + tarjetas blancas puras */
+  --color-bg: #fcfbf9;
+  --color-surface: #f3f1ec;
+  --color-border: #e4e2da;
+  --color-border-strong: #c8c4b8;
+  --color-text: #111827;
+  --color-text-muted: #4b5563;
+  --color-text-placeholder: #71717a;
 
-  /* Marca */
+  /* Marca y CTA primario (liberado de secundarios y decoración) */
   --color-primary: #0f766e;
   --color-primary-hover: #115e59;
+  --color-primary-active: #134e4a;
   --color-primary-tint: #f0fdfa;
 
-  /* Ámbar: solo "Destacado", "Más elegido" y "Cupo fundador" */
+  /* Ámbar: solo "Destacado", "Más elegido" y promo de estreno */
   --color-highlight: #d97706;
   --color-highlight-tint: #fef3c7;
   --color-highlight-text: #92400e;
@@ -43,12 +46,18 @@
   /* WhatsApp: el único botón relleno de verde */
   --color-whatsapp: #15803d;
   --color-whatsapp-hover: #166534;
+  --color-whatsapp-active: #14532d;
+
+  /* Favorito: exclusivo corazón guardado */
+  --color-favorite: #e11d48;
+  --color-favorite-tint: #fff1f2;
 
   /* Semánticos */
   --color-success: #15803d;
   --color-warning-text: #92400e;
   --color-warning-tint: #fef3c7;
   --color-danger: #dc2626;
+  --color-danger-tint: #fef2f2;
 
   /* Tipografías: next/font define --font-inter y --font-jakarta en <html> */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -64,9 +73,13 @@
   --radius-3xl: 1.25rem;
   --radius-4xl: 1.5rem;
 
-  /* Una sola sombra, suave, para hojas y la barra fija inferior */
+  /* Elevación sutil para tarjetas y sombra suave para hojas / barras fijas */
   --shadow-*: initial;
-  --shadow-soft: 0 -2px 16px 0 rgb(15 23 42 / 0.08), 0 8px 24px -8px rgb(15 23 42 / 0.12);
+  --shadow-2xs: 0 1px 2px 0 rgb(17 24 39 / 0.04);
+  --shadow-xs: 0 1px 2px 0 rgb(17 24 39 / 0.06), 0 2px 6px -1px rgb(17 24 39 / 0.06);
+  --shadow-card: 0 1px 2px 0 rgb(17 24 39 / 0.04), 0 4px 12px -4px rgb(17 24 39 / 0.06);
+  --shadow-card-hover: 0 4px 12px -2px rgb(17 24 39 / 0.08), 0 12px 24px -8px rgb(17 24 39 / 0.12);
+  --shadow-soft: 0 -2px 16px 0 rgb(17 24 39 / 0.08), 0 8px 24px -8px rgb(17 24 39 / 0.12);
 
   /* Anchos */
   --container-content: 70rem; /* 1120 */
@@ -80,9 +93,9 @@
 :root {
   --background: var(--color-bg);
   --foreground: var(--color-text);
-  --card: var(--color-bg);
+  --card: #ffffff;
   --card-foreground: var(--color-text);
-  --popover: var(--color-bg);
+  --popover: #ffffff;
   --popover-foreground: var(--color-text);
   --primary: var(--color-primary);
   --primary-foreground: #ffffff;
@@ -94,7 +107,7 @@
   --accent-foreground: var(--color-text);
   --destructive: var(--color-danger);
   --border: var(--color-border);
-  --input: var(--color-border);
+  --input: var(--color-border-strong);
   --ring: var(--color-primary);
   --radius: 0.5rem;
 }
@@ -118,50 +131,82 @@
   --color-ring: var(--ring);
 }
 
-/* Escala tipográfica (DESIGN.md, "Escala"). En escritorio, display y h1 suben un escalón. */
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.24);
+  }
+  75% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@utility animate-heart-pop {
+  animation: heart-pop 220ms ease-out;
+}
+
+/* Escala tipográfica fluida (DESIGN.md, "Escala"). */
+@utility type-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 @utility type-display {
   font-family: var(--font-display);
-  font-size: 1.75rem;
-  line-height: 2.125rem;
+  font-size: clamp(1.875rem, 1.45rem + 1.7vw, 2.75rem);
+  line-height: 1.12;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  @media (width >= 48rem) {
-    font-size: 2rem;
-    line-height: 2.5rem;
-  }
+  letter-spacing: -0.025em;
 }
 
 @utility type-h1 {
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.875rem;
+  font-size: clamp(1.5rem, 1.28rem + 0.9vw, 2.125rem);
+  line-height: 1.18;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  @media (width >= 48rem) {
-    font-size: 1.75rem;
-    line-height: 2.125rem;
-  }
+  letter-spacing: -0.02em;
 }
 
 @utility type-h2 {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.625rem;
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  line-height: 1.25;
   font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 @utility type-h3 {
   font-family: var(--font-display);
   font-size: 1.125rem;
-  line-height: 1.5rem;
+  line-height: 1.35;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 @utility type-price {
-  font-family: var(--font-sans);
-  font-size: 1.5rem;
-  line-height: 1.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.5rem + 0.5vw, 2rem);
+  line-height: 1.15;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-price-card {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
 }
 

@@ -13,10 +13,10 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        info: "border-border bg-surface text-text *:[svg]:text-primary",
+        info: "border-border bg-surface text-text *:[svg]:text-text-muted",
         warning:
           "border-warning-text/20 bg-warning-tint text-warning-text *:[svg]:text-warning-text",
-        danger: "border-danger/30 bg-bg text-danger *:[svg]:text-danger",
+        danger: "border-danger/30 bg-danger-tint text-danger *:[svg]:text-danger",
       },
     },
     defaultVariants: {

@@ -21,7 +21,10 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
           <Button asChild variant="secondary" size="md" className="px-3 sm:px-4">
-            <Link href="/publicar">Publicar</Link>
+            <Link href="/publicar">
+              <span className="sm:hidden">Publicar</span>
+              <span className="hidden sm:inline">Soy dueño · Publicar</span>
+            </Link>
           </Button>
           <AccountMenu />
         </nav>

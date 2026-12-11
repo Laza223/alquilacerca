@@ -30,7 +30,10 @@ export function FavoriteButton({
         onClick={() => toggle(code)}
         data-testid="favorite-button"
       >
-        <Heart className={cn("size-5", saved && "fill-current")} aria-hidden />
+        <Heart
+          className={cn("size-5", saved && "animate-heart-pop fill-current text-favorite")}
+          aria-hidden
+        />
         {saved ? "Guardado" : "Guardar"}
       </Button>
     );
@@ -43,11 +46,11 @@ export function FavoriteButton({
       aria-pressed={saved}
       onClick={() => toggle(code)}
       className={cn(
-        "inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-bg/90 shadow-soft transition-colors hover:text-primary",
-        saved ? "text-primary" : "text-text",
+        "inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-card/90 shadow-soft transition-[transform,color,background-color] duration-150 hover:bg-card active:scale-[0.94]",
+        saved ? "text-favorite" : "text-text hover:text-favorite",
       )}
     >
-      <Heart className={cn("size-5", saved && "fill-current")} aria-hidden />
+      <Heart className={cn("size-5", saved && "animate-heart-pop fill-current")} aria-hidden />
     </button>
   );
 }

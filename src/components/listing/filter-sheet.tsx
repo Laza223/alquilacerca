@@ -191,7 +191,7 @@ export function FilterSheet({ filters, zones }: FilterSheetProps) {
                       return next;
                     });
                   }}
-                  className="h-12 rounded-lg border border-border bg-surface px-3 text-base text-text"
+                  className="h-12 rounded-lg border border-border-strong bg-surface px-3 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-primary/15"
                 >
                   <option value="">Todas</option>
                   {zones.map((z) => (
@@ -218,7 +218,7 @@ export function FilterSheet({ filters, zones }: FilterSheetProps) {
                       return next;
                     });
                   }}
-                  className="h-12 rounded-lg border border-border bg-surface px-3 text-base text-text disabled:opacity-60"
+                  className="h-12 rounded-lg border border-border-strong bg-surface px-3 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-primary/15 disabled:opacity-60"
                 >
                   <option value="">{zone ? "Todos" : "Elegí una localidad"}</option>
                   {zone?.neighborhoods.map((n) => (

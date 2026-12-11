@@ -46,10 +46,10 @@ export async function expectNoHorizontalScroll(page: Page) {
 export async function startDraft(page: Page) {
   await page.goto("/publicar");
   await expect(
-    page.getByRole("heading", { name: "Publicá tu alquiler, sin intermediarios" }),
+    page.getByRole("heading", { name: "Alquilá tu propiedad sin inmobiliarias llamándote" }),
   ).toBeVisible();
   await expectNoHorizontalScroll(page);
-  await page.getByRole("link", { name: "Publicar mi propiedad" }).click();
+  await page.getByRole("link", { name: "Armar mi aviso gratis" }).click();
   await page.getByRole("radio", { name: "Depto" }).click();
   await page.waitForURL("**/publicar/ubicacion");
 }
@@ -67,7 +67,7 @@ export async function fillLocation(page: Page, locality = "Luján") {
   await page.keyboard.press("ArrowDown");
   await expect(page.getByText("Los inquilinos van a ver una zona aproximada")).toBeVisible();
   await expectNoHorizontalScroll(page);
-  await page.getByRole("button", { name: "Seguir" }).click();
+  await page.getByRole("button", { name: "Guardar ubicación" }).click();
   await page.waitForURL("**/publicar/caracteristicas");
 }
 
@@ -85,7 +85,7 @@ export async function fillFeatures(page: Page) {
     await group(page, legend).getByRole("button", { name: "No" }).click();
   }
   await expectNoHorizontalScroll(page);
-  await page.getByRole("button", { name: "Seguir" }).click();
+  await page.getByRole("button", { name: "Guardar características" }).click();
   await page.waitForURL("**/publicar/condiciones");
 }
 
@@ -98,7 +98,7 @@ export async function fillConditions(page: Page) {
     .getByRole("button", { name: "Recibo de sueldo" })
     .click();
   await expectNoHorizontalScroll(page);
-  await page.getByRole("button", { name: "Seguir" }).click();
+  await page.getByRole("button", { name: "Guardar y subir fotos" }).click();
   await page.waitForURL("**/publicar/fotos");
 }
 
@@ -116,13 +116,13 @@ export async function fillTitle(page: Page, description?: string, locality = "Lu
     new RegExp(`Depto 2 ambientes en ${locality}`),
   );
   if (description) await page.getByLabel(/Descripción/).fill(description);
-  await page.getByRole("button", { name: "Seguir" }).click();
+  await page.getByRole("button", { name: "Cargar mis datos" }).click();
   await page.waitForURL("**/publicar/tus-datos");
 }
 
 export async function login(page: Page, email: string) {
   await expect(page.getByRole("heading", { name: "Ingresá para seguir" })).toBeVisible();
-  await page.getByRole("link", { name: "Recibir un código por email" }).click();
+  await page.getByRole("link", { name: "Entrar con un código por email" }).click();
   await requestCode(page, email);
   await enterLoginCode(page, email);
 }
@@ -135,7 +135,7 @@ export async function fillOwner(page: Page) {
   await page.getByLabel("DNI", { exact: true }).fill(randomDni());
   const whatsapp = page.getByLabel("WhatsApp", { exact: true });
   await whatsapp.fill("123");
-  await page.getByRole("button", { name: "Ver cómo queda" }).click();
+  await page.getByRole("button", { name: "Ver vista previa del aviso" }).click();
   await expect(page.getByText(/Revisá el teléfono.*Por ejemplo/)).toBeVisible();
   await whatsapp.fill(randomWhatsapp());
   await expect(page.getByRole("link", { name: "Probá tu WhatsApp" })).toHaveAttribute(
@@ -143,6 +143,6 @@ export async function fillOwner(page: Page) {
     /^https:\/\/wa\.me\/5492323\d{6}$/,
   );
   await expectNoHorizontalScroll(page);
-  await page.getByRole("button", { name: "Ver cómo queda" }).click();
+  await page.getByRole("button", { name: "Ver vista previa del aviso" }).click();
   await page.waitForURL("**/publicar/vista-previa");
 }

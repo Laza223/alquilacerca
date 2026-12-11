@@ -20,19 +20,23 @@ Desde M0 refleja lo construido: tokens en `src/app/globals.css`, componentes bas
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--color-bg` | `#FFFFFF` | Fondo de página |
-| `--color-surface` | `#F8FAFC` | Tarjetas, campos, bloques secundarios |
-| `--color-border` | `#E2E8F0` | Bordes y divisores |
-| `--color-text` | `#0F172A` | Texto principal |
-| `--color-text-muted` | `#475569` | Texto secundario y datos de apoyo |
+| `--color-bg` | `#FCFBF9` | Lienzo general cálido de página |
+| `--color-surface` | `#F3F1EC` | Bloques secundarios, campos en reposo y pie |
+| `--card` (`bg-card`) | `#FFFFFF` | Tarjetas, hojas, menús y campos enfocados |
+| `--color-border` | `#E4E2DA` | Bordes estructurales y divisores |
+| `--color-border-strong` | `#C8C4B8` | Bordes de campos, chips y botones secundarios |
+| `--color-text` | `#111827` | Texto principal y botones secundarios |
+| `--color-text-muted` | `#4B5563` | Texto secundario, datos de apoyo e íconos decorativos |
+| `--color-text-placeholder` | `#71717A` | Placeholders de campos |
 
-### Marca
+### Marca y CTA primario
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--color-primary` | `#0F766E` | Botones principales, enlaces, elementos activos |
-| `--color-primary-hover` | `#115E59` | Estado al pasar o presionar |
-| `--color-primary-tint` | `#F0FDFA` | Fondos suaves de selección |
+| `--color-primary` | `#0F766E` | CTA principal (uno por pantalla), foco y selección activa |
+| `--color-primary-hover` | `#115E59` | Estado al pasar sobre el CTA principal |
+| `--color-primary-active` | `#134E4A` | Estado al presionar el CTA principal |
+| `--color-primary-tint` | `#F0FDFA` | Fondos suaves de chip o tarjeta seleccionada |
 
 ### Acento ámbar
 
@@ -53,10 +57,11 @@ El ámbar se usa **solo** en tres etiquetas: "Destacado", "Más elegido" y "N% O
 
 Es el único botón relleno de verde de todo el sitio. El prompt original pedía `#16A34A`, pero con texto blanco da un contraste de 3,3 a 1, por debajo del mínimo de 4,5 a 1 para texto normal. `#15803D` da 5 a 1.
 
-### Semánticos
+### Semánticos y favoritos
 
 | Token | Valor | Uso |
 |---|---|---|
+| `--color-favorite` | `#E11D48` | Relleno del corazón de favoritos guardado |
 | `--color-success` | `#15803D` | Texto e íconos de confirmación. Nunca como fondo de botón |
 | `--color-warning-text` | `#92400E` | Texto de advertencia sobre fondo `#FEF3C7` |
 | `--color-danger` | `#DC2626` | Errores, reportes y acciones destructivas |
@@ -100,20 +105,22 @@ Las dos se sirven desde el propio sitio, en formato variable y solo con los cara
 
 Todo precio, expensa y cifra usa números de ancho fijo (`font-variant-numeric: tabular-nums`), para que las columnas de precios queden alineadas.
 
-### Escala
+### Escala fluida
 
-| Nombre | Tamaño / interlineado | Familia y peso | Uso |
+| Nombre | Mobile / Desktop | Familia y peso | Uso |
 |---|---|---|---|
-| `display` | 28 / 34 | Jakarta 700 | Mensaje principal de la home |
-| `h1` | 24 / 30 | Jakarta 700 | Título de página |
-| `h2` | 20 / 26 | Jakarta 600 | Título de sección |
-| `h3` | 18 / 24 | Jakarta 600 | Título de tarjeta |
-| `price` | 24 / 28 | Inter 700 | Precio en la ficha |
+| `eyebrow` | 12 / 16 | Jakarta 700 (mayúsculas) | Ancla de sección |
+| `display` | 30 → 44 (`clamp`) | Jakarta 700 | Mensaje principal de la home y de publicar |
+| `h1` | 24 → 34 (`clamp`) | Jakarta 700 | Título de página |
+| `h2` | 20 → 24 (`clamp`) | Jakarta 600 | Título de sección |
+| `h3` | 18 / 24 | Jakarta 600 | Título de tarjeta o bloque |
+| `price` | 26 → 32 (`clamp`) | Jakarta 700 (`tabular-nums`) | Precio en la ficha y planes |
+| `price-card` | 21 / 26 | Jakarta 700 (`tabular-nums`) | Precio en la tarjeta de listado |
 | `body` | 16 / 24 | Inter 400 | Texto general |
 | `small` | 14 / 20 | Inter 400 | Datos de apoyo |
 | `caption` | 12 / 16 | Inter 500 | Etiquetas |
 
-Cada nombre es una clase: `type-display`, `type-h1`, `type-h2`, `type-h3`, `type-price`, `type-body`, `type-small` y `type-caption`.
+Cada nombre es una clase: `type-eyebrow`, `type-display`, `type-h1`, `type-h2`, `type-h3`, `type-price`, `type-price-card`, `type-body`, `type-small` y `type-caption`.
 
 En escritorio, `display` y `h1` suben un escalón. Los campos de formulario usan 16 píxeles como mínimo: con menos, el iPhone hace zoom al enfocarlos.
 
@@ -123,15 +130,16 @@ En escritorio, `display` y `h1` suben un escalón. Los campos de formulario usan
 - **Márgenes laterales en celular:** 16 píxeles.
 - **Ancho máximo del contenido:** 1120 píxeles. El quiz y los formularios, 560.
 - **Bordes redondeados:** 8 en campos y botones, 12 en tarjetas, 16 en hojas, completo en chips y etiquetas.
-- **Sombras:** una sola, suave, para hojas y para la barra fija inferior. Las tarjetas usan borde, no sombra.
+- **Sombras:** `--shadow-card` y `--shadow-card-hover` para dar elevación sutil a tarjetas blancas (`#FFFFFF`) sobre el lienzo cálido (`#FCFBF9`), y `--shadow-soft` para hojas y barras fijas inferiores.
 
 ## Componentes
 
 | Componente | Descripción |
 |---|---|
-| Botón principal | Fondo petróleo, texto blanco, 48 de alto. Uno por pantalla |
-| Botón secundario | Borde y texto petróleo, fondo blanco |
-| Botón de texto | Solo texto petróleo. Para acciones menores |
+| Botón principal | Fondo petróleo `#0F766E`, texto blanco, 48 de alto, respuesta táctil `scale-[0.98]`. Uno por pantalla |
+| Botón secundario | Borde cálido `#C8C4B8` y texto oscuro `#111827` sobre fondo blanco `#FFFFFF` (sin petróleo, para no competir) |
+| Botón Google | Fondo blanco `#FFFFFF`, borde `#C8C4B8`, texto `#111827` e ícono oficial de Google |
+| Botón de texto | Texto neutro oscuro `#111827`. Para acciones menores |
 | Botón WhatsApp | Fondo verde, ícono de WhatsApp y texto blanco. Solo para contactar al dueño |
 | Botón de peligro | Texto rojo, fondo blanco. Para eliminar y dar de baja |
 | Chip seleccionable | 44 de alto, borde gris. Seleccionado: borde petróleo y fondo petróleo suave |

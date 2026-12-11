@@ -22,15 +22,16 @@ export function ErrorScreen({ onRetry, digest }: { onRetry: () => void; digest?:
             <TriangleAlert aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle>
-            <h1 className="type-h1">Algo salió mal</h1>
+            <h1 className="type-h1">Tuvimos un problema al cargar esta pantalla</h1>
           </EmptyTitle>
           <EmptyDescription>
-            Ya nos avisaron del problema. Probá de nuevo en unos segundos.
+            Quedate tranquilo: el fallo quedó registrado automáticamente. Probá recargar en unos
+            segundos.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="max-w-md gap-3">
           <Button block onClick={onRetry}>
-            Reintentar
+            Intentar de nuevo
           </Button>
           <Button asChild variant="text" size="md">
             <Link href="/ayuda">Necesito ayuda</Link>

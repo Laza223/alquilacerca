@@ -26,25 +26,25 @@ export default async function NotFound() {
             <MapPinOff aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle>
-            <h1 className="type-h1">No encontramos esta página</h1>
+            <h1 className="type-h1">Esta página no existe o el aviso ya se dio de baja</h1>
           </EmptyTitle>
           <EmptyDescription>
-            Puede que la dirección esté mal escrita o que ya no exista.
+            Volvé a la portada para ver los alquileres vigentes en tu zona.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="max-w-md gap-6">
           <Button asChild block>
-            <Link href="/">Ir al inicio</Link>
+            <Link href="/">Volver a los alquileres</Link>
           </Button>
           {localities.length > 0 && (
             <nav aria-label="Localidades" className="flex w-full flex-col gap-2">
-              <p className="type-small text-text-muted">O buscá en tu localidad:</p>
+              <p className="type-small text-text-muted">O buscá directo en tu localidad:</p>
               <ul className="flex flex-wrap justify-center gap-2">
                 {localities.map((locality) => (
                   <li key={locality.slug}>
                     <Link
                       href={localityPath(locality.provinceSlug, locality.slug)}
-                      className="inline-flex h-11 items-center rounded-full border border-border px-4 text-text hover:border-primary hover:text-primary"
+                      className="inline-flex h-11 items-center rounded-full border border-border-strong bg-card px-4 text-text transition-colors hover:border-text/35 hover:bg-surface"
                     >
                       {locality.name}
                     </Link>

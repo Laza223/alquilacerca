@@ -8,8 +8,8 @@ export function ScamNotice() {
       <ShieldAlert aria-hidden />
       <AlertTitle>Cuidate de las estafas</AlertTitle>
       <AlertDescription>
-        No transfieras señas ni adelantos antes de visitar la propiedad y comprobar quién es el
-        dueño.
+        Nunca transfieras plata para “reservar” ni adelantos sin visitar antes la propiedad y
+        verificar quién es el dueño.
       </AlertDescription>
     </Alert>
   );

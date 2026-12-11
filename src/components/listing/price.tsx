@@ -28,10 +28,7 @@ export function Price({
   return (
     <div className={cn("flex flex-col", className)}>
       <p
-        className={cn(
-          "text-text tabular-nums",
-          size === "page" ? "type-price" : "type-h3 font-sans font-bold",
-        )}
+        className={cn("text-text tabular-nums", size === "page" ? "type-price" : "type-price-card")}
       >
         {formatMoney(amount, currency)}
         <span className="sr-only"> por mes</span>

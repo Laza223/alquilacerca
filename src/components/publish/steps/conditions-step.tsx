@@ -93,7 +93,11 @@ export function ConditionsStep({
       backHref="/publicar/caracteristicas"
       offline={form.offline}
       formError={errors._form}
-      primary={{ label: "Seguir", onClick: () => void form.submit(), pending: form.pending }}
+      primary={{
+        label: "Guardar y subir fotos",
+        onClick: () => void form.submit(),
+        pending: form.pending,
+      }}
     >
       <ChoiceChips
         legend="Moneda"
