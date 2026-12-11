@@ -53,9 +53,9 @@ function crumbsFor(listing: PublicListingDetail): Crumb[] {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await load((await params).slug);
-  if (!page) return { title: "No encontramos este aviso", robots: pageRobots(false) };
+  if (!page) return { title: "No encontramos esta propiedad", robots: pageRobots(false) };
   if (page.state === "gone") {
-    return { title: "Este aviso ya no está disponible", robots: pageRobots(false) };
+    return { title: "Esta propiedad ya no está disponible", robots: pageRobots(false) };
   }
   const { listing } = page;
   const title = listingTitle(listing);

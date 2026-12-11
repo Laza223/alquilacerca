@@ -70,7 +70,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         });
         setError(
           result.reason === "unavailable"
-            ? "Ese aviso ya no está disponible."
+            ? "Esa propiedad ya no está disponible."
             : "No pudimos guardar el cambio. Probá de nuevo.",
         );
       }
@@ -79,7 +79,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   );
 
   // Sin sesión, el corazón abre el login y al volver guarda el aviso (no lo alterna).
-  const requireThenSave = useAuthAction("guardar", "Ingresá para guardar este aviso", (intent) => {
+  const requireThenSave = useAuthAction("guardar", "Ingresá para guardar esta propiedad", (intent) => {
     if (intent.code) void save(intent.code, true);
   });
 

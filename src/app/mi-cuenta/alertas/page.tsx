@@ -45,7 +45,7 @@ export default async function AlertsPage() {
       <header className="flex flex-col gap-1">
         <h1 className="type-h1 text-text">Alertas</h1>
         <p className="type-body text-text-muted">
-          Te mandamos un email cuando entra un aviso que coincide. También podés crear una desde
+          Te mandamos un email cuando entra una propiedad que coincide. También podés crear una desde
           cualquier listado, con los filtros puestos.
         </p>
       </header>

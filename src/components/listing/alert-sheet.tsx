@@ -127,8 +127,8 @@ export function AlertButton({
               </DrawerTitle>
               <DrawerDescription id={`${id}-description`} className="type-body text-text-muted">
                 {result.kind === "done"
-                  ? "Cuando entre un aviso que coincida, te llega un email. Podés pausarla o borrarla cuando quieras."
-                  : "Te mandamos un email cuando entre un aviso con estos filtros."}
+                  ? "Cuando entre una propiedad que coincida, te llega un email. Podés pausarla o borrarla cuando quieras."
+                  : "Te mandamos un email cuando entre una propiedad con estos filtros."}
               </DrawerDescription>
             </DrawerHeader>
 

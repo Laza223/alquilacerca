@@ -149,7 +149,7 @@ export function ListingDetail({
             <Alert variant="warning">
               <AlertTitle>Alquilado</AlertTitle>
               <AlertDescription>
-                Este aviso ya se alquiló. Mirá los avisos parecidos de {listing.zone.localityName}{" "}
+                Esta propiedad ya se alquiló. Mirá las propiedades parecidas de {listing.zone.localityName}{" "}
                 más abajo.
               </AlertDescription>
             </Alert>
@@ -182,7 +182,7 @@ export function ListingDetail({
               · {zone}
             </p>
             <p className="type-small text-text-muted tabular-nums">
-              Código del aviso: {listing.code}
+              Número de propiedad: {listing.code}
             </p>
             {preview ? null : (
               <div className="flex flex-wrap gap-1">
@@ -296,7 +296,7 @@ export function ListingDetail({
                 {listing.ownerDisplayName}
               </h2>
               <p className="type-small text-text-muted">
-                Declaró publicar como dueño directo, sin cobrar comisión.
+                Publica el dueño de la propiedad, sin inmobiliarias.
               </p>
               <p className="type-small text-text">No quiere ser contactado por inmobiliarias.</p>
             </div>
@@ -326,12 +326,12 @@ export function ListingDetail({
               size="page"
             />
             {rented ? (
-              <p className="type-body text-text-muted">Este aviso ya se alquiló.</p>
+              <p className="type-body text-text-muted">Esta propiedad ya se alquiló.</p>
             ) : (
               <div className="flex flex-col gap-2">
                 <DetailContactButton block preview={preview} />
                 <p className="text-center type-caption font-normal text-text-muted">
-                  Trato directo · 0% comisión · Ingresás gratis una vez para frenar inmobiliarias
+                  Hablás directo con el dueño. Ingresás gratis una sola vez para frenar a las inmobiliarias.
                 </p>
               </div>
             )}
@@ -352,7 +352,7 @@ export function ListingDetail({
           {rented && similar.length > 0 && (
             <section aria-labelledby="parecidos" className="flex flex-col gap-4">
               <h2 id="parecidos" className="type-h2 text-text">
-                Avisos parecidos en {listing.zone.localityName}
+                Propiedades parecidas en {listing.zone.localityName}
               </h2>
               <ListingGrid listings={similar} />
             </section>

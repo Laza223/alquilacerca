@@ -37,7 +37,7 @@ export default async function ListingLayout({
         <Empty>
           <EmptyHeader>
             <EmptyTitle className="type-h1">
-              <h1>No encontramos este aviso</h1>
+              <h1>No encontramos esta propiedad</h1>
             </EmptyTitle>
             <EmptyDescription className="type-body text-text-muted">
               Revisá el código o buscá en tu zona.
@@ -63,7 +63,7 @@ export default async function ListingLayout({
       <Empty className="border border-border">
         <EmptyHeader>
           <EmptyTitle className="type-h1">
-            <h1>Este aviso ya no está disponible</h1>
+            <h1>Esta propiedad ya no está disponible</h1>
           </EmptyTitle>
           <EmptyDescription className="type-body text-text-muted">
             Se venció o lo dieron de baja. Mirá otros alquileres de dueño directo en{" "}
@@ -79,7 +79,7 @@ export default async function ListingLayout({
       {similar.length > 0 && (
         <section aria-labelledby="avisos-zona" className="flex flex-col gap-4">
           <h2 id="avisos-zona" className="type-h2 text-text">
-            Avisos en {page.zone.localityName}
+            Propiedades en {page.zone.localityName}
           </h2>
           <ListingGrid listings={similar} />
         </section>

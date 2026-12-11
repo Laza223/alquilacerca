@@ -167,7 +167,7 @@ async function ZoneResults({
       <Empty className="border border-border bg-card shadow-card">
         <EmptyHeader>
           <EmptyTitle className="type-h3">
-            {result.total === 0 ? "Hoy no hay alquileres con esa combinación" : "No hay más avisos"}
+            {result.total === 0 ? "Hoy no hay alquileres con esa combinación" : "No hay más propiedades"}
           </EmptyTitle>
           <EmptyDescription className="type-body text-text-muted">
             Activá una alerta gratis para enterarte apenas entre uno en esta zona, o probá con menos
@@ -192,7 +192,7 @@ async function ZoneResults({
           <AlertButton {...alert} variant="text" />
         </div>
       ) : null}
-      <ListingGrid listings={result.listings} priorityFirst label="Avisos" />
+      <ListingGrid listings={result.listings} priorityFirst label="Propiedades" />
       <Pagination filters={filters} totalPages={result.totalPages} />
       <JsonLd data={itemListJsonLd(result.listings)} />
     </div>
@@ -264,8 +264,12 @@ export async function ZonePage({
         <h1 className="type-h1 text-balance text-text">{zoneHeading(names(zone))}</h1>
         <p className="type-body text-text-muted" aria-live="polite">
           {hasExtraFilters(filters)
-            ? `${countText(zoneCount)} con tus filtros`
-            : `${countText(summary.count)} de dueño directo`}
+            ? zoneCount > 0
+              ? `${countText(zoneCount)} con tus filtros`
+              : null
+            : summary.count > 0
+              ? `${countText(summary.count)} de dueño directo`
+              : null}
         </p>
       </header>
 

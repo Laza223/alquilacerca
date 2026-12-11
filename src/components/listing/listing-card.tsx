@@ -13,7 +13,7 @@ export function zoneLabel(zone: PublicZoneRef): string {
     : zone.localityName;
 }
 
-/** "Departamento · 2 amb." o "Local · 80 m²". */
+/** "Departamento · 2 ambientes" o "Local · 80 m²". */
 export function listingSummary(listing: PublicListingCard): string {
   const type = PROPERTY_TYPE_LABELS[listing.propertyType].singular;
   const rooms = listing.propertyType === "room" ? null : roomsLabel(listing.rooms);
@@ -21,7 +21,7 @@ export function listingSummary(listing: PublicListingCard): string {
   return [type, rooms ?? (listing.rooms === null ? area : null)].filter(Boolean).join(" · ");
 }
 
-/** Tarjeta de aviso: foto 4:3, "Destacado", precio, tipo y ambientes, zona, condiciones y corazón. */
+/** Tarjeta de propiedad: foto 4:3, "Destacado", precio, tipo y ambientes, zona, condiciones y corazón. */
 export function ListingCard({
   listing,
   priority,
@@ -64,7 +64,6 @@ export function ListingCard({
         <p className="type-small text-text-muted">{zone}</p>
         <ConditionChips
           petsAllowed={listing.petsAllowed}
-          noExpenses={listing.noExpenses}
           guarantees={listing.guarantees}
         />
       </div>

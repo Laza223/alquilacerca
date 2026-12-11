@@ -134,12 +134,12 @@ export async function submitReport(
   context: { ip?: string } = {},
   now: Date = new Date(),
 ): Promise<ReportResult> {
-  if (!viewer) return { ok: false, code: "login", message: "Ingresá para reportar este aviso." };
+  if (!viewer) return { ok: false, code: "login", message: "Ingresá para reportar esta propiedad." };
   if (viewer.banned) {
     return {
       ok: false,
       code: "banned",
-      message: "Tu cuenta está suspendida y no puede reportar avisos.",
+      message: "Tu cuenta está suspendida y no puede reportar propiedades.",
     };
   }
   const parsed = reportRequestSchema.safeParse(body);
@@ -170,7 +170,7 @@ export async function submitReport(
     .innerJoin(user, eq(user.id, listings.ownerId))
     .where(and(eq(listings.code, code), visibleListing()));
   if (!listing) {
-    return { ok: false, code: "unavailable", message: "Este aviso ya no está disponible." };
+    return { ok: false, code: "unavailable", message: "Esta propiedad ya no está disponible." };
   }
 
   const [inserted] = await db
@@ -182,7 +182,7 @@ export async function submitReport(
     return {
       ok: false,
       code: "already_reported",
-      message: "Ya reportaste este aviso. Gracias, lo estamos mirando.",
+      message: "Ya reportaste esta propiedad. Gracias, la estamos mirando.",
     };
   }
 
