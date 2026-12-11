@@ -52,7 +52,7 @@ El objetivo del cupo es llenar el catálogo de cada localidad y, a la vez, compr
 
 ## Dónde arranca
 
-Las 7 localidades quedan activas el día 1: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar. Todas en la provincia de Buenos Aires.
+Las 7 localidades del día 1 son Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar. Se sumaron Marcos Paz, Merlo y cinco localidades chicas del partido de Luján (Torres, Pueblo Nuevo, Carlos Keen, Olivera y Cortínez): 14 en total, todas en la provincia de Buenos Aires (D-154). Las localidades chicas no tienen cupo de estreno (D-155).
 
 Sumar una ciudad nueva es una tarea de admin: se crea la localidad, se cargan sus barrios, se define su cupo y sus precios y se activa. No requiere tocar código. Las URLs ya están pensadas para todo el país: `/[provincia]/[localidad]`.
 

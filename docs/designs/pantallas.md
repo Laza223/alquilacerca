@@ -20,7 +20,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 
 **Barra superior.** Logo horizontal a la izquierda. A la derecha, "Publicar" y el acceso a la cuenta. En celular, "Publicar" queda siempre visible.
 
-**Pie.** Localidades activas, tipos de propiedad, ayuda, términos, privacidad y botón de arrepentimiento. El botón de arrepentimiento está en el pie de todas las páginas.
+**Pie.** Localidades activas, tipos de propiedad, ayuda, términos, privacidad y botón de arrepentimiento. El botón de arrepentimiento está en el pie de todas las páginas, salvo en los pasos del quiz de publicar, el ingreso y la edición de un aviso, donde no hay pie para no sumar scroll (D-156). Sigue en el plan, el pago, renovar y destacar.
 
 **Tarjeta de aviso.** Foto de portada, etiqueta "Destacado" si corresponde, precio y expensas, tipo y ambientes, barrio y localidad, hasta tres chips de condiciones (mascotas, sin expensas, garantía) y el corazón de favorito.
 
@@ -167,14 +167,14 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-24 Condiciones
 
 - **Milestone:** M2
-- **Muestra:** precio con selector de moneda, expensas o chip "Sin expensas", garantías aceptadas (selección múltiple), disponibilidad (inmediata o fecha), ajuste (cada cuántos meses y por qué índice), duración del contrato y costo de ingreso (meses de depósito y de adelanto).
+- **Muestra:** precio con selector de moneda, expensas o chip "Sin expensas", garantías aceptadas (selección múltiple), disponibilidad (inmediata o fecha), ajuste (cada cuántos meses y por qué índice), duración del contrato y costo de ingreso (meses de depósito y de adelanto). Los meses se eligen con botones y una opción "Otro" que abre un campo para escribir cualquier valor (hasta 12 de depósito y de adelanto, 24 de ajuste y 120 de contrato; el depósito admite medios meses).
 - **Obligatorio:** precio, moneda, al menos una garantía y disponibilidad. Ajuste, duración y costo de ingreso son opcionales.
 - **Nota:** los montos se formatean con puntos mientras se escriben.
 
 ### P-25 Fotos
 
 - **Milestone:** M2
-- **Muestra:** botón para elegir fotos de la galería, grilla con el avance de cada subida, la primera marcada como portada.
+- **Muestra:** botón para elegir fotos de la galería (cualquier formato de imagen, incluido el HEIC del iPhone), grilla con el avance de cada subida, la primera marcada como portada.
 - **Acciones:** reordenar arrastrando desde la manija o con las flechas de cada foto, borrar, reintentar una subida fallida.
 - **Reglas visibles:** entre 1 y 10 fotos. Consejo: con 5 o más se reciben más consultas. Si se eligen más de las que entran, se suben las primeras y un mensaje explica el tope.
 - **Nota:** se puede avanzar mientras las fotos terminan de subir; arriba del quiz queda la línea "Subiendo N fotos…". "Seguir" solo espera a que el servidor reciba la primera.

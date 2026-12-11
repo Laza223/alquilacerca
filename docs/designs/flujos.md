@@ -86,11 +86,11 @@ El objetivo de 90 segundos se mide sobre los pasos 1 a 4 y 6. Las fotos y el log
 
 ### Fotos
 
-1. El celular achica cada foto a 1600 píxeles de lado largo y la recomprime en JPEG, en un Web Worker para no trabar la pantalla. Ese paso también le quita los datos de ubicación.
+1. El celular achica cada foto a 1600 píxeles de lado largo y la recomprime en JPEG, en un Web Worker para no trabar la pantalla. Ese paso también le quita los datos de ubicación. Si el navegador no abre el formato (HEIC en Chrome o Firefox), la convierte con `heic-to`, que se descarga recién en ese momento. Se puede elegir cualquier imagen.
 2. El sistema crea la fila en `listing_photos` con estado `pending` y entrega un permiso de subida de un solo uso, atado a ese archivo, a su tipo y a su tamaño. El permiso lleva `If-None-Match: *`, así una segunda subida con el mismo permiso falla. Vence a los 10 minutos.
 3. El celular sube el archivo directo al almacenamiento, de a dos fotos por vez, con el avance de cada una.
 4. El sistema confirma: comprueba que el archivo exista y tenga el tamaño pedido (si no, lo borra), lo lee y, si trae datos de ubicación u otros metadatos, lo reescribe limpio. Recién ahí la foto pasa a `ready`.
-5. Si la compresión falla en un celular viejo, se sube la foto original con un tope de tamaño mayor (`max_original_photo_bytes`). El paso 4 la achica y la limpia.
+5. Si la compresión falla en un celular viejo, se sube la foto original con un tope de tamaño mayor (`max_original_photo_bytes`). El paso 4 la achica y la limpia. El servidor lee JPEG, PNG, WebP, AVIF, GIF y TIFF y siempre la deja como JPEG limpio; HEIC (que `sharp` no decodifica) y SVG se rechazan. Cada fallo manda a PostHog `photo_upload_failed` con la etapa y el tipo, sin datos personales.
 
 Antes de la primera subida de un borrador se pide una verificación anti-bot; hasta que pasa, las fotos suben de a una. Hay topes de fotos por borrador y de borradores por dispositivo.
 
