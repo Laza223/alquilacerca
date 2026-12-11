@@ -19,28 +19,28 @@ import { catalogZones } from "@/modules/geo/cached";
 import { catalog } from "@/modules/listings/public";
 
 export const metadata: Metadata = {
-  title: { absolute: `Alquileres dueño directo en ${MAIN_ZONE} sin comisión · ${SITE_NAME}` },
+  title: { absolute: `Alquileres dueño directo en ${MAIN_ZONE} · ${SITE_NAME}` },
   description:
-    "Alquileres publicados solo por dueños en Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar. Sin inmobiliarias y sin comisión: contactás al dueño por WhatsApp.",
+    "Casas, departamentos y locales en alquiler publicados por sus dueños en Luján, Moreno, Pilar y zona. Sin inmobiliarias: elegí tu ciudad y escribile directo al dueño por WhatsApp.",
   alternates: { canonical: "/" },
   robots: pageRobots(true),
 };
 
 const REASONS = [
   {
-    icon: HandCoins,
-    title: "Cero comisión inmobiliaria",
-    text: "Entrás pagando solo lo que acuerdes con el dueño. Si una inmobiliaria se cuela, la damos de baja.",
+    icon: BadgeCheck,
+    title: "Solo dueños reales",
+    text: "No aceptamos inmobiliarias. Si alguna intenta publicar, la borramos.",
   },
   {
-    icon: BadgeCheck,
-    title: "Condiciones claras de entrada",
-    text: "Expensas, ajuste, garantías y mascotas a la vista antes de escribir, sin sorpresas.",
+    icon: HandCoins,
+    title: "Sin gastos de inmobiliaria",
+    text: "Buscar propiedades y escribirle al dueño es 100% gratis para vos.",
   },
   {
     icon: MessageCircle,
-    title: "Avisos al día, WhatsApp directo",
-    text: "Le preguntamos seguido a cada dueño si sigue disponible, para que no pierdas tiempo con alquileres viejos.",
+    title: "Directo por WhatsApp",
+    text: "Ves una propiedad que te gusta y le mandás mensaje al dueño en un clic, sin vueltas.",
   },
 ] as const;
 
@@ -56,39 +56,15 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
-      <nav aria-label="Arrepentimiento y baja" className="border-b border-border bg-surface/80">
-        <ul className="mx-auto flex w-full max-w-content items-center justify-center gap-x-2.5 px-3 type-caption font-normal whitespace-nowrap sm:justify-end sm:gap-x-4 sm:px-4">
-          <li>
-            <Link
-              href="/arrepentimiento"
-              className="inline-flex min-h-11 items-center text-text-muted underline underline-offset-4 transition-colors hover:text-text"
-            >
-              Botón de arrepentimiento
-            </Link>
-          </li>
-          <li aria-hidden className="text-border-strong select-none">
-            ·
-          </li>
-          <li>
-            <Link
-              href="/baja"
-              className="inline-flex min-h-11 items-center text-text-muted underline underline-offset-4 transition-colors hover:text-text"
-            >
-              Botón de baja de servicio
-            </Link>
-          </li>
-        </ul>
-      </nav>
       <section className="border-b border-border bg-gradient-to-b from-surface/75 to-bg">
         <div className="mx-auto flex w-full max-w-content flex-col gap-5 px-4 py-8 sm:py-14">
           <div className="flex flex-col gap-2.5">
-            <p className="type-eyebrow text-primary">Dueño directo · 0% comisión</p>
             <h1 className="max-w-2xl type-display text-balance text-text">
-              Alquilá sin inmobiliarias ni comisión en tu zona
+              Alquileres dueño directo en tu zona
             </h1>
             <p className="max-w-xl type-body text-pretty text-text-muted">
-              Avisos vigentes con expensas y requisitos claros desde el inicio. Hablás gratis por
-              WhatsApp directo con el dueño.
+              Casas, departamentos y locales publicados por sus dueños, sin inmobiliarias. Elegí tu
+              ciudad y escribile directo por WhatsApp.
             </p>
           </div>
           <ZoneSearch className="max-w-xl" />
@@ -102,10 +78,14 @@ export default async function HomePage() {
                       className="inline-flex h-11 items-center gap-2 rounded-full border border-border-strong bg-card px-4 font-medium text-text shadow-2xs transition-[transform,background-color,border-color,box-shadow] duration-150 hover:border-text/35 hover:bg-surface active:scale-[0.98]"
                     >
                       {locality.name}
-                      <span className="type-small font-normal text-text-muted tabular-nums">
-                        {locality.count}
-                        <span className="sr-only"> avisos</span>
-                      </span>
+                      {locality.count > 0 && (
+                        <span className="type-small font-normal text-text-muted tabular-nums">
+                          {locality.count}
+                          <span className="sr-only">
+                            {locality.count === 1 ? " propiedad" : " propiedades"}
+                          </span>
+                        </span>
+                      )}
                     </Link>
                   </li>
                 ))}
@@ -143,14 +123,14 @@ export default async function HomePage() {
           </>
         ) : (
           <section className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-6 shadow-card">
-            <h2 className="type-h2 text-text">Todavía no hay alquileres publicados</h2>
+            <h2 className="type-h2 text-text">Todavía no hay propiedades publicadas</h2>
             <p className="type-body text-text-muted">
-              Estamos arrancando. Si sos dueño, armá tu aviso gratis; si buscás, te avisamos apenas
-              entre algo en tu zona.
+              Estamos arrancando. Si tenés una propiedad para alquilar, publicala vos; si buscás, te
+              avisamos apenas entre algo en tu zona.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button asChild>
-                <Link href="/publicar">Armar mi aviso gratis</Link>
+                <Link href="/publicar">Publicar mi propiedad</Link>
               </Button>
               <AlertButton
                 criteria={null}
@@ -163,7 +143,7 @@ export default async function HomePage() {
 
         <section aria-labelledby="confianza" className="flex flex-col gap-4">
           <h2 id="confianza" className="type-h2 text-text">
-            Por qué AlquilaCerca
+            ¿Cómo funciona AlquilaCerca?
           </h2>
           <ul className="grid gap-4 sm:grid-cols-3">
             {REASONS.map(({ icon: Icon, title, text }) => (
@@ -185,9 +165,14 @@ export default async function HomePage() {
 
         <PublishCta />
 
-        <div className="max-w-form">
-          <CodeSearch />
-        </div>
+        <details className="group max-w-form">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center type-small text-text-muted underline underline-offset-4 hover:text-text">
+            ¿Te pasaron un número de propiedad?
+          </summary>
+          <div className="pt-2">
+            <CodeSearch />
+          </div>
+        </details>
       </div>
       <JsonLd data={homeJsonLd()} />
     </div>

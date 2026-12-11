@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s · AlquilaCerca",
   },
   description:
-    "Alquileres publicados solo por dueños en el Corredor Oeste de Buenos Aires. Sin inmobiliarias y sin comisión para el inquilino.",
+    "Alquileres publicados solo por dueños en Luján, Moreno, Pilar y zona. Sin inmobiliarias: buscar y escribirle al dueño es gratis.",
   applicationName: "AlquilaCerca",
   openGraph: {
     type: "website",

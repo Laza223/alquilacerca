@@ -1,6 +1,6 @@
 # AlquilaCerca
 
-Clasificado de alquileres de dueño directo. Paga el dueño por publicar; el inquilino busca y contacta gratis por WhatsApp. Modelo replicado de SoloDueños, con foco en el Corredor Oeste de Buenos Aires.
+Clasificado de alquileres de dueño directo. Paga el dueño por publicar; el inquilino busca y contacta gratis por WhatsApp. Modelo replicado de SoloDueños, con foco en Luján, Moreno, Pilar y zona.
 
 ## Antes de escribir código
 

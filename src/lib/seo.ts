@@ -7,6 +7,7 @@
  */
 import type { Metadata } from "next";
 import { publicEnv } from "@/lib/env";
+import { propertiesText } from "@/lib/counts";
 import { formatMoney } from "@/lib/money";
 import type { PropertyType } from "@/lib/slugs";
 import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES } from "@/modules/listings/labels";
@@ -14,7 +15,7 @@ import type { PublicListingCard, PublicListingDetail } from "@/modules/listings/
 import { imageUrl } from "@/modules/media/images";
 
 export const SITE_NAME = "AlquilaCerca";
-export const MAIN_ZONE = "el Corredor Oeste";
+export const MAIN_ZONE = "Luján, Moreno, Pilar y zona";
 
 /** Hasta el lanzamiento (M7) ninguna página se indexa (`SITE_INDEXABLE`). */
 export function siteIndexable(): boolean {
@@ -29,7 +30,7 @@ export function pageRobots(indexable: boolean, site = siteIndexable()): Metadata
 
 /**
  * Una página de zona se indexa recién cuando tiene al menos `min_listings_to_index`
- * avisos visibles. Sin la configuración cargada, no se indexa.
+ * propiedades visibles. Sin la configuración cargada, no se indexa.
  */
 export function isZoneIndexable(visibleCount: number, minToIndex: number | null): boolean {
   return minToIndex !== null && visibleCount >= minToIndex;
@@ -67,7 +68,7 @@ export function zoneHeading(zone: ZoneNames): string {
 }
 
 export function countText(count: number): string {
-  return count === 1 ? "1 aviso" : `${count} avisos`;
+  return propertiesText(count);
 }
 
 export function zoneDescription(
@@ -82,10 +83,10 @@ export function zoneDescription(
     ? `${zone.neighborhoodName}, ${zone.localityName}`
     : zone.localityName;
   if (stats.count === 0) {
-    return `Alquileres de dueño directo en ${place}, sin comisión. Todavía no hay avisos publicados: sé el primero.`;
+    return `Alquileres de dueño directo en ${place}, sin inmobiliarias. Todavía no hay propiedades publicadas: sé el primero.`;
   }
   const parts = [
-    `${countText(stats.count)} de alquiler de dueño directo en ${place}, sin comisión.`,
+    `${countText(stats.count)} de alquiler de dueño directo en ${place}, sin inmobiliarias.`,
   ];
   if (stats.priceRangeArs) {
     parts.push(
@@ -120,7 +121,9 @@ export function listingTitle(listing: PublicListingCard): string {
     listing.propertyType !== "room" &&
     listing.propertyType !== "shop" &&
     listing.propertyType !== "office"
-      ? ` ${listing.rooms} amb.`
+      ? listing.rooms === 1
+        ? " monoambiente"
+        : ` ${listing.rooms} ambientes`
       : "";
   return `${type}${rooms} en alquiler en ${placeOf(listing)} · ${formatMoney(listing.priceAmount, listing.priceCurrency)}`;
 }
@@ -131,7 +134,7 @@ export function listingDescription(listing: PublicListingDetail): string {
   if (listing.petsAllowed) conditions.push("acepta mascotas");
   if (listing.hasGarage) conditions.push("con cochera");
   const intro = listing.description?.replace(/\s+/g, " ").trim().slice(0, 120) ?? "";
-  const lead = `Alquiler de dueño directo en ${placeOf(listing)}, sin comisión${conditions.length ? `, ${joinList(conditions)}` : ""}.`;
+  const lead = `Alquiler de dueño directo en ${placeOf(listing)}, sin inmobiliarias${conditions.length ? `, ${joinList(conditions)}` : ""}.`;
   const text = intro ? `${lead} ${intro}` : lead;
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
 }

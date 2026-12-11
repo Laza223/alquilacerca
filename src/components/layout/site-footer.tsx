@@ -30,7 +30,7 @@ export async function SiteFooter() {
         <div className="flex flex-col gap-3">
           <Logo variant="horizontal" size="sm" />
           <p className="type-small text-text-muted">
-            Alquileres de dueño directo. No admitimos inmobiliarias ni comisiones al inquilino.
+            Alquileres publicados solo por dueños. Sin inmobiliarias.
           </p>
         </div>
 
@@ -107,9 +107,10 @@ export async function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <p className="mx-auto max-w-content px-4 pt-4 type-caption font-normal text-text-muted">
-          AlquilaCerca es un sitio de avisos. No somos inmobiliaria ni corredores, no participamos
-          del alquiler ni cobramos comisión. Cada aviso es responsabilidad de quien lo publica.
-          Antes de pagar algo, visitá la propiedad y comprobá quién es el dueño.
+          AlquilaCerca solo conecta a dueños con personas que buscan alquilar. No somos
+          inmobiliaria, no participamos del alquiler ni cobramos porcentajes. Cada publicación es
+          responsabilidad de su dueño. Antes de señar o pagar, visitá el lugar y comprobá que
+          tratás con el propietario.
         </p>
         <p className="mx-auto max-w-content px-4 pt-3 type-caption font-normal break-words text-text-muted">
           Atención al usuario:{" "}

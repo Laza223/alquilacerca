@@ -1,6 +1,6 @@
 # AlquilaCerca
 
-Clasificado de alquileres publicado solo por dueños, sin inmobiliarias y sin comisión para el inquilino. Arranca en el Corredor Oeste de Buenos Aires: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar.
+Clasificado de alquileres publicado solo por dueños, sin inmobiliarias. Arranca en Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar.
 
 <img src="assets/logo-alquilacerca.webp" alt="Logo de AlquilaCerca" width="240">
 
