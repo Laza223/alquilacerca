@@ -20,7 +20,7 @@ type Values = {
 const EMPTY: Values = { fullName: "", email: "", scope: "", listingCode: "", comment: "" };
 
 const SCOPES = [
-  { value: "listing", label: "Un aviso" },
+  { value: "listing", label: "Una publicación" },
   { value: "account", label: "Mi cuenta completa" },
 ] as const;
 
@@ -142,14 +142,14 @@ export function CancellationForm() {
       </fieldset>
       {values.scope === "listing" ? (
         <TextField
-          label="Código del aviso"
+          label="Número de propiedad"
           name="listing"
           inputMode="numeric"
           maxLength={9}
           value={values.listingCode}
           onChange={(listingCode) => update({ listingCode })}
           error={errors.listingCode}
-          hint="Está en el email de publicación y en el aviso."
+          hint="Está en el email de publicación y en la propiedad."
         />
       ) : null}
       <FieldShell id={commentId} label="Comentario" optional error={errors.comment}>

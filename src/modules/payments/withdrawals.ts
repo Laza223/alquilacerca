@@ -40,7 +40,7 @@ export const withdrawalSchema = z.object({
   referenceText: z
     .string()
     .trim()
-    .min(3, "Escribí el código del aviso o algún dato del pago.")
+    .min(3, "Escribí el número de la propiedad o algún dato del pago.")
     .max(200),
   comment: optionalText(1000),
   turnstileToken: z.string().max(2048).optional(),

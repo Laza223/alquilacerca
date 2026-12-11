@@ -43,7 +43,7 @@ export const cancellationSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["listingCode"],
-        message: "Escribí el código del aviso (solo números).",
+        message: "Escribí el número de la propiedad (solo números).",
       });
     }
   });

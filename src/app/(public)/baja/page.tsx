@@ -4,7 +4,7 @@ import { CancellationForm } from "@/components/payments/cancellation-form";
 
 export const metadata: Metadata = {
   title: "Botón de baja de servicio",
-  description: "Dá de baja tu aviso o tu cuenta de AlquilaCerca, sin costo y sin dar motivos.",
+  description: "Dá de baja tu publicación o tu cuenta de AlquilaCerca, sin costo y sin dar motivos.",
   alternates: { canonical: "/baja" },
 };
 
@@ -17,10 +17,10 @@ export default function CancellationPage() {
       <header className="flex flex-col gap-3">
         <h1 className="type-h1 text-text">Botón de baja de servicio</h1>
         <p className="type-body text-text">
-          Podés dar de baja tu aviso o tu cuenta cuando quieras, sin costo y sin dar motivos.
+          Podés dar de baja tu publicación o tu cuenta cuando quieras, sin costo y sin dar motivos.
         </p>
         <p className="type-body text-text-muted">
-          Si ya ingresaste a tu cuenta, un aviso lo podés dar de baja más rápido desde{" "}
+          Si ya ingresaste a tu cuenta, una publicación la podés dar de baja más rápido desde{" "}
           <Link href="/mi-cuenta" className={linkClass}>
             tu panel
           </Link>
