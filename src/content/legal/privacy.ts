@@ -10,9 +10,7 @@ export const PRIVACY_MARKDOWN = `### En pocas líneas
 
 ## 1. Quién es responsable de tus datos
 
-- **Responsable:** {{name}}
-- **CUIT:** {{cuit}}
-- **Domicilio:** {{address}}
+- **Responsable:** quienes administran AlquilaCerca (alquilacerca.com)
 - **Email:** {{email}}
 
 ## 2. Qué datos tratamos

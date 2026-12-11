@@ -93,7 +93,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 ### P-08 Ayuda y páginas legales
 
 - **Dirección:** `/ayuda`, `/terminos`, `/privacidad` · **Milestone:** M7
-- **Muestra:** preguntas frecuentes separadas para dueños e inquilinos, y los textos legales. Viven en `src/content/legal/`; los datos de quien presta el servicio salen de variables de entorno (`LEGAL_*`, ver `.env.example`).
+- **Muestra:** preguntas frecuentes separadas para dueños e inquilinos, y los textos legales. Viven en `src/content/legal/`; el único dato de contacto que publican es el email de atención (`src/lib/contact.ts`, D-152).
 
 ### P-09 Arrepentimiento
 

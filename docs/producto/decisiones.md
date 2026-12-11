@@ -194,6 +194,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-149 | Los textos legales del sitio viven en `src/content/legal/` y los datos de quien presta el servicio en variables de entorno. Se publican solo las herramientas que están construidas | Guardarlos en la base; publicar el texto completo con herramientas futuras | El repositorio es público y esos datos no van en él. Declarar algo que el sitio no hace es información falsa | Supuesto |
 | D-150 | La medición (PostHog) arranca solo si la persona acepta las cookies | Medir desde la primera visita | Es lo que dice la política de privacidad | Lazar |
 | D-151 | La baja de servicio se guarda junto a los arrepentimientos con código `BAJA-` y se hace a mano desde admin, sin orden de pago | Tabla propia; dar de baja sola al enviar | El formulario no pide sesión, así que no prueba quién pide; con el prefijo no hace falta cambiar la base | Supuesto |
+| D-152 | Por ahora no se factura y el sitio no publica nombre, CUIT, condición fiscal ni domicilio de quien cobra. El único contacto publicado es `hola@alquilacerca.com`. Reemplaza lo de D-149 sobre variables de entorno | Cargar esos datos antes de cobrar | Todavía no se factura | Lazar |
 
 ## Decisiones abiertas
 

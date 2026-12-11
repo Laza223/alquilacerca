@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
-import { contactEmail, legalIdentity, MISSING_LEGAL_DATA } from "@/lib/legal-identity";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { localityPath, PROPERTY_TYPE_SLUGS } from "@/lib/slugs";
 import { getActiveLocalities } from "./active-localities";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
@@ -19,13 +19,11 @@ const linkClass =
   "inline-flex min-h-11 items-center text-text-muted underline-offset-4 hover:text-primary hover:underline";
 
 /**
- * Pie: localidades activas, tipos de propiedad, ayuda, términos, privacidad, quién presta el
- * servicio y los botones de arrepentimiento y de baja, que están en todas las páginas.
+ * Pie: localidades activas, tipos de propiedad, ayuda, términos, privacidad, el email de atención
+ * y los botones de arrepentimiento y de baja, que están en todas las páginas.
  */
 export async function SiteFooter() {
   const localities = await getActiveLocalities();
-  const identity = legalIdentity();
-  const email = contactEmail();
   return (
     <footer className="mt-12 border-t border-border bg-surface">
       <div className="mx-auto grid max-w-content gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -112,16 +110,15 @@ export async function SiteFooter() {
           del alquiler ni cobramos comisión. Cada aviso es responsabilidad de quien lo publica.
           Antes de pagar algo, visitá la propiedad y comprobá quién es el dueño.
         </p>
-        {identity.name === MISSING_LEGAL_DATA ? null : (
-          <p className="mx-auto max-w-content px-4 pt-3 type-caption font-normal break-words text-text-muted">
-            Servicio prestado por {identity.name} · CUIT {identity.cuit} · {identity.address}
-            {email ? (
-              <span className="block">
-                Atención al usuario: {email} · {identity.hours}
-              </span>
-            ) : null}
-          </p>
-        )}
+        <p className="mx-auto max-w-content px-4 pt-3 type-caption font-normal break-words text-text-muted">
+          Atención al usuario:{" "}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="underline underline-offset-4 hover:text-primary"
+          >
+            {CONTACT_EMAIL}
+          </a>
+        </p>
         <p className="mx-auto max-w-content px-4 py-4 type-caption font-normal text-text-muted">
           © {new Date().getFullYear()} AlquilaCerca
           <span className="block">

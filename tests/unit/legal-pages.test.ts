@@ -3,10 +3,10 @@ import { HELP_MARKDOWN } from "@/content/legal/help";
 import { PRIVACY_MARKDOWN } from "@/content/legal/privacy";
 import { TERMS_MARKDOWN } from "@/content/legal/terms";
 import { parseConsent } from "@/lib/consent";
-import { legalIdentity, MISSING_LEGAL_DATA } from "@/lib/legal-identity";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { fillPlaceholders, parseMarkdown } from "@/lib/simple-markdown";
 
-const values = { ...legalIdentity({}), draftDays: "99" };
+const values = { email: CONTACT_EMAIL, draftDays: "99" };
 
 describe("textos legales", () => {
   it.each([
@@ -23,11 +23,14 @@ describe("textos legales", () => {
     expect(() => fillPlaceholders("Hola {{nombre}}", {})).toThrow("nombre");
   });
 
-  it("los datos de quien presta el servicio salen de la configuración", () => {
-    expect(legalIdentity({ LEGAL_OWNER_NAME: " Persona de Prueba " }).name).toBe(
-      "Persona de Prueba",
-    );
-    expect(legalIdentity({}).cuit).toBe(MISSING_LEGAL_DATA);
+  it("no publica datos fiscales ni promete comprobantes, y sí el email de atención", () => {
+    const terms = fillPlaceholders(TERMS_MARKDOWN, values);
+    const privacy = fillPlaceholders(PRIVACY_MARKDOWN, values);
+    for (const text of [terms, privacy, fillPlaceholders(HELP_MARKDOWN, values)]) {
+      expect(text).toContain(CONTACT_EMAIL);
+      expect(text).not.toMatch(/CUIT|Condición fiscal|Domicilio:|dato en trámite/);
+    }
+    expect(terms).not.toMatch(/emite el comprobante|Te mandamos el comprobante/);
   });
 
   it("el enlace de cookies cae en su sección", () => {
