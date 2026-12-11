@@ -131,10 +131,13 @@ function ResolveIssueForm({
 function ResolveWithdrawalForm({
   withdrawalId,
   hasOrder,
+  cancellation = false,
   action,
 }: {
   withdrawalId: string;
   hasOrder: boolean;
+  /** Pedido de baja: no hay plata que devolver ni orden que asociar. */
+  cancellation?: boolean;
   action: (input: {
     withdrawalId: string;
     decision: "approved" | "rejected";
@@ -149,12 +152,21 @@ function ResolveWithdrawalForm({
     <div className="flex flex-col gap-2 sm:flex-row">
       <ConfirmDialog
         trigger={
-          <Button variant="primary" size="lg" className="w-full sm:w-auto" disabled={!hasOrder}>
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full sm:w-auto"
+            disabled={!hasOrder && !cancellation}
+          >
             Aprobar
           </Button>
         }
-        title="Aprobar el arrepentimiento"
-        description="Le avisamos a la persona por email. Acordate: la devolución la hacés vos desde el panel de Mercado Pago. Cuando Mercado Pago la informe, la orden pasa a devuelta y el aviso deja de publicarse."
+        title={cancellation ? "Confirmar la baja" : "Aprobar el arrepentimiento"}
+        description={
+          cancellation
+            ? "Se hace la baja en el momento y no se puede deshacer. Le llega la constancia por email."
+            : "Le avisamos a la persona por email. Acordate: la devolución la hacés vos desde el panel de Mercado Pago. Cuando Mercado Pago la informe, la orden pasa a devuelta y el aviso deja de publicarse."
+        }
         confirmLabel="Aprobar"
         pending={approve.state.status === "pending"}
         error={errorOf(approve.state)}
@@ -182,7 +194,7 @@ function ResolveWithdrawalForm({
             Rechazar
           </Button>
         }
-        title="Rechazar el arrepentimiento"
+        title={cancellation ? "Rechazar el pedido de baja" : "Rechazar el arrepentimiento"}
         description="Le avisamos a la persona por email, con tu mensaje."
         confirmLabel="Rechazar"
         danger

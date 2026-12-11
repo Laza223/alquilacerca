@@ -1,5 +1,6 @@
 "use client";
 
+import { LoginLegalNotice } from "./login-legal-notice";
 import { Info, Mail } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -84,17 +85,9 @@ export function LoginOptions({ returnTo, inAppBrowser, googleEnabled }: Props) {
           {googleError}
         </p>
       ) : null}
-      <p className="mt-4 text-center type-small text-text-muted">
-        Al ingresar aceptás los{" "}
-        <Link href="/terminos" className="text-primary underline underline-offset-4">
-          términos
-        </Link>{" "}
-        y la{" "}
-        <Link href="/privacidad" className="text-primary underline underline-offset-4">
-          política de privacidad
-        </Link>
-        .
-      </p>
+      <div className="mt-4">
+        <LoginLegalNotice />
+      </div>
     </div>
   );
 }

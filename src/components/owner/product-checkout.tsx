@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "cn";
 import { startPanelCheckoutAction } from "@/app/mi-cuenta/avisos/actions";
+import { BeforePaying } from "@/components/payments/before-paying";
 import { PlanCard } from "@/components/publish/plan-card";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
@@ -106,6 +107,8 @@ export function ProductCheckout(props: Props) {
               </label>
             ))}
       </fieldset>
+
+      <BeforePaying />
 
       {/* Fija abajo mientras se elige, pero dentro del contenido: al final de la página deja ver el pie. */}
       <div className="sticky bottom-0 z-30 -mx-4 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur">

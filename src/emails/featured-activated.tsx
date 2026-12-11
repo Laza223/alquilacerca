@@ -1,5 +1,6 @@
 import { Text } from "react-email";
 import { BaseLayout, EmailButton, emailText } from "./base-layout";
+import { WithdrawalRight } from "./withdrawal-right";
 
 export type FeaturedActivatedEmailProps = {
   siteUrl: string;
@@ -29,6 +30,7 @@ export function FeaturedActivatedEmail({
         hasta el {featuredUntilOn}.
       </Text>
       <EmailButton href={`${siteUrl}${path}`}>Ver mi aviso</EmailButton>
+      <WithdrawalRight siteUrl={siteUrl} />
     </BaseLayout>
   );
 }

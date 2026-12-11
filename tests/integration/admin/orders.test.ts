@@ -4,7 +4,7 @@
  */
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { auditLog, orders, userProfiles, withdrawalRequests } from "@/db/schema";
+import { auditLog, listings, orders, userProfiles, withdrawalRequests } from "@/db/schema";
 import { csvCell, toCsv } from "@/lib/csv";
 import { NotAdminError, type AdminActor } from "@/modules/auth/guards";
 import { applyPayment } from "@/modules/payments/apply-payment";
@@ -18,6 +18,7 @@ import {
   listWithdrawals,
   resolveWithdrawal,
 } from "@/modules/payments/withdrawal-admin";
+import { getStorage } from "@/modules/media/storage";
 import { testDb } from "../helpers";
 import {
   adminTestDeps,
@@ -289,6 +290,8 @@ describe("pagos con problemas", () => {
 });
 
 describe("arrepentimientos", () => {
+  const resolveDeps = () => ({ ...t.deps, storage: getStorage() });
+
   async function request(referenceText: string, email = owner.email) {
     const [row] = await db
       .insert(withdrawalRequests)
@@ -311,7 +314,10 @@ describe("arrepentimientos", () => {
     expect(found?.candidates[0]?.why).toBe("Coincide el código del aviso");
 
     expect(
-      await resolveWithdrawal(t.deps, admin, { withdrawalId: withdrawal.id, decision: "approved" }),
+      await resolveWithdrawal(resolveDeps(), admin, {
+        withdrawalId: withdrawal.id,
+        decision: "approved",
+      }),
     ).toMatchObject({ ok: false, reason: "no_order" });
 
     expect(
@@ -321,7 +327,7 @@ describe("arrepentimientos", () => {
     });
     await expectAudited(db, "withdrawal_linked", withdrawal.id, admin);
     expect(
-      await resolveWithdrawal(t.deps, admin, {
+      await resolveWithdrawal(resolveDeps(), admin, {
         withdrawalId: withdrawal.id,
         decision: "approved",
         message: "Gracias por avisar.",
@@ -342,8 +348,63 @@ describe("arrepentimientos", () => {
 
     // Ya resuelto: no se puede volver a decidir.
     expect(
-      await resolveWithdrawal(t.deps, admin, { withdrawalId: withdrawal.id, decision: "rejected" }),
+      await resolveWithdrawal(resolveDeps(), admin, {
+        withdrawalId: withdrawal.id,
+        decision: "rejected",
+      }),
     ).toMatchObject({ ok: false, reason: "not_allowed" });
+  });
+
+  async function cancellation(referenceText: string, email = owner.email) {
+    const [row] = await db
+      .insert(withdrawalRequests)
+      .values({ code: "BAJA-TEST23", fullName: "Lucía Pagos", email, referenceText })
+      .returning();
+    return row!;
+  }
+  const approve = (withdrawalId: string) =>
+    resolveWithdrawal(resolveDeps(), admin, { withdrawalId, decision: "approved" });
+
+  it("aprobar la baja de un aviso lo elimina sin sancionar y manda la constancia", async () => {
+    const { listing } = await paidOrder();
+    const request = await cancellation(`Baja del aviso ${listing.code}`);
+    expect(await approve(request.id)).toEqual({ ok: true });
+
+    const [row] = await db.select().from(listings).where(eq(listings.id, listing.id));
+    expect(row?.deletedAt).not.toBeNull();
+    expect(row?.status).not.toBe("rejected");
+    const emails = await t.emails();
+    expect(emails.filter((email) => email.template === "withdrawal_resolved")).toHaveLength(0);
+    const sent = emails.filter((email) => email.template === "cancellation_resolved");
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.subject).toContain("Constancia de baja");
+    expect(emails.filter((email) => email.template === "listing_rejected")).toHaveLength(0);
+  });
+
+  it("no hace la baja de un aviso que no es de la cuenta del pedido", async () => {
+    const { listing } = await paidOrder();
+    const other = await createUser(db, { email: "otra.persona@alquilacerca.test" });
+    const request = await cancellation(`Baja del aviso ${listing.code}`, other.email);
+    expect(await approve(request.id)).toMatchObject({ ok: false, reason: "not_allowed" });
+    const [row] = await db.select().from(listings).where(eq(listings.id, listing.id));
+    expect(row?.deletedAt).toBeNull();
+    expect((await listWithdrawals(db))[0]?.view).toBe("received");
+  });
+
+  it("aprobar la baja de la cuenta elimina los avisos sin perder cómo reconocer a la persona", async () => {
+    const { listing } = await paidOrder();
+    const request = await cancellation("Baja de la cuenta completa");
+    expect(await approve(request.id)).toEqual({ ok: true });
+
+    const [row] = await db.select().from(listings).where(eq(listings.id, listing.id));
+    expect(row?.deletedAt).not.toBeNull();
+    const [profile] = await db.select().from(userProfiles).where(eq(userProfiles.userId, owner.id));
+    // Con el DNI y el teléfono se frena a quien vuelve con otro email a usar de nuevo el cupo.
+    expect(profile?.dniHash).toBeTruthy();
+    expect(profile?.whatsappE164).toBe("+5492323777888");
+    expect(profile?.bannedAt).toBeNull();
+    // El cobro queda: hay obligación de conservarlo.
+    expect(await db.select().from(orders).where(eq(orders.userId, owner.id))).not.toHaveLength(0);
   });
 
   it("avisa si el email del pedido no es el de quien pagó, y rechazar no toca la orden", async () => {
@@ -355,7 +416,7 @@ describe("arrepentimientos", () => {
     expect(row?.order?.daysFromPayment).toBe(0);
 
     expect(
-      await resolveWithdrawal(t.deps, admin, {
+      await resolveWithdrawal(resolveDeps(), admin, {
         withdrawalId: withdrawal.id,
         decision: "rejected",
         message: "Pasaron más de 10 días.",

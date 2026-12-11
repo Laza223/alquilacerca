@@ -4,6 +4,7 @@ import { Clock, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { startCheckoutAction, type CheckoutActionResult } from "@/app/publicar/actions";
+import { BeforePaying } from "@/components/payments/before-paying";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { HighlightBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -126,9 +127,18 @@ export function PlanCheckout({
             onChange={(event) => setAccepted(event.target.checked)}
             className="mt-0.5 size-5 shrink-0 accent-primary"
           />
-          <span className="type-small text-text">{declarationText}</span>
+          <span className="flex flex-col gap-2 type-small text-text">
+            <span className="whitespace-pre-line">{declarationText}</span>
+            <span className="font-semibold">Leí la declaración y la acepto.</span>
+          </span>
         </label>
+        <p className="type-caption font-normal text-text-muted">
+          Guardamos la fecha y hora en que la aceptás, la versión del texto, tu nombre, apellido y
+          DNI y datos técnicos de la sesión.
+        </p>
       </section>
+
+      <BeforePaying />
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur">
         <div className="mx-auto flex w-full max-w-form flex-col gap-2">

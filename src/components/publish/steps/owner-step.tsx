@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { useCallback, useId, useState } from "react";
 import { LoginOptions } from "@/components/auth/login-options";
@@ -108,6 +109,20 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
         pending: form.pending,
       }}
     >
+      <p className="type-small text-text-muted">
+        Para publicar necesitamos tu nombre, apellido, DNI y WhatsApp. Tu WhatsApp se lo damos a
+        quienes tengan cuenta y quieran contactarte por este aviso. Tu nombre de pila aparece en el
+        aviso, salvo que lo ocultes. Tu DNI no se publica. Al seguir aceptás esto y que tus datos se
+        traten como explica la{" "}
+        <Link
+          href="/privacidad"
+          target="_blank"
+          className="text-primary underline underline-offset-4"
+        >
+          política de privacidad
+        </Link>
+        .
+      </p>
       <TextField
         label="Nombre"
         name="given-name"

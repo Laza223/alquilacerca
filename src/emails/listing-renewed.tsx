@@ -1,5 +1,6 @@
 import { Text } from "react-email";
 import { BaseLayout, EmailButton, emailText } from "./base-layout";
+import { WithdrawalRight } from "./withdrawal-right";
 
 export type ListingRenewedEmailProps = {
   siteUrl: string;
@@ -39,6 +40,7 @@ export function ListingRenewedEmail({
         </Text>
       )}
       <EmailButton href={`${siteUrl}${panelPath}`}>Ver mi aviso</EmailButton>
+      <WithdrawalRight siteUrl={siteUrl} />
     </BaseLayout>
   );
 }

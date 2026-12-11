@@ -9,6 +9,7 @@
  * - con Google, que sale de la página, la vuelta trae `?accion=…` (y `aviso`, `frecuencia` o
  *   `localidad`) en la misma dirección; el manejador la lee, la ejecuta y limpia la dirección.
  */
+import { LoginLegalNotice } from "./login-legal-notice";
 import { Info } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type * as React from "react";
@@ -223,6 +224,7 @@ export function LoginSheetProvider({
                 {googleError}
               </p>
             ) : null}
+            <LoginLegalNotice />
           </div>
         </DrawerContent>
       </Drawer>
