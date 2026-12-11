@@ -118,7 +118,7 @@ El plazo habitual de revisión es de 2 días hábiles.
 
 Que un aviso haya pasado los controles no significa que hayamos verificado su contenido.
 
-## 10. Cupo fundador (promoción de lanzamiento)
+## 10. Descuento de estreno (promoción de lanzamiento)
 
 Mientras dure la promoción, cada localidad tiene una **cantidad limitada** de avisos a un precio rebajado.
 
@@ -128,7 +128,7 @@ Mientras dure la promoción, cada localidad tiene una **cantidad limitada** de a
 - Vale solo para la **primera publicación** de un aviso. Las renovaciones y el destacado se cobran a precio de lista.
 - Al tocar "Pagar" el cupo queda **reservado por un tiempo limitado**, que se informa en pantalla. Si no completás el pago, se libera.
 - Si tu aviso entra en revisión y había cupos, te guardamos uno, por un plazo máximo, mientras lo revisamos y, si lo aprobamos, por un tiempo más para que pagues, que te informamos en el email.
-- Si te devolvemos el total de un pago con cupo fundador, ese cupo vuelve a estar disponible.
+- Si te devolvemos el total de un pago con descuento de estreno, ese cupo vuelve a estar disponible.
 
 Terminada la promoción o agotados los cupos, se cobra el precio de lista.
 

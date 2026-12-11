@@ -46,6 +46,13 @@ export function toExpirationDuration(now: Date, expiresAt: Date): string {
   return `PT${seconds}S`;
 }
 
+/**
+ * Lo que el comprador lee en el resumen de su tarjeta. No cambia el nombre que muestran el checkout
+ * ni los emails de Mercado Pago: ese se carga en la cuenta que cobra. Las tarjetas muestran unos
+ * diez caracteres.
+ */
+const STATEMENT_DESCRIPTOR = "ALQUILACERCA";
+
 /** Cuerpo de `POST /v1/orders`. La dirección de avisos no va acá: se carga en el panel. */
 export function buildOrderBody(input: CreateCheckoutInput) {
   const amount = toOrderAmount(input.amount);
@@ -60,6 +67,7 @@ export function buildOrderBody(input: CreateCheckoutInput) {
     // Sin `external_code`: admite 30 caracteres y nuestro id tiene 36. Ya va en la referencia.
     items: [{ title: input.title, quantity: 1, unit_price: amount }],
     config: {
+      statement_descriptor: STATEMENT_DESCRIPTOR,
       online: {
         success_url: input.returnUrl,
         failure_url: input.returnUrl,

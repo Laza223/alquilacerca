@@ -59,7 +59,9 @@ export function ReviewApprovedEmail({
         plan y pagá.
       </Text>
       {founderUntil ? (
-        <Text style={emailText.body}>Te guardamos el precio fundador hasta el {founderUntil}.</Text>
+        <Text style={emailText.body}>
+          Te guardamos el descuento de estreno hasta el {founderUntil}.
+        </Text>
       ) : null}
       {continueUrl ? <EmailButton href={continueUrl}>Elegir mi plan</EmailButton> : null}
       <Text style={emailText.muted}>

@@ -137,7 +137,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-20 Inicio de publicación
 
 - **Dirección:** `/publicar` · **Milestone:** M2
-- **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin comisión), cómo funciona en tres pasos, "desde $X", el cupo fundador de la localidad si lo hay, y preguntas frecuentes.
+- **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin comisión), cómo funciona en tres pasos, "desde $X", el descuento de estreno de la localidad si quedan lugares, y preguntas frecuentes.
 - **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso" y "Empezar otro aviso".
 - **Desde M3:** "desde $X" es el menor precio de lista cargado (de cualquier localidad o el precio por defecto). El cupo fundador va aparte, con los lugares que quedan en la localidad del aviso en curso, si hay uno y quedan lugares.
 - **Sin precios cargados (o sin borrador con localidad):** en lugar de "desde $X" y del cupo fundador dice "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás." Entre las preguntas frecuentes: "¿Me cobran si mi aviso queda en revisión? No. Si tu aviso necesita una revisión, no se cobra nada." Textos aprobados por Lazar.
@@ -208,7 +208,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-30 Plan y pago
 
 - **Milestone:** M3
-- **Muestra:** tres tarjetas de plan con la del medio marcada "Más elegido", precio total, precio por mes y ahorro. Si hay cupo fundador: precio de lista tachado, precio fundador y "quedan N cupos fundador". Resumen con el total. Declaración jurada con casilla obligatoria. Botón "Pagar con Mercado Pago".
+- **Muestra:** tres tarjetas de plan con la del medio marcada "Más elegido", precio total, precio por mes y ahorro. Si hay cupo fundador: etiqueta "N% OFF de estreno" (el menor descuento entre los planes, D-153), precio de lista tachado, precio rebajado y "Quedan N lugares". Resumen con el total. Declaración jurada con casilla obligatoria. Botón "Pagar con Mercado Pago".
 - **Estados:**
   - Último cupo reservado por otra persona: aviso con las dos opciones, pagar precio de lista o esperar.
   - Sin precios cargados: mensaje de que todavía no se puede publicar en esa localidad.

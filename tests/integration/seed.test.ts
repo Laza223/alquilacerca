@@ -52,7 +52,7 @@ describe("datos iniciales", () => {
     for (const row of rows) {
       expect(row.status).toBe("active");
       expect(row.activatedAt).toBeInstanceOf(Date);
-      expect(row.founderQuotaLimit).toBe(20);
+      expect(row.founderQuotaLimit).toBe(10);
       expect(row.center?.lat).toBeLessThan(-34);
       expect(row.center?.lng).toBeLessThan(-58);
     }

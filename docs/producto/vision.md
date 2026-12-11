@@ -38,7 +38,7 @@ La cantidad de días de Destacado que incluye cada plan es configurable (`plans.
 
 ### Cupo fundador
 
-Cada localidad arranca con 20 cupos fundador. Mientras queden cupos, el dueño ve el precio de lista tachado y paga un precio fundador bajo, que es un pago real por Mercado Pago. La ficha de planes muestra un contador verdadero: "Lanzamiento Luján: quedan 3 cupos fundador".
+Cada localidad arranca con 10 cupos fundador (en pantalla, "N% OFF de estreno"). Mientras queden cupos, el dueño ve el precio de lista tachado y paga un precio fundador bajo, que es un pago real por Mercado Pago. La ficha de planes muestra un contador verdadero: "Sos de los primeros en Luján: pagás con descuento. Quedan 3 lugares."
 
 Reglas:
 

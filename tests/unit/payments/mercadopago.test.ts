@@ -56,6 +56,10 @@ describe("orden de pago", () => {
     expect(JSON.stringify(body)).not.toContain("notification_url");
   });
 
+  it("en el resumen de la tarjeta figura AlquilaCerca", () => {
+    expect(body.config.statement_descriptor).toBe("ALQUILACERCA");
+  });
+
   it("nunca pide un link que nazca vencido", () => {
     expect(toExpirationDuration(now, new Date(now.getTime() + 1_999))).toBe("PT1S");
     for (const offset of [999, 0, -60_000]) {
