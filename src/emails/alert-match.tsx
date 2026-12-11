@@ -19,7 +19,9 @@ export type AlertMatchEmailProps = {
 };
 
 export function alertMatchSubject(total: number, zone: string) {
-  return total === 1 ? `Hay una propiedad nueva en ${zone}` : `Hay ${total} propiedades nuevas en ${zone}`;
+  return total === 1
+    ? `Hay una propiedad nueva en ${zone}`
+    : `Hay ${total} propiedades nuevas en ${zone}`;
 }
 
 /** Plantilla `alert_match`: avisos nuevos que coinciden con una búsqueda guardada. */
@@ -35,7 +37,9 @@ export function AlertMatchEmail({
   return (
     <BaseLayout siteUrl={siteUrl} preview={description.join(" · ")}>
       <Text style={emailText.heading}>
-        {total === 1 ? "Entró una propiedad que te puede interesar" : `Entraron ${total} propiedades nuevas`}
+        {total === 1
+          ? "Entró una propiedad que te puede interesar"
+          : `Entraron ${total} propiedades nuevas`}
       </Text>
       <Text style={emailText.muted}>Tu alerta: {description.join(" · ")}</Text>
       {listings.map((listing) => (

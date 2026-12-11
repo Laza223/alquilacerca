@@ -63,7 +63,8 @@ const FAQ = [
 ];
 
 const LINK_NOTICES: Record<string, string> = {
-  vencido: "El enlace venció o ya no sirve. Si tenías una publicación empezada, la encontrás abajo.",
+  vencido:
+    "El enlace venció o ya no sirve. Si tenías una publicación empezada, la encontrás abajo.",
   "otra-cuenta":
     "Ese enlace es de otra cuenta. Ingresá con el email al que te llegó para seguir con esa publicación.",
 };
@@ -177,8 +178,8 @@ export default async function PublishStartPage({
               <span className="font-semibold tabular-nums" data-testid="from-price">
                 {formatMoney(fromPrice)}
               </span>
-              , con un pago único por publicación y sin suscripción. Ves el precio final al terminar,
-              con tu publicación ya armada, y no se cobra nada hasta que pagás.
+              , con un pago único por publicación y sin suscripción. Ves el precio final al
+              terminar, con tu publicación ya armada, y no se cobra nada hasta que pagás.
             </p>
             {founder && founder.available > 0 ? (
               <div className="flex flex-col gap-2 pt-2">

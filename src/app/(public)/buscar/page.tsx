@@ -122,7 +122,8 @@ export default async function SearchPage({ searchParams }: Props) {
       {codeNotFound !== null && (
         <Alert variant="warning">
           <AlertDescription>
-            No encontramos una propiedad con el número “{codeNotFound}”. Revisá que esté bien escrito.
+            No encontramos una propiedad con el número “{codeNotFound}”. Revisá que esté bien
+            escrito.
           </AlertDescription>
         </Alert>
       )}

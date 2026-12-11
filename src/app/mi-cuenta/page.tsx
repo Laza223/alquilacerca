@@ -27,10 +27,7 @@ export default async function AccountPage() {
     href: "/mi-cuenta/avisos",
     icon: Megaphone,
     title: "Mis publicaciones",
-    detail:
-      listingsTotal === 0
-        ? "Publicá tu propiedad"
-        : listingsText(listingsTotal),
+    detail: listingsTotal === 0 ? "Publicá tu propiedad" : listingsText(listingsTotal),
   };
   const entries = [
     ...(listingsTotal > 0 ? [ownerEntry] : []),

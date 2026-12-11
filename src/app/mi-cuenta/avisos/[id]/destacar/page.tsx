@@ -55,8 +55,8 @@ export default async function FeaturePage({ params }: { params: Promise<{ id: st
       ) : offer.packs.length === 0 ? (
         <div role="status" className="flex flex-col gap-3 type-body text-text">
           <p>
-            A tu publicación le quedan pocos días de vigencia y ningún paquete entra. Renovalo primero y
-            después destacalo.
+            A tu publicación le quedan pocos días de vigencia y ningún paquete entra. Renovalo
+            primero y después destacalo.
           </p>
           <Button asChild>
             <Link href={renewPath(row.id)}>Renovar</Link>

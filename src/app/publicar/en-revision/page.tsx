@@ -8,7 +8,10 @@ import { findCurrentListing } from "@/modules/listings/drafts";
 import { getSetting } from "@/modules/settings";
 import { pathForSubmitted, readViewer } from "../_lib/context";
 
-export const metadata: Metadata = { title: "Estamos revisando tu publicación", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Estamos revisando tu publicación",
+  robots: { index: false },
+};
 
 function hoursText(hours: number): string {
   if (hours % 24 === 0) {
@@ -43,7 +46,9 @@ export default async function InReviewPage() {
           Te avisamos por email en menos de {hoursText(targetHours)}. Si está todo bien, vas a poder
           elegir el plan y pagar.
         </p>
-        <p className="type-small text-text-muted tabular-nums">Número de propiedad: {listing.code}</p>
+        <p className="type-small text-text-muted tabular-nums">
+          Número de propiedad: {listing.code}
+        </p>
       </div>
       <div className="flex flex-col gap-3">
         <Button asChild variant="secondary" block>

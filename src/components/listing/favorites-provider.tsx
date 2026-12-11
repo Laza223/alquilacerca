@@ -79,9 +79,13 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   );
 
   // Sin sesión, el corazón abre el login y al volver guarda el aviso (no lo alterna).
-  const requireThenSave = useAuthAction("guardar", "Ingresá para guardar esta propiedad", (intent) => {
-    if (intent.code) void save(intent.code, true);
-  });
+  const requireThenSave = useAuthAction(
+    "guardar",
+    "Ingresá para guardar esta propiedad",
+    (intent) => {
+      if (intent.code) void save(intent.code, true);
+    },
+  );
 
   const toggle = useCallback(
     (code: number) => {

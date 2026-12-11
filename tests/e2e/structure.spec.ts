@@ -46,7 +46,9 @@ test("una dirección que no existe muestra la pantalla de no encontrada", async 
   const response = await page.goto("/esta-pagina-no-existe");
   expect(response?.status()).toBe(404);
   await expect(
-    page.getByRole("heading", { name: "Esta página no existe o la propiedad ya no está publicada" }),
+    page.getByRole("heading", {
+      name: "Esta página no existe o la propiedad ya no está publicada",
+    }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Volver a los alquileres" })).toBeVisible();
 });

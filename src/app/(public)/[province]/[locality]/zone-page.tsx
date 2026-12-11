@@ -167,7 +167,9 @@ async function ZoneResults({
       <Empty className="border border-border bg-card shadow-card">
         <EmptyHeader>
           <EmptyTitle className="type-h3">
-            {result.total === 0 ? "Hoy no hay alquileres con esa combinación" : "No hay más propiedades"}
+            {result.total === 0
+              ? "Hoy no hay alquileres con esa combinación"
+              : "No hay más propiedades"}
           </EmptyTitle>
           <EmptyDescription className="type-body text-text-muted">
             Activá una alerta gratis para enterarte apenas entre uno en esta zona, o probá con menos

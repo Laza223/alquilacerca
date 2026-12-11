@@ -112,8 +112,8 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
       <p className="type-small text-text-muted">
         Para publicar necesitamos tu nombre, apellido, DNI y WhatsApp. Tu WhatsApp se lo damos a
         quienes tengan cuenta y quieran contactarte por esta publicación. Tu nombre de pila aparece
-        en la publicación, salvo que lo ocultes. Tu DNI no se publica. Al seguir aceptás esto y que tus datos se
-        traten como explica la{" "}
+        en la publicación, salvo que lo ocultes. Tu DNI no se publica. Al seguir aceptás esto y que
+        tus datos se traten como explica la{" "}
         <Link
           href="/privacidad"
           target="_blank"

@@ -106,7 +106,9 @@ test.describe("Pagar y publicar", () => {
     expect(order!.text_version).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     // La ficha está publicada y aparece en el listado de su localidad.
-    const listingHref = await page.getByRole("link", { name: "Ver mi publicación" }).getAttribute("href");
+    const listingHref = await page
+      .getByRole("link", { name: "Ver mi publicación" })
+      .getAttribute("href");
     expect(listingHref).toBeTruthy();
     await page.getByRole("link", { name: "Ver mi publicación" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Depto 2 ambientes");

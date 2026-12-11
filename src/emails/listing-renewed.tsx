@@ -35,8 +35,8 @@ export function ListingRenewedEmail({
         <Text style={emailText.body}>Ya está en línea y los inquilinos la pueden ver.</Text>
       ) : (
         <Text style={emailText.body}>
-          Tu publicación está pausada o marcada como alquilada: volvé a publicarla desde tu cuenta cuando
-          quieras.
+          Tu publicación está pausada o marcada como alquilada: volvé a publicarla desde tu cuenta
+          cuando quieras.
         </Text>
       )}
       <EmailButton href={`${siteUrl}${panelPath}`}>Ver mi publicación</EmailButton>

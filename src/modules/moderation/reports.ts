@@ -134,7 +134,8 @@ export async function submitReport(
   context: { ip?: string } = {},
   now: Date = new Date(),
 ): Promise<ReportResult> {
-  if (!viewer) return { ok: false, code: "login", message: "Ingresá para reportar esta propiedad." };
+  if (!viewer)
+    return { ok: false, code: "login", message: "Ingresá para reportar esta propiedad." };
   if (viewer.banned) {
     return {
       ok: false,

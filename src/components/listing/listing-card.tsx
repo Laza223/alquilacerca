@@ -62,10 +62,7 @@ export function ListingCard({
           </Link>
         </h3>
         <p className="type-small text-text-muted">{zone}</p>
-        <ConditionChips
-          petsAllowed={listing.petsAllowed}
-          guarantees={listing.guarantees}
-        />
+        <ConditionChips petsAllowed={listing.petsAllowed} guarantees={listing.guarantees} />
       </div>
       <div className="absolute top-2 right-2 z-10">
         <FavoriteButton code={listing.code} label={`${summary} en ${zone}`} />

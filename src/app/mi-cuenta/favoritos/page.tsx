@@ -46,7 +46,9 @@ export default async function FavoritesPage() {
           </EmptyContent>
         </Empty>
       ) : null}
-      {available.length > 0 ? <ListingGrid listings={available} label="Propiedades guardadas" /> : null}
+      {available.length > 0 ? (
+        <ListingGrid listings={available} label="Propiedades guardadas" />
+      ) : null}
       {unavailable.length > 0 ? (
         <section aria-labelledby="no-disponibles" className="flex flex-col gap-3">
           <h2 id="no-disponibles" className="type-h3 text-text">

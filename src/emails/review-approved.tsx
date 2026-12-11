@@ -20,7 +20,9 @@ export type ReviewApprovedEmailProps = {
 };
 
 export function reviewApprovedSubject(kind: ReviewApprovedEmailProps["kind"]) {
-  return kind === "can_pay" ? "Tu publicación ya se puede publicar" : "Tu publicación volvió a estar en línea";
+  return kind === "can_pay"
+    ? "Tu publicación ya se puede publicar"
+    : "Tu publicación volvió a estar en línea";
 }
 
 /** Plantilla `review_approved`: admin aprobó la revisión. */
@@ -55,8 +57,8 @@ export function ReviewApprovedEmail({
     <BaseLayout siteUrl={siteUrl} preview="Ya podés elegir tu plan y publicarla">
       <Text style={emailText.heading}>Tu publicación ya se puede publicar</Text>
       <Text style={emailText.body}>
-        Revisamos tu publicación «{title}» (número {code}) y está todo bien. Para publicarla, elegí tu
-        plan y pagá.
+        Revisamos tu publicación «{title}» (número {code}) y está todo bien. Para publicarla, elegí
+        tu plan y pagá.
       </Text>
       {founderUntil ? (
         <Text style={emailText.body}>

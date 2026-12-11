@@ -157,7 +157,8 @@ export async function requestUpload(
       .from(listings)
       .where(and(eq(listings.id, listing.id), photosEditableWhere()))
       .for("update");
-    if (!locked) return fail(409, "not_editable", "Esta publicación ya no se puede editar desde acá.");
+    if (!locked)
+      return fail(409, "not_editable", "Esta publicación ya no se puede editar desde acá.");
 
     const [counted] = await tx
       .select({ value: sql<number>`count(*)::int` })

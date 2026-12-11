@@ -26,8 +26,8 @@ export function FeaturedActivatedEmail({
     <BaseLayout siteUrl={siteUrl} preview={`Destacado hasta el ${featuredUntilOn}`}>
       <Text style={emailText.heading}>Tu publicación ya está destacada</Text>
       <Text style={emailText.body}>
-        Recibimos tu pago. Tu publicación «{title}» (número {code}) aparece entre las primeras de su zona
-        hasta el {featuredUntilOn}.
+        Recibimos tu pago. Tu publicación «{title}» (número {code}) aparece entre las primeras de su
+        zona hasta el {featuredUntilOn}.
       </Text>
       <EmailButton href={`${siteUrl}${path}`}>Ver mi publicación</EmailButton>
       <WithdrawalRight siteUrl={siteUrl} />

@@ -35,8 +35,8 @@ export function ReviewStartedEmail({
         </Text>
       ) : (
         <Text style={emailText.body}>
-          Tu publicación «{title}» (número {code}) necesita una revisión antes de publicarse. No se te
-          cobró nada.
+          Tu publicación «{title}» (número {code}) necesita una revisión antes de publicarse. No se
+          te cobró nada.
         </Text>
       )}
       <Text style={emailText.body}>

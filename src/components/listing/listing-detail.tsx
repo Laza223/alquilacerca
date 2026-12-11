@@ -149,8 +149,8 @@ export function ListingDetail({
             <Alert variant="warning">
               <AlertTitle>Alquilado</AlertTitle>
               <AlertDescription>
-                Esta propiedad ya se alquiló. Mirá las propiedades parecidas de {listing.zone.localityName}{" "}
-                más abajo.
+                Esta propiedad ya se alquiló. Mirá las propiedades parecidas de{" "}
+                {listing.zone.localityName} más abajo.
               </AlertDescription>
             </Alert>
           )}
@@ -331,7 +331,8 @@ export function ListingDetail({
               <div className="flex flex-col gap-2">
                 <DetailContactButton block preview={preview} />
                 <p className="text-center type-caption font-normal text-text-muted">
-                  Hablás directo con el dueño. Ingresás gratis una sola vez para frenar a las inmobiliarias.
+                  Hablás directo con el dueño. Ingresás gratis una sola vez para frenar a las
+                  inmobiliarias.
                 </p>
               </div>
             )}

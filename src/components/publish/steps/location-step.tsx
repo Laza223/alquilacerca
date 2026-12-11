@@ -20,7 +20,7 @@ type Values = {
   showExactAddress: boolean;
 };
 
-/** Centro del Corredor Oeste, por si una localidad no tiene centro cargado. */
+/** Centro de la zona oeste, por si una localidad no tiene centro cargado. */
 const FALLBACK_CENTER: GeoPoint = { lat: -34.65, lng: -58.62 };
 
 export function LocationStep({

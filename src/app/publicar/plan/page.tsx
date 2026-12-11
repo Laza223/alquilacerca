@@ -68,7 +68,9 @@ export default async function PlanPage() {
           Pagás una sola vez, sin suscripción. Apenas Mercado Pago confirma el pago, tu publicación
           sale al aire.
         </p>
-        <p className="type-small text-text-muted tabular-nums">Número de propiedad: {listing.code}</p>
+        <p className="type-small text-text-muted tabular-nums">
+          Número de propiedad: {listing.code}
+        </p>
       </header>
       <PlanCheckout
         plans={data.offers}

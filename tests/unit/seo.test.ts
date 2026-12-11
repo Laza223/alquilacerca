@@ -89,7 +89,9 @@ describe("títulos", () => {
     expect(listingTitle(listing)).toBe(
       "Departamento 2 ambientes en alquiler en Centro, Luján · $450.000",
     );
-    expect(listingTitle({ ...listing, rooms: 1 })).toContain("Departamento monoambiente en alquiler");
+    expect(listingTitle({ ...listing, rooms: 1 })).toContain(
+      "Departamento monoambiente en alquiler",
+    );
   });
 
   it("la descripción de zona usa cantidad y rango de precios", () => {

@@ -92,7 +92,9 @@ function PanelPaid({ order }: { order: OrderResultView }) {
               : "Tu publicación no se está mostrando. Podés volver a publicarla desde Mis publicaciones."}
           </p>
         ) : null}
-        <p className="type-small text-text-muted tabular-nums">Número de propiedad: {listing.code}</p>
+        <p className="type-small text-text-muted tabular-nums">
+          Número de propiedad: {listing.code}
+        </p>
       </div>
       <div className="flex flex-col gap-3">
         <Button asChild block>

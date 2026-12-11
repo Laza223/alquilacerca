@@ -89,7 +89,9 @@ test.describe("Publicar una propiedad", () => {
 
     await page.getByRole("button", { name: "Confirmar y seguir" }).click();
     await page.waitForURL("**/publicar/en-revision");
-    await expect(page.getByRole("heading", { name: "Estamos revisando tu publicación" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Estamos revisando tu publicación" }),
+    ).toBeVisible();
     await expect(page.getByText("No se cobró nada.")).toBeVisible();
 
     // Un aviso en revisión nunca ve la pantalla de pago ni vuelve al quiz.
