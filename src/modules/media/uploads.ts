@@ -19,13 +19,12 @@ import { isUserBanned } from "@/modules/auth/banned";
 import type { ListingRow } from "@/modules/listings/drafts";
 import { EDITABLE_STATUSES, isEditablePublished } from "@/modules/listings/state";
 import { getSetting } from "@/modules/settings";
+import { ALLOWED_UPLOAD_TYPES } from "./formats";
 import { InvalidImageError, sanitizePhoto } from "./sanitize";
 import { photoStorageKey, type ObjectStorage, type UploadTarget } from "./storage";
 
 /** El permiso de subida vence a los 10 minutos: alcanza para una foto con datos móviles. */
 export const UPLOAD_URL_TTL_SECONDS = 10 * 60;
-
-export const ALLOWED_UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
 const HOUR_MS = 60 * 60 * 1000;
 

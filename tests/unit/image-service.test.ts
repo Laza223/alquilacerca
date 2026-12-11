@@ -12,7 +12,7 @@ import {
   type TransformOptions,
 } from "@/modules/media/image-service";
 import { imageUrl } from "@/modules/media/images";
-import { sanitizePhoto } from "@/modules/media/sanitize";
+import { InvalidImageError, sanitizePhoto } from "@/modules/media/sanitize";
 import worker, { type Env } from "../../workers/images/index";
 
 const BASE = "https://img.example.test";
@@ -83,6 +83,26 @@ describe("isCleanPhoto", () => {
     const { rewritten } = await sanitizePhoto(odd);
     expect(rewritten).not.toBeNull();
     expect(isCleanPhoto(bytes(rewritten!))).toBe(true);
+  });
+
+  it.each([
+    ["AVIF", () => picture().avif().toBuffer()],
+    ["GIF", () => picture().gif().toBuffer()],
+    ["TIFF", () => picture().tiff().toBuffer()],
+    ["PNG", () => picture().png().toBuffer()],
+  ])("el plan B acepta un %s y lo deja como JPEG limpio", async (_, build) => {
+    const { rewritten, width, height } = await sanitizePhoto(await build());
+    expect(rewritten).not.toBeNull();
+    expect(isCleanPhoto(bytes(rewritten!))).toBe(true);
+    expect((await sharp(rewritten!).metadata()).format).toBe("jpeg");
+    expect([width, height]).toEqual([64, 48]);
+  });
+
+  it("rechaza un HEIC (el celular lo convierte antes) y un SVG", async () => {
+    const heic = Buffer.from([0, 0, 0, 24, ...Buffer.from("ftypheic"), ...Buffer.alloc(12)]);
+    await expect(sanitizePhoto(heic)).rejects.toThrow(InvalidImageError);
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>');
+    await expect(sanitizePhoto(svg)).rejects.toThrow(InvalidImageError);
   });
 
   it("rechaza un PNG, un archivo que no es una foto y uno cortado", async () => {

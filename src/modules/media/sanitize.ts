@@ -8,6 +8,7 @@
  * limpio, lo deja igual para no perder calidad recomprimiendo.
  */
 import sharp, { type Metadata } from "sharp";
+import { SANITIZE_READABLE_FORMATS } from "./formats";
 import { isCleanPhoto } from "./image-metadata";
 
 /** Lado largo con el que se guarda una foto. Coincide con el ancho más grande que se sirve. */
@@ -42,12 +43,14 @@ export async function sanitizePhoto(input: Buffer): Promise<SanitizedPhoto> {
   }
   if (
     !meta.format ||
-    !["jpeg", "png", "webp"].includes(meta.format) ||
+    !SANITIZE_READABLE_FORMATS.includes(meta.format) ||
     !meta.width ||
     !meta.height
   ) {
     throw new InvalidImageError();
   }
+  // El contenedor "heif" es AVIF (AV1) o HEIC (HEVC). `sharp` precompilado solo decodifica AVIF.
+  if (meta.format === "heif" && meta.compression !== "av1") throw new InvalidImageError();
 
   const hasMetadata = Boolean(meta.exif || meta.xmp || meta.iptc || meta.tifftagPhotoshop);
   const rotated = (meta.orientation ?? 1) !== 1;
