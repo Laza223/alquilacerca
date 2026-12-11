@@ -46,7 +46,7 @@ export async function expectNoHorizontalScroll(page: Page) {
 export async function startDraft(page: Page) {
   await page.goto("/publicar");
   await expect(
-    page.getByRole("heading", { name: "Alquilá tu propiedad sin inmobiliarias llamándote" }),
+    page.getByRole("heading", { name: "Alquilá tu propiedad directo, sin inmobiliarias" }),
   ).toBeVisible();
   await expectNoHorizontalScroll(page);
   await page.getByRole("link", { name: "Publicar mi propiedad" }).click();

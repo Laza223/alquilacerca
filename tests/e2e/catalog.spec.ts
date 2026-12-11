@@ -135,7 +135,7 @@ test("P-07 localidad todavía no disponible", async ({ page }) => {
 
 test("buscador de zonas: tolera errores de tipeo", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("combobox", { name: "Buscá tu localidad o barrio" }).fill("jauregi");
+  await page.getByRole("combobox", { name: "Buscá tu ciudad o barrio" }).fill("jauregi");
   await page
     .getByRole("option", { name: /Jáuregui/ })
     .first()

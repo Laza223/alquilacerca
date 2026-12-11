@@ -42,7 +42,7 @@ async function contactWithoutSession(page: Page, code: number, email: string) {
   const phone = await ownerPhone(code);
   expect(href.startsWith(`https://wa.me/${phone.replace("+", "")}?text=`)).toBe(true);
   const message = decodeURIComponent(href.split("?text=")[1] ?? "");
-  expect(message).toContain(`código ${code}`);
+  expect(message).toContain(`número ${code}`);
   expect(message).toContain("AlquilaCerca");
   expect(message).toContain(path);
   // El enlace es real (anda en los navegadores internos) y no se movió de la ficha.
