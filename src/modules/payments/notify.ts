@@ -59,7 +59,7 @@ export async function loadListingSummary(
   return {
     id: row.id,
     code: row.code,
-    title: row.title ?? "Tu aviso",
+    title: row.title ?? "Tu publicación",
     path: buildListingPath({
       code: row.code,
       propertyType: row.propertyType,

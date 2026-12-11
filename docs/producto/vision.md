@@ -4,9 +4,9 @@
 
 ## Qué es AlquilaCerca
 
-Un clasificado de alquileres publicado solo por dueños, sin inmobiliarias y sin comisión para el inquilino. El dueño paga una vez por publicar su aviso durante un plazo. El inquilino busca y contacta gratis.
+Un clasificado de alquileres publicado solo por dueños, sin inmobiliarias. Buscar y escribirle al dueño es gratis. El dueño paga una vez por publicar su aviso durante un plazo. El inquilino busca y contacta gratis.
 
-El modelo replica el de SoloDueños (ver [benchmark](benchmark-soloduenos.md)) y lo aplica a una zona donde SoloDueños casi no tiene avisos: el Corredor Oeste de Buenos Aires.
+El modelo replica el de SoloDueños (ver [benchmark](benchmark-soloduenos.md)) y lo aplica a una zona donde SoloDueños casi no tiene avisos: Luján, Moreno, Pilar y zona (oeste del Gran Buenos Aires).
 
 ## Qué problema resuelve
 

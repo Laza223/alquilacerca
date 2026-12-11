@@ -4,6 +4,7 @@ import {
   isZoneIndexable,
   listingJsonLd,
   listingTitle,
+  MAIN_ZONE,
   pageRobots,
   serializeJsonLd,
   zoneDescription,
@@ -86,7 +87,10 @@ describe("títulos", () => {
       zoneTitle({ localityName: "Luján", neighborhoodName: "Centro", propertyType: null }),
     ).toBe("Alquileres en Centro, Luján · dueño directo");
     expect(listingTitle(listing)).toBe(
-      "Departamento 2 amb. en alquiler en Centro, Luján · $450.000",
+      "Departamento 2 ambientes en alquiler en Centro, Luján · $450.000",
+    );
+    expect(listingTitle({ ...listing, rooms: 1 })).toContain(
+      "Departamento monoambiente en alquiler",
     );
   });
 
@@ -99,9 +103,17 @@ describe("títulos", () => {
         typeCounts: { apartment: 2, house: 1 },
       },
     );
-    expect(text).toContain("3 avisos");
+    expect(text).toContain("3 propiedades");
+    expect(text).toContain("sin inmobiliarias");
+    expect(text).not.toMatch(/comisi[oó]n|aviso/i);
     expect(text).toContain("$200.000 a $500.000");
     expect(text).toContain("departamentos y casas");
+  });
+});
+
+describe("zona principal", () => {
+  it("nombra las ciudades reales, no el Corredor Oeste", () => {
+    expect(MAIN_ZONE).toBe("Luján, Moreno, Pilar y zona");
   });
 });
 

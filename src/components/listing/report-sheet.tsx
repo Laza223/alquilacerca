@@ -39,7 +39,7 @@ export function ReportButton({ code }: { code: number }) {
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const start = useAuthAction("reportar", "Ingresá para reportar este aviso", () => {
+  const start = useAuthAction("reportar", "Ingresá para reportar esta propiedad", () => {
     setPhase("form");
     setError(null);
     setOpen(true);
@@ -92,7 +92,7 @@ export function ReportButton({ code }: { code: number }) {
         data-testid="report-button"
       >
         <Flag aria-hidden />
-        Reportar este aviso
+        Reportar esta propiedad
       </Button>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent aria-describedby={`${id}-description`}>
@@ -101,13 +101,13 @@ export function ReportButton({ code }: { code: number }) {
               <DrawerTitle className="type-h2">
                 {phase === "done" || phase === "already"
                   ? "Gracias por avisarnos"
-                  : "Reportar este aviso"}
+                  : "Reportar esta propiedad"}
               </DrawerTitle>
               <DrawerDescription id={`${id}-description`} className="type-body text-text-muted">
                 {phase === "done"
                   ? "Lo vamos a revisar. Si junta varios reportes, deja de mostrarse mientras lo miramos."
                   : phase === "already"
-                    ? "Ya reportaste este aviso. Lo estamos mirando."
+                    ? "Ya reportaste esta propiedad. La estamos mirando."
                     : "Contanos qué pasa. El dueño no sabe quién lo reportó."}
               </DrawerDescription>
             </DrawerHeader>

@@ -9,7 +9,7 @@ export type ListingExpiredEmailProps = {
   renewPath?: string;
 };
 
-export const LISTING_EXPIRED_SUBJECT = "Tu aviso venció";
+export const LISTING_EXPIRED_SUBJECT = "Tu publicación venció";
 
 /** Plantilla `listing_expired`: terminó la vigencia del aviso. */
 export function ListingExpiredEmail({
@@ -20,14 +20,14 @@ export function ListingExpiredEmail({
 }: ListingExpiredEmailProps) {
   return (
     <BaseLayout siteUrl={siteUrl} preview="Ya no se muestra en AlquilaCerca">
-      <Text style={emailText.heading}>Tu aviso venció</Text>
+      <Text style={emailText.heading}>Tu publicación venció</Text>
       <Text style={emailText.body}>
-        Tu aviso «{title}» (código {code}) terminó su vigencia y dejó de mostrarse.
+        Tu publicación «{title}» (número {code}) terminó su vigencia y dejó de mostrarse.
       </Text>
       <Text style={emailText.body}>
-        Si todavía no lo alquilaste, renovalo y vuelve a publicarse apenas se apruebe el pago.
+        Si todavía no lo alquilaste, renovala y vuelve a publicarse apenas se apruebe el pago.
       </Text>
-      <EmailButton href={`${siteUrl}${renewPath}`}>Renovar mi aviso</EmailButton>
+      <EmailButton href={`${siteUrl}${renewPath}`}>Renovar mi publicación</EmailButton>
       <Text style={emailText.muted}>Si ya lo alquilaste, no tenés que hacer nada.</Text>
     </BaseLayout>
   );

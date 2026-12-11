@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "AlquilaCerca",
     short_name: "AlquilaCerca",
-    description: "Alquileres de dueño directo en el Corredor Oeste de Buenos Aires.",
+    description: "Alquileres de dueño directo en Luján, Moreno, Pilar y zona.",
     lang: "es-AR",
     start_url: "/",
     display: "standalone",

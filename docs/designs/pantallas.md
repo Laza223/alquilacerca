@@ -22,7 +22,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 
 **Pie.** Localidades activas, tipos de propiedad, ayuda, términos, privacidad y botón de arrepentimiento. El botón de arrepentimiento está en el pie de todas las páginas, salvo en los pasos del quiz de publicar, el ingreso y la edición de un aviso, donde no hay pie para no sumar scroll (D-156). Sigue en el plan, el pago, renovar y destacar.
 
-**Tarjeta de aviso.** Foto de portada, etiqueta "Destacado" si corresponde, precio y expensas, tipo y ambientes, barrio y localidad, hasta tres chips de condiciones (mascotas, sin expensas, garantía) y el corazón de favorito.
+**Tarjeta de propiedad.** Foto de portada, etiqueta "Destacado" si corresponde, precio y expensas, tipo y ambientes, barrio y localidad, hasta dos chips de condiciones (mascotas y garantía; "Sin expensas" sale bajo el precio, sin repetirse) y el corazón de favorito.
 
 ## Públicas
 
@@ -32,7 +32,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 
 - **Dirección:** `/` · **Milestone:** M1
 - **Para qué:** explicar qué es el sitio y llevar al inquilino a su localidad y al dueño a publicar.
-- **Muestra:** mensaje principal (dueño directo, sin comisión), selector de localidad, avisos destacados, avisos recientes, localidades con su cantidad de avisos, bloque "¿Sos dueño?" con "desde $X" y cupo fundador si lo hay, y tres motivos para confiar.
+- **Muestra:** mensaje principal ("Alquileres dueño directo en tu zona"), selector de ciudad o barrio, propiedades destacadas y recientes, localidades (con su cantidad de propiedades solo si es mayor a 0), "¿Cómo funciona AlquilaCerca?" en tres puntos, bloque para dueños ("¿Tenés una casa, depto o local para alquilar?", "Publicar mi propiedad") con "desde $X" y cupo fundador si lo hay, y un enlace discreto "¿Te pasaron un número de propiedad?" que abre el buscador por número.
 - **Acciones:** elegir localidad, abrir un aviso, ir a publicar.
 - **Vacío:** si todavía no hay avisos, los bloques de avisos se reemplazan por el llamado a publicar y por "Avisame cuando haya alquileres en mi zona".
 
@@ -113,7 +113,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 ### Aviso de cookies
 
 - Aparece hasta que la persona elige. Dos botones iguales, "Rechazar" y "Aceptar". Sin aceptar no se carga la medición. Se reabre desde "Preferencias de cookies" en el pie.
-- La portada muestra además, arriba de todo, los enlaces de arrepentimiento y de baja.
+- Los botones de arrepentimiento y de baja están solo en el pie, también en la portada (D-157; el abogado confirma si alcanza, duda #11 de legal.md).
 
 ## Acceso
 
@@ -137,7 +137,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-20 Inicio de publicación
 
 - **Dirección:** `/publicar` · **Milestone:** M2
-- **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin comisión), cómo funciona en tres pasos, "desde $X", el descuento de estreno de la localidad si quedan lugares, y preguntas frecuentes.
+- **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin intermediarios), cómo funciona en tres pasos, "desde $X", el descuento de estreno de la localidad si quedan lugares, y preguntas frecuentes.
 - **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso" y "Empezar otro aviso".
 - **Desde M3:** "desde $X" es el menor precio de lista cargado (de cualquier localidad o el precio por defecto). El cupo fundador va aparte, con los lugares que quedan en la localidad del aviso en curso, si hay uno y quedan lugares.
 - **Sin precios cargados (o sin borrador con localidad):** en lugar de "desde $X" y del cupo fundador dice "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás." Entre las preguntas frecuentes: "¿Me cobran si mi aviso queda en revisión? No. Si tu aviso necesita una revisión, no se cobra nada." Textos aprobados por Lazar.

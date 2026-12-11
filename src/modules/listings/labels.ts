@@ -79,8 +79,8 @@ export function guaranteeFromSlug(slug: string): Guarantee | null {
   return null;
 }
 
-/** "2 amb." en tarjetas; "Monoambiente" para 1. */
+/** "2 ambientes" en tarjetas; "Monoambiente" para 1. */
 export function roomsLabel(rooms: number | null): string | null {
   if (!rooms) return null;
-  return rooms === 1 ? "Monoambiente" : `${rooms} amb.`;
+  return rooms === 1 ? "Monoambiente" : `${rooms} ambientes`;
 }

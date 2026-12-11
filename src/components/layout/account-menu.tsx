@@ -50,7 +50,7 @@ export function AccountMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {[
-          { href: "/mi-cuenta/avisos", label: "Mis avisos", icon: Megaphone },
+          { href: "/mi-cuenta/avisos", label: "Mis publicaciones", icon: Megaphone },
           { href: "/mi-cuenta/favoritos", label: "Favoritos", icon: Heart },
           { href: "/mi-cuenta/alertas", label: "Alertas", icon: Bell },
           { href: "/mi-cuenta", label: "Mi cuenta", icon: UserRound },

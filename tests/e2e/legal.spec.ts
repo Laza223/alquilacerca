@@ -16,11 +16,15 @@ test("las páginas legales cargan y entran a lo ancho del celular", async ({ pag
   }
 });
 
-test("la portada muestra los botones de arrepentimiento y de baja sin bajar", async ({ page }) => {
+test("la portada tiene los botones de arrepentimiento y de baja solo en el pie", async ({
+  page,
+}) => {
   await page.goto("/");
-  const bar = page.getByRole("navigation", { name: "Arrepentimiento y baja" });
-  await expect(bar.getByRole("link", { name: "Botón de arrepentimiento" })).toBeInViewport();
-  await expect(bar.getByRole("link", { name: "Botón de baja de servicio" })).toBeInViewport();
+  await expect(page.getByRole("navigation", { name: "Arrepentimiento y baja" })).toHaveCount(0);
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Botón de arrepentimiento" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Botón de baja de servicio" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Botón de arrepentimiento" })).toHaveCount(1);
 });
 
 test("la baja funciona sin sesión, muestra el código y lo manda por email", async ({ page }) => {

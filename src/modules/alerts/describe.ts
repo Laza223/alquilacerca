@@ -22,7 +22,7 @@ export type AlertCriteria = {
 export type AlertFrequency = "instant" | "daily";
 
 export const ALERT_FREQUENCY_LABELS: Record<AlertFrequency, string> = {
-  instant: "Apenas entra un aviso",
+  instant: "Apenas entra una propiedad",
   daily: "Una vez por día",
 };
 

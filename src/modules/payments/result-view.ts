@@ -13,7 +13,7 @@ export function retryPathFor(kind: OrderKind, listingId: string): string {
 
 /** Qué pasa solo cuando el pago se confirma ("Apenas se confirme, …"). */
 export function pendingOutcomeFor(kind: OrderKind): string {
-  if (kind === "renewal") return "se renueva tu aviso";
-  if (kind === "featured") return "tu aviso pasa a destacado";
-  return "tu aviso se publica solo";
+  if (kind === "renewal") return "se renueva tu publicación";
+  if (kind === "featured") return "tu publicación pasa a destacada";
+  return "tu publicación se publica sola";
 }

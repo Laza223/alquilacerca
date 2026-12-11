@@ -257,7 +257,7 @@ export async function approveReview(
   await safely("no se pudo mandar review_approved", async () => {
     const to = await ownerEmail(deps, listing.ownerId);
     if (!to) return;
-    const title = listing.title ?? "Tu aviso";
+    const title = listing.title ?? "Tu publicación";
     if (outcome.to === "pending_payment") {
       const token = await createResumeToken(deps.db, listing.id, now);
       await sendEmail(deps.db, deps.transport, {
@@ -499,7 +499,7 @@ async function sendRejectionEmails(
         subject: neverPaid ? LISTING_REJECTED_SUBJECT : LISTING_REMOVED_SUBJECT,
         react: createElement(ListingRejectedEmail, {
           siteUrl: deps.siteUrl,
-          title: listing.title ?? "Tu aviso",
+          title: listing.title ?? "Tu publicación",
           code: listing.code,
           reason,
           message: ownerMessage,
@@ -671,7 +671,7 @@ export async function holdListingForReview(
       subject: LISTING_HIDDEN_SUBJECT,
       react: createElement(ListingHiddenEmail, {
         siteUrl: deps.siteUrl,
-        title: outcome.listing.title ?? "Tu aviso",
+        title: outcome.listing.title ?? "Tu publicación",
         code: outcome.listing.code,
         targetHours,
         reason: "manual",

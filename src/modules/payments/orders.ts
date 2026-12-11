@@ -218,7 +218,7 @@ async function prepareOrder(
     amount = pack.price;
     days = pack.days;
     featuredPackId = pack.id;
-    title = `AlquilaCerca · ${pack.days} días destacado · aviso ${listing.code}`;
+    title = `AlquilaCerca · ${pack.days} días destacado · propiedad ${listing.code}`;
   } else {
     const offers = await loadPlanOffers(tx, localityId);
     if (!offers.length) return { ok: false, reason: "no_prices" };
@@ -241,7 +241,7 @@ async function prepareOrder(
     includedFeaturedDays = offer.includedFeaturedDays;
     planId = offer.planId;
     const verb = input.kind === "renewal" ? "Renovación" : "Publicación";
-    title = `AlquilaCerca · ${verb} ${offer.durationDays} días · aviso ${listing.code}`;
+    title = `AlquilaCerca · ${verb} ${offer.durationDays} días · propiedad ${listing.code}`;
   }
 
   let declarationId: string | null = null;

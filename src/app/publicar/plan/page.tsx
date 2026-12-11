@@ -43,14 +43,14 @@ export default async function PlanPage() {
           <CircleCheck className="size-7" aria-hidden />
         </span>
         <div className="flex flex-col gap-3" data-testid="no-prices">
-          <h1 className="type-h1 text-text">Tu aviso está listo</h1>
+          <h1 className="type-h1 text-text">Tu publicación está lista</h1>
           <p className="type-body text-text">
             Todavía no se puede publicar en {data.localityName || "esta localidad"}: estamos
-            cargando los precios. Tu aviso queda guardado como está.
+            cargando los precios. Tu publicación queda guardada como está.
           </p>
           <p className="type-body text-text-muted">No se cobró nada.</p>
           <p className="type-small text-text-muted tabular-nums">
-            Código del aviso: {listing.code}
+            Número de propiedad: {listing.code}
           </p>
         </div>
         <Button asChild variant="secondary" block>
@@ -63,12 +63,14 @@ export default async function PlanPage() {
   return (
     <div className="mx-auto flex w-full max-w-form flex-1 flex-col gap-6 px-4 pt-8">
       <header className="flex flex-col gap-2">
-        <h1 className="type-h1 text-text">Tu aviso está listo para publicarse</h1>
+        <h1 className="type-h1 text-text">Tu publicación está lista para publicarse</h1>
         <p className="type-body text-text-muted">
-          Pagás una sola vez, sin suscripción. Apenas Mercado Pago confirma el pago, tu aviso sale
-          publicado.
+          Pagás una sola vez, sin suscripción. Apenas Mercado Pago confirma el pago, tu publicación
+          sale al aire.
         </p>
-        <p className="type-small text-text-muted tabular-nums">Código del aviso: {listing.code}</p>
+        <p className="type-small text-text-muted tabular-nums">
+          Número de propiedad: {listing.code}
+        </p>
       </header>
       <PlanCheckout
         plans={data.offers}

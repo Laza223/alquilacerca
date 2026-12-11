@@ -138,7 +138,7 @@ export function PhotoUploader({
     const accepted = files.slice(0, remaining);
     setMessage(
       files.length > accepted.length
-        ? `Podés subir hasta ${maxPhotos} fotos por aviso. Borrá una para sumar otra.`
+        ? `Podés subir hasta ${maxPhotos} fotos por publicación. Borrá una para sumar otra.`
         : null,
     );
     if (accepted.length > 0) uploadQueue.add(listingId, accepted);
@@ -269,7 +269,7 @@ export function PhotoUploader({
       {tiles.length + unfinished.length > 0 ? (
         <ul
           className="grid grid-cols-2 gap-3"
-          aria-label="Fotos del aviso"
+          aria-label="Fotos de la propiedad"
           data-testid="photo-grid"
         >
           {tiles.map((photo, index) => (

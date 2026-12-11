@@ -34,9 +34,9 @@ export default async function FavoritesPage() {
             <EmptyMedia variant="icon">
               <Heart className="text-primary" />
             </EmptyMedia>
-            <EmptyTitle className="type-h3">Todavía no guardaste avisos</EmptyTitle>
+            <EmptyTitle className="type-h3">Todavía no guardaste propiedades</EmptyTitle>
             <EmptyDescription className="type-body text-text-muted">
-              Tocá el corazón de un aviso para tenerlo a mano acá.
+              Tocá el corazón de una propiedad para tenerla a mano acá.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -46,7 +46,9 @@ export default async function FavoritesPage() {
           </EmptyContent>
         </Empty>
       ) : null}
-      {available.length > 0 ? <ListingGrid listings={available} label="Avisos guardados" /> : null}
+      {available.length > 0 ? (
+        <ListingGrid listings={available} label="Propiedades guardadas" />
+      ) : null}
       {unavailable.length > 0 ? (
         <section aria-labelledby="no-disponibles" className="flex flex-col gap-3">
           <h2 id="no-disponibles" className="type-h3 text-text">

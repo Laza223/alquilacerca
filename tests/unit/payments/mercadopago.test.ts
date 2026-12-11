@@ -18,7 +18,7 @@ import { eventKeyFor } from "@/modules/payments/webhook";
 const now = new Date("2026-11-29T15:00:00.000Z");
 const input = {
   orderId: "0b8f3c1e-1111-4000-8000-000000000000",
-  title: "AlquilaCerca · Publicación 30 días · aviso 1001",
+  title: "AlquilaCerca · Publicación 30 días · propiedad 1001",
   amount: 11_111,
   expiresAt: new Date("2026-11-29T15:30:00.000Z"),
   now,

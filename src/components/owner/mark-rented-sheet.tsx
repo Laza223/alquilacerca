@@ -77,7 +77,7 @@ export function MarkRentedSheet({
               <PartyPopper className="mx-auto size-8 text-primary" aria-hidden />
               <DrawerTitle>¡Felicitaciones!</DrawerTitle>
               <DrawerDescription>
-                Gracias por avisarnos. El aviso ya no recibe contactos.
+                Gracias por avisarnos. La publicación ya no recibe contactos.
               </DrawerDescription>
             </DrawerHeader>
             <DrawerFooter>
@@ -91,8 +91,8 @@ export function MarkRentedSheet({
             <DrawerHeader>
               <DrawerTitle>¿Ya lo alquilaste?</DrawerTitle>
               <DrawerDescription>
-                El aviso deja de recibir contactos y muestra el cartel “Alquilado”. Si se cae el
-                alquiler, lo volvés a publicar desde acá mientras dure la vigencia.
+                La publicación deja de recibir contactos y muestra el cartel “Alquilado”. Si se cae
+                el alquiler, la volvés a publicar desde acá mientras dure la vigencia.
               </DrawerDescription>
             </DrawerHeader>
             <DrawerFooter>

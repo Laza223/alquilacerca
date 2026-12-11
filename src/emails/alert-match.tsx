@@ -19,7 +19,9 @@ export type AlertMatchEmailProps = {
 };
 
 export function alertMatchSubject(total: number, zone: string) {
-  return total === 1 ? `Hay un aviso nuevo en ${zone}` : `Hay ${total} avisos nuevos en ${zone}`;
+  return total === 1
+    ? `Hay una propiedad nueva en ${zone}`
+    : `Hay ${total} propiedades nuevas en ${zone}`;
 }
 
 /** Plantilla `alert_match`: avisos nuevos que coinciden con una búsqueda guardada. */
@@ -35,7 +37,9 @@ export function AlertMatchEmail({
   return (
     <BaseLayout siteUrl={siteUrl} preview={description.join(" · ")}>
       <Text style={emailText.heading}>
-        {total === 1 ? "Entró un aviso que te puede interesar" : `Entraron ${total} avisos nuevos`}
+        {total === 1
+          ? "Entró una propiedad que te puede interesar"
+          : `Entraron ${total} propiedades nuevas`}
       </Text>
       <Text style={emailText.muted}>Tu alerta: {description.join(" · ")}</Text>
       {listings.map((listing) => (
@@ -63,10 +67,10 @@ export function AlertMatchEmail({
       ))}
       {extra > 0 ? (
         <Text style={emailText.muted}>
-          {extra === 1 ? "Y 1 aviso más." : `Y ${extra} avisos más.`}
+          {extra === 1 ? "Y 1 propiedad más." : `Y ${extra} propiedades más.`}
         </Text>
       ) : null}
-      <EmailButton href={listUrl}>Ver los avisos</EmailButton>
+      <EmailButton href={listUrl}>Ver las propiedades</EmailButton>
       <Text style={emailText.muted}>
         Recibís este email porque creaste esta alerta en AlquilaCerca.{" "}
         <Link href={unsubscribeUrl} style={{ color: EMAIL_COLORS.muted }}>
@@ -85,7 +89,7 @@ AlertMatchEmail.PreviewProps = {
     {
       title: "Depto 2 ambientes luminoso",
       price: "$450.000",
-      details: "Departamento · 2 amb.",
+      details: "Departamento · 2 ambientes",
       zone: "Centro, Luján",
       url: "http://localhost:3000/propiedad/departamento-2-ambientes-lujan-centro-1001",
     },

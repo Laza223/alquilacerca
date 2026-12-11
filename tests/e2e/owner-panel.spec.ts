@@ -52,7 +52,7 @@ async function publishPaying(page: Page): Promise<string> {
   await fillOwner(page);
   await page.getByRole("button", { name: "Confirmar y seguir" }).click();
   await page.waitForURL("**/publicar/plan");
-  const text = await page.getByText(/Código del aviso: \d+/).textContent();
+  const text = await page.getByText(/Número de propiedad: \d+/).textContent();
   const code = /(\d+)/.exec(text ?? "")![1]!;
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Pagar con Mercado Pago" }).click();
@@ -82,7 +82,7 @@ test("el dueño administra su aviso desde el panel", async ({ page }) => {
 
   // P-50: la tarjeta con estado, días, visitas y "Ya lo alquilé" a la vista.
   await page.goto("/mi-cuenta");
-  await page.getByRole("link", { name: /Mis avisos/ }).click();
+  await page.getByRole("link", { name: /Mis publicaciones/ }).click();
   await page.waitForURL("**/mi-cuenta/avisos");
   const card = page.locator(`[data-testid="owner-listing"][data-code="${code}"]`);
   await expect(card.getByTestId("owner-status")).toHaveText("Publicado");
@@ -203,7 +203,7 @@ test("el dueño administra su aviso desde el panel", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   const sheet = page.getByTestId("edit-review-sheet");
-  await expect(sheet.getByText("Tu aviso va a revisión")).toBeVisible();
+  await expect(sheet.getByText("Tu publicación va a revisión")).toBeVisible();
   await expect(sheet.getByText("Cambiaste la localidad.")).toBeVisible();
   await expectNoHorizontalScroll(page);
   await sheet.getByRole("button", { name: "Guardar y mandar a revisión" }).click();

@@ -407,7 +407,7 @@ async function sendEditReviewEmails(deps: EditDeps, listingId: string, flags: Re
     .where(eq(listings.id, listingId));
   if (!row) return;
   const targetHours = await getSetting("review_target_hours", db);
-  const title = row.title ?? "Tu aviso";
+  const title = row.title ?? "Tu publicación";
   await sendEmail(db, transport, {
     template: "review_started",
     to: row.email,

@@ -120,13 +120,13 @@ export function WithdrawalForm() {
         error={errors.phone}
       />
       <TextField
-        label="Código del aviso o dato del pago"
+        label="Número de propiedad o dato del pago"
         name="reference"
         maxLength={200}
         value={values.referenceText}
         onChange={(referenceText) => update({ referenceText })}
         error={errors.referenceText}
-        hint="Por ejemplo, el código del aviso o el número de operación de Mercado Pago."
+        hint="Por ejemplo, el número de la propiedad o el número de operación de Mercado Pago."
       />
       <FieldShell id={commentId} label="Comentario" optional error={errors.comment}>
         <textarea

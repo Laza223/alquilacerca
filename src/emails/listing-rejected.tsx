@@ -13,17 +13,17 @@ export type ListingRejectedEmailProps = {
   neverPaid: boolean;
 };
 
-export const LISTING_REJECTED_SUBJECT = "Tu aviso no se publicó";
-export const LISTING_REMOVED_SUBJECT = "Dimos de baja tu aviso";
+export const LISTING_REJECTED_SUBJECT = "Tu publicación no se publicó";
+export const LISTING_REMOVED_SUBJECT = "Dimos de baja tu publicación";
 
 /** Lo que lee el dueño según el motivo. */
 export const REJECTION_REASON_FOR_OWNER: Record<RejectionReason, string> = {
   broker:
-    "Detectamos que el aviso es de una inmobiliaria o de un intermediario. AlquilaCerca es solo para dueños que alquilan directo, sin comisiones para el inquilino.",
-  fake: "No pudimos confirmar que la propiedad o los datos del aviso sean reales.",
-  duplicate: "El aviso repite otro aviso, o se usó para publicar una propiedad distinta.",
-  prohibited_content: "El aviso tiene contenido que no está permitido en el sitio.",
-  other: "El aviso no cumple con las reglas del sitio.",
+    "Detectamos que la publicación es de una inmobiliaria o de un intermediario. AlquilaCerca es solo para dueños que alquilan directo, sin inmobiliarias.",
+  fake: "No pudimos confirmar que la propiedad o los datos de la publicación sean reales.",
+  duplicate: "La publicación repite otra, o se usó para publicar una propiedad distinta.",
+  prohibited_content: "La publicación tiene contenido que no está permitido en el sitio.",
+  other: "La publicación no cumple con las reglas del sitio.",
 };
 
 /** Plantilla `listing_rejected`: admin rechazó el aviso o lo dio de baja. */
@@ -41,13 +41,13 @@ export function ListingRejectedEmail({
         {neverPaid ? LISTING_REJECTED_SUBJECT : LISTING_REMOVED_SUBJECT}
       </Text>
       <Text style={emailText.body}>
-        Revisamos tu aviso «{title}» (código {code}) y no lo vamos a mostrar en AlquilaCerca.
+        Revisamos tu publicación «{title}» (número {code}) y no la vamos a mostrar en AlquilaCerca.
       </Text>
       <Text style={emailText.body}>{REJECTION_REASON_FOR_OWNER[reason]}</Text>
       {message ? <Text style={emailText.body}>{message}</Text> : null}
       {neverPaid ? <Text style={emailText.body}>No se te cobró nada.</Text> : null}
       <Text style={emailText.muted}>
-        Si creés que es un error, respondé este email contándonos por qué y lo volvemos a revisar.
+        Si creés que es un error, respondé este email contándonos por qué y la volvemos a revisar.
       </Text>
     </BaseLayout>
   );

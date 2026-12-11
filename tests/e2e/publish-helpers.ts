@@ -79,10 +79,10 @@ export async function expectNothingOffScreen(page: Page) {
 export async function startDraft(page: Page) {
   await page.goto("/publicar");
   await expect(
-    page.getByRole("heading", { name: "Alquilá tu propiedad sin inmobiliarias llamándote" }),
+    page.getByRole("heading", { name: "Alquilá tu propiedad directo, sin inmobiliarias" }),
   ).toBeVisible();
   await expectNoHorizontalScroll(page);
-  await page.getByRole("link", { name: "Armar mi aviso gratis" }).click();
+  await page.getByRole("link", { name: "Publicar mi propiedad" }).click();
   await page.getByRole("radio", { name: "Depto" }).click();
   await page.waitForURL("**/publicar/ubicacion");
 }
@@ -176,7 +176,7 @@ export async function fillOwner(page: Page) {
   await page.getByLabel("DNI", { exact: true }).fill(randomDni());
   const whatsapp = page.getByLabel("WhatsApp", { exact: true });
   await whatsapp.fill("123");
-  await page.getByRole("button", { name: "Ver vista previa del aviso" }).click();
+  await page.getByRole("button", { name: "Ver vista previa de la publicación" }).click();
   await expect(page.getByText(/Revisá el teléfono.*Por ejemplo/)).toBeVisible();
   await whatsapp.fill(randomWhatsapp());
   await expect(page.getByRole("link", { name: "Probá tu WhatsApp" })).toHaveAttribute(
@@ -184,6 +184,6 @@ export async function fillOwner(page: Page) {
     /^https:\/\/wa\.me\/5492323\d{6}$/,
   );
   await expectNoHorizontalScroll(page);
-  await page.getByRole("button", { name: "Ver vista previa del aviso" }).click();
+  await page.getByRole("button", { name: "Ver vista previa de la publicación" }).click();
   await page.waitForURL("**/publicar/vista-previa");
 }

@@ -1,6 +1,6 @@
 # AlquilaCerca
 
-Clasificado de alquileres de dueño directo. Paga el dueño por publicar; el inquilino busca y contacta gratis por WhatsApp. Modelo replicado de SoloDueños, con foco en el Corredor Oeste de Buenos Aires.
+Clasificado de alquileres de dueño directo. Paga el dueño por publicar; el inquilino busca y contacta gratis por WhatsApp. Modelo replicado de SoloDueños, con foco en Luján, Moreno, Pilar y zona.
 
 ## Antes de escribir código
 
@@ -33,7 +33,7 @@ Clasificado de alquileres de dueño directo. Paga el dueño por publicar; el inq
 ## Convenciones
 
 - **Paquetes:** solo pnpm (`pnpm add -E`, `pnpm exec`, `pnpm dlx`). Nunca npm ni npx.
-- **Idioma:** código e identificadores en inglés. Textos de la interfaz y documentación en español rioplatense con voseo.
+- **Idioma:** código e identificadores en inglés. Textos de la interfaz y documentación en español rioplatense con voseo. Vocabulario y "regla del abuelo" en `DESIGN.md` → "Voz y tono": "propiedad" o "publicación", nunca "aviso"; nunca "sin comisión" ni "Corredor Oeste" en títulos, hero o beneficios.
 - **TypeScript:** modo estricto. Sin `any` ni conversiones forzadas para saltear un error de tipos.
 - **Validación:** toda entrada del usuario se valida en el servidor con un esquema, aunque el formulario ya la valide.
 - **Plata:** enteros en pesos. Nunca decimales de punto flotante.

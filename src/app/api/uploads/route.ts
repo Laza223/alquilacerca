@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   const body: unknown = await request.json().catch(() => null);
   const listing = await resolveUploadListing(body);
   if (!listing) {
-    return NextResponse.json({ message: "No encontramos tu aviso." }, { status: 404 });
+    return NextResponse.json({ message: "No encontramos tu publicación." }, { status: 404 });
   }
   try {
     const result = await requestUpload(uploadDeps(), listing, body, {

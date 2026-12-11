@@ -42,7 +42,7 @@ async function contactWithoutSession(page: Page, code: number, email: string) {
   const phone = await ownerPhone(code);
   expect(href.startsWith(`https://wa.me/${phone.replace("+", "")}?text=`)).toBe(true);
   const message = decodeURIComponent(href.split("?text=")[1] ?? "");
-  expect(message).toContain(`código ${code}`);
+  expect(message).toContain(`número ${code}`);
   expect(message).toContain("AlquilaCerca");
   expect(message).toContain(path);
   // El enlace es real (anda en los navegadores internos) y no se movió de la ficha.
@@ -106,9 +106,9 @@ test.describe("P-61 Reporte", () => {
     await signInFromSheet(page, email);
 
     const sheet = page.getByRole("dialog");
-    // `exact`: el título de la hoja de ingreso ("Ingresá para reportar este aviso") lo contiene.
+    // `exact`: el título de la hoja de ingreso ("Ingresá para reportar esta propiedad") lo contiene.
     await expect(
-      sheet.getByRole("heading", { name: "Reportar este aviso", exact: true }),
+      sheet.getByRole("heading", { name: "Reportar esta propiedad", exact: true }),
     ).toBeVisible({ timeout: 20_000 });
     await sheet.getByRole("radio", { name: "Me quieren cobrar comisión" }).click();
     await waitForSheetTurnstile(page);
@@ -121,7 +121,7 @@ test.describe("P-61 Reporte", () => {
     await page.getByRole("dialog").getByRole("radio", { name: "Parece una estafa" }).click();
     await waitForSheetTurnstile(page);
     await page.getByRole("dialog").getByRole("button", { name: "Enviar reporte" }).click();
-    await expect(page.getByRole("dialog")).toContainText("Ya reportaste este aviso");
+    await expect(page.getByRole("dialog")).toContainText("Ya reportaste esta propiedad");
 
     const [row] = await query<{ count: string }>(
       `select count(*) from reports r join listings l on l.id = r.listing_id

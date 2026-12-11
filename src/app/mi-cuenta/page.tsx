@@ -4,6 +4,7 @@ import Link from "next/link";
 import { count, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { favorites, savedSearches } from "@/db/schema";
+import { listingsText, savedPropertiesText } from "@/lib/counts";
 import { isActiveAdmin } from "@/modules/auth/guards";
 import { adminEmailSet, requireUser } from "@/modules/auth/session";
 import { countOwnerListings } from "@/modules/listings/owner";
@@ -25,13 +26,8 @@ export default async function AccountPage() {
   const ownerEntry = {
     href: "/mi-cuenta/avisos",
     icon: Megaphone,
-    title: "Mis avisos",
-    detail:
-      listingsTotal === 0
-        ? "Publicá tu propiedad"
-        : listingsTotal === 1
-          ? "1 aviso"
-          : `${listingsTotal} avisos`,
+    title: "Mis publicaciones",
+    detail: listingsTotal === 0 ? "Publicá tu propiedad" : listingsText(listingsTotal),
   };
   const entries = [
     ...(listingsTotal > 0 ? [ownerEntry] : []),
@@ -41,10 +37,8 @@ export default async function AccountPage() {
       title: "Favoritos",
       detail:
         favoritesTotal === 0
-          ? "Todavía no guardaste avisos"
-          : favoritesTotal === 1
-            ? "1 aviso guardado"
-            : `${favoritesTotal} avisos guardados`,
+          ? "Todavía no guardaste propiedades"
+          : savedPropertiesText(favoritesTotal),
     },
     {
       href: "/mi-cuenta/alertas",

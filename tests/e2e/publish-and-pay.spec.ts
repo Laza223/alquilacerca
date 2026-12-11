@@ -41,12 +41,12 @@ async function draftToPlan(page: Page, locality: string) {
 }
 
 async function listingCodeOnPage(page: Page) {
-  const text = await page.getByText(/Código del aviso: \d+/).textContent();
+  const text = await page.getByText(/Número de propiedad: \d+/).textContent();
   return /(\d+)/.exec(text ?? "")![1]!;
 }
 
 test.describe("Pagar y publicar", () => {
-  test("con cupo fundador: tarjeta rechazada, después aprobada, y el aviso sale publicado", async ({
+  test("con cupo fundador: tarjeta rechazada, después aprobada, y la publicación sale publicada", async ({
     page,
   }) => {
     await draftToPlan(page, "Luján");
@@ -54,7 +54,7 @@ test.describe("Pagar y publicar", () => {
 
     // P-30: tres planes, cupo fundador y el botón trabado hasta tildar la declaración.
     await expect(
-      page.getByRole("heading", { name: "Tu aviso está listo para publicarse" }),
+      page.getByRole("heading", { name: "Tu publicación está lista para publicarse" }),
     ).toBeVisible();
     await expect(page.getByRole("radio")).toHaveCount(3);
     await expect(page.getByTestId("founder-left")).toHaveText(/Queda(n)? \d+ lugar(es)?\./);
@@ -106,9 +106,11 @@ test.describe("Pagar y publicar", () => {
     expect(order!.text_version).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     // La ficha está publicada y aparece en el listado de su localidad.
-    const listingHref = await page.getByRole("link", { name: "Ver mi aviso" }).getAttribute("href");
+    const listingHref = await page
+      .getByRole("link", { name: "Ver mi publicación" })
+      .getAttribute("href");
     expect(listingHref).toBeTruthy();
-    await page.getByRole("link", { name: "Ver mi aviso" }).click();
+    await page.getByRole("link", { name: "Ver mi publicación" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Depto 2 ambientes");
     await expect
       .poll(
@@ -157,7 +159,7 @@ test.describe("Arrepentimiento", () => {
     await expectNoHorizontalScroll(page);
     await page.getByLabel("Nombre y apellido").fill("Ana Prueba");
     await page.getByLabel("Email").fill(email);
-    await page.getByLabel(/Código del aviso o dato del pago/).fill("123456");
+    await page.getByLabel(/Número de propiedad o dato del pago/).fill("123456");
     await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, {
       timeout: 20_000,
     });

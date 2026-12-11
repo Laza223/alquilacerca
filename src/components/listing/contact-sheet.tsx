@@ -48,7 +48,7 @@ function errorPhase(code: string, message: string | undefined, retryAfter?: numb
         kind: "error",
         code,
         retryable: false,
-        message: "Este aviso ya no está disponible.",
+        message: "Esta propiedad ya no está disponible.",
       };
     case "banned":
       return {
@@ -127,7 +127,7 @@ export function ContactProvider({ code, children }: { code: number; children: Re
                 id="contact-sheet-description"
                 className="type-body text-text-muted"
               >
-                Se abre WhatsApp con un mensaje ya escrito que nombra este aviso.
+                Se abre WhatsApp con un mensaje ya escrito que nombra esta propiedad.
               </DrawerDescription>
             </DrawerHeader>
             <ScamNotice />

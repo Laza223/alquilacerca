@@ -60,7 +60,7 @@ function fail(
 
 /** Mensaje ya escrito: nombra el aviso, trae su enlace y menciona el sitio. */
 export function contactMessage(input: { title: string; code: number; url: string }): string {
-  return `Hola, vi tu aviso "${input.title}" (código ${input.code}) en ${SITE_NAME}: ${input.url} ¿Sigue disponible?`;
+  return `Hola, vi tu propiedad "${input.title}" (número ${input.code}) en ${SITE_NAME}: ${input.url} ¿Sigue disponible?`;
 }
 
 export async function requestContact(
@@ -101,7 +101,7 @@ export async function requestContact(
     .innerJoin(userProfiles, eq(userProfiles.userId, listings.ownerId))
     .where(and(eq(listings.code, code), visibleListing()));
   if (!listing?.whatsapp || !listing.ownerId) {
-    return fail("unavailable", 410, "Este aviso ya no está disponible.");
+    return fail("unavailable", 410, "Esta propiedad ya no está disponible.");
   }
 
   const isOwner = listing.ownerId === viewer.id;

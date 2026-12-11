@@ -101,6 +101,8 @@ describe("crear la orden", () => {
     // El link de Mercado Pago (simulado) tiene la referencia, el monto y el vencimiento.
     const checkout = await t.fake.getCheckout(await mpOrderOf(db, order.id));
     expect(checkout).toMatchObject({ orderId: order.id, amount: 2_222 });
+    // El título que ve la persona en Mercado Pago usa "propiedad", no "aviso".
+    expect(checkout?.title).toBe(`AlquilaCerca · Publicación 60 días · propiedad ${listing.code}`);
     expect(checkout?.returnUrl).toBe(`http://localhost:3000/pago/resultado?orden=${order.id}`);
     expect(new Date(checkout?.expiresAt ?? 0).getTime()).toBe(order.checkoutExpiresAt.getTime());
     // Criterio 14: sin efectivo ni cajeros (el cuerpo real se prueba en la unitaria).

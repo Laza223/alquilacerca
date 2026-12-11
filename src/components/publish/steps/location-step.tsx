@@ -20,7 +20,7 @@ type Values = {
   showExactAddress: boolean;
 };
 
-/** Centro del Corredor Oeste, por si una localidad no tiene centro cargado. */
+/** Centro de la zona oeste, por si una localidad no tiene centro cargado. */
 const FALLBACK_CENTER: GeoPoint = { lat: -34.65, lng: -58.62 };
 
 export function LocationStep({
@@ -134,11 +134,11 @@ export function LocationStep({
         autoComplete="street-address"
         onChange={(streetText) => update({ streetText })}
         error={errors.streetText}
-        hint="No se publica. Nos ayuda a revisar el aviso."
+        hint="No se publica. Nos ayuda a revisar la publicación."
       />
       <CheckboxRow
         label="Mostrar la dirección exacta"
-        hint="Si la activás, el mapa del aviso muestra el pin en vez de la zona."
+        hint="Si la activás, el mapa de la publicación muestra el pin en vez de la zona."
         checked={values.showExactAddress}
         onChange={(showExactAddress) => update({ showExactAddress })}
       />

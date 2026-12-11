@@ -5,12 +5,12 @@ import { Input } from "@/components/ui/input";
 export function CodeSearch({ defaultValue }: { defaultValue?: string }) {
   return (
     <form action="/buscar" method="get" className="flex flex-col gap-2" role="search">
-      <label htmlFor="codigo-aviso" className="type-small font-medium text-text">
-        ¿Tenés el código de un aviso?
+      <label htmlFor="codigo-propiedad" className="type-small font-medium text-text">
+        Número de propiedad
       </label>
       <div className="flex gap-2">
         <Input
-          id="codigo-aviso"
+          id="codigo-propiedad"
           name="codigo"
           inputMode="numeric"
           autoComplete="off"
@@ -19,7 +19,7 @@ export function CodeSearch({ defaultValue }: { defaultValue?: string }) {
           className="tabular-nums"
         />
         <Button type="submit" variant="secondary" size="lg" className="shrink-0">
-          Ir al aviso
+          Ir a la propiedad
         </Button>
       </div>
     </form>

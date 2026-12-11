@@ -88,7 +88,7 @@ async function Results({ filters, zones }: { filters: CatalogFilters; zones: Fil
         <p className="type-body text-text-muted">{countText(result.total)}</p>
         {alert ? <AlertButton {...alert} variant="text" /> : null}
       </div>
-      <ListingGrid listings={result.listings} priorityFirst label="Avisos" />
+      <ListingGrid listings={result.listings} priorityFirst label="Propiedades" />
       <Pagination filters={filters} totalPages={result.totalPages} />
     </div>
   );
@@ -122,7 +122,8 @@ export default async function SearchPage({ searchParams }: Props) {
       {codeNotFound !== null && (
         <Alert variant="warning">
           <AlertDescription>
-            No encontramos un aviso con el código “{codeNotFound}”. Revisá el número.
+            No encontramos una propiedad con el número “{codeNotFound}”. Revisá que esté bien
+            escrito.
           </AlertDescription>
         </Alert>
       )}

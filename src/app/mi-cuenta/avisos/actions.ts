@@ -74,10 +74,10 @@ const OWNER_ACTIONS = {
 } as const;
 
 const OWNER_ACTION_ERRORS: Record<Exclude<OwnerActionResult, { ok: true }>["reason"], string> = {
-  not_found: "No encontramos ese aviso.",
-  not_allowed: "El aviso cambió mientras lo mirabas. Actualizá la página.",
-  expired: "El aviso está vencido. Renovalo para volver a publicarlo.",
-  account_suspended: "Tu cuenta está suspendida: no podés volver a mostrar avisos.",
+  not_found: "No encontramos esa publicación.",
+  not_allowed: "La publicación cambió mientras la mirabas. Actualizá la página.",
+  expired: "La publicación está vencida. Renovala para volver a publicarla.",
+  account_suspended: "Tu cuenta está suspendida: no podés volver a mostrar publicaciones.",
 };
 
 export async function ownerListingAction(input: unknown): Promise<PanelActionResult> {
@@ -113,12 +113,12 @@ export async function reportBrokerContactAction(listingId: unknown): Promise<Pan
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: SESSION_EXPIRED };
   const parsed = idSchema.safeParse(listingId);
-  if (!parsed.success) return { ok: false, message: "No encontramos ese aviso." };
+  if (!parsed.success) return { ok: false, message: "No encontramos esa publicación." };
   const result = await reportBrokerContact(notificationDeps(), {
     userId: user.id,
     listingId: parsed.data,
   });
-  return result.ok ? { ok: true } : { ok: false, message: "No encontramos ese aviso." };
+  return result.ok ? { ok: true } : { ok: false, message: "No encontramos esa publicación." };
 }
 
 // --- Renovar y destacar ---------------------------------------------------------------------
@@ -132,18 +132,18 @@ export type PanelCheckoutResult =
   { ok: true; checkoutUrl: string } | { ok: false; message: string };
 
 const CHECKOUT_ERRORS: Record<Exclude<CreateOrderResult, { ok: true }>["reason"], string> = {
-  not_allowed: "No encontramos ese aviso.",
-  invalid_state: "El aviso cambió mientras lo mirabas. Actualizá la página.",
+  not_allowed: "No encontramos esa publicación.",
+  invalid_state: "La publicación cambió mientras la mirabas. Actualizá la página.",
   no_prices: "Todavía no hay precios cargados para esto. Probá más tarde.",
   product_unavailable: "Esa opción ya no está disponible. Actualizá la página.",
   profile_incomplete: "Completá tus datos antes de pagar.",
   founder_unavailable: "Esa opción ya no está disponible. Actualizá la página.",
   exceeds_validity:
-    "Ese paquete dura más que la vigencia que le queda al aviso. Elegí uno más corto o renová primero.",
+    "Ese paquete dura más que la vigencia que le queda a la publicación. Elegí uno más corto o renová primero.",
   provider_error: "Mercado Pago no respondió. No se cobró nada: probá de nuevo en un momento.",
   listing_not_active:
-    "Para destacarlo, el aviso tiene que estar publicado: si está pausado, reanudalo; si venció, renovalo primero.",
-  account_suspended: "Tu cuenta está suspendida y no puede pagar avisos.",
+    "Para destacarla, la publicación tiene que estar activa: si está pausada, reanudala; si venció, renovala primero.",
+  account_suspended: "Tu cuenta está suspendida y no puede pagar publicaciones.",
 };
 
 /** "Pagar con Mercado Pago" en P-52 y P-53: crea la orden y devuelve el link de pago. */
@@ -170,12 +170,12 @@ const EDIT_ERRORS: Record<
   >["kind"],
   string
 > = {
-  not_found: "No encontramos ese aviso.",
-  not_editable: "Este aviso no se puede editar ahora.",
-  account_suspended: "Tu cuenta está suspendida: no podés cambiar tus avisos.",
+  not_found: "No encontramos esa publicación.",
+  not_editable: "Esta publicación no se puede editar ahora.",
+  account_suspended: "Tu cuenta está suspendida: no podés cambiar tus publicaciones.",
   review_needs_active:
-    "Este cambio se revisa antes de mostrarse, y para eso el aviso tiene que estar publicado. Reanudalo o renovalo y volvé a intentar.",
-  last_photo: "El aviso necesita al menos una foto. Subí otra antes de borrar esta.",
+    "Este cambio se revisa antes de mostrarse, y para eso la publicación tiene que estar activa. Reanudala o renovala y volvé a intentar.",
+  last_photo: "La publicación necesita al menos una foto. Subí otra antes de borrar esta.",
 };
 
 const editSchema = z.object({

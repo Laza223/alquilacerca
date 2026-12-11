@@ -26,7 +26,7 @@ export default async function NotFound() {
             <MapPinOff aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle>
-            <h1 className="type-h1">Esta página no existe o el aviso ya se dio de baja</h1>
+            <h1 className="type-h1">Esta página no existe o la propiedad ya no está publicada</h1>
           </EmptyTitle>
           <EmptyDescription>
             Volvé a la portada para ver los alquileres vigentes en tu zona.

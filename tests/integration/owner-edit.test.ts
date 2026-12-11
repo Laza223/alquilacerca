@@ -202,7 +202,7 @@ describe("cambios que piden revisión", () => {
       "review_started",
     ]);
     expect(emails.find((email) => email.template === "review_started")?.text).toContain(
-      "Cambiaste datos de tu aviso",
+      "Cambiaste datos de tu publicación",
     );
   });
 

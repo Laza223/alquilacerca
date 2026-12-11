@@ -24,10 +24,10 @@ export function RentedCheckinEmail({
   noUrl,
 }: RentedCheckinEmailProps) {
   return (
-    <BaseLayout siteUrl={siteUrl} preview="Contanos si tu aviso sigue disponible">
+    <BaseLayout siteUrl={siteUrl} preview="Contanos si tu propiedad sigue disponible">
       <Text style={emailText.heading}>¿Ya alquilaste tu propiedad?</Text>
       <Text style={emailText.body}>
-        Queremos que tu aviso «{title}» (código {code}) muestre si sigue disponible, así no te
+        Queremos que tu publicación «{title}» (número {code}) muestre si sigue disponible, así no te
         escriben de más.
       </Text>
       <EmailButton href={yesUrl}>Sí, ya lo alquilé</EmailButton>

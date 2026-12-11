@@ -46,7 +46,7 @@ export type StepActionResult = { ok: true; next: string } | { ok: false; fieldEr
 
 const LOST: StepActionResult = {
   ok: false,
-  fieldErrors: { _form: "No encontramos tu aviso. Volvé a empezar desde Publicar." },
+  fieldErrors: { _form: "No encontramos tu publicación. Volvé a empezar desde Publicar." },
 };
 
 async function editableListing(): Promise<ListingRow | null> {
@@ -92,7 +92,7 @@ export async function chooseTypeAction(input: {
     return {
       ok: false,
       fieldErrors: {
-        _form: "Empezaste muchos avisos hoy desde este dispositivo. Probá de nuevo mañana.",
+        _form: "Empezaste muchas publicaciones hoy desde este dispositivo. Probá de nuevo mañana.",
       },
     };
   }
@@ -171,7 +171,7 @@ export async function submitListingAction(): Promise<SubmitActionResult> {
     redirect(result.status === "pending_review" ? "/publicar/en-revision" : "/publicar/plan");
   }
   if (result.reason === "banned") {
-    return { ok: false, message: "Tu cuenta está suspendida y no puede publicar avisos." };
+    return { ok: false, message: "Tu cuenta está suspendida y no puede publicar propiedades." };
   }
   if (result.reason === "incomplete") {
     if (result.step === "photos") {
@@ -179,7 +179,7 @@ export async function submitListingAction(): Promise<SubmitActionResult> {
     }
     redirect(PUBLISH_STEP_PATHS[result.step]);
   }
-  return { ok: false, message: "No pudimos enviar tu aviso. Probá de nuevo." };
+  return { ok: false, message: "No pudimos enviar tu publicación. Probá de nuevo." };
 }
 
 // --- Plan y pago (P-30) -----------------------------------------------------------------------
@@ -212,8 +212,8 @@ const CHECKOUT_MESSAGES: Record<Exclude<CheckoutActionResult, { ok: true }>["rea
   provider_error: "Mercado Pago no respondió. No se cobró nada: probá de nuevo en un momento.",
   no_prices: "Todavía no se puede publicar en esta localidad: estamos cargando los precios.",
   invalid: "Elegí un plan y tildá la declaración para seguir.",
-  lost: "No encontramos tu aviso. Volvé a empezar desde Publicar.",
-  account_suspended: "Tu cuenta está suspendida y no puede pagar avisos.",
+  lost: "No encontramos tu publicación. Volvé a empezar desde Publicar.",
+  account_suspended: "Tu cuenta está suspendida y no puede pagar publicaciones.",
 };
 
 /** "Pagar con Mercado Pago": guarda la declaración, crea la orden y devuelve el link de pago. */

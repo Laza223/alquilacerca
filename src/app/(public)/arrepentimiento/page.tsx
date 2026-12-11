@@ -24,8 +24,8 @@ export default function WithdrawalPage() {
       </header>
       <ul className="flex list-disc flex-col gap-2 rounded-xl border border-border bg-surface p-4 pl-9 type-small text-text">
         <li>
-          El plazo se cuenta desde que se confirmó tu pago o desde que tu aviso salió publicado, lo
-          último. Si vence un sábado, domingo o feriado, tenés hasta el siguiente día hábil.
+          El plazo se cuenta desde que se confirmó tu pago o desde que tu publicación salió al aire,
+          lo último. Si vence un sábado, domingo o feriado, tenés hasta el siguiente día hábil.
         </li>
         <li>Vale para la publicación, la renovación y los días de destacado.</li>
         <li>

@@ -168,7 +168,7 @@ export function FilterSheet({ filters, zones }: FilterSheetProps) {
           <DrawerHeader className="text-left">
             <DrawerTitle>Filtros</DrawerTitle>
             <DrawerDescription className="sr-only">
-              Elegí qué buscás. Antes de aplicar te mostramos cuántos avisos quedan.
+              Elegí qué buscás. Antes de aplicar te mostramos cuántas propiedades quedan.
             </DrawerDescription>
           </DrawerHeader>
 
@@ -374,12 +374,12 @@ export function FilterSheet({ filters, zones }: FilterSheetProps) {
             </Button>
             <Button size="lg" className="flex-1" onClick={apply} aria-live="polite">
               {count === null
-                ? "Ver avisos"
+                ? "Ver propiedades"
                 : count === 0
-                  ? "No hay avisos con esos filtros"
+                  ? "No hay propiedades con esos filtros"
                   : count === 1
-                    ? "Ver 1 aviso"
-                    : `Ver ${count} avisos`}
+                    ? "Ver 1 propiedad"
+                    : `Ver ${count} propiedades`}
             </Button>
           </DrawerFooter>
         </div>

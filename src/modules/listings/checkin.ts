@@ -50,7 +50,7 @@ export async function sendRentedCheckin(
     subject: RENTED_CHECKIN_SUBJECT,
     react: createElement(RentedCheckinEmail, {
       siteUrl,
-      title: row.title ?? "Tu aviso",
+      title: row.title ?? "Tu publicación",
       code: row.code,
       yesUrl: actionUrl(siteUrl, yes),
       noUrl: actionUrl(siteUrl, no),
@@ -186,5 +186,5 @@ export async function applyCheckinAnswer(
     await db.update(listings).set({ lastCheckinAt: now }).where(eq(listings.id, listingId));
   }
   invalidate(current.code);
-  return { ok: true, code: current.code, title: current.title ?? "Tu aviso" };
+  return { ok: true, code: current.code, title: current.title ?? "Tu publicación" };
 }

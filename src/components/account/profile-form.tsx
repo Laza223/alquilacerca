@@ -88,7 +88,7 @@ export function ProfileForm({
           error={errors.whatsapp}
           hint={
             hasDni
-              ? "Es el número al que te escriben por tus avisos. Código de área sin el 0 y número sin el 15."
+              ? "Es el número al que te escriben por tus publicaciones. Código de área sin el 0 y número sin el 15."
               : "Código de área sin el 0 y número sin el 15."
           }
         >
@@ -119,13 +119,13 @@ export function ProfileForm({
                 <span className="sr-only">(oculto)</span>. No se publica y no se muestra.
               </>
             ) : (
-              "No lo cargaste. Lo pedimos solo para publicar un aviso."
+              "No lo cargaste. Lo pedimos solo para publicar una propiedad."
             )}
           </p>
         </div>
         <CheckboxRow
-          label="Ocultar mi nombre en mis avisos"
-          hint="En tus avisos va a decir “Dueño/a”."
+          label="Ocultar mi nombre en mis publicaciones"
+          hint="En tus publicaciones va a decir “Dueño/a”."
           checked={values.hideName}
           onChange={(hideName) => update({ hideName })}
         />

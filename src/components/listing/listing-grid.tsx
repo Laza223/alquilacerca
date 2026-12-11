@@ -25,7 +25,7 @@ export function ListingGrid({
 /** Silueta de carga de un listado. */
 export function ListingGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Cargando avisos">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Cargando propiedades">
       {Array.from({ length: count }, (_, index) => (
         <li key={index} className="overflow-hidden rounded-xl border border-border">
           <Skeleton className="aspect-[4/3] w-full rounded-none" />

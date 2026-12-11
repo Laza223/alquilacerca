@@ -26,7 +26,7 @@ test.use({ userAgent: INSTAGRAM_ANDROID });
 // Cada prueba recorre varios pasos con subidas reales: más tiempo que el de una página.
 test.setTimeout(120_000);
 
-test.describe("Publicar un aviso", () => {
+test.describe("Publicar una propiedad", () => {
   test("del inicio a la vista previa y a pagar, con login en el paso de tus datos", async ({
     page,
   }) => {
@@ -51,12 +51,12 @@ test.describe("Publicar un aviso", () => {
     await fillOwner(page);
 
     // Vista previa: la ficha sin compartir ni reportar, y el botón de WhatsApp inactivo.
-    await expect(page.getByText("Así se va a ver tu aviso")).toBeVisible();
+    await expect(page.getByText("Así se va a ver tu publicación")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /Depto 2 ambientes en Luján/, level: 1 }),
     ).toBeVisible();
     await expect(page.getByText("3 meses de adelanto")).toBeVisible();
-    await expect(page.getByText("Reportar este aviso")).toHaveCount(0);
+    await expect(page.getByText("Reportar esta propiedad")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Contactar por WhatsApp" }).first(),
     ).toBeDisabled();
@@ -72,7 +72,7 @@ test.describe("Publicar un aviso", () => {
     await page.waitForURL("**/publicar/plan");
     // Luján tiene precios de prueba: P-30 muestra los planes (el pago se prueba en publish-and-pay).
     await expect(
-      page.getByRole("heading", { name: "Tu aviso está listo para publicarse" }),
+      page.getByRole("heading", { name: "Tu publicación está lista para publicarse" }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Pagar con Mercado Pago" })).toBeDisabled();
     await expectNoHorizontalScroll(page);
@@ -82,7 +82,7 @@ test.describe("Publicar un aviso", () => {
     ).toBeVisible();
 
     // Al asociarse el borrador, llegó el email para seguir desde otro dispositivo.
-    const resume = await readEmail(email, /Tu aviso quedó guardado/);
+    const resume = await readEmail(email, /Tu publicación quedó guardada/);
     expect(resume.text).toMatch(/\/publicar\/retomar\/[\w-]+/);
   });
 
@@ -102,7 +102,9 @@ test.describe("Publicar un aviso", () => {
 
     await page.getByRole("button", { name: "Confirmar y seguir" }).click();
     await page.waitForURL("**/publicar/en-revision");
-    await expect(page.getByRole("heading", { name: "Estamos revisando tu aviso" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Estamos revisando tu publicación" }),
+    ).toBeVisible();
     await expect(page.getByText("No se cobró nada.")).toBeVisible();
 
     // Un aviso en revisión nunca ve la pantalla de pago ni vuelve al quiz.
@@ -126,7 +128,7 @@ test.describe("Publicar un aviso", () => {
 
     const again = await context.newPage();
     await again.goto("/publicar");
-    await again.getByRole("link", { name: "Seguir con mi aviso" }).click();
+    await again.getByRole("link", { name: "Seguir con mi publicación" }).click();
     await again.waitForURL("**/publicar/caracteristicas");
     await expect(
       group(again, /^Ambientes/).getByRole("button", { name: "3", exact: true }),
@@ -155,7 +157,7 @@ test.describe("Publicar un aviso", () => {
     await login(page, email);
     await page.waitForURL("**/publicar/tus-datos");
 
-    const resume = await readEmail(email, /Tu aviso quedó guardado/);
+    const resume = await readEmail(email, /Tu publicación quedó guardada/);
     const link = /\/publicar\/retomar\/[\w-]+/.exec(resume.text)![0];
 
     // Otro dispositivo: sin sesión, el enlace pide ingresar con esa cuenta y después abre el aviso.
@@ -188,7 +190,7 @@ test.describe("Publicar un aviso", () => {
       await route.continue();
     });
     await choosePhotos(page, 11);
-    await expect(page.getByText("Podés subir hasta 10 fotos por aviso")).toBeVisible();
+    await expect(page.getByText("Podés subir hasta 10 fotos por publicación")).toBeVisible();
     await expect(
       page.getByTestId("photo-uploading").or(page.getByTestId("photo-ready")),
     ).toHaveCount(10);

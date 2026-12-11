@@ -10,7 +10,7 @@ import { PROPERTY_TYPE_LABELS } from "@/modules/listings/labels";
 import { loadEditableRow } from "../../_lib/load";
 import { editIndexPath, editStepPath, ownerListingPath, type EditPathStep } from "../../paths";
 
-export const metadata: Metadata = { title: "Editar aviso" };
+export const metadata: Metadata = { title: "Editar publicación" };
 
 /**
  * P-56: índice de la edición de un aviso publicado. Cada sección abre el mismo paso del quiz y
@@ -64,17 +64,17 @@ export default async function EditIndexPage({
         <Button asChild variant="text" size="md" className="-ml-2">
           <Link href={ownerListingPath(row.id)}>
             <ArrowLeft aria-hidden />
-            Mi aviso
+            Mi publicación
           </Link>
         </Button>
       </div>
       <header className="flex flex-col gap-1">
-        <h1 className="type-h1 text-text">Editar aviso</h1>
-        <p className="type-body text-text-muted">Código {row.code}</p>
+        <h1 className="type-h1 text-text">Editar publicación</h1>
+        <p className="type-body text-text-muted">Número de propiedad: {row.code}</p>
       </header>
       {guardado === "1" ? (
         <p role="status" className="rounded-lg bg-primary-tint px-3 py-2 type-small text-text">
-          Guardamos el cambio. {visible ? "Ya se ve en tu aviso." : null}
+          Guardamos el cambio. {visible ? "Ya se ve en tu publicación." : null}
         </p>
       ) : null}
       <div className="flex items-start gap-2 rounded-lg border border-border bg-surface px-3 py-3 type-small text-text">
@@ -82,10 +82,10 @@ export default async function EditIndexPage({
         <p>
           El precio, las condiciones, las características y la descripción se actualizan al momento.
           Cambiar la localidad o el tipo, mover la ubicación lejos o quedarte sin las fotos con las
-          que se publicó manda el aviso a revisión: deja de verse hasta que lo revisemos.
+          que se publicó manda la publicación a revisión: deja de verse hasta que la revisemos.
           {visible
             ? null
-            : " Esos cambios se piden con el aviso publicado: mientras esté pausado, alquilado o vencido, no se pueden guardar."}
+            : " Esos cambios se piden con la publicación activa: mientras esté pausada, alquilada o vencida, no se pueden guardar."}
         </p>
       </div>
       <nav aria-label="Qué querés cambiar">

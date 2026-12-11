@@ -51,7 +51,7 @@ export function ZoneSearch({ className }: { className?: string }) {
   return (
     <div className={cn("relative w-full", className)}>
       <label htmlFor={id} className="sr-only">
-        Buscá tu localidad o barrio
+        Buscá tu ciudad o barrio
       </label>
       <Search
         className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-text-muted"
@@ -65,7 +65,7 @@ export function ZoneSearch({ className }: { className?: string }) {
         aria-autocomplete="list"
         aria-activedescendant={activeIndex >= 0 ? `${id}-opcion-${activeIndex}` : undefined}
         autoComplete="off"
-        placeholder="¿Dónde buscás? Ej: Luján, Moreno, Pilar…"
+        placeholder="Escribí tu ciudad o barrio..."
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);

@@ -65,8 +65,8 @@ export function ComponentGallery() {
       </Section>
 
       <Section title="Tipografía">
-        <p className="type-eyebrow text-primary">Dueño directo · 0% comisión</p>
-        <p className="type-display">Alquilá sin inmobiliarias ni comisión en tu zona</p>
+        <p className="type-eyebrow text-primary">Dueño directo · sin inmobiliarias</p>
+        <p className="type-display">Alquileres dueño directo en tu zona</p>
         <p className="type-h1">Título de página</p>
         <p className="type-h2">Título de sección</p>
         <p className="type-h3">Título de tarjeta</p>
@@ -79,7 +79,7 @@ export function ComponentGallery() {
 
       <Section title="Botones">
         <div className="flex max-w-sm flex-col gap-3">
-          <Button>Armar mi aviso gratis</Button>
+          <Button>Publicar mi propiedad</Button>
           <Button variant="secondary">Guardar borrador</Button>
           <Button variant="tertiary">Acción de apoyo</Button>
           <Button variant="text" size="md">
@@ -161,7 +161,7 @@ export function ComponentGallery() {
               <Chip>Casas</Chip>
             </div>
             <DrawerFooter>
-              <Button>Ver 12 avisos</Button>
+              <Button>Ver 12 propiedades</Button>
               <DrawerClose asChild>
                 <Button variant="text" size="md">
                   Cerrar
@@ -173,7 +173,7 @@ export function ComponentGallery() {
       </Section>
 
       <Section title="Silueta de carga">
-        <div className="grid max-w-sm gap-3" aria-busy="true" aria-label="Cargando avisos">
+        <div className="grid max-w-sm gap-3" aria-busy="true" aria-label="Cargando propiedades">
           <Skeleton className="aspect-[4/3] w-full rounded-xl" />
           <Skeleton className="h-6 w-32" />
           <Skeleton className="h-4 w-48" />
@@ -186,7 +186,7 @@ export function ComponentGallery() {
             <EmptyMedia variant="icon">
               <Home aria-hidden="true" />
             </EmptyMedia>
-            <EmptyTitle>Todavía no hay avisos con esos filtros</EmptyTitle>
+            <EmptyTitle>Todavía no hay propiedades con esos filtros</EmptyTitle>
             <EmptyDescription>Probá sacando algún filtro.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>

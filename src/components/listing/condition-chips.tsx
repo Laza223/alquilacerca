@@ -1,17 +1,15 @@
-import { PawPrint, ReceiptText, ShieldCheck } from "lucide-react";
+import { PawPrint, ShieldCheck } from "lucide-react";
 import { GUARANTEE_LABELS, type Guarantee } from "@/modules/listings/labels";
 
 type ConditionChipsProps = {
   petsAllowed: boolean | null;
-  noExpenses: boolean;
   guarantees: Guarantee[];
 };
 
-/** Hasta tres condiciones de la tarjeta: mascotas, sin expensas y garantía. */
-export function ConditionChips({ petsAllowed, noExpenses, guarantees }: ConditionChipsProps) {
+/** Hasta dos condiciones de la tarjeta: mascotas y garantía. "Sin expensas" ya sale bajo el precio. */
+export function ConditionChips({ petsAllowed, guarantees }: ConditionChipsProps) {
   const items: { icon: typeof PawPrint; label: string }[] = [];
   if (petsAllowed) items.push({ icon: PawPrint, label: "Acepta mascotas" });
-  if (noExpenses) items.push({ icon: ReceiptText, label: "Sin expensas" });
   const guarantee = guarantees.find((g) => g !== "negotiable") ?? guarantees[0];
   if (guarantee) items.push({ icon: ShieldCheck, label: GUARANTEE_LABELS[guarantee] });
   if (!items.length) return null;

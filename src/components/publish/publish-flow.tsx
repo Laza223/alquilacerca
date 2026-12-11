@@ -113,10 +113,10 @@ export function EditFlowProvider({
       <Drawer open={reasons !== null} onOpenChange={(open) => (open ? null : close())}>
         <DrawerContent data-testid="edit-review-sheet">
           <DrawerHeader>
-            <DrawerTitle>Tu aviso va a revisión</DrawerTitle>
+            <DrawerTitle>Tu publicación va a revisión</DrawerTitle>
             <DrawerDescription>
-              Por este cambio, el aviso deja de verse hasta que lo revisemos. Te avisamos por email
-              cuando vuelva a estar publicado. Si lo aprobamos, le devolvemos a la vigencia el
+              Por este cambio, la publicación deja de verse hasta que la revisemos. Te avisamos por
+              email cuando vuelva a estar en línea. Si la aprobamos, le devolvemos a la vigencia el
               tiempo que estuvo en revisión.
             </DrawerDescription>
           </DrawerHeader>
