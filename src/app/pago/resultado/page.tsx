@@ -54,9 +54,11 @@ function PanelPaid({ order }: { order: OrderResultView }) {
         <div className="flex flex-col gap-3" data-testid="payment-paid-no-effect">
           <h1 className="type-h1 text-text">Recibimos tu pago, pero no se aplicó</h1>
           <p className="type-body text-text">
-            Tu aviso ya no está disponible (lo eliminaste o lo dimos de baja), así que no lo{" "}
-            {featured ? "destacamos" : "renovamos"}. Ya le avisamos a nuestro equipo para
-            resolverlo.
+            {listing.accountSuspended
+              ? "Tu cuenta está suspendida"
+              : "Tu aviso ya no está disponible (lo eliminaste o lo dimos de baja)"}
+            , así que no lo {featured ? "destacamos" : "renovamos"}. Ya le avisamos a nuestro equipo
+            para resolverlo.
           </p>
           <p className="type-small text-text-muted tabular-nums">
             Código del aviso: {listing.code}

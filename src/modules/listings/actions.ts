@@ -13,6 +13,7 @@ import { and, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { listingPhotos, listings, orders } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
+import { isUserBanned } from "@/modules/auth/banned";
 import type { ObjectStorage } from "@/modules/media/storage";
 import { releaseListingReservation } from "@/modules/payments/founder-quota";
 import { getSetting } from "@/modules/settings";
@@ -34,7 +35,7 @@ export type OwnerActionResult =
   | {
       ok: false;
       /** `not_found`: no existe o no es suyo. `expired`: la vigencia ya venció. */
-      reason: "not_found" | "not_allowed" | "expired";
+      reason: "not_found" | "not_allowed" | "expired" | "account_suspended";
     };
 
 type Change = {
@@ -55,6 +56,10 @@ async function applyChange(
 ): Promise<OwnerActionResult> {
   const row = await getOwnerListingRow(deps.db, input.userId, input.listingId);
   if (!row) return { ok: false, reason: "not_found" };
+  // Suspendida solo puede ocultar (pausar, alquilado, eliminar), nunca volver a mostrar (D-121).
+  if (change.to === "active" && (await isUserBanned(deps.db, input.userId))) {
+    return { ok: false, reason: "account_suspended" };
+  }
   if (row.status !== change.from || !canTransition(change.from, change.to, "owner")) {
     return { ok: false, reason: "not_allowed" };
   }

@@ -3,7 +3,7 @@
  * `refunds.ts`.
  */
 import { sql } from "drizzle-orm";
-import type { Transaction } from "@/db/client";
+import type { Database, Transaction } from "@/db/client";
 import { auditLog } from "@/db/schema";
 import type { PaymentIssue } from "./notify";
 
@@ -27,6 +27,20 @@ export async function paymentHadNoListingEffect(
       and data->>'issue' in (
         'paid_listing_already_published', 'paid_listing_unavailable', 'paid_account_suspended'
       )
+    limit 1
+  `);
+  return rows.rows.length > 0;
+}
+
+/** Si un pago de la orden llegó con la cuenta suspendida: quedó cobrado y no se aplicó. */
+export async function orderPaidWhileSuspended(
+  db: Database | Transaction,
+  orderId: string,
+): Promise<boolean> {
+  const rows = await db.execute(sql`
+    select 1 from ${auditLog}
+    where action = 'payment_issue' and entity_type = 'mp_payment'
+      and data->>'orderId' = ${orderId} and data->>'issue' = 'paid_account_suspended'
     limit 1
   `);
   return rows.rows.length > 0;

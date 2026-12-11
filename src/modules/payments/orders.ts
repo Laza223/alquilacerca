@@ -23,6 +23,7 @@ import {
 } from "./founder-quota";
 import { loadListingSummary, notifyPaymentIssue } from "./notify";
 import { featuredFits } from "./order-state";
+import { orderPaidWhileSuspended } from "./payment-lock";
 import { chargeFor, loadPlanOffers } from "./pricing";
 
 const MINUTE_MS = 60 * 1000;
@@ -372,10 +373,12 @@ export type OrderResultView = {
     expiresAt: Date | null;
     featuredUntil: Date | null;
     /**
-     * El aviso fue eliminado o rechazado: un pago que llega igual queda cobrado sin efecto (caso
-     * para admin), y la pantalla no puede decir que se aplicó.
+     * El aviso fue eliminado o rechazado, o se pagó con la cuenta suspendida: el pago queda cobrado
+     * sin efecto (caso para admin), y la pantalla no puede decir que se aplicó.
      */
     unavailable: boolean;
+    /** El motivo de `unavailable` fue la suspensión de la cuenta. */
+    accountSuspended: boolean;
   };
 };
 
@@ -406,6 +409,7 @@ export async function getOrderResult(
   if (!row) return null;
   const summary = await loadListingSummary(db, row.listingId);
   if (!summary) return null;
+  const accountSuspended = await orderPaidWhileSuspended(db, row.id);
   return {
     id: row.id,
     status: row.status,
@@ -425,7 +429,8 @@ export async function getOrderResult(
       status: row.listingStatus,
       expiresAt: summary.expiresAt,
       featuredUntil: row.featuredUntil,
-      unavailable: row.deletedAt !== null || row.listingStatus === "rejected",
+      unavailable: accountSuspended || row.deletedAt !== null || row.listingStatus === "rejected",
+      accountSuspended,
     },
   };
 }

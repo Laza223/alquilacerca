@@ -15,7 +15,7 @@ import {
 } from "@/db/schema";
 import { applyPayment } from "@/modules/payments/apply-payment";
 import { getFounderCounter } from "@/modules/payments/founder-quota";
-import { createOrder } from "@/modules/payments/orders";
+import { createOrder, getOrderResult } from "@/modules/payments/orders";
 import type { ProviderPayment } from "@/modules/payments/types";
 import { testDb } from "../helpers";
 import {
@@ -395,6 +395,10 @@ describe("casos que no son el camino feliz", () => {
     const result = await applyPayment(t.deps, payment, { source: "webhook" });
     expect(result.outcome).toBe("paid_account_suspended");
     expect((await getListing(db, listing.id)).expiresAt).toEqual(listing.expiresAt);
+    // La pantalla de resultado no puede decirle que renovó.
+    expect(await getOrderResult(db, created.orderId, owner.id)).toMatchObject({
+      listing: { unavailable: true, accountSuspended: true },
+    });
 
     // Devolver esa renovación no vence el aviso: el pago nunca le dio días.
     await applyPayment(

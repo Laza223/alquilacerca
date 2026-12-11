@@ -26,6 +26,7 @@ import type { EditBaseline } from "@/db/schema/listings";
 import { AdminReviewNeededEmail, adminReviewNeededSubject } from "@/emails/admin-review-needed";
 import { ReviewStartedEmail, REVIEW_STARTED_SUBJECT } from "@/emails/review-started";
 import { recordAudit } from "@/modules/audit/log";
+import { isUserBanned } from "@/modules/auth/banned";
 import { distanceMeters } from "@/modules/geo/public-point";
 import type { ObjectStorage } from "@/modules/media/storage";
 import type { NotificationDeps } from "@/modules/notifications/deps";
@@ -67,7 +68,11 @@ export type EditResult =
   | { ok: false; kind: "invalid"; fieldErrors: FieldErrors }
   /** El cambio pide revisión: la pantalla lo explica y vuelve a mandar con `confirmReview`. */
   | { ok: false; kind: "needs_confirmation"; reasons: string[] }
-  | { ok: false; kind: "not_found" | "not_editable" | "review_needs_active" | "last_photo" };
+  | {
+      ok: false;
+      kind:
+        "not_found" | "not_editable" | "review_needs_active" | "last_photo" | "account_suspended";
+    };
 
 /** Lo que la pantalla le dice al dueño antes de confirmar, en sus palabras. */
 const OWNER_REASONS: Partial<Record<ReviewFlagCode, string>> = {
@@ -264,6 +269,7 @@ export async function saveListingEdit(
   const decision = await db.transaction(async (tx): Promise<Decision> => {
     const row = await lockOwnListing(tx, input.userId, input.listingId);
     if (!row) return { ok: false, kind: "not_found" };
+    if (await isUserBanned(tx, input.userId)) return { ok: false, kind: "account_suspended" };
     if (!isEditablePublished(row)) return { ok: false, kind: "not_editable" };
 
     const built = await buildFor(tx, row, input.step, input.data);
@@ -346,6 +352,7 @@ export async function deleteListingPhoto(
   const decision = await deps.db.transaction(async (tx): Promise<Decision> => {
     const row = await lockOwnListing(tx, input.userId, input.listingId);
     if (!row) return { ok: false, kind: "not_found" };
+    if (await isUserBanned(tx, input.userId)) return { ok: false, kind: "account_suspended" };
     if (!isEditablePublished(row)) return { ok: false, kind: "not_editable" };
 
     const photos = await tx

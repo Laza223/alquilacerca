@@ -15,6 +15,7 @@ import { z } from "zod";
 import type { Database } from "@/db/client";
 import { listingPhotos, listings } from "@/db/schema";
 import type { TurnstileVerifier } from "@/lib/turnstile";
+import { isUserBanned } from "@/modules/auth/banned";
 import type { ListingRow } from "@/modules/listings/drafts";
 import { EDITABLE_STATUSES, isEditablePublished } from "@/modules/listings/state";
 import { getSetting } from "@/modules/settings";
@@ -79,6 +80,14 @@ export function photosEditable(
   return listing.status === "draft" || isEditablePublished(listing);
 }
 
+/** Una cuenta suspendida no cambia las fotos de un aviso que ya salió (D-121). */
+async function frozenBySuspension(db: Database, listing: ListingRow): Promise<boolean> {
+  if (!listing.publishedAt || !listing.ownerId) return false;
+  return isUserBanned(db, listing.ownerId);
+}
+
+const SUSPENDED_MESSAGE = "Tu cuenta está suspendida: no podés cambiar las fotos.";
+
 /** La misma regla, como condición de la consulta (para bloquear la fila). */
 function photosEditableWhere() {
   return or(
@@ -106,6 +115,9 @@ export async function requestUpload(
   const data = parsed.data;
   if (!photosEditable(listing)) {
     return fail(409, "not_editable", "Este aviso ya no se puede editar desde acá.");
+  }
+  if (await frozenBySuspension(deps.db, listing)) {
+    return fail(403, "not_editable", SUSPENDED_MESSAGE);
   }
 
   const { db } = deps;
@@ -202,6 +214,9 @@ export async function confirmUpload(
   listing: ListingRow,
   photoId: string,
 ): Promise<ConfirmUploadResult> {
+  if (await frozenBySuspension(deps.db, listing)) {
+    return fail(403, "not_editable", SUSPENDED_MESSAGE);
+  }
   if (!z.uuid().safeParse(photoId).success)
     return fail(404, "not_found", "No encontramos la foto.");
   const [photo] = await deps.db
@@ -287,7 +302,7 @@ export async function reorderPhotos(
   listing: ListingRow,
   orderedIds: string[],
 ): Promise<{ ok: boolean }> {
-  if (!photosEditable(listing)) return { ok: false };
+  if (!photosEditable(listing) || (await frozenBySuspension(db, listing))) return { ok: false };
   const ready = await db
     .select({ id: listingPhotos.id })
     .from(listingPhotos)

@@ -181,7 +181,6 @@ export type OwnerListingSummary = {
   lastCheckinAt: Date | null;
   reviewOrigin: "pre_payment" | "reports" | "edit" | null;
   rejectionReason: (typeof listings.$inferSelect)["rejectionReason"];
-  rejectionNote: string | null;
   views: number;
   contacts: number;
   createdAt: Date;
@@ -223,7 +222,6 @@ const SUMMARY_COLUMNS = {
   lastCheckinAt: listings.lastCheckinAt,
   reviewOrigin: listings.reviewOrigin,
   rejectionReason: listings.rejectionReason,
-  rejectionNote: listings.rejectionNote,
   views: totalViews,
   contacts: contactCount,
   createdAt: listings.createdAt,
@@ -279,7 +277,6 @@ function toSummary(row: SummaryRow, now: Date): OwnerListingSummary {
     lastCheckinAt: row.lastCheckinAt,
     reviewOrigin: row.reviewOrigin,
     rejectionReason: row.rejectionReason,
-    rejectionNote: row.rejectionNote,
     views: row.views,
     contacts: row.contacts,
     createdAt: row.createdAt,

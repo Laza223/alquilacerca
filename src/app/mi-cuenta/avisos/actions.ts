@@ -77,6 +77,7 @@ const OWNER_ACTION_ERRORS: Record<Exclude<OwnerActionResult, { ok: true }>["reas
   not_found: "No encontramos ese aviso.",
   not_allowed: "El aviso cambió mientras lo mirabas. Actualizá la página.",
   expired: "El aviso está vencido. Renovalo para volver a publicarlo.",
+  account_suspended: "Tu cuenta está suspendida: no podés volver a mostrar avisos.",
 };
 
 export async function ownerListingAction(input: unknown): Promise<PanelActionResult> {
@@ -162,12 +163,16 @@ export async function startPanelCheckoutAction(input: unknown): Promise<PanelChe
 const EDIT_ERRORS: Record<
   Extract<
     EditResult,
-    { kind: "not_found" | "not_editable" | "review_needs_active" | "last_photo" }
+    {
+      kind:
+        "not_found" | "not_editable" | "review_needs_active" | "last_photo" | "account_suspended";
+    }
   >["kind"],
   string
 > = {
   not_found: "No encontramos ese aviso.",
   not_editable: "Este aviso no se puede editar ahora.",
+  account_suspended: "Tu cuenta está suspendida: no podés cambiar tus avisos.",
   review_needs_active:
     "Este cambio se revisa antes de mostrarse, y para eso el aviso tiene que estar publicado. Reanudalo o renovalo y volvé a intentar.",
   last_photo: "El aviso necesita al menos una foto. Subí otra antes de borrar esta.",

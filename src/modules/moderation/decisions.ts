@@ -40,6 +40,7 @@ import {
   releaseListingReservation,
 } from "@/modules/payments/founder-quota";
 import { loadListingSummary } from "@/modules/payments/notify";
+import { paymentHadNoListingEffect } from "@/modules/payments/payment-lock";
 import { getSetting } from "@/modules/settings";
 import type { AdminDeps } from "./deps";
 import { REJECTION_REASON_LABELS, type RejectionReason } from "./labels";
@@ -154,10 +155,10 @@ export async function approveReview(
     if (owner?.bannedAt) return failure("owner_banned");
 
     const startedAt = listing.reviewStartedAt ?? now;
-    // Si Mercado Pago informó una devolución mientras estaba oculto, la vigencia (o el Destacado)
-    // ya quedó cortada en la fecha de la devolución: no hay tiempo pagado que devolver.
-    const [refunded] = await tx
-      .select({ id: orders.id })
+    // Si mientras estaba oculto se devolvió un pago del aviso, no hay tiempo pagado que devolver
+    // (D-137). Un pago que nunca lo tocó (un duplicado) no cuenta: devolverlo no le saca nada.
+    const refunds = await tx
+      .select({ paymentId: orders.mpPaymentId })
       .from(orders)
       .where(
         and(
@@ -165,8 +166,11 @@ export async function approveReview(
           eq(orders.status, "refunded"),
           gte(orders.refundedAt, startedAt),
         ),
-      )
-      .limit(1);
+      );
+    let refunded = false;
+    for (const { paymentId } of refunds) {
+      if (!paymentId || !(await paymentHadNoListingEffect(tx, paymentId))) refunded = true;
+    }
     // También en una revisión por edición del dueño (D-139): lo único que no recupera días es
     // un aviso con la plata devuelta.
     const compensate = !refunded;
@@ -274,6 +278,9 @@ export async function approveReview(
       });
       return;
     }
+    // Sin vigencia (una devolución la cortó durante la revisión) el aviso no se ve: no se le dice
+    // que volvió a publicarse.
+    if (outcome.expiresAt && outcome.expiresAt <= now) return;
     const summary = await loadListingSummary(deps.db, listing.id);
     await sendEmail(deps.db, deps.transport, {
       template: "review_approved",

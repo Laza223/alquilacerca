@@ -18,7 +18,6 @@ import { OWNER_LISTINGS_PATH, ownerListingPath } from "../paths";
 export const metadata: Metadata = { title: "Mi aviso" };
 
 const longDate = (date: Date) => formatDateLong(date, { withYear: true });
-const withPeriod = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
 /** P-51: estado, vigencia, visitas, contactos, destacado y acciones. */
 export default async function OwnerListingPage({
@@ -106,9 +105,8 @@ export default async function OwnerListingPage({
         <Alert variant="danger">
           <AlertTitle>Dimos de baja este aviso</AlertTitle>
           <AlertDescription>
-            {listing.rejectionReason ? OWNER_REJECTION_TEXT[listing.rejectionReason] : null}{" "}
-            {listing.rejectionNote ? withPeriod(listing.rejectionNote) : null} Si creés que es un
-            error, respondé el email en el que te avisamos y lo volvemos a revisar.
+            {listing.rejectionReason ? OWNER_REJECTION_TEXT[listing.rejectionReason] : null} Si
+            creés que es un error, respondé el email en el que te avisamos y lo volvemos a revisar.
           </AlertDescription>
         </Alert>
       ) : null}
