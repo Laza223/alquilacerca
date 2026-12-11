@@ -110,7 +110,7 @@ El precio y las condiciones del alquiler los decidís vos, dentro de la ley.
 - Los precios están en **pesos argentinos**, son **finales** y pueden variar según la localidad.
 - El precio que vale es el que ves en el momento de tocar "Pagar". Un cambio de precios posterior no afecta lo que ya contrataste.
 - Es un **pago único**. No hay suscripción, débito automático ni renovación automática.
-- Se paga por **Mercado Pago**, con tarjeta de crédito, tarjeta de débito o dinero en cuenta. No se aceptan efectivo ni transferencia. El pago lo procesa Mercado Pago y se rige además por sus condiciones. Nosotros no recibimos ni guardamos los datos de tu tarjeta.
+- Se paga por **Mercado Pago**, con tarjeta de crédito, tarjeta de débito o dinero en cuenta. No se acepta efectivo. El pago lo procesa Mercado Pago y se rige además por sus condiciones. Nosotros no recibimos ni guardamos los datos de tu tarjeta.
 - El aviso se publica **cuando Mercado Pago nos confirma el pago**. La pantalla a la que volvés después de pagar solo informa el estado.
 - La vigencia se cuenta en **días corridos desde que el aviso sale publicado**.
 - Te mandamos el comprobante que corresponda según la ley, al email de tu cuenta o por el medio que te informemos.
@@ -180,7 +180,7 @@ Podemos **dar de baja** un aviso, **suspender** una cuenta y **bloquear** el tel
 
 Si el problema es un error de buena fe, primero te pedimos que lo corrijas.
 
-**Siempre que demos de baja o rechacemos un aviso te mandamos un email con el motivo y con la forma de pedir que lo revisemos.** Podés responder a {{email}} con tu explicación. Te contestamos dentro de los **5 días hábiles**. Si te damos la razón, el aviso vuelve a mostrarse y recupera el tiempo perdido, o te devolvemos la parte que no pudiste usar.
+**Siempre que demos de baja o rechacemos un aviso te mandamos un email con el motivo y con la forma de pedir que lo revisemos.** Podés responder a {{email}} con tu explicación. Te contestamos dentro de los **5 días hábiles**. Si te damos la razón, te devolvemos la parte que no pudiste usar.
 
 ## 14. Arrepentimiento (10 días)
 

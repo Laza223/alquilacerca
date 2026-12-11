@@ -44,6 +44,11 @@ test.describe("sin haber elegido sobre las cookies", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test("no mide nada hasta que acepta", async ({ page }) => {
+    // PostHog descarta a los navegadores automáticos; esto lo hace pasar por uno común.
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
+      Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => undefined });
+    });
     const measured: string[] = [];
     page.on("request", (request) => {
       if (new URL(request.url()).pathname.startsWith("/ingest")) measured.push(request.url());

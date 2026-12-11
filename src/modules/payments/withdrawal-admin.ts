@@ -19,8 +19,10 @@ import { WithdrawalResolvedEmail, withdrawalResolvedSubject } from "@/emails/wit
 import { normalizeEmail } from "@/lib/hash";
 import { recordAudit } from "@/modules/audit/log";
 import { assertAdminActor, type AdminActor } from "@/modules/auth/guards";
+import type { OwnerActionDeps } from "@/modules/listings/actions";
 import type { NotificationDeps } from "@/modules/notifications/deps";
 import { sendEmail } from "@/modules/notifications/send-email";
+import { carryOutCancellation } from "./cancellation-execute";
 import { isCancellationCode } from "./cancellations";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -215,6 +217,9 @@ export async function linkWithdrawalOrder(
       .for("update");
     if (!request) return failure("not_found", "No encontramos ese pedido.");
     if (request.status !== "received") return failure("not_allowed", "Ese pedido ya se resolvió.");
+    if (isCancellationCode(request.code)) {
+      return failure("not_allowed", "Una baja no tiene orden que asociar.");
+    }
     const [order] = await tx
       .select({ id: orders.id, status: orders.status })
       .from(orders)
@@ -243,12 +248,26 @@ export async function linkWithdrawalOrder(
  * a la orden el motivo `withdrawal`: cuando Mercado Pago informe la devolución, ya tiene motivo.
  */
 export async function resolveWithdrawal(
-  deps: NotificationDeps,
+  deps: NotificationDeps & Pick<OwnerActionDeps, "invalidate" | "storage">,
   actor: AdminActor,
   input: { withdrawalId: string; decision: "approved" | "rejected"; message?: string | null },
   now: Date = new Date(),
 ): Promise<{ ok: true } | WithdrawalFailure> {
   const message = input.message?.trim() || null;
+
+  // Aprobar una baja la hace en el momento. Si no se puede, el pedido queda sin resolver.
+  if (input.decision === "approved") {
+    await assertAdminActor(deps.db, actor, deps.adminEmails);
+    const [pending] = await deps.db
+      .select()
+      .from(withdrawalRequests)
+      .where(eq(withdrawalRequests.id, input.withdrawalId));
+    if (pending?.status === "received" && isCancellationCode(pending.code)) {
+      const done = await carryOutCancellation(deps, pending, now);
+      if (!done.ok) return failure("not_allowed", done.message);
+    }
+  }
+
   const outcome = await deps.db.transaction(async (tx) => {
     await assertAdminActor(tx, actor, deps.adminEmails);
     const [request] = await tx

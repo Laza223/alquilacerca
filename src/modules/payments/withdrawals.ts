@@ -103,6 +103,8 @@ export async function registerRequest(
   }
 
   const email = normalizeEmail(data.email);
+  // Cada tipo de pedido cuenta aparte: varias bajas no pueden frenar un arrepentimiento.
+  const bucket = prefix === "BAJA" ? "cancellation" : "withdrawal";
   const [ipRule, emailRule] = await Promise.all([
     getSetting("withdrawal_limit_ip", deps.db),
     getSetting("withdrawal_limit_email", deps.db),
@@ -110,13 +112,13 @@ export async function registerRequest(
   const checks = await Promise.all([
     consumeRateLimit(
       deps.db,
-      `withdrawal:ip:${keyedHash(ip ?? "desconocida", deps.hashSecret)}`,
+      `${bucket}:ip:${keyedHash(ip ?? "desconocida", deps.hashSecret)}`,
       { limit: ipRule.max, windowSeconds: ipRule.windowMinutes * 60 },
       now,
     ),
     consumeRateLimit(
       deps.db,
-      `withdrawal:email:${keyedHash(email, deps.hashSecret)}`,
+      `${bucket}:email:${keyedHash(email, deps.hashSecret)}`,
       { limit: emailRule.max, windowSeconds: emailRule.windowMinutes * 60 },
       now,
     ),

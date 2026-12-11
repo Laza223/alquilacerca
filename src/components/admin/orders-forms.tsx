@@ -164,7 +164,7 @@ function ResolveWithdrawalForm({
         title={cancellation ? "Confirmar la baja" : "Aprobar el arrepentimiento"}
         description={
           cancellation
-            ? "Aprobá recién cuando ya hiciste la baja: le llega la constancia por email."
+            ? "Se hace la baja en el momento y no se puede deshacer. Le llega la constancia por email."
             : "Le avisamos a la persona por email. Acordate: la devolución la hacés vos desde el panel de Mercado Pago. Cuando Mercado Pago la informe, la orden pasa a devuelta y el aviso deja de publicarse."
         }
         confirmLabel="Aprobar"

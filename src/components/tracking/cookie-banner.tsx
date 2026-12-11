@@ -52,7 +52,7 @@ export function CookieBanner() {
       <div className="mx-auto flex w-full max-w-form flex-col gap-3">
         <p className="type-small text-text">
           Usamos cookies necesarias para que el sitio funcione. Si aceptás, también medimos cómo se
-          usa.{" "}
+          usa, con un proveedor que guarda esos datos fuera de la Argentina.{" "}
           <Link href="/privacidad#cookies" className="text-primary underline underline-offset-4">
             Más información
           </Link>

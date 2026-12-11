@@ -36,7 +36,7 @@ export function AdminWithdrawalReceivedEmail(props: AdminWithdrawalReceivedEmail
       </Text>
       <Text style={emailText.body}>
         {props.kind === "cancellation"
-          ? `Código ${props.requestCode}. Confirmá que es la persona dueña de la cuenta, hacé la baja y respondé el pedido: la constancia tiene que salir dentro de las 72 horas.`
+          ? `Código ${props.requestCode}. Confirmá que es la persona dueña de la cuenta y aprobá el pedido desde admin: la constancia tiene que salir dentro de las 72 horas.`
           : `Código ${props.requestCode}. Identificá el cobro y decidí. La devolución se hace desde el panel de Mercado Pago; el sistema la detecta sola.`}
       </Text>
       <Text style={emailText.muted}>Nombre: {props.fullName}</Text>

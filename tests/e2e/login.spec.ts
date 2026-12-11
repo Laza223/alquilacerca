@@ -11,10 +11,9 @@ test.describe("P-10 Ingresar", () => {
     await page.goto("/ingresar");
     await expect(page.getByRole("heading", { name: "Ingresá a AlquilaCerca" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Recibir un código por email" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "términos", exact: true })).toHaveAttribute(
-      "href",
-      "/terminos",
-    );
+    await expect(
+      page.getByRole("link", { name: "términos y condiciones", exact: true }),
+    ).toHaveAttribute("href", "/terminos");
     await expect(page.getByRole("link", { name: "política de privacidad" })).toBeVisible();
     await expect(page.getByTestId("in-app-note")).toHaveCount(0);
   });

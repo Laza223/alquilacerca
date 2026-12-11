@@ -103,7 +103,7 @@ test.describe("Pagar y publicar", () => {
       [code],
     );
     expect(order).toMatchObject({ status: "paid", amount: 2222, is_founder: true });
-    expect(order!.text_version).toMatch(/^borrador-/);
+    expect(order!.text_version).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     // La ficha está publicada y aparece en el listado de su localidad.
     const listingHref = await page.getByRole("link", { name: "Ver mi aviso" }).getAttribute("href");
