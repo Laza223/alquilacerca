@@ -21,7 +21,7 @@ import { catalog } from "@/modules/listings/public";
 export const metadata: Metadata = {
   title: { absolute: `Alquileres dueño directo en ${MAIN_ZONE} sin comisión · ${SITE_NAME}` },
   description:
-    "Alquileres publicados solo por dueños en Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar. Sin inmobiliarias y sin comisión: contactás al dueño por WhatsApp.",
+    "Alquileres publicados solo por dueños en Luján, Mercedes, General Rodríguez, Moreno, Pilar, Merlo, Marcos Paz y alrededores. Sin inmobiliarias y sin comisión: contactás al dueño por WhatsApp.",
   alternates: { canonical: "/" },
   robots: pageRobots(true),
 };

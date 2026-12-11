@@ -9,14 +9,22 @@ export const seedDistricts = [
   { name: "Mercedes", slug: "mercedes" },
   { name: "Moreno", slug: "moreno" },
   { name: "Pilar", slug: "pilar" },
+  { name: "Marcos Paz", slug: "marcos-paz" },
+  { name: "Merlo", slug: "merlo" },
 ] as const;
 
 type SeedLocality = {
   name: string;
   slug: string;
   districtSlug: (typeof seedDistricts)[number]["slug"];
-  /** Centro tomado de OpenStreetMap (Nominatim), noviembre de 2026. */
+  /** Centro tomado de OpenStreetMap (Nominatim), noviembre y diciembre de 2026. */
   center: GeoPoint;
+  /**
+   * Cupos con precio de estreno. Sin valor, el que trae la columna (10). Las localidades chicas,
+   * que son casi todo la ciudad de al lado, van con 0 y cobran precio de lista (decidido por
+   * Lazar el 11/12/2026). Se cambia desde P-73; la siembra no pisa lo ya cargado.
+   */
+  founderQuotaLimit?: number;
 };
 
 export const seedLocalities: readonly SeedLocality[] = [
@@ -31,12 +39,14 @@ export const seedLocalities: readonly SeedLocality[] = [
     slug: "jauregui",
     districtSlug: "lujan",
     center: { lat: -34.6001591, lng: -59.1741206 },
+    founderQuotaLimit: 0,
   },
   {
     name: "Open Door",
     slug: "open-door",
     districtSlug: "lujan",
     center: { lat: -34.4910826, lng: -59.0754031 },
+    founderQuotaLimit: 0,
   },
   {
     name: "General Rodríguez",
@@ -61,6 +71,54 @@ export const seedLocalities: readonly SeedLocality[] = [
     slug: "pilar",
     districtSlug: "pilar",
     center: { lat: -34.4570918, lng: -58.9141609 },
+  },
+  {
+    name: "Marcos Paz",
+    slug: "marcos-paz",
+    districtSlug: "marcos-paz",
+    center: { lat: -34.7823325, lng: -58.8377737 },
+  },
+  {
+    name: "Merlo",
+    slug: "merlo",
+    districtSlug: "merlo",
+    center: { lat: -34.6604988, lng: -58.7321695 },
+  },
+  // Localidades chicas del partido de Luján: sin cupo de estreno.
+  {
+    name: "Torres",
+    slug: "torres",
+    districtSlug: "lujan",
+    center: { lat: -34.4308421, lng: -59.1270662 },
+    founderQuotaLimit: 0,
+  },
+  {
+    name: "Pueblo Nuevo",
+    slug: "pueblo-nuevo",
+    districtSlug: "lujan",
+    center: { lat: -34.5771374, lng: -59.178137 },
+    founderQuotaLimit: 0,
+  },
+  {
+    name: "Carlos Keen",
+    slug: "carlos-keen",
+    districtSlug: "lujan",
+    center: { lat: -34.4863579, lng: -59.2191572 },
+    founderQuotaLimit: 0,
+  },
+  {
+    name: "Olivera",
+    slug: "olivera",
+    districtSlug: "lujan",
+    center: { lat: -34.6262241, lng: -59.2536303 },
+    founderQuotaLimit: 0,
+  },
+  {
+    name: "Cortínez",
+    slug: "cortinez",
+    districtSlug: "lujan",
+    center: { lat: -34.55696, lng: -59.2035552 },
+    founderQuotaLimit: 0,
   },
 ];
 

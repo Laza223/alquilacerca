@@ -32,29 +32,63 @@ describe("datos iniciales", () => {
     const second = await countSeedRows(db);
     const secondSettings = await db.select().from(appSettings);
 
-    expect(first).toEqual({ provinces: 1, districts: 5, localities: 7 });
+    expect(first).toEqual({ provinces: 1, districts: 7, localities: 14 });
     expect(second).toEqual(first);
     expect(secondSettings).toHaveLength(firstSettings.length);
     expect(report.settingsInserted).toEqual([]);
   });
 
-  it("las 7 localidades quedan activas, con su partido y su centro", async () => {
+  it("las 14 localidades quedan activas, con su partido y su centro", async () => {
     const rows = await db.select().from(localities);
     expect(rows.map((r) => r.slug).sort()).toEqual([
+      "carlos-keen",
+      "cortinez",
       "general-rodriguez",
       "jauregui",
       "lujan",
+      "marcos-paz",
       "mercedes",
+      "merlo",
       "moreno",
+      "olivera",
       "open-door",
       "pilar",
+      "pueblo-nuevo",
+      "torres",
     ]);
     for (const row of rows) {
       expect(row.status).toBe("active");
       expect(row.activatedAt).toBeInstanceOf(Date);
-      expect(row.founderQuotaLimit).toBe(10);
       expect(row.center?.lat).toBeLessThan(-34);
       expect(row.center?.lng).toBeLessThan(-58);
+    }
+  });
+
+  it("las ciudades llevan cupo de estreno y las localidades chicas no", async () => {
+    const quota = Object.fromEntries(
+      (await db.select().from(localities)).map((row) => [row.slug, row.founderQuotaLimit]),
+    );
+    for (const city of [
+      "lujan",
+      "mercedes",
+      "general-rodriguez",
+      "moreno",
+      "pilar",
+      "marcos-paz",
+      "merlo",
+    ]) {
+      expect(quota[city], city).toBe(10);
+    }
+    for (const small of [
+      "jauregui",
+      "open-door",
+      "torres",
+      "pueblo-nuevo",
+      "carlos-keen",
+      "olivera",
+      "cortinez",
+    ]) {
+      expect(quota[small], small).toBe(0);
     }
   });
 

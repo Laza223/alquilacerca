@@ -64,7 +64,7 @@ describe("direcciones de zona (criterio 8)", () => {
   });
 
   it("una localidad inactiva resuelve marcada como inactiva (P-07)", async () => {
-    const zone = await resolveZone(db, { provinceSlug: ba, localitySlug: "marcos-paz" });
+    const zone = await resolveZone(db, { provinceSlug: ba, localitySlug: "general-las-heras" });
     expect(zone?.locality.isActive).toBe(false);
   });
 
