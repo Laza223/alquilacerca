@@ -14,6 +14,7 @@ import {
   cancellationReceivedSubject,
 } from "@/emails/cancellation-received";
 import { sendEmail } from "@/modules/notifications/send-email";
+import { ACCOUNT_CANCELLATION } from "./cancellation-execute";
 import {
   registerRequest,
   requestFieldErrors,
@@ -58,7 +59,7 @@ export async function submitCancellation(
   }
   const data = parsed.data;
   const referenceText =
-    data.scope === "listing" ? `Baja del aviso ${data.listingCode}` : "Baja de la cuenta completa";
+    data.scope === "listing" ? `Baja del aviso ${data.listingCode}` : ACCOUNT_CANCELLATION;
   const registered = await registerRequest(
     deps,
     "BAJA",

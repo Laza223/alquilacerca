@@ -391,7 +391,7 @@ describe("arrepentimientos", () => {
     expect((await listWithdrawals(db))[0]?.view).toBe("received");
   });
 
-  it("aprobar la baja de la cuenta elimina los avisos y borra los datos del perfil", async () => {
+  it("aprobar la baja de la cuenta elimina los avisos sin perder cómo reconocer a la persona", async () => {
     const { listing } = await paidOrder();
     const request = await cancellation("Baja de la cuenta completa");
     expect(await approve(request.id)).toEqual({ ok: true });
@@ -399,7 +399,10 @@ describe("arrepentimientos", () => {
     const [row] = await db.select().from(listings).where(eq(listings.id, listing.id));
     expect(row?.deletedAt).not.toBeNull();
     const [profile] = await db.select().from(userProfiles).where(eq(userProfiles.userId, owner.id));
-    expect(profile).toMatchObject({ whatsappE164: null, dniHash: null, bannedAt: null });
+    // Con el DNI y el teléfono se frena a quien vuelve con otro email a usar de nuevo el cupo.
+    expect(profile?.dniHash).toBeTruthy();
+    expect(profile?.whatsappE164).toBe("+5492323777888");
+    expect(profile?.bannedAt).toBeNull();
     // El cobro queda: hay obligación de conservarlo.
     expect(await db.select().from(orders).where(eq(orders.userId, owner.id))).not.toHaveLength(0);
   });

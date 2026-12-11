@@ -37,8 +37,8 @@ export function CancellationResolvedEmail({
       </Text>
       {done ? (
         <Text style={emailText.body}>
-          Ya está dado de baja y no se te va a cobrar nada más. Guardamos solo lo que la ley nos
-          obliga a conservar, como explica la política de privacidad.
+          Ya está dado de baja y no se te va a cobrar nada más. Qué datos guardamos y por cuánto
+          tiempo está explicado en la política de privacidad.
         </Text>
       ) : null}
       {message ? <Text style={emailText.body}>{message}</Text> : null}

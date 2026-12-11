@@ -47,8 +47,8 @@ export default async function WithdrawalPage({ params }: { params: Promise<{ id:
           {cancellation ? (
             <p className="type-small text-text-muted">
               Antes de aprobar, confirmá que quien pide es la persona dueña de la cuenta. Al aprobar
-              se elimina el aviso (o, si pidió la cuenta, todos sus avisos y sus datos) y le llega
-              la constancia.
+              se elimina el aviso (o, si pidió la cuenta, todos sus avisos y alertas) y le llega la
+              constancia.
             </p>
           ) : request.order ? null : (
             <p className="type-small text-text-muted">Para aprobarlo, primero asociá la orden.</p>
