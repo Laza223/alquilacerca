@@ -87,13 +87,13 @@ export function LoginOptions({ returnTo, inAppBrowser, googleEnabled }: Props) {
       <p className="mt-4 text-center type-small text-text-muted">
         Al ingresar aceptás los{" "}
         <Link href="/terminos" className="text-primary underline underline-offset-4">
-          términos
+          términos y condiciones
         </Link>{" "}
         y la{" "}
         <Link href="/privacidad" className="text-primary underline underline-offset-4">
           política de privacidad
         </Link>
-        .
+        , incluido que algunos datos se procesen fuera de la Argentina. Es para mayores de 18.
       </p>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Text } from "react-email";
 import { BaseLayout, EmailButton, emailText } from "./base-layout";
+import { WithdrawalRight } from "./withdrawal-right";
 
 export type ListingPublishedEmailProps = {
   siteUrl: string;
@@ -33,6 +34,7 @@ export function ListingPublishedEmail({
       <Text style={emailText.muted}>
         Compartilo en tus redes y grupos de la zona para que lo vean más personas.
       </Text>
+      <WithdrawalRight siteUrl={siteUrl} />
     </BaseLayout>
   );
 }

@@ -11,12 +11,17 @@ import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { createElement } from "react";
 import type { Database } from "@/db/client";
 import { listings, orders, user, withdrawalRequests } from "@/db/schema";
+import {
+  CancellationResolvedEmail,
+  cancellationResolvedSubject,
+} from "@/emails/cancellation-resolved";
 import { WithdrawalResolvedEmail, withdrawalResolvedSubject } from "@/emails/withdrawal-resolved";
 import { normalizeEmail } from "@/lib/hash";
 import { recordAudit } from "@/modules/audit/log";
 import { assertAdminActor, type AdminActor } from "@/modules/auth/guards";
 import type { NotificationDeps } from "@/modules/notifications/deps";
 import { sendEmail } from "@/modules/notifications/send-email";
+import { isCancellationCode } from "./cancellations";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -253,7 +258,8 @@ export async function resolveWithdrawal(
       .for("update");
     if (!request) return failure("not_found", "No encontramos ese pedido.");
     if (request.status !== "received") return failure("not_allowed", "Ese pedido ya se resolvió.");
-    if (input.decision === "approved") {
+    // Una baja no devuelve plata: se aprueba sin orden.
+    if (input.decision === "approved" && !isCancellationCode(request.code)) {
       if (!request.orderId) {
         return failure("no_order", "Asociá el pedido a una orden antes de aprobarlo.");
       }
@@ -277,23 +283,33 @@ export async function resolveWithdrawal(
   });
   if (!outcome.ok) return outcome;
 
+  const { code, email, fullName, id } = outcome.request;
+  const answer = {
+    siteUrl: deps.siteUrl,
+    fullName,
+    requestCode: code,
+    decision: input.decision,
+    message,
+  };
   try {
     await sendEmail(deps.db, deps.transport, {
-      template: "withdrawal_resolved",
-      to: outcome.request.email,
-      subject: withdrawalResolvedSubject(outcome.request.code),
-      react: createElement(WithdrawalResolvedEmail, {
-        siteUrl: deps.siteUrl,
-        fullName: outcome.request.fullName,
-        requestCode: outcome.request.code,
-        decision: input.decision,
-        message,
-      }),
-      entityId: outcome.request.id,
+      ...(isCancellationCode(code)
+        ? {
+            template: "cancellation_resolved" as const,
+            subject: cancellationResolvedSubject(code, input.decision),
+            react: createElement(CancellationResolvedEmail, answer),
+          }
+        : {
+            template: "withdrawal_resolved" as const,
+            subject: withdrawalResolvedSubject(code),
+            react: createElement(WithdrawalResolvedEmail, answer),
+          }),
+      to: email,
+      entityId: id,
     });
   } catch (error) {
     // El email no deshace la decisión: queda en el registro de emails como fallido.
-    console.error("[admin] no se pudo mandar withdrawal_resolved", error);
+    console.error("[admin] no se pudo responder el pedido", error);
   }
   return { ok: true };
 }

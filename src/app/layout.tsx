@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { FavoritesProvider } from "@/components/listing/favorites-provider";
 import { AnalyticsPageviews } from "@/components/tracking/analytics";
+import { CookieBanner } from "@/components/tracking/cookie-banner";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
 
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </FavoritesProvider>
         </LoginSheetProvider>
         <AnalyticsPageviews />
+        {process.env.NEXT_PUBLIC_POSTHOG_KEY ? <CookieBanner /> : null}
       </body>
     </html>
   );

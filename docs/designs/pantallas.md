@@ -93,7 +93,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 ### P-08 Ayuda y páginas legales
 
 - **Dirección:** `/ayuda`, `/terminos`, `/privacidad` · **Milestone:** M7
-- **Muestra:** preguntas frecuentes separadas para dueños e inquilinos, y los textos legales aprobados.
+- **Muestra:** preguntas frecuentes separadas para dueños e inquilinos, y los textos legales. Viven en `src/content/legal/`; los datos de quien presta el servicio salen de variables de entorno (`LEGAL_*`, ver `.env.example`).
 
 ### P-09 Arrepentimiento
 
@@ -101,7 +101,19 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 - **Muestra:** explicación corta del derecho y el formulario: nombre y apellido, email, teléfono opcional, código del aviso o dato del pago y comentario opcional.
 - **Después de enviar:** código del pedido en pantalla y aviso de que también llegó por email.
 - **No pide sesión.** Pide Turnstile y tiene límite de envíos por IP y por email (`withdrawal_limit_ip`, `withdrawal_limit_email`).
-- **Texto:** borrador de `docs/producto/legal.md`, marcado como no final hasta la revisión del abogado.
+- **Texto:** el resumen del derecho de arrepentimiento que también está en los términos.
+
+### Baja de servicio
+
+- **Dirección:** `/baja` · **Milestone:** M7
+- **Muestra:** qué pasa con la plata y el formulario: nombre y apellido, email, si es un aviso (con su código) o la cuenta entera, y comentario opcional.
+- **Después de enviar:** código `BAJA-` en pantalla y por email. No da de baja nada solo: admin confirma quién es y lo hace desde P-78.
+- **No pide sesión.** Mismos límites que el arrepentimiento.
+
+### Aviso de cookies
+
+- Aparece hasta que la persona elige. Dos botones iguales, "Rechazar" y "Aceptar". Sin aceptar no se carga la medición. Se reabre desde "Preferencias de cookies" en el pie.
+- La portada muestra además, arriba de todo, los enlaces de arrepentimiento y de baja.
 
 ## Acceso
 

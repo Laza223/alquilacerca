@@ -9,23 +9,35 @@ export type AdminWithdrawalReceivedEmailProps = {
   phone: string | null;
   referenceText: string;
   comment: string | null;
+  /** Sin `kind`, es un arrepentimiento. */
+  kind?: "cancellation";
 };
 
 export function adminWithdrawalReceivedSubject(requestCode: string) {
   return `Pedido de arrepentimiento ${requestCode}`;
 }
 
+export function adminCancellationReceivedSubject(requestCode: string) {
+  return `Pedido de baja ${requestCode}`;
+}
+
 /**
- * Plantilla `admin_review_needed` para un pedido de arrepentimiento: admin identifica el cobro y,
- * si corresponde, devuelve la plata desde el panel de Mercado Pago.
+ * Plantilla `admin_review_needed` para un pedido de arrepentimiento o de baja. En el primero,
+ * admin identifica el cobro y devuelve la plata desde Mercado Pago; en la baja, confirma quién es
+ * y la hace desde el panel.
  */
 export function AdminWithdrawalReceivedEmail(props: AdminWithdrawalReceivedEmailProps) {
   return (
     <BaseLayout siteUrl={props.siteUrl} preview={`Pedido ${props.requestCode}`}>
-      <Text style={emailText.heading}>Llegó un pedido de arrepentimiento</Text>
+      <Text style={emailText.heading}>
+        {props.kind === "cancellation"
+          ? "Llegó un pedido de baja"
+          : "Llegó un pedido de arrepentimiento"}
+      </Text>
       <Text style={emailText.body}>
-        Código {props.requestCode}. Identificá el cobro y decidí. La devolución se hace desde el
-        panel de Mercado Pago; el sistema la detecta sola.
+        {props.kind === "cancellation"
+          ? `Código ${props.requestCode}. Confirmá que es la persona dueña de la cuenta, hacé la baja y respondé el pedido: la constancia tiene que salir dentro de las 72 horas.`
+          : `Código ${props.requestCode}. Identificá el cobro y decidí. La devolución se hace desde el panel de Mercado Pago; el sistema la detecta sola.`}
       </Text>
       <Text style={emailText.muted}>Nombre: {props.fullName}</Text>
       <Text style={emailText.muted}>Email: {props.email}</Text>

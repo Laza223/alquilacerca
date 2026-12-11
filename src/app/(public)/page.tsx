@@ -56,6 +56,23 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
+      <nav aria-label="Arrepentimiento y baja" className="border-b border-border bg-surface">
+        <ul className="mx-auto flex w-full max-w-content flex-wrap justify-center gap-x-5 px-4 type-caption sm:justify-end">
+          {[
+            { href: "/arrepentimiento", label: "Botón de arrepentimiento" },
+            { href: "/baja", label: "Botón de baja de servicio" },
+          ].map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="inline-flex min-h-11 items-center text-text-muted underline underline-offset-4 hover:text-primary"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <section className="border-b border-border bg-primary-tint">
         <div className="mx-auto flex w-full max-w-content flex-col gap-5 px-4 py-10 sm:py-14">
           <h1 className="max-w-2xl type-display text-balance text-text">

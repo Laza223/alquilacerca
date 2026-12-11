@@ -346,6 +346,29 @@ describe("arrepentimientos", () => {
     ).toMatchObject({ ok: false, reason: "not_allowed" });
   });
 
+  it("una baja se confirma sin orden y manda la constancia", async () => {
+    const [cancellation] = await db
+      .insert(withdrawalRequests)
+      .values({
+        code: "BAJA-TEST23",
+        fullName: "Lucía Pagos",
+        email: owner.email,
+        referenceText: "Baja de la cuenta completa",
+      })
+      .returning();
+    expect(
+      await resolveWithdrawal(t.deps, admin, {
+        withdrawalId: cancellation!.id,
+        decision: "approved",
+      }),
+    ).toEqual({ ok: true });
+    const emails = await t.emails();
+    expect(emails.filter((email) => email.template === "withdrawal_resolved")).toHaveLength(0);
+    const sent = emails.filter((email) => email.template === "cancellation_resolved");
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.subject).toContain("Constancia de baja");
+  });
+
   it("avisa si el email del pedido no es el de quien pagó, y rechazar no toca la orden", async () => {
     const { orderId } = await paidOrder();
     const withdrawal = await request("no sé el código", "otra.persona@alquilacerca.test");

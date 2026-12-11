@@ -25,6 +25,22 @@ export default defineConfig({
     locale: "es-AR",
     timezoneId: "America/Argentina/Buenos_Aires",
     trace: "retain-on-failure",
+    // Las pruebas arrancan con las cookies de medición aceptadas: el aviso se prueba aparte.
+    storageState: {
+      cookies: [
+        {
+          name: "ac_consent",
+          value: "accepted",
+          domain: new URL(baseURL).hostname,
+          path: "/",
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
   },
   projects: [
     {

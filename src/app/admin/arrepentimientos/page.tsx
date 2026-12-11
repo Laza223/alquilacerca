@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { getDb } from "@/db/client";
 import { requireAdmin } from "@/modules/auth/session";
 import { WITHDRAWAL_STATUS_LABELS } from "@/modules/moderation/labels";
+import { isCancellationCode } from "@/modules/payments/cancellations";
 import { listWithdrawals, parseWithdrawalStatus } from "@/modules/payments/withdrawal-admin";
 
 export const metadata: Metadata = { title: "Arrepentimientos" };
@@ -24,8 +25,8 @@ export default async function WithdrawalsPage({
   return (
     <div className="flex flex-col gap-5">
       <AdminPageHeader
-        title="Arrepentimientos"
-        description="La devolución se hace desde el panel de Mercado Pago. Acá asociás el pedido a su orden y respondés."
+        title="Arrepentimientos y bajas"
+        description="Los códigos ARR son arrepentimientos: la devolución se hace desde el panel de Mercado Pago. Los códigos BAJA son pedidos de baja."
       />
       <FilterForm action="/admin/arrepentimientos">
         <FilterSelect
@@ -61,9 +62,11 @@ export default async function WithdrawalsPage({
                   {row.fullName} · {row.email}
                 </span>
                 <span className="type-small text-text-muted">
-                  {row.order
-                    ? `Orden asociada · aviso #${row.order.listingCode}`
-                    : "Sin orden asociada"}
+                  {isCancellationCode(row.code)
+                    ? row.referenceText
+                    : row.order
+                      ? `Orden asociada · aviso #${row.order.listingCode}`
+                      : "Sin orden asociada"}
                 </span>
               </Link>
             </li>

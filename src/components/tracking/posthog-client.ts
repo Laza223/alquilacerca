@@ -1,4 +1,5 @@
 import type { PostHog, PostHogConfig } from "posthog-js";
+import { readConsent, type Consent } from "@/lib/consent";
 import { redactDeep } from "@/lib/redact";
 
 let loading: Promise<PostHog | null> | null = null;
@@ -24,12 +25,15 @@ export const posthogPrivacyOptions = {
 /**
  * PostHog se baja recién cuando hace falta (después de pintar), así no frena la primera carga
  * de cada página. Una sola promesa compartida: lo que se registre antes de que termine de
- * cargar espera y no se pierde. Sin clave configurada, PostHog queda apagado.
+ * cargar espera y no se pierde. Sin clave configurada, o sin que la persona haya aceptado las
+ * cookies de medición, PostHog queda apagado.
  * Pasa por /ingest (proxy en next.config.ts) para que no lo frenen los bloqueadores.
  */
 export function getPosthog(): Promise<PostHog | null> {
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  if (!key || typeof window === "undefined") return Promise.resolve(null);
+  if (!key || typeof window === "undefined" || readConsent() !== "accepted") {
+    return Promise.resolve(null);
+  }
   loading ??= import("posthog-js").then(({ default: posthog }) => {
     posthog.init(key, {
       api_host: "/ingest",
@@ -42,4 +46,17 @@ export function getPosthog(): Promise<PostHog | null> {
     return posthog;
   });
   return loading;
+}
+
+/** Aplica la elección al momento: al aceptar registra la página actual; al rechazar, se calla. */
+export function applyConsent(value: Consent): void {
+  if (value === "rejected") {
+    void loading?.then((posthog) => posthog?.opt_out_capturing());
+    return;
+  }
+  const url = window.location.href;
+  void getPosthog().then((posthog) => {
+    if (posthog?.has_opted_out_capturing()) posthog.opt_in_capturing();
+    posthog?.capture("$pageview", { $current_url: url });
+  });
 }

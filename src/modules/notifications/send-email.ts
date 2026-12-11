@@ -23,6 +23,8 @@ export type EmailTemplate =
   | "listing_published"
   | "listing_expired"
   | "withdrawal_received"
+  | "cancellation_received"
+  | "cancellation_resolved"
   | "admin_payment_issue"
   | "listing_renewed"
   | "featured_activated"

@@ -60,28 +60,43 @@ export type WithdrawalResult =
 /** Sin letras que se confunden (0/O, 1/I/L). */
 const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
-export function generateWithdrawalCode(): string {
+export type RequestPrefix = "ARR" | "BAJA";
+
+export function generateRequestCode(prefix: RequestPrefix): string {
   let suffix = "";
   for (let i = 0; i < 6; i += 1) suffix += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
-  return `ARR-${suffix}`;
+  return `${prefix}-${suffix}`;
 }
 
-export async function submitWithdrawal(
-  deps: WithdrawalDeps,
-  input: unknown,
-  context: { ip?: string | null; now?: Date } = {},
-): Promise<WithdrawalResult> {
-  const now = context.now ?? new Date();
-  const parsed = withdrawalSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? "_form");
-      fieldErrors[key] ??= issue.message;
-    }
-    return { ok: false, reason: "invalid", fieldErrors };
+export const generateWithdrawalCode = () => generateRequestCode("ARR");
+
+export function requestFieldErrors(error: z.ZodError): Record<string, string> {
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "_form");
+    fieldErrors[key] ??= issue.message;
   }
-  const data = parsed.data;
+  return fieldErrors;
+}
+
+/**
+ * Lo común del arrepentimiento y de la baja: verificación anti-robot, límites de uso y guardar el
+ * pedido con un código propio.
+ */
+export async function registerRequest(
+  deps: WithdrawalDeps,
+  prefix: RequestPrefix,
+  data: {
+    fullName: string;
+    email: string;
+    phone: string | null;
+    referenceText: string;
+    comment: string | null;
+    turnstileToken?: string;
+  },
+  context: { ip?: string | null; now?: Date },
+): Promise<{ ok: true; code: string; email: string } | Extract<WithdrawalResult, { ok: false }>> {
+  const now = context.now ?? new Date();
   const ip = context.ip ?? undefined;
   if (!(await deps.verifyTurnstile(data.turnstileToken ?? "", ip))) {
     return { ok: false, reason: "captcha" };
@@ -116,7 +131,7 @@ export async function submitWithdrawal(
 
   let code: string | null = null;
   for (let attempt = 0; attempt < 5 && !code; attempt += 1) {
-    const candidate = generateWithdrawalCode();
+    const candidate = generateRequestCode(prefix);
     const [row] = await deps.db
       .insert(withdrawalRequests)
       .values({
@@ -133,7 +148,23 @@ export async function submitWithdrawal(
       .returning({ code: withdrawalRequests.code });
     code = row?.code ?? null;
   }
-  if (!code) throw new Error("No se pudo generar un código de arrepentimiento único");
+  if (!code) throw new Error("No se pudo generar un código de pedido único");
+  return { ok: true, code, email };
+}
+
+export async function submitWithdrawal(
+  deps: WithdrawalDeps,
+  input: unknown,
+  context: { ip?: string | null; now?: Date } = {},
+): Promise<WithdrawalResult> {
+  const parsed = withdrawalSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, reason: "invalid", fieldErrors: requestFieldErrors(parsed.error) };
+  }
+  const data = parsed.data;
+  const registered = await registerRequest(deps, "ARR", data, context);
+  if (!registered.ok) return registered;
+  const { code, email } = registered;
 
   try {
     await sendEmail(deps.db, deps.transport, {
