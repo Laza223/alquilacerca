@@ -16,7 +16,7 @@ export const settingDefinitions = {
       "Avisos activos de una cuenta o teléfono antes de que el siguiente vaya a revisión.",
   },
   broker_keywords: {
-    schema: z.array(z.string().min(1)),
+    schema: z.array(z.string().trim().min(1)).min(1),
     description: "Palabras que mandan un aviso a revisión por parecer de inmobiliaria.",
   },
   price_outlier_ratio: {
@@ -69,6 +69,11 @@ export const settingDefinitions = {
   otp_limit_device: {
     schema: rateWindow,
     description: "Pedidos de código de acceso por dispositivo: máximo por ventana de minutos.",
+  },
+  login_limit_ip: {
+    schema: rateWindow,
+    description:
+      "Intentos de ingreso por IP (probar un código o abrir Google): máximo por ventana de minutos.",
   },
   max_photos_per_listing: {
     schema: positiveInt,

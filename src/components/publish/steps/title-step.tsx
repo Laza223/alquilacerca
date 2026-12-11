@@ -62,7 +62,7 @@ export function TitleStep({
           placeholder="Contá lo que no entra en los datos: luz, ruido, transporte, cómo es el barrio."
           aria-invalid={errors.description ? true : undefined}
           aria-describedby={`${descriptionId}-hint`}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-3 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-bg focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger"
+          className="w-full rounded-lg border border-border bg-surface px-3 py-3 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-bg focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-solid aria-invalid:border-danger"
         />
       </FieldShell>
       <p className="flex items-start gap-2 rounded-lg bg-warning-tint px-3 py-2 type-small text-warning-text">

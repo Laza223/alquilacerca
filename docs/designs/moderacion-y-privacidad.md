@@ -131,7 +131,9 @@ Las fotos se sirven con caché larga. Borrar una foto del bucket no la saca de l
 - Se guarda cifrado con AES-256-GCM. La clave vive en las variables de entorno (`DNI_SECRET_KEY`), fuera de la base; de ella se derivan dos claves distintas, una para cifrar y otra para la huella.
 - Para detectar repetidos y bloqueados se guarda aparte una huella no reversible (HMAC).
 - No se guarda en el navegador: el respaldo sin conexión del quiz deja ese campo afuera.
-- Solo lo ve un admin, y cada vez que lo ve queda en `audit_log`. El perfil de la persona no lo descifra: muestra "Cargado ••••••••" (D-75).
+- Solo lo ve un admin, tocando "Ver DNI" y confirmando: nunca es un enlace. Cada vez queda `dni_viewed` en `audit_log`, con quién y cuándo, antes de descifrarlo. El perfil de la persona no lo descifra: muestra "Cargado ••••••••" (D-75).
+- Solo dos lugares del código lo descifran: "Ver DNI" (`src/modules/moderation/identity.ts`) y la planilla para facturar (`src/modules/payments/export.ts`, que también deja registro). Una prueba falla si aparece otro (D-127, D-128).
+- Bloquear un DNI guarda solo su huella. Desde la ficha de una cuenta se bloquea sin verlo.
 - No se envía a ningún servicio externo.
 
 ## Medición y registro de errores
@@ -152,6 +154,23 @@ Qué sale hacia PostHog y Sentry. Vale para todo lo que se sume.
 - Estos filtros cuidan lo que sale por las librerías de PostHog y Sentry. Un envío que se arme a mano desde el servidor (por ejemplo, la compra hacia PostHog o Meta) no pasa por acá: tiene que mandar solo lo necesario.
 - Pruebas que lo cuidan: `tests/unit/redact.test.ts`, `tests/unit/sentry-privacy.test.ts` y `tests/e2e/telemetry-privacy.spec.ts` (mira lo que de verdad les llega a un PostHog y un Sentry de mentira).
 
+### Registros del servidor
+
+Qué queda escrito en Vercel.
+
+| Regla | Dónde |
+|---|---|
+| Fuera de desarrollo, todo lo que va a la consola se limpia antes de escribirse: nuestros `console.error` y los errores que nadie atrapa, que Next.js escribe solo | `src/lib/safe-log.ts`, instalado en `src/instrumentation.ts` |
+| De un error quedan el mensaje, la consulta sin sus valores, la pila, la causa y los códigos. No quedan `params`, `detail`, `where` ni ninguna otra propiedad | `src/lib/safe-log.ts` |
+| En producción los emails salen solo por Resend: con `console` el email entero, con sus enlaces, quedaría en los registros. Sin eso el sitio no compila y, si llegara a correr, falla en cuanto necesita las variables | `src/lib/env.ts` |
+
+- El filtro de textos es el mismo de arriba (`src/lib/redact.ts`), más las credenciales (`Bearer …` y claves adentro de una dirección), y tiene los mismos límites: un texto suelto con un DNI, un nombre o una calle no se reconoce.
+- Cada texto se corta en un largo máximo antes de filtrarlo: sin eso, un pedido con un texto enorme puede trabar el servidor.
+- Se limpian `console.log`, `info`, `warn`, `error`, `debug` y `trace`. No escribas registros por otro camino (`process.stdout`, `console.dir`, `console.table`).
+- En una vista previa con `EMAIL_TRANSPORT=console`, el código de acceso se sigue leyendo en los registros; los emails y los tokens de los enlaces salen tapados.
+- Fuera de nuestro alcance: Vercel anota la dirección de cada pedido, y las de `/a/<token>` y `/publicar/retomar/<token>` llevan el token.
+- Pruebas que lo cuidan: `tests/unit/safe-log.test.ts`, `tests/integration/safe-log.test.ts` (errores reales de Postgres) y `tests/unit/env.test.ts`.
+
 ## Estafas al inquilino
 
 - Aviso fijo en la ficha y antes de abrir WhatsApp: no transferir señas antes de visitar y comprobar quién es el dueño.
@@ -170,8 +189,11 @@ Qué sale hacia PostHog y Sentry. Vale para todo lo que se sume.
 | Datos incorrectos de buena fe | Se pide corrección. El aviso sigue o vuelve tras corregir | No aplica |
 | Error del sitio que deja un aviso sin publicar | Se corrige o se devuelve | Devolución proporcional |
 | Cuenta que contacta dueños como inmobiliaria | Cuenta suspendida | No aplica |
+| Cuenta suspendida que paga con un link que ya tenía abierto | El pago se registra pero el aviso no cambia; admin recibe el caso (D-121) | Se devuelve |
 
 Todo rechazo le llega al dueño por email con el motivo y con la forma de pedir que se revise.
+
+Una cuenta suspendida no publica, no paga, no contacta y no reporta (corte total, D-121). Suspender desde el panel ofrece dar de baja sus otros avisos, con la casilla tildada; reactivarla no devuelve los avisos dados de baja. No se puede suspender a un admin ni a uno mismo. Toda sanción queda en `audit_log` con quién la aplicó.
 
 ## Configuración
 
@@ -193,6 +215,7 @@ Claves de `app_settings` que usa este documento. Los valores se cargan desde adm
 | `max_saved_searches_per_user` | Alertas por persona |
 | `action_token_days` | Días que vale un enlace de un toque de un email |
 | `otp_limit_email`, `otp_limit_device` | Pedidos de código de acceso |
+| `login_limit_ip` | Intentos de ingreso (probar un código o abrir Google) por IP |
 | `max_photos_per_listing` | Fotos por aviso |
 | `max_drafts_per_device_day` | Borradores por dispositivo |
 | `max_photo_bytes` | Tamaño máximo de una foto comprimida en el celular |

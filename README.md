@@ -86,7 +86,7 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
 
    Sin `GOOGLE_CLIENT_ID` el botón de Google no aparece; el código por email funciona igual.
 
-3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta al menos `otp_limit_email` y `otp_limit_device`; para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`; para pagar, las de cupo fundador (`founder_*`), para el arrepentimiento, `withdrawal_limit_ip` y `withdrawal_limit_email`, y para el panel del dueño, `rented_checkin_days`, `expiry_reminder_days` y `edit_pin_review_meters` (la ficha pública también lee `rented_checkin_days`).
+3. Copiá `settings.seed.example.json` a `settings.seed.local.json` y completá los valores de `app_settings`. Ese archivo no se sube: el repo es público y los umbrales anti-abuso no pueden estar acá. Para el login hacen falta `otp_limit_email`, `otp_limit_device` y `login_limit_ip` (sin esta última, el ingreso falla); para publicar, todas las claves de fotos, borradores y controles; para contactar, reportar y crear alertas, las de contactos (`contact_*`), reportes (`report_*`), `max_saved_searches_per_user` y `action_token_days`; para pagar, las de cupo fundador (`founder_*`), para el arrepentimiento, `withdrawal_limit_ip` y `withdrawal_limit_email`, y para el panel del dueño, `rented_checkin_days`, `expiry_reminder_days` y `edit_pin_review_meters` (la ficha pública también lee `rented_checkin_days`).
 
 4. Levantá la base, aplicá las migraciones y cargá los datos iniciales:
 
@@ -103,6 +103,8 @@ Las reglas para las sesiones de desarrollo están en [CLAUDE.md](CLAUDE.md).
    ```sh
    pnpm db:seed:demo
    ```
+
+   El mismo comando carga casos para el panel de admin: dos avisos en revisión (uno demorado), una orden cobrada y un pedido de arrepentimiento. Con `DNI_SECRET_KEY` cargada, el DNI de prueba se puede ver con "Ver DNI".
 
 5. Levantá el sitio en <http://localhost:3000>:
 
@@ -202,9 +204,21 @@ Para usar el Mercado Pago real (primero con credenciales de prueba):
 
 Mercado Pago tiene que poder llegar al sitio para mandar los avisos: para una prueba real hace falta una vista previa desplegada. Lo confirmado de la API está en [pagos](docs/designs/pagos.md#api-de-mercado-pago).
 
+### Panel de admin
+
+Entrá a `/admin` con una cuenta cuyo email esté en `ADMIN_EMAILS` (en local, `admin@alquilacerca.test` con el código que queda en `.tmp/emails`). Desde ahí se modera, se abren localidades, se cargan precios, se atienden órdenes y arrepentimientos y se edita la configuración. Cualquier otra cuenta recibe "no encontrada".
+
+### Barrios desde OpenStreetMap
+
+```sh
+pnpm geo:barrios
+```
+
+Pide a Overpass los barrios alrededor del centro de cada localidad (un pedido por localidad, con pausa y reintentos, y guardando las respuestas en `.tmp/osm-cache/` para no repetirlas) y deja `data/barrios/barrios-osm.json` y `data/barrios/barrios-osm.md` para revisar. No carga nada en la base: se importan desde `/admin/localidades/[id]`, eligiendo con casillas. Los datos son © colaboradores de OpenStreetMap, bajo licencia ODbL; el crédito va en el pie del sitio. Después de correrlo, `pnpm format` deja los archivos como los pide `pnpm lint`.
+
 ### Tareas programadas
 
-`vercel.json` define seis tareas:
+`vercel.json` define siete tareas:
 
 | Tarea | Cuándo |
 |---|---|
@@ -215,6 +229,7 @@ Mercado Pago tiene que poder llegar al sitio para mandar los avisos: para una pr
 | `expire-listings` (vencimiento de avisos y su email) | Cada hora. Necesita Vercel Pro |
 | `rented-checkin` ("¿Ya lo alquilaste?") | Una vez por día |
 | `expiry-reminders` (recordatorio antes de vencer) | Una vez por día |
+| `review-sla` (casos demorados en la cola, a cada admin) | Una vez por día |
 
 Vercel las llama con `Authorization: Bearer <CRON_SECRET>`: cargá `CRON_SECRET` en Vercel con un texto al azar. Para probarlas en local:
 
@@ -241,7 +256,8 @@ Las alertas solo avisan avisos publicados después de crear la alerta, y nunca e
 | `pnpm db:generate` | Genera una migración a partir del esquema |
 | `pnpm db:migrate` | Aplica migraciones |
 | `pnpm db:seed` | Carga datos iniciales |
-| `pnpm db:seed:demo` | Carga avisos de prueba (nunca en producción). Las pruebas de punta a punta lo corren solas |
+| `pnpm db:seed:demo` | Carga avisos de prueba y casos de admin (nunca en producción). Las pruebas de punta a punta lo corren solas |
+| `pnpm geo:barrios` | Baja de OpenStreetMap los barrios de cada localidad a `data/barrios/` para revisar |
 | `pnpm brand:wordmark` | Regenera los trazos del wordmark desde la tipografía |
 | `pnpm brand:assets` | Regenera ícono de pestaña, íconos de aplicación, imagen para compartir y logo de emails |
 

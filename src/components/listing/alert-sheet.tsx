@@ -169,7 +169,7 @@ export function AlertButton({
                       id={`${id}-locality`}
                       value={localitySlug}
                       onChange={(event) => setLocalitySlug(event.target.value)}
-                      className="h-12 w-full rounded-lg border border-border bg-bg px-3 text-base text-text outline-none focus-visible:outline-2 focus-visible:outline-primary"
+                      className="h-12 w-full rounded-lg border border-border bg-bg px-3 text-base text-text outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-solid"
                     >
                       <option value="">Elegí una localidad</option>
                       {localities.map((option) => (

@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { readLoginCode, requestCode } from "./helpers";
+import { enterLoginCode, requestCode } from "./helpers";
 
 /** Pasos del quiz de publicación, compartidos por las pruebas de publicar y de pagar. */
 
@@ -124,7 +124,7 @@ export async function login(page: Page, email: string) {
   await expect(page.getByRole("heading", { name: "Ingresá para seguir" })).toBeVisible();
   await page.getByRole("link", { name: "Recibir un código por email" }).click();
   await requestCode(page, email);
-  await page.getByLabel("Código de 6 números").fill(await readLoginCode(email));
+  await enterLoginCode(page, email);
 }
 
 export async function fillOwner(page: Page) {

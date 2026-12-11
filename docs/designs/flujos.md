@@ -33,7 +33,7 @@ stateDiagram-v2
 |---|---|---|---|---|
 | `draft` | `pending_payment` | Dueño | Confirma la vista previa y los controles no encuentran nada | Pasa a elegir plan |
 | `draft` | `pending_review` | Sistema | Algún control salta | `review_origin = pre_payment`. Email al dueño y aviso a admin. Si quedaban cupos fundador, se crea una reserva `review_hold` |
-| `pending_review` | `pending_payment` | Admin | Aprueba un aviso que todavía no pagó | Email "ya podés publicar". La reserva `review_hold` pasa a vencer 48 horas después |
+| `pending_review` | `pending_payment` | Admin | Aprueba un aviso que todavía no pagó | Email "ya podés publicar", con enlace para pagar. La reserva `review_hold` pasa a vencer `founder_post_approval_hours` después |
 | `pending_review` | `rejected` | Admin | Rechaza | Email con el motivo. Si no había pagado, no hubo cobro |
 | `pending_payment` | `active` | Sistema | Pago aprobado | `published_at` y `expires_at` se fijan. Se aplica el destacado del plan. Email de confirmación. Se genera la imagen para compartir |
 | `active` | `paused` | Dueño | | La vigencia sigue corriendo |
@@ -42,8 +42,8 @@ stateDiagram-v2
 | `rented` | `active` | Dueño | `expires_at` futuro | Para cuando la operación se cae |
 | `active`, `paused` | `expired` | Sistema | `expires_at` pasó | Email de vencimiento con botón para renovar |
 | `expired` | `active` | Sistema | Renovación paga | `expires_at` = ahora + días del plan |
-| `active` | `pending_review` | Sistema o admin | Reportes sobre el umbral, o edición sensible | `review_origin` = `reports` o `edit`. El aviso deja de verse |
-| `pending_review` | `active` | Admin | Aprueba un aviso que ya estaba publicado | A `expires_at` se le suma el tiempo que estuvo oculto |
+| `active` | `pending_review` | Sistema o admin | Reportes sobre el umbral, edición sensible, o admin lo oculta para revisar | `review_origin` = `reports`, `edit` o nulo (revisión manual, D-122). El aviso deja de verse |
+| `pending_review` | `active` | Admin | Aprueba un aviso que ya estaba publicado | A `expires_at` y al Destacado que estuviera corriendo se les suma el tiempo que estuvo oculto (D-123) |
 | cualquiera | `rejected` | Admin | Incumplimiento comprobado | Email con el motivo. Sin devolución si el incumplimiento es del dueño |
 
 ### Reglas del ciclo
@@ -135,7 +135,7 @@ Dos formas, para cualquier usuario:
 
 Dentro del navegador interno de Facebook o Instagram el login de Google no funciona. Cuando el sitio detecta ese navegador, muestra primero el código por email y deja Google como segunda opción, con una nota que explica cómo abrir el sitio en Chrome o Safari.
 
-El pedido de códigos tiene límite por email y por dispositivo, y verificación anti-bot.
+El pedido de códigos tiene límite por email y por dispositivo, y verificación anti-bot. Probar un código y abrir Google tienen además un tope por IP (`login_limit_ip`): detrás de una misma IP de celular hay mucha gente, así que es holgado, y al pasarlo la pantalla dice cuánto esperar sin gastar el código. Cada código admite pocos intentos y después se invalida, cambie o no la IP (D-148).
 
 **Login en contexto (P-62).** Contactar, guardar, reportar y crear una alerta abren una sola hoja de ingreso, con una línea que dice para qué ("Ingresá para ver el WhatsApp del dueño"). El código por email se completa dentro de la hoja y la acción sigue sola, sin recargar ni salir de la página. Con Google, la vuelta trae la acción en la dirección (`?accion=contactar&aviso=1234`, más `frecuencia` y `localidad` para las alertas); la página la ejecuta y limpia esos parámetros (D-70).
 
@@ -237,14 +237,17 @@ Reglas:
 - Cada decisión queda en `audit_log` con quién y cuándo.
 - Dar de baja por inmobiliaria permite además suspender la cuenta y bloquear teléfono y DNI en un solo paso.
 - Todo rechazo manda un email al dueño con el motivo y con cómo pedir que se revise.
-- El objetivo de respuesta es de 24 horas. El tablero muestra los casos que lo superan.
+- El objetivo de respuesta es `review_target_hours`, el mismo plazo que se le promete al dueño. El tablero y la cola marcan los casos que lo superan (D-126).
+- Aprobar un aviso que nunca se publicó lo deja esperando el pago y le manda al dueño un enlace para pagar desde cualquier dispositivo (D-124). Aprobar uno que ya estaba publicado le devuelve el tiempo oculto en la vigencia y en el Destacado (D-123), también si la revisión la provocó una edición del dueño (D-139), salvo que su pago se haya devuelto mientras tanto (D-137).
+- Admin puede ocultar un aviso publicado y mandarlo a revisión ("Ocultar y revisar", D-122).
+- Dar de baja no cancela la orden pendiente: solo deja de ofrecer el link de pago (D-125).
 
 ## 11. Arrepentimiento
 
 1. Cualquiera llega al formulario desde el pie de cualquier página. No pide sesión.
 2. Completa nombre, email, teléfono opcional, código del aviso o dato del pago y un comentario opcional.
 3. El sistema guarda el pedido, muestra un código y lo manda por email.
-4. Admin identifica el cobro y decide. Si corresponde, hace la devolución desde el panel de Mercado Pago.
+4. Admin asocia el pedido a la orden (P-78) y decide. La persona recibe `withdrawal_resolved`. Si se aprueba, la orden queda con motivo `withdrawal` y admin hace la devolución desde el panel de Mercado Pago (D-130).
 5. Cuando Mercado Pago informa la devolución, el sistema pasa la orden a `refunded`, saca la vigencia que compró esa orden (toda si era la publicación; solo sus días si era una renovación o un destacado, D-118) y manda el email de cierre.
 
 ## 12. Tareas programadas
@@ -261,7 +264,7 @@ Todas son barridos: cada corrida lee la base, hace lo que falta y se puede repet
 | `photo-cleanup` | Diaria | Borra fotos `pending` más viejas que `pending_photo_ttl_hours` y los archivos de avisos eliminados |
 | `send-alerts` | Cada 30 minutos | Alertas instantáneas pendientes (necesita Vercel Pro, D-78) |
 | `send-alert-digests` | Diaria | Resumen diario de alertas |
-| `review-sla` | Diaria | Avisa a admin de casos en cola por más de 24 horas |
+| `review-sla` | Diaria | Avisa a cada admin, una vez por día, si hay casos en cola por más de `review_target_hours`, junto con los arrepentimientos y pagos con problemas sin resolver |
 
 ## 13. Emails
 

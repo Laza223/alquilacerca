@@ -19,7 +19,7 @@ function Chip({
       data-slot="chip"
       aria-pressed={selected}
       className={cn(
-        "inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-bg px-4 text-base text-text transition-colors outline-none hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 aria-pressed:border-primary aria-pressed:bg-primary-tint aria-pressed:font-medium aria-pressed:text-primary [&_svg]:size-4 [&_svg]:shrink-0",
+        "inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-bg px-4 text-base text-text transition-colors outline-none hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 aria-pressed:border-primary aria-pressed:bg-primary-tint aria-pressed:font-medium aria-pressed:text-primary [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}
       {...props}

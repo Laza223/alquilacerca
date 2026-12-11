@@ -170,6 +170,9 @@ export async function submitListingAction(): Promise<SubmitActionResult> {
   if (result.ok) {
     redirect(result.status === "pending_review" ? "/publicar/en-revision" : "/publicar/plan");
   }
+  if (result.reason === "banned") {
+    return { ok: false, message: "Tu cuenta está suspendida y no puede publicar avisos." };
+  }
   if (result.reason === "incomplete") {
     if (result.step === "photos") {
       return { ok: false, message: "Esperá a que termine de subir al menos una foto." };
@@ -193,7 +196,13 @@ export type CheckoutActionResult =
   | { ok: true; checkoutUrl: string }
   | {
       ok: false;
-      reason: "founder_unavailable" | "provider_error" | "no_prices" | "invalid" | "lost";
+      reason:
+        | "founder_unavailable"
+        | "provider_error"
+        | "no_prices"
+        | "invalid"
+        | "lost"
+        | "account_suspended";
       message: string;
     };
 
@@ -204,6 +213,7 @@ const CHECKOUT_MESSAGES: Record<Exclude<CheckoutActionResult, { ok: true }>["rea
   no_prices: "Todavía no se puede publicar en esta localidad: estamos cargando los precios.",
   invalid: "Elegí un plan y tildá la declaración para seguir.",
   lost: "No encontramos tu aviso. Volvé a empezar desde Publicar.",
+  account_suspended: "Tu cuenta está suspendida y no puede pagar avisos.",
 };
 
 /** "Pagar con Mercado Pago": guarda la declaración, crea la orden y devuelve el link de pago. */
@@ -234,6 +244,7 @@ export async function startCheckoutAction(input: unknown): Promise<CheckoutActio
     case "founder_unavailable":
     case "provider_error":
     case "no_prices":
+    case "account_suspended":
       return { ok: false, reason: result.reason, message: CHECKOUT_MESSAGES[result.reason] };
     case "profile_incomplete":
       redirect(PUBLISH_STEP_PATHS.owner);

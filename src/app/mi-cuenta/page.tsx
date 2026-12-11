@@ -1,10 +1,11 @@
-import { Bell, ChevronRight, Heart, Megaphone, UserRound } from "lucide-react";
+import { Bell, ChevronRight, Heart, Megaphone, ShieldCheck, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { count, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { favorites, savedSearches } from "@/db/schema";
-import { requireUser } from "@/modules/auth/session";
+import { isActiveAdmin } from "@/modules/auth/guards";
+import { adminEmailSet, requireUser } from "@/modules/auth/session";
 import { countOwnerListings } from "@/modules/listings/owner";
 
 export const metadata: Metadata = { title: { absolute: "Mi cuenta · AlquilaCerca" } };
@@ -92,6 +93,21 @@ export default async function AccountPage() {
           ))}
         </ul>
       </nav>
+      {isActiveAdmin(user, adminEmailSet()) ? (
+        <Link
+          href="/admin"
+          className="flex min-h-16 items-center gap-4 rounded-xl border border-border p-4 text-text hover:bg-surface"
+        >
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-text">
+            <ShieldCheck className="size-5" aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="type-h3">Administración</span>
+            <span className="type-small text-text-muted">Revisión, precios, órdenes y más</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-text-muted" aria-hidden />
+        </Link>
+      ) : null}
     </>
   );
 }

@@ -1,5 +1,5 @@
 {
-  "_comment": "Copiá este archivo a settings.seed.local.json (no se sube al repo) y completá los valores. El tipo y la explicación de cada clave están en src/modules/settings/definitions.ts (otp_limit_* y withdrawal_limit_* van como { \"max\": n, \"windowMinutes\": n }; draft_reminder_hours es una lista de horas). Una clave en null no se carga.",
+  "_comment": "Copiá este archivo a settings.seed.local.json (no se sube al repo) y completá los valores. El tipo y la explicación de cada clave están en src/modules/settings/definitions.ts (otp_limit_*, login_limit_ip y withdrawal_limit_* van como { \"max\": n, \"windowMinutes\": n }; draft_reminder_hours es una lista de horas). Una clave en null no se carga.",
   "max_active_listings_per_owner": null,
   "broker_keywords": null,
   "price_outlier_ratio": null,
@@ -14,6 +14,7 @@
   "contact_anomaly_threshold": null,
   "otp_limit_email": null,
   "otp_limit_device": null,
+  "login_limit_ip": null,
   "max_photos_per_listing": null,
   "max_drafts_per_device_day": null,
   "min_listings_to_index": null,

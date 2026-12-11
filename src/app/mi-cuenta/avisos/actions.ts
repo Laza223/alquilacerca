@@ -142,6 +142,7 @@ const CHECKOUT_ERRORS: Record<Exclude<CreateOrderResult, { ok: true }>["reason"]
   provider_error: "Mercado Pago no respondió. No se cobró nada: probá de nuevo en un momento.",
   listing_not_active:
     "Para destacarlo, el aviso tiene que estar publicado: si está pausado, reanudalo; si venció, renovalo primero.",
+  account_suspended: "Tu cuenta está suspendida y no puede pagar avisos.",
 };
 
 /** "Pagar con Mercado Pago" en P-52 y P-53: crea la orden y devuelve el link de pago. */
