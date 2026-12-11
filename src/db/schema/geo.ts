@@ -51,7 +51,7 @@ export const localities = pgTable(
     slug: text("slug").notNull(),
     status: localityStatus("status").notNull().default("inactive"),
     center: geographyPoint("center"),
-    founderQuotaLimit: integer("founder_quota_limit").notNull().default(20),
+    founderQuotaLimit: integer("founder_quota_limit").notNull().default(10),
     activatedAt: timestamp("activated_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

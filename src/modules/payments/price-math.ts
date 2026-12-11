@@ -33,6 +33,24 @@ export function savingsVersus(offer: PlanOffer, base: PlanOffer, founder: boolea
   return Math.max(0, baseline - chargeFor(offer, founder));
 }
 
+/**
+ * El descuento de estreno que se puede anunciar sin mentir: el menor entre los planes, en
+ * porcentaje entero hacia abajo. Cero si no hay planes.
+ */
+export function launchDiscountPercent(offers: readonly PlanOffer[]): number {
+  if (!offers.length) return 0;
+  return Math.min(
+    ...offers.map((o) => Math.floor(((o.listPrice - o.founderPrice) * 100) / o.listPrice)),
+  );
+}
+
+export type LaunchLabel = `${number}% OFF de estreno` | "Precio de estreno";
+
+/** Cómo se llama la promo en pantalla (D-153). Sin rebaja que anunciar, no promete un número. */
+export function launchLabel(percent: number): LaunchLabel {
+  return percent > 0 ? `${percent}% OFF de estreno` : "Precio de estreno";
+}
+
 /** El menor precio de lista entre los planes: lo que muestra "desde $X". */
 export function lowestListPrice(offers: readonly PlanOffer[]): number | null {
   if (!offers.length) return null;

@@ -5,6 +5,7 @@ import { and, eq, min } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { localities, planPrices, plans } from "@/db/schema";
 import { founderEligibility, getFounderCounter } from "./founder-quota";
+import { launchDiscountPercent } from "./price-math";
 import { loadPlanOffers, type PlanOffer } from "./pricing";
 
 export type FounderView =
@@ -63,12 +64,16 @@ export async function founderSpotsLeft(
   db: Database,
   localityId: string,
   now: Date = new Date(),
-): Promise<{ available: number; localityName: string } | null> {
+): Promise<{ available: number; localityName: string; discountPercent: number } | null> {
   const offers = await loadPlanOffers(db, localityId);
   if (!offers.length) return null;
   const [counter, [locality]] = await Promise.all([
     getFounderCounter(db, localityId, now),
     db.select({ name: localities.name }).from(localities).where(eq(localities.id, localityId)),
   ]);
-  return { available: counter.available, localityName: locality?.name ?? "" };
+  return {
+    available: counter.available,
+    localityName: locality?.name ?? "",
+    discountPercent: launchDiscountPercent(offers),
+  };
 }

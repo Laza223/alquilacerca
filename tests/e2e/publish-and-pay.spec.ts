@@ -57,7 +57,7 @@ test.describe("Pagar y publicar", () => {
       page.getByRole("heading", { name: "Tu aviso está listo para publicarse" }),
     ).toBeVisible();
     await expect(page.getByRole("radio")).toHaveCount(3);
-    await expect(page.getByTestId("founder-left")).toHaveText(/Queda(n)? \d+ cupos? fundador/);
+    await expect(page.getByTestId("founder-left")).toHaveText(/Queda(n)? \d+ lugar(es)?\./);
     const pay = page.getByRole("button", { name: "Pagar con Mercado Pago" });
     await expect(pay).toBeDisabled();
     await expect(page.getByText("Tildá la declaración jurada para pagar.")).toBeVisible();

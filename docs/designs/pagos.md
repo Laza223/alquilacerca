@@ -56,7 +56,7 @@ Una reserva está viva si no fue consumida y su vencimiento es futuro. No hay ta
 
 ### Contador público
 
-La pantalla de planes y la página de inicio de publicación muestran "quedan N cupos fundador", donde N es el límite menos los usados. El número incluye las reservas vivas, así que puede subir si alguien abandona un pago.
+La pantalla de planes y la página de inicio de publicación muestran cuántos lugares con descuento quedan ("Quedan N lugares", D-153), donde N es el límite menos los usados. El número incluye las reservas vivas, así que puede subir si alguien abandona un pago.
 
 Cuando N es cero por reservas vivas y no por pagos, el mensaje cambia: los últimos cupos están reservados y se liberan en minutos si no se completan. El dueño puede pagar precio de lista o esperar.
 
@@ -248,6 +248,7 @@ Checkout Pro sobre la API de Orders. Confirmado el 08/12/2026 contra la document
 | Reintentos (probado) | `config.online.retries.allowed` viene en `false`. Con `true` quedan hasta 20 intentos | D-142 |
 | Vencimiento (probado) | `expiration_time` es una duración ISO 8601 (`PT1800S`) que se cuenta desde que Mercado Pago crea la orden. Con cero crea una orden ya vencida sin dar error. Vencida, entrar o recargar el link muestra que ya no está disponible. La orden sigue `created` unos minutos y después pasa a `canceled` / `expired` | `toExpirationDuration` |
 | Medios excluidos (probado) | `not_allowed_types: ["ticket", "atm"]`: el checkout ofreció solo tarjetas. La cuenta no lista ningún medio de tipo `atm` | `EXCLUDED_PAYMENT_TYPES` |
+| Resumen de la tarjeta (documentado, falta verlo en un resumen real) | `config.statement_descriptor`: el texto que lee el comprador en su resumen. No cambia el nombre del checkout ni de los emails, que sale de la cuenta que cobra | `STATEMENT_DESCRIPTOR` |
 | Avisos | Evento "Order (Mercado Pago)" del panel. La dirección trae `data.id` (`ORD…`) y `type=order`. Hay que responder 200 o 201 en menos de 22 segundos; si no, reintenta cada 15 minutos | `handleMercadoPagoWebhook` |
 | Dirección de avisos por orden (probado) | No existe: `notification_url` se rechaza con `unsupported_properties` | Se carga en el panel |
 | Firma | Cabecera `x-signature` con `ts=…,v1=…`. `v1` es un HMAC-SHA256 en hexadecimal, con la clave secreta de los avisos, sobre `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`, omitiendo lo que falte. Sobre un id con letras, la documentación y el validador oficial de Node no coinciden en pasarlo a minúsculas: se aceptan las dos formas (D-144) | `verifyMercadoPagoSignature` |

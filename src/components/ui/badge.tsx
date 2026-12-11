@@ -1,10 +1,11 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import type { LaunchLabel } from "@/modules/payments/price-math";
 
 /**
  * Etiquetas de DESIGN.md. Siempre llevan texto: nunca se comunica algo solo con color.
- * - `highlight`: ámbar. Solo "Destacado", "Más elegido" y "Cupo fundador".
+ * - `highlight`: ámbar. Solo "Destacado", "Más elegido" y la promo de estreno.
  * - `neutral`: gris, para borrador y pausado.
  * - `published`: petróleo, para publicado.
  * - `removed`: rojo, para dado de baja.
@@ -27,7 +28,7 @@ const badgeVariants = cva(
 );
 
 /** Textos permitidos para la etiqueta ámbar (DESIGN.md, "Acento ámbar"). */
-export type HighlightLabel = "Destacado" | "Más elegido" | "Cupo fundador";
+export type HighlightLabel = "Destacado" | "Más elegido" | LaunchLabel;
 
 type BadgeProps = React.ComponentProps<"span"> & VariantProps<typeof badgeVariants>;
 

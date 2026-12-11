@@ -42,7 +42,7 @@ Desde M0 refleja lo construido: tokens en `src/app/globals.css`, componentes bas
 | `--color-accent-tint` | `#FEF3C7` | Fondo de las tres etiquetas |
 | `--color-accent-text` | `#92400E` | Texto de las tres etiquetas |
 
-El ámbar se usa **solo** en tres etiquetas: "Destacado", "Más elegido" y "Cupo fundador". En ningún otro lugar.
+El ámbar se usa **solo** en tres etiquetas: "Destacado", "Más elegido" y "N% OFF de estreno". En ningún otro lugar.
 
 ### WhatsApp
 
@@ -137,7 +137,7 @@ En escritorio, `display` y `h1` suben un escalón. Los campos de formulario usan
 | Chip seleccionable | 44 de alto, borde gris. Seleccionado: borde petróleo y fondo petróleo suave |
 | Campo | 48 de alto, fondo de superficie, etiqueta arriba, ayuda y error abajo |
 | Precio | Monto con números de ancho fijo y expensas debajo en gris |
-| Etiqueta ámbar | "Destacado", "Más elegido", "Cupo fundador" |
+| Etiqueta ámbar | "Destacado", "Más elegido", "N% OFF de estreno" |
 | Etiqueta de estado | Gris para borrador y pausado, petróleo para publicado, rojo para dado de baja |
 | Tarjeta de aviso | Foto en proporción 4:3, datos debajo, corazón sobre la foto |
 | Galería | Fotos que se deslizan, con contador. Pantalla completa al tocar |
@@ -252,7 +252,7 @@ Español rioplatense con voseo. Frases cortas, sin tecnicismos y sin exclamacion
 | Expensas | Siempre en plural |
 | Ambientes | Abreviado "amb." en tarjetas |
 | Destacado | El aviso con prioridad |
-| Cupo fundador | La promoción de lanzamiento por localidad |
+| N% OFF de estreno | La promoción de lanzamiento por localidad (D-153). En el código y en el panel admin sigue siendo "cupo fundador" |
 
 ### Formatos
 

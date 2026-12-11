@@ -208,7 +208,7 @@ export type CheckoutActionResult =
 
 const CHECKOUT_MESSAGES: Record<Exclude<CheckoutActionResult, { ok: true }>["reason"], string> = {
   founder_unavailable:
-    "Justo se reservó el último cupo fundador. Podés pagar el precio de lista o esperar unos minutos: si alguien no completa su pago, el cupo se libera.",
+    "Justo se reservó el último lugar con descuento. Podés pagar el precio de lista o esperar unos minutos: si alguien no completa su pago, el lugar se libera.",
   provider_error: "Mercado Pago no respondió. No se cobró nada: probá de nuevo en un momento.",
   no_prices: "Todavía no se puede publicar en esta localidad: estamos cargando los precios.",
   invalid: "Elegí un plan y tildá la declaración para seguir.",

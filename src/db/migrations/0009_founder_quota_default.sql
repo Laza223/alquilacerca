@@ -1,0 +1,1 @@
+ALTER TABLE "localities" ALTER COLUMN "founder_quota_limit" SET DEFAULT 10;

@@ -9,7 +9,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { HighlightBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
-import { buildPlanCards, type PlanOffer } from "@/modules/payments/price-math";
+import {
+  buildPlanCards,
+  launchDiscountPercent,
+  launchLabel,
+  type PlanOffer,
+} from "@/modules/payments/price-math";
 import { PlanCard } from "./plan-card";
 
 export type CheckoutFounder =
@@ -72,13 +77,11 @@ export function PlanCheckout({
     <div className="flex flex-col gap-6 pb-36">
       {founder.state === "eligible" ? (
         <div className="flex flex-col gap-2 rounded-xl border border-highlight bg-highlight-tint p-4">
-          <HighlightBadge label="Cupo fundador" />
+          <HighlightBadge label={launchLabel(launchDiscountPercent(plans))} />
           <p className="text-text">
-            Por ser de los primeros en {localityName}, pagás precio fundador.{" "}
+            Sos de los primeros en {localityName}: pagás con descuento.{" "}
             <span className="font-semibold tabular-nums" data-testid="founder-left">
-              {founder.available === 1
-                ? "Queda 1 cupo fundador."
-                : `Quedan ${founder.available} cupos fundador.`}
+              {founder.available === 1 ? "Queda 1 lugar." : `Quedan ${founder.available} lugares.`}
             </span>
           </p>
         </div>
@@ -86,7 +89,7 @@ export function PlanCheckout({
       {founder.state === "reserved_by_others" ? (
         <Alert variant="warning" data-testid="founder-reserved">
           <Clock aria-hidden />
-          <AlertTitle>Los últimos cupos fundador están reservados</AlertTitle>
+          <AlertTitle>Los últimos lugares con descuento están reservados</AlertTitle>
           <AlertDescription>
             Otras personas están pagando ahora. Si no completan el pago, se liberan en minutos.
             Podés pagar el precio de lista o esperar y volver a fijarte.

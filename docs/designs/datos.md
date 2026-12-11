@@ -71,7 +71,7 @@ Partido o departamento. Sirve para agrupar localidades y para desambiguar nombre
 | `slug` | text | Único dentro de la provincia. `open-door` |
 | `status` | `locality_status` | `inactive` o `active` |
 | `center` | `geo_point` | Centro del mapa al elegir la localidad |
-| `founder_quota_limit` | int | Por defecto 20 |
+| `founder_quota_limit` | int | Por defecto 10 |
 | `activated_at` | timestamptz | Cuándo se activó |
 
 Una localidad `inactive` no acepta avisos, pero sí acepta alertas de inquilinos. Eso muestra dónde hay demanda antes de abrir una ciudad.

@@ -8,6 +8,7 @@ import { HighlightBadge } from "@/components/ui/badge";
 import { formatMoney } from "@/lib/money";
 import { findCurrentListing } from "@/modules/listings/drafts";
 import { founderSpotsLeft, lowestPublishedPrice } from "@/modules/payments/plan-view";
+import { launchLabel } from "@/modules/payments/price-math";
 import { readViewer } from "./_lib/context";
 
 export const metadata: Metadata = {
@@ -60,8 +61,8 @@ const LINK_NOTICES: Record<string, string> = {
 };
 
 /**
- * P-20: qué se consigue, cómo funciona, el precio ("desde $X" y el cupo fundador de la localidad
- * del borrador, si hay precios cargados) y preguntas frecuentes.
+ * P-20: qué se consigue, cómo funciona, el precio ("desde $X" y el descuento de estreno de la
+ * localidad del borrador, si hay precios cargados) y preguntas frecuentes.
  */
 export default async function PublishStartPage({
   searchParams,
@@ -165,12 +166,12 @@ export default async function PublishStartPage({
             </p>
             {founder && founder.available > 0 ? (
               <div className="flex flex-col gap-2 pt-2">
-                <HighlightBadge label="Cupo fundador" />
+                <HighlightBadge label={launchLabel(founder.discountPercent)} />
                 <p className="type-small text-text tabular-nums" data-testid="founder-spots">
                   {founder.available === 1
-                    ? `Queda 1 cupo fundador en ${founder.localityName}.`
-                    : `Quedan ${founder.available} cupos fundador en ${founder.localityName}.`}{" "}
-                  Los primeros avisos de cada localidad pagan precio fundador.
+                    ? `Queda 1 lugar con descuento en ${founder.localityName}.`
+                    : `Quedan ${founder.available} lugares con descuento en ${founder.localityName}.`}{" "}
+                  Es para los primeros avisos de cada localidad, uno por persona.
                 </p>
               </div>
             ) : null}

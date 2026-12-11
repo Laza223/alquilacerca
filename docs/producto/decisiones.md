@@ -195,6 +195,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-150 | La medición (PostHog) arranca solo si la persona acepta las cookies | Medir desde la primera visita | Es lo que dice la política de privacidad | Lazar |
 | D-151 | La baja de servicio se guarda junto a los arrepentimientos con código `BAJA-` y se hace a mano desde admin, sin orden de pago | Tabla propia; dar de baja sola al enviar | El formulario no pide sesión, así que no prueba quién pide; con el prefijo no hace falta cambiar la base | Supuesto |
 | D-152 | Por ahora no se factura y el sitio no publica nombre, CUIT, condición fiscal ni domicilio de quien cobra. El único contacto publicado es `hola@alquilacerca.com`. Reemplaza lo de D-149 sobre variables de entorno | Cargar esos datos antes de cobrar | Todavía no se factura | Lazar |
+| D-153 | En pantalla el cupo fundador se llama "N% OFF de estreno", con el porcentaje calculado de los precios cargados (el menor entre los planes). El cupo pasa de 20 a 10 avisos por localidad. El código y el panel admin lo siguen llamando cupo fundador | Seguir con "precio fundador"; escribir el 90% fijo | El nombre anterior no atraía. Calculado, el número nunca miente si cambian los precios | Lazar |
 
 ## Decisiones abiertas
 
