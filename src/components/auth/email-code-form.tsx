@@ -74,7 +74,7 @@ export function EmailCodeForm({
   async function requestCode() {
     const parsed = emailSchema.safeParse(email.trim().toLowerCase());
     if (!parsed.success) {
-      setError("Revisá el email: tiene que ser como nombre@ejemplo.com");
+      setError("Revisá el email: tiene que ser como tunombre@gmail.com");
       return;
     }
     if (!token) {
@@ -155,15 +155,15 @@ export function EmailCodeForm({
           <>
             <Link
               href={`/ingresar?volver=${encodeURIComponent(returnTo)}`}
-              className="-ml-2 inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-2 text-primary"
+              className="-ml-2 inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-2 text-text-muted transition-colors hover:bg-surface hover:text-text"
             >
               <ArrowLeft className="size-5" aria-hidden="true" />
               Volver
             </Link>
             <div className="flex flex-col gap-2">
-              <h1 className="type-h1 text-text">Recibí un código por email</h1>
+              <h1 className="type-h1 text-text">¿A qué email te mandamos el código?</h1>
               <p className="type-body text-text-muted">
-                Te mandamos un código de 6 números para entrar. No hace falta contraseña.
+                Te enviamos un código de 6 números para entrar en el acto, sin contraseña.
               </p>
             </div>
           </>
@@ -179,7 +179,7 @@ export function EmailCodeForm({
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="nombre@ejemplo.com"
+            placeholder="tunombre@gmail.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             aria-invalid={Boolean(error) || undefined}
@@ -194,7 +194,7 @@ export function EmailCodeForm({
         </Field>
         {turnstileWidget}
         <Button type="submit" block disabled={pending}>
-          {pending ? "Mandando…" : "Recibir código"}
+          {pending ? "Enviando código…" : "Enviar código de acceso"}
         </Button>
       </form>
     );
@@ -215,13 +215,13 @@ export function EmailCodeForm({
           setStep("email");
           setError(null);
         }}
-        className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1 self-start rounded-lg px-2 text-primary"
+        className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1 self-start rounded-lg px-2 text-text-muted transition-colors hover:bg-surface hover:text-text"
       >
         <ArrowLeft className="size-5" aria-hidden="true" />
         Cambiar email
       </button>
       <div className="flex flex-col gap-2">
-        <Heading className={headingClass}>Escribí el código</Heading>
+        <Heading className={headingClass}>Ingresá el código de 6 números</Heading>
         <p className="type-body text-text-muted">
           Lo mandamos a <strong className="font-semibold break-all text-text">{email}</strong>. Si
           no aparece, fijate en correo no deseado.
@@ -258,12 +258,12 @@ export function EmailCodeForm({
           </FieldError>
         ) : (
           <FieldDescription id="otp-help" className="text-center type-small text-text-muted">
-            Vence en 5 minutos.
+            Vence en 5 minutos · Entrás automáticamente al completar los 6 números.
           </FieldDescription>
         )}
       </Field>
       <Button type="submit" block disabled={pending || code.length !== CODE_LENGTH}>
-        {pending ? "Entrando…" : "Entrar"}
+        {pending ? "Entrando…" : "Confirmar y entrar"}
       </Button>
       <div className="flex flex-col items-center gap-3">
         {turnstileWidget}

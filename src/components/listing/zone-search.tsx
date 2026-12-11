@@ -65,7 +65,7 @@ export function ZoneSearch({ className }: { className?: string }) {
         aria-autocomplete="list"
         aria-activedescendant={activeIndex >= 0 ? `${id}-opcion-${activeIndex}` : undefined}
         autoComplete="off"
-        placeholder="Buscá tu localidad o barrio"
+        placeholder="¿Dónde buscás? Ej: Luján, Moreno, Pilar…"
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -90,14 +90,14 @@ export function ZoneSearch({ className }: { className?: string }) {
             setOpen(false);
           }
         }}
-        className="bg-bg pl-10"
+        className="bg-card pl-10 shadow-card"
       />
       {showList && (
         <ul
           id={`${id}-lista`}
           role="listbox"
           aria-label="Zonas"
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-lg border border-border bg-bg py-1 shadow-soft"
+          className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-soft"
         >
           {items.length === 0 ? (
             <li className="px-4 py-3 type-small text-text-muted" role="presentation">
@@ -119,7 +119,7 @@ export function ZoneSearch({ className }: { className?: string }) {
                   index === activeIndex ? "bg-primary-tint" : "hover:bg-surface",
                 )}
               >
-                <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
+                <MapPin className="size-4 shrink-0 text-text-muted" aria-hidden />
                 <span className="flex flex-col">
                   <span className="type-body text-text">{item.name}</span>
                   <span className="type-small text-text-muted">

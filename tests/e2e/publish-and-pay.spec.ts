@@ -32,11 +32,11 @@ async function draftToPlan(page: Page, locality: string) {
   await fillConditions(page);
   await choosePhotos(page, 1);
   await waitForReadyPhotos(page, 1);
-  await page.getByRole("button", { name: "Seguir" }).click();
+  await page.getByRole("button", { name: "Continuar al título" }).click();
   await fillTitle(page, undefined, locality);
   await login(page, uniqueEmail("e2e-pagar"));
   await fillOwner(page);
-  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Confirmar y seguir" }).click();
   await page.waitForURL("**/publicar/plan");
 }
 

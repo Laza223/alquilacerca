@@ -104,7 +104,7 @@ function OwnerForm({ listingId, propertyType, email, hasDni, initial }: Props) {
       offline={form.offline}
       formError={errors._form}
       primary={{
-        label: "Ver cómo queda",
+        label: "Ver vista previa del aviso",
         onClick: () => void form.submit(),
         pending: form.pending,
       }}

@@ -34,8 +34,8 @@ export function PreviewBanner() {
   return (
     <div className="flex flex-col">
       <ProgressBar step="preview" />
-      <div className="flex items-center gap-2 border-b border-border bg-primary-tint px-4 py-3 text-text">
-        <Eye className="size-5 shrink-0 text-primary" aria-hidden />
+      <div className="flex items-center gap-2 border-b border-border bg-surface px-4 py-3 text-text">
+        <Eye className="size-5 shrink-0 text-text-muted" aria-hidden />
         <p className="font-medium">Así se va a ver tu aviso</p>
       </div>
     </div>
@@ -98,7 +98,7 @@ export function PreviewActions({
     setPending(false);
   }
 
-  // "Continuar" con fotos subiendo: espera y envía solo cuando terminan.
+  // "Confirmar y seguir" con fotos subiendo: espera y envía solo cuando terminan.
   function submitWhenUploaded() {
     setWaiting(true);
     const stop = uploadQueue.subscribe(() => {
@@ -118,10 +118,10 @@ export function PreviewActions({
       : `Esperando ${uploading} fotos…`
     : pending
       ? "Enviando…"
-      : "Continuar";
+      : "Confirmar y seguir";
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-soft backdrop-blur">
       <div className="mx-auto flex w-full max-w-form flex-col gap-2">
         {failed > 0 ? (
           <p role="alert" className="type-small text-danger">

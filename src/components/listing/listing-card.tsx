@@ -33,7 +33,7 @@ export function ListingCard({
   const summary = listingSummary(listing);
   const type = PROPERTY_TYPE_LABELS[listing.propertyType].singular.toLowerCase();
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-bg">
+    <article className="group/card relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card-hover">
       <div className="relative aspect-[4/3] overflow-hidden">
         <ListingPhoto
           photo={listing.cover}

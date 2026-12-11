@@ -153,7 +153,7 @@ export function LoginSheetProvider({
 
   const googleButton = googleEnabled ? (
     <Button
-      variant="secondary"
+      variant="google"
       block
       disabled={googlePending}
       onClick={() => void google()}
@@ -191,7 +191,7 @@ export function LoginSheetProvider({
             <DrawerHeader className="px-0">
               <DrawerTitle className="type-h2">{reason || "Ingresá a tu cuenta"}</DrawerTitle>
               <DrawerDescription id="login-sheet-description" className="type-body text-text-muted">
-                Con Google o con un código que te mandamos por email. No hace falta contraseña.
+                Es gratis y sin contraseña. Así protegemos a los dueños de inmobiliarias y spam.
               </DrawerDescription>
             </DrawerHeader>
             {inApp ? (

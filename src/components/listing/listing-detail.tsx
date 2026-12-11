@@ -55,8 +55,8 @@ function DetailContactButton({ block, preview }: { block?: boolean; preview?: bo
 
 function Feature({ icon: Icon, children }: { icon: typeof Bath; children: React.ReactNode }) {
   return (
-    <li className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-4 type-small text-text">
-      <Icon className="size-4 text-primary" aria-hidden />
+    <li className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 type-small text-text">
+      <Icon className="size-4 text-text-muted" aria-hidden />
       {children}
     </li>
   );
@@ -286,16 +286,18 @@ export function ListingDetail({
 
           <section
             aria-labelledby="duenio"
-            className="flex items-start gap-4 rounded-xl border border-border p-4"
+            className="flex items-start gap-4 rounded-xl border border-border bg-card p-4 shadow-card"
           >
-            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
+            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-text">
               <UserRound className="size-5" aria-hidden />
             </span>
             <div className="flex flex-col gap-1">
               <h2 id="duenio" className="type-h3 text-text">
                 {listing.ownerDisplayName}
               </h2>
-              <p className="type-small text-text-muted">Publica el dueño directo.</p>
+              <p className="type-small text-text-muted">
+                Declaró publicar como dueño directo, sin cobrar comisión.
+              </p>
               <p className="type-small text-text">No quiere ser contactado por inmobiliarias.</p>
             </div>
           </section>
@@ -315,7 +317,7 @@ export function ListingDetail({
         </div>
 
         <aside className="hidden md:block">
-          <div className="sticky top-20 flex flex-col gap-4 rounded-xl border border-border p-5">
+          <div className="sticky top-20 flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-card">
             <Price
               amount={listing.priceAmount}
               currency={listing.priceCurrency}
@@ -326,7 +328,12 @@ export function ListingDetail({
             {rented ? (
               <p className="type-body text-text-muted">Este aviso ya se alquiló.</p>
             ) : (
-              <DetailContactButton block preview={preview} />
+              <div className="flex flex-col gap-2">
+                <DetailContactButton block preview={preview} />
+                <p className="text-center type-caption font-normal text-text-muted">
+                  Trato directo · 0% comisión · Ingresás gratis una vez para frenar inmobiliarias
+                </p>
+              </div>
             )}
           </div>
         </aside>
@@ -359,7 +366,7 @@ export function ListingDetail({
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex h-11 items-center rounded-full border border-border px-4 text-text hover:bg-surface"
+                    className="inline-flex h-11 items-center rounded-full border border-border-strong bg-card px-4 text-text transition-colors hover:border-text/35 hover:bg-surface"
                   >
                     {link.label}
                   </Link>
@@ -367,18 +374,18 @@ export function ListingDetail({
               ))}
             </ul>
           </nav>
-          <PublishCta place={listing.zone.localityName} />
+          <PublishCta place={listing.zone.localityName} variant="secondary" />
         </div>
       )}
 
       {!rented && !preview && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-soft backdrop-blur md:hidden">
           <div className="mx-auto flex max-w-content items-center justify-between gap-3">
             <Price
               amount={listing.priceAmount}
               currency={listing.priceCurrency}
-              expensesAmount={null}
-              noExpenses={false}
+              expensesAmount={listing.expensesAmount}
+              noExpenses={listing.noExpenses}
               className="min-w-0"
             />
             <DetailContactButton />

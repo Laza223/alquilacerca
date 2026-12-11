@@ -24,7 +24,7 @@ export function LoginOptions({ returnTo, inAppBrowser, googleEnabled }: Props) {
   const google = googleEnabled ? (
     <Button
       key="google"
-      variant={inAppBrowser ? "secondary" : "primary"}
+      variant="google"
       block
       disabled={pending}
       onClick={async () => {
@@ -46,15 +46,10 @@ export function LoginOptions({ returnTo, inAppBrowser, googleEnabled }: Props) {
   ) : null;
 
   const code = (
-    <Button
-      key="code"
-      asChild
-      variant={inAppBrowser || !googleEnabled ? "primary" : "secondary"}
-      block
-    >
+    <Button key="code" asChild variant="primary" block>
       <Link href={codeHref}>
         <Mail aria-hidden="true" />
-        Recibir un código por email
+        Entrar con un código por email
       </Link>
     </Button>
   );

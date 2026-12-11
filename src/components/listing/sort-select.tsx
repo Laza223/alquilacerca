@@ -27,7 +27,7 @@ export function SortSelect({ filters }: { filters: CatalogFilters }) {
             buildCatalogUrl({ ...filters, sort: event.target.value as CatalogSort, page: 1 }),
           )
         }
-        className="h-11 rounded-lg border border-border bg-bg px-3 text-base text-text"
+        className="h-11 rounded-lg border border-border-strong bg-card px-3 text-base text-text transition-[border-color,box-shadow] duration-150 outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
       >
         {SORTS.map((sort) => (
           <option key={sort} value={sort}>

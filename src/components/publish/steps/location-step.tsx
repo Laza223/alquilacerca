@@ -73,7 +73,7 @@ export function LocationStep({
       offline={form.offline}
       formError={errors._form}
       primary={{
-        label: "Seguir",
+        label: "Guardar ubicación",
         onClick: () => void form.submit(),
         pending: form.pending,
       }}
@@ -121,7 +121,7 @@ export function LocationStep({
             </p>
           ) : null}
           <p className="flex items-start gap-2 type-small text-text-muted">
-            <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <Info className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden />
             Los inquilinos van a ver una zona aproximada, no tu dirección.
           </p>
         </div>

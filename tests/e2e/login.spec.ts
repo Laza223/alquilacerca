@@ -9,8 +9,10 @@ const INSTAGRAM_ANDROID =
 test.describe("P-10 Ingresar", () => {
   test("ofrece el código por email y enlaces a términos y privacidad", async ({ page }) => {
     await page.goto("/ingresar");
-    await expect(page.getByRole("heading", { name: "Ingresá a AlquilaCerca" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Recibir un código por email" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Entrá para hablar con dueños o publicar" }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Entrar con un código por email" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "términos y condiciones", exact: true }),
     ).toHaveAttribute("href", "/terminos");
@@ -29,7 +31,7 @@ test.describe("P-10 Ingresar", () => {
         page,
       }) => {
         await page.goto("/ingresar");
-        const code = page.getByRole("link", { name: "Recibir un código por email" });
+        const code = page.getByRole("link", { name: "Entrar con un código por email" });
         await expect(code).toBeVisible();
         await expect(page.getByTestId("in-app-note")).toContainText("navegador de Instagram");
         // El código es la primera opción de la lista.
@@ -37,7 +39,7 @@ test.describe("P-10 Ingresar", () => {
           .locator("section a, section button")
           .filter({ hasText: /código|Google/ })
           .first();
-        await expect(first).toHaveText(/Recibir un código por email/);
+        await expect(first).toHaveText(/Entrar con un código por email/);
       });
     });
   }
@@ -50,7 +52,9 @@ test.describe("P-11 Código por email", () => {
     const email = uniqueEmail("e2e-login");
     await page.goto("/ingresar/codigo?volver=%2Fno-existe");
     await requestCode(page, email);
-    await expect(page.getByRole("heading", { name: "Escribí el código" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Ingresá el código de 6 números" }),
+    ).toBeVisible();
 
     await enterLoginCode(page, email);
 
@@ -74,7 +78,9 @@ test.describe("P-11 Código por email", () => {
     const email = uniqueEmail("e2e-login-limit");
     await page.goto("/ingresar/codigo?volver=%2Fno-existe");
     await requestCode(page, email);
-    await expect(page.getByRole("heading", { name: "Escribí el código" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Ingresá el código de 6 números" }),
+    ).toBeVisible();
     const code = await readLoginCode(email);
 
     // El tope real lo prueban las pruebas de integración. Acá se simula la respuesta del servidor
@@ -95,7 +101,7 @@ test.describe("P-11 Código por email", () => {
 
     // Pasada la espera, el mismo código entra.
     await page.unroute("**/api/auth/sign-in/email-otp");
-    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.getByRole("button", { name: "Confirmar y entrar" }).click();
     await page.waitForURL("**/no-existe");
     await expect(page.getByRole("button", { name: `Tu cuenta: ${email}` })).toBeVisible();
   });
@@ -107,7 +113,7 @@ test.describe("P-11 Código por email", () => {
     for (let attempt = 0; attempt < 12 && !blocked; attempt++) {
       await requestCode(page, email);
       const limit = page.getByText(/Pediste muchos códigos\. Probá de nuevo en \d+/);
-      const next = page.getByRole("heading", { name: "Escribí el código" });
+      const next = page.getByRole("heading", { name: "Ingresá el código de 6 números" });
       await expect(limit.or(next)).toBeVisible();
       if (await limit.isVisible()) {
         blocked = true;

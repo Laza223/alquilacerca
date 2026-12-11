@@ -67,11 +67,11 @@ async function Results({ filters, zones }: { filters: CatalogFilters; zones: Fil
   const alert = alertFor(filters, zones);
   if (result.listings.length === 0) {
     return (
-      <Empty className="border border-border">
+      <Empty className="border border-border bg-card shadow-card">
         <EmptyHeader>
-          <EmptyTitle className="type-h3">Todavía no hay avisos con esos filtros</EmptyTitle>
+          <EmptyTitle className="type-h3">Hoy no hay alquileres con esa combinación</EmptyTitle>
           <EmptyDescription className="type-body text-text-muted">
-            Probá con menos filtros o con otra localidad.
+            Probá con menos filtros o elegí otra localidad.
           </EmptyDescription>
         </EmptyHeader>
         {alert ? (

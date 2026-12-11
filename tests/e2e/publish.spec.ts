@@ -41,7 +41,7 @@ test.describe("Publicar un aviso", () => {
     // Reordenar: la segunda pasa a ser la portada.
     await page.getByRole("button", { name: "Mover la foto 2 antes" }).click();
     await expectNoHorizontalScroll(page);
-    await page.getByRole("button", { name: "Seguir" }).click();
+    await page.getByRole("button", { name: "Continuar al título" }).click();
 
     await fillTitle(page);
     await login(page, email);
@@ -59,7 +59,7 @@ test.describe("Publicar un aviso", () => {
     await expect(page.locator("body")).not.toContainText("2323");
     await expectNoHorizontalScroll(page);
 
-    await page.getByRole("button", { name: "Continuar" }).click();
+    await page.getByRole("button", { name: "Confirmar y seguir" }).click();
     await page.waitForURL("**/publicar/plan");
     // Luján tiene precios de prueba: P-30 muestra los planes (el pago se prueba en publish-and-pay).
     await expect(
@@ -82,12 +82,12 @@ test.describe("Publicar un aviso", () => {
     await fillConditions(page);
     await choosePhotos(page, 1);
     await waitForReadyPhotos(page, 1);
-    await page.getByRole("button", { name: "Seguir" }).click();
+    await page.getByRole("button", { name: "Continuar al título" }).click();
     await fillTitle(page, "Lindo depto. Llamame al 11 5555-1234 o escribime a dueno@example.com");
     await login(page, uniqueEmail("e2e-revision"));
     await fillOwner(page);
 
-    await page.getByRole("button", { name: "Continuar" }).click();
+    await page.getByRole("button", { name: "Confirmar y seguir" }).click();
     await page.waitForURL("**/publicar/en-revision");
     await expect(page.getByRole("heading", { name: "Estamos revisando tu aviso" })).toBeVisible();
     await expect(page.getByText("No se cobró nada.")).toBeVisible();
@@ -137,7 +137,7 @@ test.describe("Publicar un aviso", () => {
     await fillConditions(page);
     await choosePhotos(page, 1);
     await waitForReadyPhotos(page, 1);
-    await page.getByRole("button", { name: "Seguir" }).click();
+    await page.getByRole("button", { name: "Continuar al título" }).click();
     await fillTitle(page);
     await login(page, email);
     await page.waitForURL("**/publicar/tus-datos");
@@ -153,7 +153,7 @@ test.describe("Publicar un aviso", () => {
     const second = await other.newPage();
     await second.goto(link);
     await second.waitForURL(/\/ingresar\?volver=/);
-    await second.getByRole("link", { name: "Recibir un código por email" }).click();
+    await second.getByRole("link", { name: "Entrar con un código por email" }).click();
     await requestCode(second, email);
     await enterLoginCode(second, email);
     await second.waitForURL("**/publicar/tus-datos");
@@ -182,7 +182,7 @@ test.describe("Publicar un aviso", () => {
     await expect(page.getByRole("button", { name: "Sumar más fotos" })).toBeDisabled();
 
     // Se puede avanzar mientras suben: la línea de arriba muestra cuántas faltan.
-    await page.getByRole("button", { name: "Seguir" }).click();
+    await page.getByRole("button", { name: "Continuar al título" }).click();
     await page.waitForURL("**/publicar/titulo");
     await expect(page.getByText(/Subiendo \d+ fotos?…/)).toBeVisible();
     await expect(page.getByLabel("Título", { exact: true })).toBeEditable();

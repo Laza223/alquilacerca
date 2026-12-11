@@ -116,7 +116,11 @@ export function FeaturesStep({
       backHref="/publicar/ubicacion"
       offline={form.offline}
       formError={errors._form}
-      primary={{ label: "Seguir", onClick: () => void form.submit(), pending: form.pending }}
+      primary={{
+        label: "Guardar características",
+        onClick: () => void form.submit(),
+        pending: form.pending,
+      }}
     >
       {shape === "commercial" ? (
         <>

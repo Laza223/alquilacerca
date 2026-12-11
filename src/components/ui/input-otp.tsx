@@ -52,7 +52,7 @@ function InputOTPSlot({
       data-active={isActive}
       className={cn(
         // Seis casillas separadas, de 44 × 56 (entran con margen a 360 px), con números de ancho fijo.
-        "relative flex h-14 w-11 items-center justify-center rounded-lg border border-border bg-surface text-2xl font-semibold text-text tabular-nums transition-colors outline-none aria-invalid:border-danger data-[active=true]:z-10 data-[active=true]:border-primary data-[active=true]:bg-bg data-[active=true]:outline-2 data-[active=true]:outline-primary",
+        "relative flex h-14 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface text-2xl font-semibold text-text tabular-nums transition-[background-color,border-color,box-shadow] duration-150 outline-none aria-invalid:border-danger data-[active=true]:z-10 data-[active=true]:border-primary data-[active=true]:bg-card data-[active=true]:ring-4 data-[active=true]:ring-primary/15",
         className,
       )}
       {...props}

@@ -28,19 +28,19 @@ export const metadata: Metadata = {
 
 const REASONS = [
   {
-    icon: BadgeCheck,
-    title: "Solo dueños",
-    text: "Cada dueño firma que no es una inmobiliaria. Si alguna se cuela, la damos de baja.",
+    icon: HandCoins,
+    title: "Cero comisión inmobiliaria",
+    text: "Entrás pagando solo lo que acuerdes con el dueño. Si una inmobiliaria se cuela, la damos de baja.",
   },
   {
-    icon: HandCoins,
-    title: "Sin comisión",
-    text: "Nadie te cobra comisión ni honorarios. El que paga por publicar es el dueño.",
+    icon: BadgeCheck,
+    title: "Condiciones claras de entrada",
+    text: "Expensas, ajuste, garantías y mascotas a la vista antes de escribir, sin sorpresas.",
   },
   {
     icon: MessageCircle,
-    title: "Directo por WhatsApp",
-    text: "Hablás con el dueño, sin intermediarios ni formularios eternos.",
+    title: "Avisos al día, WhatsApp directo",
+    text: "Le preguntamos seguido a cada dueño si sigue disponible, para que no pierdas tiempo con alquileres viejos.",
   },
 ] as const;
 
@@ -56,32 +56,41 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
-      <nav aria-label="Arrepentimiento y baja" className="border-b border-border bg-surface">
-        <ul className="mx-auto flex w-full max-w-content flex-wrap justify-center gap-x-5 px-4 type-caption sm:justify-end">
-          {[
-            { href: "/arrepentimiento", label: "Botón de arrepentimiento" },
-            { href: "/baja", label: "Botón de baja de servicio" },
-          ].map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className="inline-flex min-h-11 items-center text-text-muted underline underline-offset-4 hover:text-primary"
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
+      <nav aria-label="Arrepentimiento y baja" className="border-b border-border bg-surface/80">
+        <ul className="mx-auto flex w-full max-w-content items-center justify-center gap-x-2.5 px-3 type-caption font-normal whitespace-nowrap sm:justify-end sm:gap-x-4 sm:px-4">
+          <li>
+            <Link
+              href="/arrepentimiento"
+              className="inline-flex min-h-11 items-center text-text-muted underline underline-offset-4 transition-colors hover:text-text"
+            >
+              Botón de arrepentimiento
+            </Link>
+          </li>
+          <li aria-hidden className="text-border-strong select-none">
+            ·
+          </li>
+          <li>
+            <Link
+              href="/baja"
+              className="inline-flex min-h-11 items-center text-text-muted underline underline-offset-4 transition-colors hover:text-text"
+            >
+              Botón de baja de servicio
+            </Link>
+          </li>
         </ul>
       </nav>
-      <section className="border-b border-border bg-primary-tint">
-        <div className="mx-auto flex w-full max-w-content flex-col gap-5 px-4 py-10 sm:py-14">
-          <h1 className="max-w-2xl type-display text-balance text-text">
-            Alquileres de dueño directo, sin comisión
-          </h1>
-          <p className="max-w-xl type-body text-pretty text-text-muted">
-            Casas, departamentos y locales del Corredor Oeste publicados por sus dueños. Elegí tu
-            zona y escribile directo al dueño.
-          </p>
+      <section className="border-b border-border bg-gradient-to-b from-surface/75 to-bg">
+        <div className="mx-auto flex w-full max-w-content flex-col gap-5 px-4 py-8 sm:py-14">
+          <div className="flex flex-col gap-2.5">
+            <p className="type-eyebrow text-primary">Dueño directo · 0% comisión</p>
+            <h1 className="max-w-2xl type-display text-balance text-text">
+              Alquilá sin inmobiliarias ni comisión en tu zona
+            </h1>
+            <p className="max-w-xl type-body text-pretty text-text-muted">
+              Avisos vigentes con expensas y requisitos claros desde el inicio. Hablás gratis por
+              WhatsApp directo con el dueño.
+            </p>
+          </div>
           <ZoneSearch className="max-w-xl" />
           {home.localities.length > 0 && (
             <nav aria-label="Localidades" className="flex flex-col gap-2">
@@ -90,10 +99,10 @@ export default async function HomePage() {
                   <li key={locality.slug}>
                     <Link
                       href={localityPath(locality.provinceSlug, locality.slug)}
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-bg px-4 text-text hover:border-primary"
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-border-strong bg-card px-4 font-medium text-text shadow-2xs transition-[transform,background-color,border-color,box-shadow] duration-150 hover:border-text/35 hover:bg-surface active:scale-[0.98]"
                     >
                       {locality.name}
-                      <span className="type-small text-text-muted tabular-nums">
+                      <span className="type-small font-normal text-text-muted tabular-nums">
                         {locality.count}
                         <span className="sr-only"> avisos</span>
                       </span>
@@ -106,7 +115,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto flex w-full max-w-content flex-col gap-12 px-4 py-10">
+      <div className="mx-auto flex w-full max-w-content flex-col gap-12 px-4 py-10 sm:py-14">
         {hasListings ? (
           <>
             {home.featured.length > 0 && (
@@ -124,24 +133,24 @@ export default async function HomePage() {
                 </h2>
                 <Link
                   href="/buscar"
-                  className="inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center font-medium text-text-muted underline-offset-4 transition-colors hover:text-text hover:underline"
                 >
-                  Ver todos
+                  Ver todos los alquileres →
                 </Link>
               </div>
               <ListingGrid listings={home.recent} />
             </section>
           </>
         ) : (
-          <section className="flex flex-col items-start gap-3 rounded-xl border border-border p-6">
+          <section className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-6 shadow-card">
             <h2 className="type-h2 text-text">Todavía no hay alquileres publicados</h2>
             <p className="type-body text-text-muted">
-              Estamos arrancando. Si sos dueño, publicá el tuyo; si buscás, te avisamos cuando
-              aparezca algo en tu zona.
+              Estamos arrancando. Si sos dueño, armá tu aviso gratis; si buscás, te avisamos apenas
+              entre algo en tu zona.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button asChild>
-                <Link href="/publicar">Publicá tu propiedad</Link>
+                <Link href="/publicar">Armar mi aviso gratis</Link>
               </Button>
               <AlertButton
                 criteria={null}
@@ -158,10 +167,17 @@ export default async function HomePage() {
           </h2>
           <ul className="grid gap-4 sm:grid-cols-3">
             {REASONS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex flex-col gap-2 rounded-xl border border-border p-5">
-                <Icon className="size-6 text-primary" aria-hidden />
-                <h3 className="type-h3 text-text">{title}</h3>
-                <p className="type-small text-text-muted">{text}</p>
+              <li
+                key={title}
+                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-card"
+              >
+                <span className="inline-flex size-10 items-center justify-center rounded-lg bg-surface text-text">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="type-h3 text-text">{title}</h3>
+                  <p className="type-small text-text-muted">{text}</p>
+                </div>
               </li>
             ))}
           </ul>

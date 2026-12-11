@@ -46,11 +46,11 @@ async function publishPaying(page: Page): Promise<string> {
   await fillConditions(page);
   await choosePhotos(page, 1);
   await waitForReadyPhotos(page, 1);
-  await page.getByRole("button", { name: "Seguir" }).click();
+  await page.getByRole("button", { name: "Continuar al título" }).click();
   await fillTitle(page, undefined, "Luján");
   await login(page, uniqueEmail("e2e-panel"));
   await fillOwner(page);
-  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Confirmar y seguir" }).click();
   await page.waitForURL("**/publicar/plan");
   const text = await page.getByText(/Código del aviso: \d+/).textContent();
   const code = /(\d+)/.exec(text ?? "")![1]!;

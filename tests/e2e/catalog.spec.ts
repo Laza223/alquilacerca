@@ -11,7 +11,7 @@ async function expectNoOverflow(page: Page, label: string) {
 test("P-01 home: localidades con cantidad, destacados y recientes", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Alquileres de dueño directo, sin comisión",
+    "Alquilá sin inmobiliarias ni comisión en tu zona",
   );
   const localities = page.getByRole("navigation", { name: "Localidades" }).first();
   await expect(localities.getByRole("link", { name: /Luján/ })).toBeVisible();

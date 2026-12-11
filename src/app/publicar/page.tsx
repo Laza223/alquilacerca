@@ -18,13 +18,21 @@ export const metadata: Metadata = {
 };
 
 const BENEFITS = [
-  { icon: UserRound, title: "Publicás vos", text: "Sin inmobiliarias en el medio." },
+  {
+    icon: UserRound,
+    title: "Sin inmobiliarias en el medio",
+    text: "Cada dueño firma que no es inmobiliaria, y las que se cuelan se dan de baja.",
+  },
   {
     icon: MessageCircle,
-    title: "Te escriben a vos",
-    text: "Los interesados te contactan directo por WhatsApp.",
+    title: "Consultas que ya vieron tus requisitos",
+    text: "Precio, expensas, garantías, ajuste y mascotas quedan claros antes de que te escriban.",
   },
-  { icon: CircleCheck, title: "Sin comisión", text: "Ni para vos ni para quien alquila." },
+  {
+    icon: CircleCheck,
+    title: "0% comisión para todos",
+    text: "Acordás directo por WhatsApp con quien alquila, sin honorarios en el medio.",
+  },
 ];
 
 const STEPS = [
@@ -81,12 +89,14 @@ export default async function PublishStartPage({
 
   return (
     <div className="mx-auto flex w-full max-w-form flex-col gap-10 px-4 pt-8 pb-12">
-      <header className="flex flex-col gap-3">
+      <header className="flex flex-col gap-2.5">
+        <p className="type-eyebrow text-primary">Dueño directo</p>
         <h1 className="type-display text-balance text-text">
-          Publicá tu alquiler, sin intermediarios
+          Alquilá tu propiedad sin inmobiliarias llamándote
         </h1>
         <p className="type-body text-text-muted">
-          Para dueños del Corredor Oeste. Tu aviso, tus consultas, tu WhatsApp.
+          Publicás tus condiciones claras desde el celular y recibís consultas reales directo en tu
+          WhatsApp.
         </p>
       </header>
 
@@ -96,7 +106,7 @@ export default async function PublishStartPage({
         </Alert>
       ) : null}
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5">
         {current ? (
           <>
             <Button asChild block>
@@ -107,16 +117,22 @@ export default async function PublishStartPage({
             </Button>
           </>
         ) : (
-          <Button asChild block>
-            <Link href="/publicar/tipo">Publicar mi propiedad</Link>
-          </Button>
+          <>
+            <Button asChild block>
+              <Link href="/publicar/tipo">Armar mi aviso gratis</Link>
+            </Button>
+            <p className="text-center type-caption font-normal text-text-muted">
+              Ves cómo queda antes de elegir plan
+              {fromPrice !== null ? ` (desde ${formatMoney(fromPrice)})` : ""}.
+            </p>
+          </>
         )}
       </div>
 
       <ul className="flex flex-col gap-4">
         {BENEFITS.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex items-start gap-3">
-            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
+            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-text shadow-2xs">
               <Icon className="size-5" aria-hidden />
             </span>
             <div>
@@ -134,7 +150,7 @@ export default async function PublishStartPage({
         <ol className="flex flex-col gap-3">
           {STEPS.map((text, index) => (
             <li key={text} className="flex items-start gap-3">
-              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-medium text-white tabular-nums">
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-text font-semibold text-white tabular-nums">
                 {index + 1}
               </span>
               <p className="pt-1 text-text">{text}</p>
@@ -149,7 +165,7 @@ export default async function PublishStartPage({
 
       <section
         aria-labelledby="precio"
-        className="flex flex-col gap-2 rounded-xl border border-border p-5"
+        className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5 shadow-card"
       >
         <h2 id="precio" className="type-h3 text-text">
           Precio

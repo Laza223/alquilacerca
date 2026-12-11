@@ -45,7 +45,7 @@ test("favorito, alerta desde el listado, email de la tarea, baja y perfil", asyn
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByTestId("alert-criteria")).toContainText("Alquileres en Luján");
   await sheet.getByRole("radio", { name: "Una vez por día" }).click();
-  await sheet.getByRole("button", { name: "Crear alerta" }).click();
+  await sheet.getByRole("button", { name: "Activar alerta gratis" }).click();
   await expect(sheet).toContainText("Listo, te vamos a avisar");
   await page.keyboard.press("Escape");
 

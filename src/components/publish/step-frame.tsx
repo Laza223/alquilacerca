@@ -123,7 +123,7 @@ export function StepFrame({
         ) : null}
       </div>
       {action ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 px-4 py-3 shadow-soft backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-soft backdrop-blur">
           <div className="mx-auto w-full max-w-form">
             <Button
               type="button"

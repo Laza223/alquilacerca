@@ -164,13 +164,14 @@ async function ZoneResults({
   if (result.total === 0 || result.listings.length === 0) {
     const clear = zonePath(filters)!;
     return (
-      <Empty className="border border-border">
+      <Empty className="border border-border bg-card shadow-card">
         <EmptyHeader>
           <EmptyTitle className="type-h3">
-            {result.total === 0 ? "Todavía no hay avisos con esos filtros" : "No hay más avisos"}
+            {result.total === 0 ? "Hoy no hay alquileres con esa combinación" : "No hay más avisos"}
           </EmptyTitle>
           <EmptyDescription className="type-body text-text-muted">
-            Probá quitar algún filtro o pedinos que te avisemos cuando aparezca algo nuevo.
+            Activá una alerta gratis para enterarte apenas entre uno en esta zona, o probá con menos
+            filtros.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="flex flex-col gap-2 sm:flex-row sm:justify-center">
@@ -254,7 +255,7 @@ export async function ZonePage({
     isLinkable(localityCounts.find((l) => l.slug === n.slug)?.count ?? 0, minToIndex),
   );
   const linkClass =
-    "inline-flex h-11 items-center rounded-full border border-border px-4 text-text hover:bg-surface";
+    "inline-flex h-11 items-center rounded-full border border-border-strong bg-card px-4 text-text transition-colors hover:border-text/35 hover:bg-surface";
 
   return (
     <div className="mx-auto flex w-full max-w-content flex-col gap-6 px-4 py-6">

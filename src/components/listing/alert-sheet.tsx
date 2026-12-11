@@ -135,7 +135,7 @@ export function AlertButton({
             {result.kind === "done" ? (
               <div className="flex flex-col gap-3">
                 <p className="flex items-center gap-2 type-body text-text">
-                  <CheckCircle2 className="size-5 text-primary" aria-hidden />
+                  <CheckCircle2 className="size-5 text-success" aria-hidden />
                   {words.join(" · ")}
                 </p>
                 <Button asChild variant="secondary" block>
@@ -169,7 +169,7 @@ export function AlertButton({
                       id={`${id}-locality`}
                       value={localitySlug}
                       onChange={(event) => setLocalitySlug(event.target.value)}
-                      className="h-12 w-full rounded-lg border border-border bg-bg px-3 text-base text-text outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-solid"
+                      className="h-12 w-full rounded-lg border border-border-strong bg-surface px-3 text-base text-text outline-none focus-visible:border-primary focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-primary/15"
                     >
                       <option value="">Elegí una localidad</option>
                       {localities.map((option) => (
@@ -219,7 +219,7 @@ export function AlertButton({
                   </p>
                 ) : null}
                 <Button type="submit" block disabled={result.kind === "sending"}>
-                  {result.kind === "sending" ? "Creando…" : "Crear alerta"}
+                  {result.kind === "sending" ? "Activando alerta…" : "Activar alerta gratis"}
                 </Button>
               </form>
             )}

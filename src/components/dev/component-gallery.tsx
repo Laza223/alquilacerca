@@ -65,11 +65,13 @@ export function ComponentGallery() {
       </Section>
 
       <Section title="Tipografía">
-        <p className="type-display">Alquileres de dueño directo</p>
+        <p className="type-eyebrow text-primary">Dueño directo · 0% comisión</p>
+        <p className="type-display">Alquilá sin inmobiliarias ni comisión en tu zona</p>
         <p className="type-h1">Título de página</p>
         <p className="type-h2">Título de sección</p>
         <p className="type-h3">Título de tarjeta</p>
         <p className="type-price">{formatMoney(450000)}</p>
+        <p className="type-price-card">{formatMoney(380000)}</p>
         <p className="type-body">Texto general del sitio, en Inter de 16 píxeles.</p>
         <p className="type-small text-text-muted">Datos de apoyo · Expensas {formatMoney(85000)}</p>
         <p className="type-caption">Etiqueta</p>
@@ -77,10 +79,11 @@ export function ComponentGallery() {
 
       <Section title="Botones">
         <div className="flex max-w-sm flex-col gap-3">
-          <Button>Publicá tu propiedad</Button>
+          <Button>Armar mi aviso gratis</Button>
           <Button variant="secondary">Guardar borrador</Button>
+          <Button variant="tertiary">Acción de apoyo</Button>
           <Button variant="text" size="md">
-            Ver más
+            Ver todos los alquileres →
           </Button>
           <Button variant="whatsapp">Contactar por WhatsApp</Button>
           <Button variant="danger">

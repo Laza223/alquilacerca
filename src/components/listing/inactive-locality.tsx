@@ -34,7 +34,7 @@ export function InactiveLocality({
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <MapPinOff className="text-primary" />
+            <MapPinOff />
           </EmptyMedia>
           <EmptyTitle className="type-h1">
             <h1>Todavía no llegamos a {name}</h1>
@@ -71,7 +71,7 @@ export function InactiveLocality({
               <li key={locality.slug}>
                 <Link
                   href={localityPath(locality.provinceSlug, locality.slug)}
-                  className="inline-flex h-11 items-center rounded-full border border-border px-4 text-text hover:bg-surface"
+                  className="inline-flex h-11 items-center rounded-full border border-border-strong bg-card px-4 text-text transition-colors hover:border-text/35 hover:bg-surface"
                 >
                   {locality.name}
                 </Link>

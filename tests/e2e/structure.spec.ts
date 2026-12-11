@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("la home muestra la marca, la barra y el pie", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Alquileres de dueño directo, sin comisión",
+    "Alquilá sin inmobiliarias ni comisión en tu zona",
   );
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: /AlquilaCerca/ })).toBeVisible();
@@ -45,8 +45,10 @@ test("nada se desborda a 360 píxeles", async ({ page }) => {
 test("una dirección que no existe muestra la pantalla de no encontrada", async ({ page }) => {
   const response = await page.goto("/esta-pagina-no-existe");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ir al inicio" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Esta página no existe o el aviso ya se dio de baja" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Volver a los alquileres" })).toBeVisible();
 });
 
 test("el sitio no se indexa antes del lanzamiento y tiene sus íconos", async ({

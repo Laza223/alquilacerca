@@ -41,7 +41,7 @@ export function AccountMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={`Tu cuenta: ${label}`}>
-          <CircleUserRound className="size-6 text-primary" aria-hidden="true" />
+          <CircleUserRound className="size-6 text-text" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
