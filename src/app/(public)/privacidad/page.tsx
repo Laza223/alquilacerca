@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/legal-document";
 import { PRIVACY_MARKDOWN } from "@/content/legal/privacy";
 import { getDb } from "@/db/client";
-import { legalIdentity } from "@/lib/legal-identity";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { fillPlaceholders } from "@/lib/simple-markdown";
 import { getSetting } from "@/modules/settings";
 
@@ -22,7 +22,7 @@ export default async function PrivacyPage() {
       title="Política de privacidad de AlquilaCerca"
       subtitle="Vigente desde el 11 de diciembre de 2026."
       markdown={fillPlaceholders(PRIVACY_MARKDOWN, {
-        ...legalIdentity(),
+        email: CONTACT_EMAIL,
         draftDays: String(draftDays),
       })}
     />

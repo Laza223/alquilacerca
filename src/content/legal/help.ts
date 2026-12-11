@@ -47,7 +47,7 @@ Entrá a [Mi cuenta](/mi-cuenta) y marcalo como alquilado.
 
 ## Escribinos
 
-Escribinos a {{email}}. Atendemos {{hours}}.
+Escribinos a {{email}}.
 
 Más detalle en los [términos y condiciones](/terminos) y la [política de privacidad](/privacidad).
 `;

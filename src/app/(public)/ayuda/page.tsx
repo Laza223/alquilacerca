@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/legal-document";
 import { HELP_MARKDOWN } from "@/content/legal/help";
-import { legalIdentity } from "@/lib/legal-identity";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { fillPlaceholders } from "@/lib/simple-markdown";
 
 export const metadata: Metadata = {
@@ -12,6 +12,9 @@ export const metadata: Metadata = {
 
 export default function HelpPage() {
   return (
-    <LegalDocument title="Ayuda" markdown={fillPlaceholders(HELP_MARKDOWN, legalIdentity())} />
+    <LegalDocument
+      title="Ayuda"
+      markdown={fillPlaceholders(HELP_MARKDOWN, { email: CONTACT_EMAIL })}
+    />
   );
 }

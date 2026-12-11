@@ -13,17 +13,9 @@ Este resumen no reemplaza el resto del texto. Si algo del resumen y del texto no
 
 ## 1. Quién está detrás de AlquilaCerca
 
-AlquilaCerca, en alquilacerca.com, es un servicio prestado por:
+AlquilaCerca es el sitio de avisos de alquiler que funciona en alquilacerca.com. En este texto, "AlquilaCerca", "nosotros" o "el sitio" nombran a quienes lo administran.
 
-- **Titular:** {{name}}
-- **CUIT:** {{cuit}}
-- **Condición fiscal:** {{taxStatus}}
-- **Domicilio:** {{address}}
-- **Email de atención:** {{email}}
-- **Área responsable de consultas y reclamos:** Atención al usuario
-- **Horario de atención:** {{hours}}
-
-La persona titular es quien presta el servicio, cobra y emite el comprobante. En este texto, "AlquilaCerca", "nosotros" o "el sitio" la nombran a ella.
+Para consultas y reclamos, escribinos a {{email}}.
 
 ## 2. Qué es AlquilaCerca y qué no es
 
@@ -113,7 +105,6 @@ El precio y las condiciones del alquiler los decidís vos, dentro de la ley.
 - Se paga por **Mercado Pago**, con tarjeta de crédito, tarjeta de débito o dinero en cuenta. No se acepta efectivo. El pago lo procesa Mercado Pago y se rige además por sus condiciones. Nosotros no recibimos ni guardamos los datos de tu tarjeta.
 - El aviso se publica **cuando Mercado Pago nos confirma el pago**. La pantalla a la que volvés después de pagar solo informa el estado.
 - La vigencia se cuenta en **días corridos desde que el aviso sale publicado**.
-- Te mandamos el comprobante que corresponda según la ley, al email de tu cuenta o por el medio que te informemos.
 
 ## 9. Revisión antes de cobrar
 
@@ -278,7 +269,7 @@ Podemos actualizar estos términos. La versión vigente y su fecha están en \`/
 
 ## 24. Consultas y reclamos
 
-Escribinos a {{email}}. Atendemos {{hours}}.
+Escribinos a {{email}}.
 
 También podés reclamar ante Defensa del Consumidor: la Oficina Municipal de Información al Consumidor (OMIC) de tu localidad, el organismo provincial o los canales nacionales en argentina.gob.ar.
 
