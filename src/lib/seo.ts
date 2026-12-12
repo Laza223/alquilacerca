@@ -280,6 +280,31 @@ export function homeJsonLd(): JsonLd[] {
   ];
 }
 
+/** Una guía de `/guias`. La firma el sitio: no hay autores con nombre. */
+export function articleJsonLd(guide: {
+  slug: string;
+  title: string;
+  description: string;
+  publishedAt: string;
+  updatedAt: string;
+}): JsonLd {
+  const url = absoluteUrl(`/guias/${guide.slug}`);
+  const organization = { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: guide.title,
+    description: guide.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: "es-AR",
+    datePublished: guide.publishedAt,
+    dateModified: guide.updatedAt,
+    author: organization,
+    publisher: { ...organization, logo: absoluteUrl("/icons/icon-512.png") },
+  };
+}
+
 /** Preguntas frecuentes visibles en la página. No van preguntas que la página no muestre. */
 export function faqJsonLd(items: readonly { question: string; answer: string }[]): JsonLd {
   return {

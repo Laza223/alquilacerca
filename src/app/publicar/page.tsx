@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getDb } from "@/db/client";
 import { JsonLd } from "@/components/seo/json-ld";
 import { HighlightBadge } from "@/components/ui/badge";
+import { guidePath } from "@/content/guides";
 import { formatMoney } from "@/lib/money";
 import { faqJsonLd, MAIN_ZONE, pageRobots } from "@/lib/seo";
 import { findCurrentListing } from "@/modules/listings/drafts";
@@ -219,6 +220,16 @@ export default async function PublishStartPage({
             </details>
           ))}
         </div>
+        <p className="type-small text-text-muted">
+          ¿Es tu primera vez alquilando por tu cuenta? Leé la guía{" "}
+          <Link
+            href={guidePath("publicar-alquiler-sin-inmobiliaria")}
+            className="text-primary underline underline-offset-4"
+          >
+            Cómo publicar tu alquiler sin inmobiliaria
+          </Link>
+          .
+        </p>
       </section>
       <JsonLd data={faqJsonLd(FAQ)} />
     </div>
