@@ -2,28 +2,35 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { localityPath, PROPERTY_TYPE_SLUGS } from "@/lib/slugs";
-import { getActiveLocalities } from "./active-localities";
+import { localityPath } from "@/lib/slugs";
+import { PROPERTY_TYPE_LABELS } from "@/modules/listings/labels";
+import { getActiveLocalities, getFooterTypeLinks } from "./active-localities";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
-
-const PROPERTY_TYPES = [
-  { label: "Departamentos", slug: PROPERTY_TYPE_SLUGS.apartment },
-  { label: "Casas", slug: PROPERTY_TYPE_SLUGS.house },
-  { label: "PH", slug: PROPERTY_TYPE_SLUGS.ph },
-  { label: "Habitaciones", slug: PROPERTY_TYPE_SLUGS.room },
-  { label: "Locales", slug: PROPERTY_TYPE_SLUGS.shop },
-  { label: "Oficinas", slug: PROPERTY_TYPE_SLUGS.office },
-] as const;
 
 const linkClass =
   "inline-flex min-h-11 items-center text-text-muted transition-colors underline-offset-4 hover:text-text hover:underline";
 
 /**
- * Pie: localidades activas, tipos de propiedad, ayuda, términos, privacidad, el email de atención
- * y los botones de arrepentimiento y de baja, que están en todas las páginas.
+ * Pie: localidades activas, tipos de propiedad por localidad, ayuda, términos, privacidad, el
+ * email de atención y los botones de arrepentimiento y de baja, que están en todas las páginas.
+ * Los enlaces por tipo van a páginas de zona que se indexan, nunca a `/buscar` (docs/designs/seo.md).
  */
 export async function SiteFooter() {
-  const localities = await getActiveLocalities();
+  const [localities, typeLinks] = await Promise.all([getActiveLocalities(), getFooterTypeLinks()]);
+  const localityNames = new Map(
+    localities.map((locality) => [`${locality.provinceSlug}/${locality.slug}`, locality.name]),
+  );
+  const typeLinksWithName = typeLinks.flatMap((link) => {
+    const localityName = localityNames.get(`${link.provinceSlug}/${link.localitySlug}`);
+    return localityName
+      ? [
+          {
+            path: link.path,
+            label: `${PROPERTY_TYPE_LABELS[link.propertyType].plural} en ${localityName}`,
+          },
+        ]
+      : [];
+  });
   return (
     <footer className="mt-12 border-t border-border bg-surface">
       <div className="mx-auto grid max-w-content gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -54,20 +61,22 @@ export async function SiteFooter() {
           </nav>
         )}
 
-        <nav aria-labelledby="pie-tipos">
-          <h2 id="pie-tipos" className="font-sans type-small font-semibold text-text">
-            Tipos de propiedad
-          </h2>
-          <ul className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-1">
-            {PROPERTY_TYPES.map((type) => (
-              <li key={type.slug}>
-                <Link href={`/buscar?tipo=${type.slug}`} className={linkClass}>
-                  {type.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {typeLinksWithName.length > 0 && (
+          <nav aria-labelledby="pie-tipos">
+            <h2 id="pie-tipos" className="font-sans type-small font-semibold text-text">
+              Tipos de propiedad
+            </h2>
+            <ul className="mt-1">
+              {typeLinksWithName.map((link) => (
+                <li key={link.path}>
+                  <Link href={link.path} className={linkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <nav aria-labelledby="pie-ayuda" className="flex flex-col">
           <h2 id="pie-ayuda" className="font-sans type-small font-semibold text-text">

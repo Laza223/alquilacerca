@@ -14,7 +14,8 @@ export default function robots(): MetadataRoute.Robots {
         "/api",
         "/mi-cuenta",
         "/admin",
-        "/publicar",
+        // Los pasos del quiz. `/publicar` a secas es la presentación para dueños y se indexa.
+        "/publicar/",
         "/pago",
         "/ingresar",
         "/a/",

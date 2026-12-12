@@ -6,7 +6,7 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl, isZoneIndexable } from "@/lib/seo";
 import { getMinListingsToIndex } from "@/modules/listings/indexing";
 import { catalog } from "@/modules/listings/public";
-import { zonePages } from "@/modules/listings/sitemap";
+import { STATIC_SITEMAP_PATHS, zonePages } from "@/modules/listings/sitemap";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +30,14 @@ export default async function sitemap(props: {
     getMinListingsToIndex(),
   ]);
   const zones = zonePages(rows).filter((page) => isZoneIndexable(page.count, minToIndex));
+  // La home cambia cuando cambia cualquier propiedad visible.
+  const latest = rows.reduce<string | null>(
+    (last, row) => (last === null || row.lastModified > last ? row.lastModified : last),
+    null,
+  );
   return [
-    { url: absoluteUrl("/") },
+    latest ? { url: absoluteUrl("/"), lastModified: latest } : { url: absoluteUrl("/") },
+    ...STATIC_SITEMAP_PATHS.map((path) => ({ url: absoluteUrl(path) })),
     ...zones.map((page) => ({ url: absoluteUrl(page.path), lastModified: page.lastModified })),
   ];
 }

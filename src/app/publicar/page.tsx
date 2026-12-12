@@ -4,17 +4,21 @@ import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { getDb } from "@/db/client";
+import { JsonLd } from "@/components/seo/json-ld";
 import { HighlightBadge } from "@/components/ui/badge";
 import { formatMoney } from "@/lib/money";
+import { faqJsonLd, MAIN_ZONE, pageRobots } from "@/lib/seo";
 import { findCurrentListing } from "@/modules/listings/drafts";
 import { founderSpotsLeft, lowestPublishedPrice } from "@/modules/payments/plan-view";
 import { launchLabel } from "@/modules/payments/price-math";
 import { readViewer } from "./_lib/context";
 
+// Textos en borrador: los aprueba Lazar (docs/designs/seo.md, "Título y descripción").
 export const metadata: Metadata = {
-  title: "Publicá tu alquiler",
-  description:
-    "Publicá tu propiedad en alquiler como dueño directo. Te escriben a tu WhatsApp, sin inmobiliarias.",
+  title: "Publicá tu alquiler sin inmobiliaria, dueño directo",
+  description: `Publicá tu casa, departamento o local en alquiler como dueño directo en ${MAIN_ZONE}. Las consultas te llegan por WhatsApp, sin inmobiliarias.`,
+  alternates: { canonical: "/publicar" },
+  robots: pageRobots(true),
 };
 
 const BENEFITS = [
@@ -216,6 +220,7 @@ export default async function PublishStartPage({
           ))}
         </div>
       </section>
+      <JsonLd data={faqJsonLd(FAQ)} />
     </div>
   );
 }

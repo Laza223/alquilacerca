@@ -6,6 +6,7 @@
  * "Mostrar la dirección exacta".
  */
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { publicEnv } from "@/lib/env";
 import { propertiesText } from "@/lib/counts";
 import { formatMoney } from "@/lib/money";
@@ -41,20 +42,29 @@ export function absoluteUrl(path: string, base = publicEnv.siteUrl): string {
 }
 
 export type ZoneNames = {
+  /** Va en títulos y descripciones: varias localidades tienen homónimos en otras provincias. */
+  provinceName: string;
   localityName: string;
   neighborhoodName: string | null;
   propertyType: PropertyType | null;
 };
 
+/** "Luján, Buenos Aires": la localidad con su provincia, para que no se confunda con un homónimo. */
+function localityWithProvince(zone: Pick<ZoneNames, "localityName" | "provinceName">): string {
+  return `${zone.localityName}, ${zone.provinceName}`;
+}
+
 export function zoneTitle(zone: ZoneNames): string {
-  const place = zone.neighborhoodName
-    ? `${zone.neighborhoodName}, ${zone.localityName}`
-    : zone.localityName;
-  if (zone.propertyType) {
-    return `${PROPERTY_TYPE_LABELS[zone.propertyType].plural} en alquiler en ${place}, dueño directo`;
+  if (zone.neighborhoodName) {
+    const place = `${zone.neighborhoodName}, ${zone.localityName}`;
+    return zone.propertyType
+      ? `${PROPERTY_TYPE_LABELS[zone.propertyType].plural} en alquiler en ${place}, dueño directo`
+      : `Alquileres en ${place} · dueño directo`;
   }
-  if (zone.neighborhoodName) return `Alquileres en ${place} · dueño directo`;
-  return `Alquileres en ${zone.localityName} dueño directo · ${SITE_NAME}`;
+  const place = localityWithProvince(zone);
+  return zone.propertyType
+    ? `${PROPERTY_TYPE_LABELS[zone.propertyType].plural} en alquiler en ${place} · dueño directo`
+    : `Alquileres dueño directo en ${place} · ${SITE_NAME}`;
 }
 
 /** Encabezado visible de la página de zona. */
@@ -80,8 +90,8 @@ export function zoneDescription(
   },
 ): string {
   const place = zone.neighborhoodName
-    ? `${zone.neighborhoodName}, ${zone.localityName}`
-    : zone.localityName;
+    ? `${zone.neighborhoodName}, ${localityWithProvince(zone)}`
+    : localityWithProvince(zone);
   if (stats.count === 0) {
     return `Alquileres de dueño directo en ${place}, sin inmobiliarias. Todavía no hay propiedades publicadas: sé el primero.`;
   }
@@ -97,7 +107,7 @@ export function zoneDescription(
   }
   if (!zone.propertyType) {
     const types = PROPERTY_TYPES.filter((t) => (stats.typeCounts[t] ?? 0) > 0).map((t) =>
-      PROPERTY_TYPE_LABELS[t].plural.toLowerCase(),
+      typeWord(t, "plural"),
     );
     if (types.length) parts.push(`Hay ${joinList(types)}.`);
   }
@@ -106,6 +116,85 @@ export function zoneDescription(
 
 export function joinList(items: string[]): string {
   return items.length > 1 ? `${items.slice(0, -1).join(", ")} y ${items.at(-1)}` : (items[0] ?? "");
+}
+
+/** "departamentos", "casas", "PH": el tipo en minúscula, salvo la sigla. */
+function typeWord(type: PropertyType, form: "singular" | "plural"): string {
+  const label = PROPERTY_TYPE_LABELS[type][form];
+  return type === "ph" ? label : label.toLowerCase();
+}
+
+/** Cuántos barrios se nombran en el texto de localidad: los que más propiedades tienen. */
+const INTRO_NEIGHBORHOODS = 6;
+
+export type ZoneIntro = { heading: string; paragraphs: string[] };
+
+/**
+ * Texto propio de la página de localidad y de tipo en localidad, armado con las propiedades
+ * visibles (ver docs/designs/seo.md, "Texto de localidad"). Es lo que distingue una localidad
+ * de otra cuando hay pocas. Sin propiedades no hay texto: una página vacía no se rellena.
+ * Textos en borrador: los aprueba Lazar.
+ */
+export function zoneIntro(
+  zone: ZoneNames,
+  stats: {
+    count: number;
+    priceRangeArs: { min: number; max: number } | null;
+    typeCounts: Partial<Record<PropertyType, number>>;
+    neighborhoodCounts: { name: string; count: number }[];
+  },
+): ZoneIntro | null {
+  if (zone.neighborhoodName || stats.count === 0) return null;
+  const place = localityWithProvince(zone);
+
+  const amount = zone.propertyType
+    ? `${stats.count} ${typeWord(zone.propertyType, stats.count === 1 ? "singular" : "plural")}`
+    : countText(stats.count);
+  const first = [
+    `Hoy hay ${amount} en alquiler en ${place}, de dueño directo y sin inmobiliarias en el medio.`,
+  ];
+  if (!zone.propertyType) {
+    const types = PROPERTY_TYPES.filter((type) => (stats.typeCounts[type] ?? 0) > 0).map((type) =>
+      typeWord(type, "plural"),
+    );
+    if (types.length > 1) first.push(`Hay ${joinList(types)}.`);
+  }
+  if (stats.priceRangeArs) {
+    first.push(
+      stats.priceRangeArs.min === stats.priceRangeArs.max
+        ? `El alquiler publicado es de ${formatMoney(stats.priceRangeArs.min)} por mes.`
+        : `Los alquileres publicados van de ${formatMoney(stats.priceRangeArs.min)} a ${formatMoney(stats.priceRangeArs.max)} por mes.`,
+    );
+  }
+  const paragraphs = [first.join(" ")];
+
+  const neighborhoods = [...stats.neighborhoodCounts]
+    .filter((neighborhood) => neighborhood.count > 0)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"))
+    .slice(0, INTRO_NEIGHBORHOODS)
+    .map((neighborhood) => neighborhood.name);
+  if (neighborhoods.length > 0) {
+    paragraphs.push(
+      neighborhoods.length === 1
+        ? `Por ahora las publicaciones están en ${neighborhoods[0]}.`
+        : `Los barrios con más publicaciones son ${joinList(neighborhoods)}.`,
+    );
+  }
+
+  // Mascotas no es un dato de locales ni de oficinas.
+  const commercial = zone.propertyType === "shop" || zone.propertyType === "office";
+  paragraphs.push(
+    `Cada publicación muestra el precio, las expensas, las garantías que acepta el dueño${
+      commercial ? " y cada cuánto se ajusta" : ", cada cuánto se ajusta y si se permiten mascotas"
+    }. Si te interesa, le escribís al dueño por WhatsApp.`,
+  );
+
+  return {
+    heading: zone.propertyType
+      ? `Alquilar ${typeWord(zone.propertyType, "plural")} en ${zone.localityName} sin inmobiliaria`
+      : `Alquilar en ${zone.localityName} sin inmobiliaria`,
+    paragraphs,
+  };
 }
 
 function placeOf(listing: Pick<PublicListingCard, "zone">): string {
@@ -158,10 +247,11 @@ export function breadcrumbJsonLd(crumbs: Crumb[]): JsonLd {
   };
 }
 
-export function itemListJsonLd(listings: PublicListingCard[]): JsonLd {
+export function itemListJsonLd(listings: PublicListingCard[], name?: string): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
+    ...(name ? { name } : {}),
     itemListElement: listings.map((listing, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -178,6 +268,7 @@ export function homeJsonLd(): JsonLd[] {
       name: SITE_NAME,
       url: absoluteUrl("/"),
       logo: absoluteUrl("/icons/icon-512.png"),
+      email: CONTACT_EMAIL,
     },
     {
       "@context": "https://schema.org",
@@ -187,6 +278,19 @@ export function homeJsonLd(): JsonLd[] {
       inLanguage: "es-AR",
     },
   ];
+}
+
+/** Preguntas frecuentes visibles en la página. No van preguntas que la página no muestre. */
+export function faqJsonLd(items: readonly { question: string; answer: string }[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
 }
 
 const SCHEMA_TYPES: Record<PropertyType, string> = {
