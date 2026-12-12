@@ -201,6 +201,8 @@ test("el dueño administra su aviso desde el panel", async ({ page }) => {
   });
   await page.getByTestId("location-map").locator("canvas").focus();
   await page.keyboard.press("ArrowRight");
+  // El teclado mueve el mapa con una animación: el punto recién se guarda cuando termina.
+  await expect(page.getByTestId("location-map-canvas")).toHaveAttribute("data-moved", "true");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   const sheet = page.getByTestId("edit-review-sheet");
   await expect(sheet.getByText("Tu publicación va a revisión")).toBeVisible();
