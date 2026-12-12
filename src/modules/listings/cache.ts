@@ -8,6 +8,7 @@
  * seguir hasta 60 segundos en una página guardada.
  */
 import { revalidateTag, unstable_cache } from "next/cache";
+import { queueIndexNow } from "./indexnow";
 
 export const CATALOG_REVALIDATE_SECONDS = 60;
 export const CATALOG_TAG = "catalog";
@@ -37,6 +38,8 @@ export type InvalidateListing = (code: number) => void;
 export function invalidateListing(code: number): void {
   revalidateTag(CATALOG_TAG, { expire: 0 });
   revalidateTag(listingTag(code), { expire: 0 });
+  // Lo que cambia en el catálogo también se les avisa a los buscadores (después de responder).
+  queueIndexNow(code);
 }
 
 /** Invalida localidades y barrios (los cambia admin). */

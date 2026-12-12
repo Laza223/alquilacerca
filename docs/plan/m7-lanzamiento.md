@@ -29,8 +29,8 @@ P-08 Ayuda y páginas legales. Se completan los enganches que dejaron M3, M4 y M
 
 ### Compartir
 
-1. **Imagen por aviso.** Generarla al publicarse el aviso y cuando cambian el precio, el título o la portada. Guardarla y servirla con la versión en la dirección. Contenido y formato según [seo](../designs/seo.md).
-2. **Imagen por zona.** Una por localidad, con su nombre y el logo.
+1. **Imagen por aviso.** Hecha en M8: se genera al pedirla, con la versión en la dirección. Contenido y formato según [seo](../designs/seo.md).
+2. **Imagen por zona.** Hecha en M8: una por localidad, con su nombre, la provincia y el logo.
 3. **Pieza para historias.** Versión vertical del aviso, descargable desde P-75.
 4. **Comprobación.** Probar el enlace de un aviso en WhatsApp, en Facebook y en Instagram, y confirmar que muestra la imagen correcta.
 
