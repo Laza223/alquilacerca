@@ -18,6 +18,7 @@ import {
   getPublicListingPage,
   getSimilarListings,
   getZoneBreakdown,
+  listListingPaths,
   listLocalitiesWithCounts,
   listSitemapListings,
   listSitemapZoneRows,
@@ -48,6 +49,12 @@ async function collectPublicOutput(): Promise<unknown[]> {
   out.push(await listLocalitiesWithCounts(db));
   out.push(await getPriceRangeArs(db));
   out.push(await listSitemapListings(db));
+  out.push(
+    await listListingPaths(
+      db,
+      Array.from({ length: 400 }, (_, index) => index + 1),
+    ),
+  );
   out.push(await listSitemapZoneRows(db));
   for (const localitySlug of LOCALITIES) {
     const zone = { provinceSlug: "buenos-aires", localitySlug };
@@ -208,6 +215,22 @@ describe("lectura pública de avisos", () => {
     const page = await getPublicListingPage(db, row!.code);
     expect(page?.state).toBe("visible");
     if (page && page.state !== "gone") expect(page.listing.exactLocation?.street).toBe(row!.street);
+  });
+});
+
+describe("direcciones para IndexNow", () => {
+  it("son las mismas que usa el mapa del sitio, también para un aviso que ya no está", async () => {
+    const sitemap = await listSitemapListings(db);
+    const codes = sitemap.map((item) => Number(item.path.split("-").at(-1)));
+    const paths = await listListingPaths(db, codes);
+    expect(new Set(paths)).toEqual(new Set(sitemap.map((item) => item.path)));
+    const [hidden] = await db
+      .select({ code: listings.code })
+      .from(listings)
+      .where(sql`${listings.status} <> 'active' and ${listings.code} is not null`)
+      .limit(1);
+    if (hidden?.code) expect(await listListingPaths(db, [hidden.code])).toHaveLength(1);
+    expect(await listListingPaths(db, [])).toEqual([]);
   });
 });
 

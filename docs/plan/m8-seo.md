@@ -97,7 +97,7 @@ M7. Lazar aporta: la decisión de abrir el sitio a los buscadores, el registro d
 
 13. **Guías.** `/guias` y `/guias/[slug]`, con datos estructurados de artículo, migas, enlaces desde el pie, la home y `/publicar`, y lugar en el mapa del sitio. Reusa el componente que muestra las páginas legales.
 14. **Precios por localidad.** Bloque con la mediana de los avisos visibles, solo donde haya una muestra suficiente. El mínimo sale de `app_settings`.
-15. **Aviso inmediato a Bing.** Al publicarse un aviso se informa su dirección por IndexNow.
+15. **Aviso inmediato a Bing.** Cuando un aviso se publica, cambia lo que muestra o deja de estar, se informa su dirección por IndexNow (no por el nombre del dueño ni por cada foto suelta).
 
 Calendario:
 

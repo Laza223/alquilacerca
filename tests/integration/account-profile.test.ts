@@ -118,13 +118,17 @@ describe("perfil", () => {
     const lujan = await activeLocality(db);
     const listing = await insertListing(db, lujan, activeValues(owner.id));
     await insertListing(db, lujan, { ownerId: owner.id });
-    const invalidated: number[] = [];
+    const invalidated: { code: number; notifySearch: boolean | undefined }[] = [];
     await updateAccountProfile(
       db,
       owner.id,
       { firstName: "Marta", lastName: "Prueba", whatsapp: "2323 555666", hideName: true },
-      { invalidate: (code) => invalidated.push(code) },
+      {
+        invalidate: (code, options) =>
+          invalidated.push({ code, notifySearch: options?.notifySearch }),
+      },
     );
-    expect(invalidated).toEqual([listing.code]);
+    // El nombre del dueño no le importa a un buscador: no se avisa a IndexNow.
+    expect(invalidated).toEqual([{ code: listing.code, notifySearch: false }]);
   });
 });

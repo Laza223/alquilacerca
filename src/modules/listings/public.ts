@@ -13,7 +13,22 @@
  * Las funciones que reciben `db` son las que se prueban. Las páginas usan `catalog`,
  * que agrega la caché de 60 segundos.
  */
-import { and, asc, count, desc, eq, gte, max, min, ne, not, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  max,
+  min,
+  ne,
+  not,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getDb, type Database } from "@/db/client";
 import {
   alertDeliveries,
@@ -680,6 +695,27 @@ export async function listSitemapListings(db: Database): Promise<SitemapListing[
     path: buildListingPath(row),
     lastModified: row.updatedAt.toISOString(),
   }));
+}
+
+/**
+ * Dirección pública de cada aviso, esté visible o no: para avisarle a los buscadores que una
+ * ficha cambió o dejó de estar (IndexNow). Solo usa lo que ya va en la dirección.
+ */
+export async function listListingPaths(db: Database, codes: number[]): Promise<string[]> {
+  if (codes.length === 0) return [];
+  const rows = await db
+    .select({
+      code: listings.code,
+      propertyType: listings.propertyType,
+      rooms: listings.rooms,
+      localityName: localities.name,
+      neighborhoodName: neighborhoods.name,
+    })
+    .from(listings)
+    .innerJoin(localities, eq(localities.id, listings.localityId))
+    .leftJoin(neighborhoods, eq(neighborhoods.id, listings.neighborhoodId))
+    .where(inArray(listings.code, codes));
+  return rows.map(buildListingPath);
 }
 
 /** Desglose de todas las localidades activas, para decidir qué páginas de zona van al mapa del sitio. */

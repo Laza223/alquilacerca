@@ -7,19 +7,20 @@ import { ViewTracker } from "@/components/listing/view-tracker";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
-  absoluteUrl,
   breadcrumbJsonLd,
   listingDescription,
   listingJsonLd,
+  listingShareImagePath,
   listingTitle,
   pageRobots,
+  SHARE_IMAGE_SIZE,
+  shareImageVersion,
   type Crumb,
 } from "@/lib/seo";
 import { parseListingCode } from "@/lib/slugs";
 import { zonePath } from "@/modules/listings/filters";
 import { PROPERTY_TYPE_LABELS } from "@/modules/listings/labels";
 import { catalog, type PublicListingDetail } from "@/modules/listings/public";
-import { imageUrl } from "@/modules/media/images";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -60,7 +61,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { listing } = page;
   const title = listingTitle(listing);
   const description = listingDescription(listing);
-  const cover = listing.photos[0];
+  const image = {
+    url: listingShareImagePath(listing.code, shareImageVersion(listing)),
+    ...SHARE_IMAGE_SIZE,
+    type: "image/jpeg",
+    alt: title,
+  };
   return {
     title: { absolute: title },
     description,
@@ -71,11 +77,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: listing.path,
-      // La imagen propia de cada aviso llega en M7; mientras tanto, la portada.
-      images: cover
-        ? [{ url: absoluteUrl(imageUrl(cover.storageKey, 1280)), width: 1280, height: 960 }]
-        : undefined,
+      images: [image],
     },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

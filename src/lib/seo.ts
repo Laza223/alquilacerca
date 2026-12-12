@@ -228,6 +228,79 @@ export function listingDescription(listing: PublicListingDetail): string {
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
 }
 
+// --- Imagen para compartir ---------------------------------------------------
+
+/** Lo que dice la imagen para compartir de un aviso. Nunca calle, teléfono ni dueño. */
+export type ListingShareText = {
+  price: string;
+  kind: string;
+  place: string;
+};
+
+export function listingShareText(
+  listing: Pick<
+    PublicListingCard,
+    "propertyType" | "rooms" | "priceAmount" | "priceCurrency" | "zone"
+  >,
+): ListingShareText {
+  const type = PROPERTY_TYPE_LABELS[listing.propertyType].singular;
+  const withRooms =
+    listing.rooms &&
+    listing.propertyType !== "room" &&
+    listing.propertyType !== "shop" &&
+    listing.propertyType !== "office";
+  const rooms = withRooms
+    ? listing.rooms === 1
+      ? " · Monoambiente"
+      : ` · ${listing.rooms} ambientes`
+    : "";
+  return {
+    price: formatMoney(listing.priceAmount, listing.priceCurrency),
+    kind: `${type}${rooms}`,
+    place: placeOf(listing),
+  };
+}
+
+/**
+ * Versión de la imagen para compartir: cambia cuando cambia algo de lo que muestra (precio,
+ * tipo, ambientes, zona, portada o si ya se alquiló). Va en la dirección de la imagen para que
+ * WhatsApp y Facebook tomen la nueva en vez de la que guardaron (docs/designs/seo.md).
+ */
+export function shareImageVersion(
+  listing: Pick<
+    PublicListingDetail,
+    "propertyType" | "rooms" | "priceAmount" | "priceCurrency" | "zone" | "cover" | "status"
+  >,
+): string {
+  const source = [
+    listing.propertyType,
+    listing.rooms ?? "",
+    listing.priceAmount,
+    listing.priceCurrency,
+    listing.zone.localitySlug,
+    listing.zone.neighborhoodSlug ?? "",
+    listing.cover?.storageKey ?? "",
+    listing.status === "rented" ? "rented" : "",
+  ].join("|");
+  // FNV-1a de 32 bits: corto, estable y sin depender del entorno.
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < source.length; index += 1) {
+    hash ^= source.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
+
+export function listingShareImagePath(code: number, version: string): string {
+  return `/og/propiedad/${code}?v=${version}`;
+}
+
+export function zoneShareImagePath(provinceSlug: string, localitySlug: string): string {
+  return `/og/zona/${provinceSlug}/${localitySlug}`;
+}
+
 // --- Datos estructurados ------------------------------------------------------
 
 type JsonLd = Record<string, unknown>;

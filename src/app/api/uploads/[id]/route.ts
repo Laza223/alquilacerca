@@ -22,6 +22,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     );
   }
   // Una foto nueva en un aviso publicado se ve en la ficha al instante.
-  if (listing.publishedAt) invalidateListing(listing.code);
+  // A los buscadores se les avisa al guardar la edición, no por cada foto.
+  if (listing.publishedAt) invalidateListing(listing.code, { notifySearch: false });
   return NextResponse.json({ photo: result.photo });
 }

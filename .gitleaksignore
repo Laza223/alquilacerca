@@ -1,2 +1,5 @@
 # Falso positivo: valor de prueba de CRON_SECRET, ya reemplazado (tests/integration/setup-env.ts).
 2797193ca635ba28793bf7dc0aa4da97174266bd:tests/integration/setup-env.ts:generic-api-key:20
+
+# No es secreto: IndexNow pide publicar la clave en /<clave>.txt (public/). Ver src/modules/listings/indexnow.ts.
+95df81c160e235d0c49da1104857d62a803fcbb4:src/modules/listings/indexnow.ts:generic-api-key:16

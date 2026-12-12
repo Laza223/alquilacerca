@@ -30,9 +30,11 @@ import {
   isZoneIndexable,
   itemListJsonLd,
   pageRobots,
+  SHARE_IMAGE_SIZE,
   zoneDescription,
   zoneHeading,
   zoneIntro,
+  zoneShareImagePath,
   zoneTitle,
   type Crumb,
 } from "@/lib/seo";
@@ -150,7 +152,20 @@ export async function zoneMetadata(
     description,
     alternates: { canonical },
     robots: pageRobots(indexable),
-    openGraph: { title, description, url: canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      images: [
+        {
+          url: zoneShareImagePath(zone.province.slug, zone.locality.slug),
+          ...SHARE_IMAGE_SIZE,
+          type: "image/jpeg",
+          alt: `Alquileres de dueño directo en ${zone.locality.name}`,
+        },
+      ],
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 
