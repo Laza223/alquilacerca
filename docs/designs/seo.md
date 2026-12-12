@@ -106,7 +106,7 @@ Cada aviso tiene su propia imagen para cuando el enlace se comparte en WhatsApp 
 | Formato | JPG de menos de 300 KB, para que WhatsApp lo muestre siempre |
 | Cuándo se genera | Al pedirla: la primera vez que alguien (o una red social) abre su dirección. La guarda la caché de Vercel |
 | Dónde se sirve | `/og/propiedad/[código]?v=[versión]`, armada con la lectura pública del aviso (`src/modules/media/og-image.tsx`) |
-| Caché | La versión sale de lo que muestra la imagen (precio, tipo, ambientes, zona, portada y si ya se alquiló). Si algo cambia, cambia la dirección y las redes toman la imagen nueva. Con la versión vigente se guarda un año |
+| Caché | La versión sale de lo que muestra la imagen (precio, tipo, ambientes, zona, portada y si ya se alquiló). Si algo cambia, cambia la dirección y las redes toman la imagen nueva. Una versión vieja redirige a la vigente sin armar otra imagen. La vigente se guarda un día: si moderación da de baja un aviso, su imagen deja de servirse en menos de 24 horas. Si no se pudo bajar la portada, cinco minutos |
 
 No se guarda en el almacenamiento de fotos: generarla al pedirla evita una tarea más al publicar y sale igual de rápido desde la caché. Las columnas `og_image_key` y `og_image_version` de `listings` quedan sin uso.
 

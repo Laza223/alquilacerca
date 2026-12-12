@@ -28,18 +28,22 @@ export function cachedRead<R>(
   })();
 }
 
-/** Firma de `invalidateListing`. Los módulos la reciben para que las pruebas puedan reemplazarla. */
-export type InvalidateListing = (code: number) => void;
+/**
+ * Firma de `invalidateListing`. Los módulos la reciben para que las pruebas puedan reemplazarla.
+ * `notifySearch: false` cuando el cambio no le importa a un buscador (el nombre del dueño, una
+ * foto suelta mientras se edita): no se avisa a IndexNow.
+ */
+export type InvalidateListing = (code: number, options?: { notifySearch?: boolean }) => void;
 
 /**
  * Invalida todo lo guardado sobre un aviso y los listados donde aparece.
  * Se llama desde acciones de servidor o rutas, después de cambiar el aviso.
  */
-export function invalidateListing(code: number): void {
+export function invalidateListing(code: number, options: { notifySearch?: boolean } = {}): void {
   revalidateTag(CATALOG_TAG, { expire: 0 });
   revalidateTag(listingTag(code), { expire: 0 });
   // Lo que cambia en el catálogo también se les avisa a los buscadores (después de responder).
-  queueIndexNow(code);
+  if (options.notifySearch !== false) queueIndexNow(code);
 }
 
 /** Invalida localidades y barrios (los cambia admin). */

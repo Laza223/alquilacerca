@@ -109,6 +109,7 @@ export async function updateAccountProfile(
       and(eq(listings.ownerId, userId), ne(listings.status, "draft"), isNotNull(listings.code)),
     );
   const invalidate = options.invalidate ?? invalidateListing;
-  for (const row of owned) invalidate(row.code);
+  // El nombre del dueño no cambia nada para un buscador: no se avisa a IndexNow.
+  for (const row of owned) invalidate(row.code, { notifySearch: false });
   return { ok: true };
 }

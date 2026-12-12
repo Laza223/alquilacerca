@@ -40,24 +40,30 @@ const LOGO_WHITE = svgDataUri(
   logoSvg("horizontal", { height: 60, theme: "mono", currentColor: "#FFFFFF" }),
 );
 
-/** Baja la portada en JPG (el generador no lee AVIF ni WebP). Sin portada o si falla, `null`. */
-export async function fetchCoverDataUri(url: string | null): Promise<string | null> {
-  if (!url) return null;
+export type CoverResult =
+  | { status: "ok"; dataUri: string }
+  | { status: "none" }
+  /** Había portada pero no se pudo bajar: la imagen sale sin foto y no se guarda mucho tiempo. */
+  | { status: "failed" };
+
+/** Baja la portada en JPG (el generador no lee AVIF ni WebP). */
+export async function fetchCover(url: string | null): Promise<CoverResult> {
+  if (!url) return { status: "none" };
   try {
     const response = await fetch(url, {
       headers: { accept: "image/jpeg" },
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return null;
+    if (!response.ok) return { status: "failed" };
     const source = Buffer.from(await response.arrayBuffer());
     // Recortada al tamaño del panel: pesa menos y no depende del formato que llegó.
     const jpeg = await sharp(source)
       .resize(PHOTO_WIDTH, HEIGHT, { fit: "cover" })
       .jpeg({ quality: 85 })
       .toBuffer();
-    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+    return { status: "ok", dataUri: `data:image/jpeg;base64,${jpeg.toString("base64")}` };
   } catch {
-    return null;
+    return { status: "failed" };
   }
 }
 
