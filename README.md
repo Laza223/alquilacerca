@@ -261,6 +261,8 @@ Las alertas solo avisan avisos publicados después de crear la alerta, y nunca e
 | `pnpm brand:wordmark` | Regenera los trazos del wordmark desde la tipografía |
 | `pnpm brand:assets` | Regenera ícono de pestaña, íconos de aplicación, imagen para compartir y logo de emails |
 
+Las pruebas de integración usan una base propia por carpeta de trabajo (`alquilacerca_<carpeta>_<código>_test`), que se crea sola: así varios worktrees pueden correrlas a la vez. `TEST_DATABASE_URL` la reemplaza. Las bases de worktrees borrados quedan en el Postgres local hasta que las borres. Las de punta a punta usan `DATABASE_URL`, la misma base de desarrollo, que todos los worktrees comparten.
+
 La primera vez que corras las pruebas de punta a punta: `pnpm exec playwright install chromium`.
 
 ### Versiones fijadas
