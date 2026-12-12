@@ -1,8 +1,17 @@
 "use client";
 
-import { Bell, CircleUserRound, Heart, LogOut, Megaphone, UserRound } from "lucide-react";
+import {
+  Bell,
+  CircleUserRound,
+  Heart,
+  LogOut,
+  Megaphone,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,6 +32,21 @@ export function AccountMenu() {
   const { data: session, isPending } = authClient.useSession();
   const pathname = usePathname();
   const router = useRouter();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const signedIn = Boolean(session);
+
+  // El rol no viaja en la sesión del navegador: se pregunta aparte, solo con sesión iniciada.
+  useEffect(() => {
+    if (!signedIn) return;
+    let active = true;
+    fetch("/api/cuenta/admin", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { admin: false }))
+      .then((data: { admin?: boolean }) => active && setIsAdmin(data.admin === true))
+      .catch(() => active && setIsAdmin(false));
+    return () => {
+      active = false;
+    };
+  }, [signedIn]);
 
   if (isPending) return <Skeleton className="h-11 w-11 rounded-full" />;
 
@@ -62,6 +86,14 @@ export function AccountMenu() {
             </Link>
           </DropdownMenuItem>
         ))}
+        {signedIn && isAdmin ? (
+          <DropdownMenuItem asChild className="min-h-11 cursor-pointer text-base">
+            <Link href="/admin">
+              <ShieldCheck aria-hidden="true" />
+              Administración
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="min-h-11 cursor-pointer text-base"
