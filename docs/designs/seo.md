@@ -14,6 +14,7 @@ Define las direcciones del sitio, qué se le muestra a los buscadores y cómo se
 | Barrio | `/[provincia]/[localidad]/[barrio]` | `/buenos-aires/lujan/centro` |
 | Tipo en un barrio | `/[provincia]/[localidad]/[barrio]/[tipo]` | `/buenos-aires/lujan/centro/departamentos` |
 | Ficha | `/propiedad/[descripcion]-[codigo]` | `/propiedad/departamento-2-ambientes-lujan-centro-1042` |
+| Guías | `/guias` y `/guias/[slug]` | `/guias/publicar-alquiler-sin-inmobiliaria` |
 | Buscador libre | `/buscar?...` | No indexable |
 
 ### Palabras de tipo
@@ -50,6 +51,7 @@ El tercer tramo de la dirección puede ser un tipo o un barrio. Primero se compa
 | `/publicar` (presentación para dueños) | Sí | Es la página que responde a "publicar alquiler dueño directo" |
 | Pasos de publicar, panel, admin, login, pago | No | Bloqueadas también en `robots.txt` |
 | Páginas legales y de ayuda | Sí | |
+| Guías | Sí | Cada guía se publica cuando Lazar aprueba el texto |
 
 Una página de zona vacía o casi vacía le resta calidad al sitio ante los buscadores. Por eso se indexa recién cuando tiene contenido.
 
@@ -88,6 +90,7 @@ La página de localidad y la de tipo en localidad muestran, debajo del listado, 
 - **Todas las páginas de zona y las fichas:** migas de pan.
 - **Home:** organización (con el email de atención) y sitio.
 - **Publicar:** sus preguntas frecuentes.
+- **Guías:** artículo firmado por el sitio, con fecha de publicación y de actualización, y migas de pan.
 
 Lo que nunca va en los datos estructurados: teléfono, email, nombre completo del dueño, calle y coordenadas exactas. La calle y las coordenadas van solo si el dueño activó "Mostrar la dirección exacta"; en ese caso se usa el punto real.
 
@@ -122,7 +125,7 @@ Solo se enlazan páginas que cumplen la condición para indexarse.
 
 ## Mapa del sitio y robots
 
-- El mapa del sitio se genera solo, con las páginas indexables y su fecha de última modificación, en dos archivos: `/sitemap/zonas.xml` (home, zonas con contenido, `/publicar`, ayuda y páginas legales) y `/sitemap/fichas.xml` (fichas visibles y alquiladas recientes). `robots.txt` apunta a los dos.
+- El mapa del sitio se genera solo, con las páginas indexables y su fecha de última modificación, en dos archivos: `/sitemap/zonas.xml` (home, zonas con contenido, `/publicar`, ayuda, páginas legales y guías) y `/sitemap/fichas.xml` (fichas visibles y alquiladas recientes). `robots.txt` apunta a los dos.
 - `robots.txt` permite el sitio público y bloquea `/api`, `/mi-cuenta`, `/admin`, `/publicar/` (los pasos, no la presentación), `/pago`, `/ingresar`, `/a` y `/buscar`.
 - El mapa del sitio se envía a Google Search Console al lanzar.
 
@@ -145,6 +148,6 @@ Los buscadores miden la velocidad. Los objetivos están en [mvp-alquilacerca](mv
 
 El plan y el calendario están en [M8](../plan/m8-seo.md).
 
-- Guías para dueños e inquilinos de la zona, en `/guias`.
+- Guías para dueños e inquilinos de la zona, en `/guias`. El contenido vive en `src/content/guides/` y usa el mismo componente que las páginas legales. El pie y `/publicar` las enlazan.
 - Precios por localidad calculados con los propios avisos.
 - Páginas por característica ("acepta mascotas", "sin expensas") cuando haya volumen para llenarlas.

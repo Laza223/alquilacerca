@@ -3,6 +3,7 @@
  * (`/sitemap/zonas.xml` y `/sitemap/fichas.xml`). Solo lo indexable.
  */
 import type { MetadataRoute } from "next";
+import { GUIDES, GUIDES_PATH, guidePath } from "@/content/guides";
 import { absoluteUrl, isZoneIndexable } from "@/lib/seo";
 import { getMinListingsToIndex } from "@/modules/listings/indexing";
 import { catalog } from "@/modules/listings/public";
@@ -38,6 +39,11 @@ export default async function sitemap(props: {
   return [
     latest ? { url: absoluteUrl("/"), lastModified: latest } : { url: absoluteUrl("/") },
     ...STATIC_SITEMAP_PATHS.map((path) => ({ url: absoluteUrl(path) })),
+    { url: absoluteUrl(GUIDES_PATH) },
+    ...GUIDES.map((guide) => ({
+      url: absoluteUrl(guidePath(guide.slug)),
+      lastModified: guide.updatedAt,
+    })),
     ...zones.map((page) => ({ url: absoluteUrl(page.path), lastModified: page.lastModified })),
   ];
 }

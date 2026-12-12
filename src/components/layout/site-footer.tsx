@@ -89,6 +89,11 @@ export async function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/guias" className={linkClass}>
+                Guías
+              </Link>
+            </li>
+            <li>
               <Link href="/terminos" className={linkClass}>
                 Términos y condiciones
               </Link>
