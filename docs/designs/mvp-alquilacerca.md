@@ -243,7 +243,7 @@ Ver el recorrido en [flujos](flujos.md) y las reglas en [moderacion-y-privacidad
   - Responde con caché de un año: una clave no cambia nunca de contenido. Guarda cada ancho y formato en la caché de Cloudflare, e ignora lo que venga después de `?`. Los errores no se guardan.
   - Si la transformación falla, por ejemplo porque se agotó el cupo gratis del mes, responde 503. No manda el archivo original.
 - Sin `NEXT_PUBLIC_IMAGES_URL` (local y vistas previas sin Cloudflare), las fotos salen de `/api/imagenes/<ancho>/<clave>`, que genera fotos de ejemplo para las claves `demo/` y responde 404 en producción.
-- El mapa de zona usa MapLibre con el estilo de OpenFreeMap. Se carga recién cuando la sección está por entrar en pantalla. Su archivo de trabajo se copia a `public/vendor/` al instalar dependencias (`scripts/copy-maplibre-worker.mjs`).
+- El mapa de zona usa MapLibre con el estilo de OpenFreeMap. Se carga recién cuando la sección está por entrar en pantalla. Su archivo de trabajo se copia a `public/vendor/` cada vez que se levanta o compila el sitio (`scripts/copy-maplibre-worker.mjs`, dentro de `pnpm dev` y `pnpm build`). No va en `postinstall`: con la caché de Vercel ese paso se saltea.
 
 ### Tareas programadas
 

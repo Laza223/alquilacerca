@@ -35,6 +35,6 @@ Thumbs.db
 # worktrees de sesiones
 .claude/worktrees/
 
-# Worker de MapLibre, copiado al instalar (scripts/copy-maplibre-worker.mjs)
+# Worker de MapLibre, copiado al levantar o compilar (scripts/copy-maplibre-worker.mjs)
 /public/vendor/
 .playwright-mcp/

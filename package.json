@@ -8,9 +8,8 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "postinstall": "node scripts/copy-maplibre-worker.mjs",
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/copy-maplibre-worker.mjs && next dev",
+    "build": "node scripts/copy-maplibre-worker.mjs && next build",
     "start": "next start",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

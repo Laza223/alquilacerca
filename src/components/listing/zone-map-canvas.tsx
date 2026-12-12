@@ -10,7 +10,7 @@ import { ZONE_CIRCLE_RADIUS_M } from "@/modules/geo/public-point";
 /** Estilo claro de OpenFreeMap: sin costo por uso y sin clave. */
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 const PRIMARY = "#0F766E";
-/** Copiado al instalar (scripts/copy-maplibre-worker.mjs): el empaquetado de Next.js lo cambia de lugar. */
+/** Copiado al levantar o compilar (scripts/copy-maplibre-worker.mjs): Next.js lo cambia de lugar. */
 const WORKER_URL = "/vendor/maplibre-gl-worker.mjs";
 
 type Props = { center: GeoPoint; exactPoint: GeoPoint | null; label: string };
