@@ -98,6 +98,8 @@ export async function fillLocation(page: Page, locality = "Luján") {
   await map.locator("canvas").focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowDown");
+  // El teclado mueve el mapa con una animación: el punto recién se guarda cuando termina.
+  await expect(page.getByTestId("location-map-canvas")).toHaveAttribute("data-moved", "true");
   await expect(page.getByText("Los inquilinos van a ver una zona aproximada")).toBeVisible();
   await expectNoHorizontalScroll(page);
   await page.getByRole("button", { name: "Guardar ubicación" }).click();

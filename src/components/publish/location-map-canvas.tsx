@@ -44,6 +44,9 @@ export default function LocationMapCanvas({ center, zoom, onMove }: Props) {
       if (programmatic.current) return;
       const { lng, lat } = map.getCenter();
       onMoveRef.current({ lat, lng });
+      // Para las pruebas: el punto recién existe cuando termina el movimiento (el teclado anima
+      // 300 ms). Guardar antes manda el punto vacío.
+      container.current?.setAttribute("data-moved", "true");
     });
     map.on("load", () => container.current?.setAttribute("data-ready", "true"));
     mapRef.current = map;
@@ -63,6 +66,7 @@ export default function LocationMapCanvas({ center, zoom, onMove }: Props) {
       return;
     }
     programmatic.current = true;
+    container.current?.removeAttribute("data-moved");
     map.jumpTo({ center: [center.lng, center.lat], zoom });
     programmatic.current = false;
   }, [center.lat, center.lng, zoom]);
