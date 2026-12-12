@@ -32,6 +32,7 @@ import {
   pageRobots,
   zoneDescription,
   zoneHeading,
+  zoneIntro,
   zoneTitle,
   type Crumb,
 } from "@/lib/seo";
@@ -85,6 +86,7 @@ function zoneFilters(zone: ResolvedZone, searchParams: SearchParamsInput): Catal
 }
 
 const names = (zone: ResolvedZone) => ({
+  provinceName: zone.province.name,
   localityName: zone.locality.name,
   neighborhoodName: zone.neighborhood?.name ?? null,
   propertyType: zone.propertyType,
@@ -155,9 +157,11 @@ export async function zoneMetadata(
 async function ZoneResults({
   filters,
   zoneNames,
+  listName,
 }: {
   filters: CatalogFilters;
   zoneNames: { localityName: string; neighborhoodName: string | null };
+  listName: string;
 }) {
   const result = await catalog.search(filters);
   const alert = alertSheetFromFilters(filters, zoneNames);
@@ -196,7 +200,7 @@ async function ZoneResults({
       ) : null}
       <ListingGrid listings={result.listings} priorityFirst label="Propiedades" />
       <Pagination filters={filters} totalPages={result.totalPages} />
-      <JsonLd data={itemListJsonLd(result.listings)} />
+      <JsonLd data={itemListJsonLd(result.listings, listName)} />
     </div>
   );
 }
@@ -242,6 +246,9 @@ export async function ZonePage({
     propertyType: zone.propertyType,
   });
   const crumbs = crumbsFor(zone);
+  // El texto propio va solo en la primera página y sin filtros: es de la zona, no de una búsqueda.
+  const intro =
+    hasExtraFilters(filters) || filters.page > 1 ? null : zoneIntro(names(zone), summary);
   const place = zone.neighborhood
     ? `${zone.neighborhood.name}, ${zone.locality.name}`
     : zone.locality.name;
@@ -287,8 +294,22 @@ export async function ZonePage({
             localityName: zone.locality.name,
             neighborhoodName: zone.neighborhood?.name ?? null,
           }}
+          listName={`${zoneHeading(names(zone))}, ${zone.province.name}`}
         />
       </Suspense>
+
+      {intro && (
+        <section aria-labelledby="sobre-la-zona" className="flex max-w-prose flex-col gap-3">
+          <h2 id="sobre-la-zona" className="type-h3 text-text">
+            {intro.heading}
+          </h2>
+          {intro.paragraphs.map((paragraph) => (
+            <p key={paragraph} className="type-body text-pretty text-text-muted">
+              {paragraph}
+            </p>
+          ))}
+        </section>
+      )}
 
       {(otherTypes.length > 0 || neighborhoodLinks.length > 0 || nearbyLinks.length > 0) && (
         <section

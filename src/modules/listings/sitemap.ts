@@ -1,5 +1,11 @@
-import { PROPERTY_TYPE_SLUGS } from "@/lib/slugs";
+import { PROPERTY_TYPE_SLUGS, type PropertyType } from "@/lib/slugs";
 import type { SitemapZoneRow } from "./public";
+
+/**
+ * Páginas fijas que se indexan además de la home, las zonas y las fichas
+ * (ver docs/designs/seo.md, "Qué se indexa").
+ */
+export const STATIC_SITEMAP_PATHS = ["/publicar", "/ayuda", "/terminos", "/privacidad"] as const;
 
 /** Agrupa el desglose en páginas de zona: localidad, barrio, tipo y barrio con tipo. */
 export function zonePages(
@@ -23,4 +29,33 @@ export function zonePages(
     }
   }
   return [...pages.values()];
+}
+
+export type TypeInLocalityLink = {
+  path: string;
+  provinceSlug: string;
+  localitySlug: string;
+  propertyType: PropertyType;
+  count: number;
+};
+
+/**
+ * Combinaciones de tipo y localidad ("Departamentos en Luján"), de la que más propiedades
+ * tiene a la que menos. Quien las enlaza filtra las que cumplen la condición para indexarse.
+ */
+export function typeInLocalityLinks(rows: SitemapZoneRow[]): TypeInLocalityLink[] {
+  const links = new Map<string, TypeInLocalityLink>();
+  for (const row of rows) {
+    const path = `/${row.provinceSlug}/${row.localitySlug}/${PROPERTY_TYPE_SLUGS[row.propertyType]}`;
+    const link = links.get(path) ?? {
+      path,
+      provinceSlug: row.provinceSlug,
+      localitySlug: row.localitySlug,
+      propertyType: row.propertyType,
+      count: 0,
+    };
+    link.count += row.count;
+    links.set(path, link);
+  }
+  return [...links.values()].sort((a, b) => b.count - a.count || a.path.localeCompare(b.path));
 }

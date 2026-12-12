@@ -15,6 +15,8 @@ test("la home muestra la marca, la barra y el pie", async ({ page }) => {
     await expect(footer.getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(footer.getByRole("link", { name: "Botón de arrepentimiento" })).toBeVisible();
+  // El pie no manda a /buscar, que no se indexa (docs/designs/seo.md, "Enlaces internos").
+  await expect(footer.locator('a[href^="/buscar"]')).toHaveCount(0);
 });
 
 test("nada se desborda a 360 píxeles", async ({ page }) => {

@@ -1,6 +1,6 @@
 # SEO
 
-Última actualización: 28/11/2026
+Última actualización: 11/12/2026
 
 Define las direcciones del sitio, qué se le muestra a los buscadores y cómo se ve un aviso cuando se comparte. La estructura copia lo que funciona en SoloDueños (páginas por tipo y por zona, enlaces entre ellas) sobre direcciones pensadas para todo el país.
 
@@ -47,7 +47,8 @@ El tercer tramo de la dirección puede ser un tipo o un barrio. Primero se compa
 | Ficha de aviso vencido, eliminado o rechazado | No | Responde 404 y muestra "Este aviso ya no está disponible" con avisos de la zona (P-06). Un código que nunca se publicó responde 404 con "No encontramos este aviso" |
 | Ficha de aviso `rented` hace más de 30 días | No | Igual que el caso anterior |
 | `/buscar` | No | Su dirección canónica apunta a la página de zona más cercana |
-| Publicar, panel, admin, login, pago | No | Bloqueadas también en `robots.txt` |
+| `/publicar` (presentación para dueños) | Sí | Es la página que responde a "publicar alquiler dueño directo" |
+| Pasos de publicar, panel, admin, login, pago | No | Bloqueadas también en `robots.txt` |
 | Páginas legales y de ayuda | Sí | |
 
 Una página de zona vacía o casi vacía le resta calidad al sitio ante los buscadores. Por eso se indexa recién cuando tiene contenido.
@@ -66,19 +67,27 @@ Una página de zona vacía o casi vacía le resta calidad al sitio ante los busc
 | Página | Título | Descripción |
 |---|---|---|
 | Home | Alquileres dueño directo en Luján, Moreno, Pilar y zona · AlquilaCerca | Qué es el sitio y dónde opera |
-| Localidad | Alquileres en [localidad] dueño directo · AlquilaCerca | Cantidad de avisos, rango de precios y tipos disponibles |
-| Tipo en localidad | [Tipo en plural] en alquiler en [localidad], dueño directo | Cantidad y rango de precios |
+| Localidad | Alquileres dueño directo en [localidad], [provincia] · AlquilaCerca | Cantidad de avisos, rango de precios y tipos disponibles |
+| Tipo en localidad | [Tipo en plural] en alquiler en [localidad], [provincia] · dueño directo | Cantidad y rango de precios |
 | Barrio | Alquileres en [barrio], [localidad] · dueño directo | Cantidad y rango de precios |
 | Ficha | [Tipo] [ambientes] amb. en alquiler en [barrio], [localidad] · [precio] | Primeras líneas de la descripción y condiciones principales |
+| Publicar | Publicá tu alquiler sin inmobiliaria, dueño directo · AlquilaCerca | Qué se publica, dónde y cómo llegan las consultas |
 
 Los textos finales los aprueba Lazar. Los números (cantidad, rango de precios) salen de los avisos visibles y se actualizan solos.
+
+La provincia va en el título de la localidad y de sus tipos, y en todas las descripciones de zona. Varias localidades tienen homónimos en otras provincias (Luján de Cuyo, Merlo de San Luis) y sin la provincia el buscador las confunde.
+
+### Texto de localidad
+
+La página de localidad y la de tipo en localidad muestran, debajo del listado, un bloque de texto armado con los avisos visibles: cantidad, tipos, rango de precios, barrios con avisos y cómo es el contacto. Es lo que distingue una localidad de otra cuando hay pocos avisos. No aparece en páginas de barrio, con filtros, de la página 2 en adelante ni cuando la zona no tiene avisos.
 
 ## Datos estructurados
 
 - **Ficha:** aviso inmobiliario con nombre, descripción, fotos, precio, moneda, localidad, provincia, ambientes y superficie.
 - **Listados:** lista de elementos con la dirección de cada ficha.
 - **Todas las páginas de zona y las fichas:** migas de pan.
-- **Home:** organización y buscador del sitio.
+- **Home:** organización (con el email de atención) y sitio.
+- **Publicar:** sus preguntas frecuentes.
 
 Lo que nunca va en los datos estructurados: teléfono, email, nombre completo del dueño, calle y coordenadas exactas. La calle y las coordenadas van solo si el dueño activó "Mostrar la dirección exacta"; en ese caso se usa el punto real.
 
@@ -106,15 +115,15 @@ Copiado de SoloDueños, que enlaza cada página con sus vecinas:
 
 - **En la ficha:** migas de pan (provincia, localidad, barrio, tipo), "Destacados cerca", "Búsquedas relacionadas" (mismo tipo en la localidad, otros tipos en el barrio) y un llamado a publicar en esa zona.
 - **En una página de zona:** otros tipos en la misma zona, el mismo tipo en zonas vecinas y los barrios de la localidad.
-- **En el pie:** las localidades activas y los tipos más buscados.
+- **En el pie:** las localidades activas y las combinaciones de tipo y localidad con más avisos ("Departamentos en Luján"). El pie no enlaza a `/buscar`.
 - **En la home:** localidades activas con su cantidad de avisos.
 
 Solo se enlazan páginas que cumplen la condición para indexarse.
 
 ## Mapa del sitio y robots
 
-- El mapa del sitio se genera solo, con las páginas indexables y su fecha de última modificación, en dos archivos: `/sitemap/zonas.xml` (home y zonas con contenido) y `/sitemap/fichas.xml` (fichas visibles y alquiladas recientes). `robots.txt` apunta a los dos.
-- `robots.txt` permite el sitio público y bloquea `/api`, `/mi-cuenta`, `/admin`, `/publicar`, `/pago`, `/ingresar`, `/a` y `/buscar`.
+- El mapa del sitio se genera solo, con las páginas indexables y su fecha de última modificación, en dos archivos: `/sitemap/zonas.xml` (home, zonas con contenido, `/publicar`, ayuda y páginas legales) y `/sitemap/fichas.xml` (fichas visibles y alquiladas recientes). `robots.txt` apunta a los dos.
+- `robots.txt` permite el sitio público y bloquea `/api`, `/mi-cuenta`, `/admin`, `/publicar/` (los pasos, no la presentación), `/pago`, `/ingresar`, `/a` y `/buscar`.
 - El mapa del sitio se envía a Google Search Console al lanzar.
 
 ## Privacidad frente a recolectores
@@ -134,6 +143,8 @@ Los buscadores miden la velocidad. Los objetivos están en [mvp-alquilacerca](mv
 
 ## Para después del lanzamiento
 
-- Precios por barrio calculados con los propios avisos, como hace SoloDueños.
-- Guías para dueños e inquilinos de la zona.
+El plan y el calendario están en [M8](../plan/m8-seo.md).
+
+- Guías para dueños e inquilinos de la zona, en `/guias`.
+- Precios por localidad calculados con los propios avisos.
 - Páginas por característica ("acepta mascotas", "sin expensas") cuando haya volumen para llenarlas.

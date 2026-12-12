@@ -2,7 +2,7 @@
 
 Última actualización: 28/11/2026
 
-El MVP se construye en ocho milestones. Cada uno termina en algo que se puede mostrar y probar, y tiene su documento con tareas, archivos y criterios de aceptación.
+El MVP se construye en ocho milestones; M8 llega después del lanzamiento. Cada uno termina en algo que se puede mostrar y probar, y tiene su documento con tareas, archivos y criterios de aceptación.
 
 Los blueprints que definen qué se construye están en [docs/designs](../designs/mvp-alquilacerca.md).
 
@@ -33,6 +33,7 @@ flowchart LR
 | [M5 Panel del dueño](m5-panel-dueno.md) | Mis avisos, métricas y acciones | Pausar, marcar alquilado, renovar y destacar | Mediano |
 | [M6 Admin](m6-admin.md) | Moderación, localidades, precios y tablero | Aprobar un aviso en revisión y abrir una ciudad nueva sin tocar código | Grande |
 | [M7 Lanzamiento](m7-lanzamiento.md) | Imagen por aviso, medición, textos legales y pruebas finales | El sitio abierto al público | Mediano |
+| [M8 Buscadores](m8-seo.md) | Apertura a Google, página para dueños indexable, texto por localidad, guías y precios | El sitio en los resultados de "alquiler dueño directo" de cada localidad | Mediano |
 
 El tamaño es relativo entre milestones. No es una estimación de tiempo.
 
@@ -82,6 +83,6 @@ En orden sugerido, a revisar con datos reales:
 
 1. Garantías de alquiler.
 2. Verificación del WhatsApp del dueño.
-3. Precios por barrio y guías para buscadores.
+3. Precios por barrio y guías para buscadores: pasaron a [M8](m8-seo.md).
 4. Búsqueda "cerca de mí".
 5. Facturación automática.
