@@ -40,6 +40,9 @@ export const metadata: Metadata = {
   // Hasta el lanzamiento (M7) el sitio no se indexa.
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
   formatDetection: { telephone: false },
+  // Verificación de Bing Webmaster Tools. Es pública; si se borra, el sitio deja de estar verificado.
+  // Google se verifica con el archivo de `public/`.
+  verification: { other: { "msvalidate.01": "7A5BD86DBFC1FAAC0110BA83F6839119" } },
 };
 
 export const viewport: Viewport = {
