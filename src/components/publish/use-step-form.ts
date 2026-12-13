@@ -58,6 +58,7 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [rejections, setRejections] = useState(0);
   const valuesRef = useRef(values);
   const startedAt = useRef(0);
   const waitingOnline = useRef(false);
@@ -134,6 +135,7 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
           return;
         }
         setErrors(result.fieldErrors);
+        setRejections((count) => count + 1);
         return;
       }
       if (editing) {
@@ -159,6 +161,13 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
   useEffect(() => {
     submitRef.current = submit;
   }, [submit]);
+
+  // La barra fija del botón tapa el final de la pantalla: sin esto, un error que queda ahí abajo
+  // no se ve y parece que el botón no hace nada.
+  useEffect(() => {
+    if (rejections === 0) return;
+    document.querySelector('[data-step-body] [role="alert"]')?.scrollIntoView({ block: "center" });
+  }, [rejections]);
 
   return { values, update, errors, pending, offline, submit };
 }
