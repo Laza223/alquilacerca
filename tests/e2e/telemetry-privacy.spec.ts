@@ -69,14 +69,14 @@ test.beforeAll(async ({ playwright }, testInfo) => {
   });
   await new Promise<void>((resolve) => sink.listen(TELEMETRY_PORT, "127.0.0.1", resolve));
 
-  // Si Playwright reusó un `pnpm dev` que ya estaba andando, ese sitio no manda acá.
+  // Si el sitio se compiló sin las variables de prueba, no manda acá.
   const site = await playwright.request.newContext({ baseURL: testInfo.project.use.baseURL });
   await site.get("/ingest/comprobacion");
   await site.dispose();
   if (!received.some((request) => request.text.startsWith("/comprobacion"))) {
     throw new Error(
-      "El sitio no manda al receptor de prueba. Cerrá el `pnpm dev` que tengas andando (o recompilá " +
-        "con las variables de tests/e2e/telemetry-env.ts) y volvé a correr las pruebas.",
+      "El sitio no manda al receptor de prueba. Recompilalo con las variables de " +
+        "tests/e2e/telemetry-env.ts y volvé a correr las pruebas.",
     );
   }
 });
