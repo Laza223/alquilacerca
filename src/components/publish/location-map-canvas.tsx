@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import type { GeoPoint } from "@/db/schema/types";
+import { reportError } from "@/lib/sentry-client";
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 const WORKER_URL = "/vendor/maplibre-gl-worker.mjs";
@@ -13,10 +14,12 @@ type Props = {
   center: GeoPoint;
   zoom: number;
   onMove: (point: GeoPoint) => void;
+  /** El navegador no pudo crear el mapa. */
+  onUnavailable: () => void;
 };
 
 /** Mapa del paso de ubicación: el pin queda fijo en el centro y se ubica moviendo el mapa. */
-export default function LocationMapCanvas({ center, zoom, onMove }: Props) {
+export default function LocationMapCanvas({ center, zoom, onMove, onUnavailable }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const onMoveRef = useRef(onMove);
@@ -29,15 +32,22 @@ export default function LocationMapCanvas({ center, zoom, onMove }: Props) {
   useEffect(() => {
     if (!container.current) return;
     if (maplibregl.getWorkerUrl() !== WORKER_URL) maplibregl.setWorkerUrl(WORKER_URL);
-    const map = new maplibregl.Map({
-      container: container.current,
-      style: MAP_STYLE,
-      center: [center.lng, center.lat],
-      zoom,
-      attributionControl: { compact: true },
-      dragRotate: false,
-      pitchWithRotate: false,
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: container.current,
+        style: MAP_STYLE,
+        center: [center.lng, center.lat],
+        zoom,
+        attributionControl: { compact: true },
+        dragRotate: false,
+        pitchWithRotate: false,
+      });
+    } catch (error) {
+      reportError(error);
+      onUnavailable();
+      return;
+    }
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     map.on("moveend", () => {

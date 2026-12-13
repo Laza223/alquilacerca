@@ -36,6 +36,7 @@ function AddNeighborhoodForm({
   const { state, run, reset } = useAdminAction();
   const [name, setName] = useState("");
   const [center, setCenter] = useState(localityCenter);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   return (
     <ConfirmDialog
       trigger={
@@ -48,7 +49,7 @@ function AddNeighborhoodForm({
       confirmLabel="Agregar"
       pending={state.status === "pending"}
       error={state.status === "error" ? (state.fieldErrors?.name ?? state.message) : undefined}
-      confirmDisabled={name.trim().length < 2}
+      confirmDisabled={name.trim().length < 2 || mapUnavailable}
       onConfirm={async () => {
         const result = await run(() => action({ localityId, name, center }));
         if (result?.ok) {
@@ -59,7 +60,13 @@ function AddNeighborhoodForm({
       }}
     >
       <TextField label="Nombre" value={name} onChange={setName} maxLength={80} />
-      <GeoPointPicker label="Centro del barrio" value={center} onChange={setCenter} zoom={14} />
+      <GeoPointPicker
+        label="Centro del barrio"
+        value={center}
+        onChange={setCenter}
+        zoom={14}
+        onUnavailable={() => setMapUnavailable(true)}
+      />
     </ConfirmDialog>
   );
 }
@@ -77,6 +84,7 @@ function EditNeighborhoodForm({
   const [name, setName] = useState(neighborhood.name);
   const [isActive, setIsActive] = useState(neighborhood.isActive);
   const [center, setCenter] = useState(neighborhood.center ?? localityCenter);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   return (
     <ConfirmDialog
       trigger={
@@ -89,7 +97,7 @@ function EditNeighborhoodForm({
       confirmLabel="Guardar"
       pending={state.status === "pending"}
       error={state.status === "error" ? (state.fieldErrors?.name ?? state.message) : undefined}
-      confirmDisabled={name.trim().length < 2}
+      confirmDisabled={name.trim().length < 2 || (mapUnavailable && !neighborhood.center)}
       onConfirm={async () => {
         const result = await run(() => action({ id: neighborhood.id, name, center, isActive }));
         return Boolean(result?.ok);
@@ -102,7 +110,13 @@ function EditNeighborhoodForm({
         checked={isActive}
         onChange={setIsActive}
       />
-      <GeoPointPicker label="Centro del barrio" value={center} onChange={setCenter} zoom={14} />
+      <GeoPointPicker
+        label="Centro del barrio"
+        value={center}
+        onChange={setCenter}
+        zoom={14}
+        onUnavailable={() => setMapUnavailable(true)}
+      />
     </ConfirmDialog>
   );
 }

@@ -63,7 +63,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
   4. Chips de características: ambientes, dormitorios, baños, superficie, cochera, patio o balcón, mascotas, amoblado.
   5. Condiciones: garantías aceptadas, ajuste, duración del contrato, costo de ingreso y disponibilidad.
   6. Descripción.
-  7. Mapa con el círculo de zona aproximada y la aclaración de que no es la dirección exacta.
+  7. Mapa con el círculo de zona aproximada y la aclaración de que no es la dirección exacta. Si el navegador no puede dibujar el mapa (no tiene WebGL2), va un aviso en su lugar y el resto de la ficha funciona igual.
   8. Tarjeta del dueño: nombre de pila o "Dueño/a", y el cartel de que no quiere ser contactado por inmobiliarias.
   9. Aviso anti-estafa.
   10. "Destacados cerca", "Búsquedas relacionadas" y el llamado a publicar en esa zona.
@@ -155,6 +155,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 - **Muestra:** localidad (solo las activas), barrio, mapa con un pin fijo en el centro que se ubica moviendo el mapa (con el dedo o con las flechas del teclado), campo opcional de calle, y la casilla "Mostrar la dirección exacta" apagada.
 - **Regla:** hace falta mover el mapa al menos una vez; cambiar de localidad o de barrio recentra el mapa pero no cuenta como ubicar el pin.
 - **Aclaración visible:** "Los inquilinos van a ver una zona aproximada, no tu dirección".
+- **Si el navegador no puede dibujar el mapa** (no tiene WebGL2): va un aviso que pide abrir la página en otro navegador o dispositivo. Como el pin no se puede ubicar, el paso no se puede guardar ahí.
 - **Si la localidad no está:** "¿Tu localidad no está? Escribinos", que lleva al contacto de ayuda.
 
 ### P-23 Características

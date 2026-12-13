@@ -34,6 +34,7 @@ export function GeoLocalityCreateForm({
   const [districtName, setDistrictName] = useState("");
   const [quota, setQuota] = useState("");
   const [center, setCenter] = useState<GeoPoint>(DEFAULT_CENTER);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [localError, setLocalError] = useState<Record<string, string>>({});
   const isNewDistrict = districtId === NEW_DISTRICT;
   const errors = { ...state.fieldErrors, ...localError };
@@ -102,7 +103,12 @@ export function GeoLocalityCreateForm({
         hint="Cuántos avisos pueden publicarse a precio fundador en esta localidad."
         error={errors.founderQuotaLimit}
       />
-      <GeoPointPicker label="Centro de la localidad" value={center} onChange={setCenter} />
+      <GeoPointPicker
+        label="Centro de la localidad"
+        value={center}
+        onChange={setCenter}
+        onUnavailable={() => setMapUnavailable(true)}
+      />
       {state.status === "error" ? (
         <p role="alert" className="type-small text-danger">
           {state.message}
@@ -111,7 +117,7 @@ export function GeoLocalityCreateForm({
       <Button
         type="submit"
         size="lg"
-        disabled={state.status === "pending"}
+        disabled={state.status === "pending" || mapUnavailable}
         className="w-full sm:w-auto"
       >
         {state.status === "pending" ? "Creando…" : "Crear localidad"}

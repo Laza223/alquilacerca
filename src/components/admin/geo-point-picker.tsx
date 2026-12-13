@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { LocationMap } from "@/components/publish/location-map";
 import type { GeoPoint } from "@/db/schema/types";
 
@@ -14,20 +14,29 @@ export function GeoPointPicker({
   value,
   onChange,
   zoom = 13,
+  onUnavailable,
 }: {
   label: string;
   value: GeoPoint;
   onChange: (point: GeoPoint) => void;
   zoom?: number;
+  /** Para que el formulario no cree nada con un centro que nadie vio. */
+  onUnavailable?: () => void;
 }) {
   const [start] = useState(value);
+  const [unavailable, setUnavailable] = useState(false);
+  const fail = useCallback(() => {
+    setUnavailable(true);
+    onUnavailable?.();
+  }, [onUnavailable]);
   return (
     <div className="flex flex-col gap-2">
       <p className="font-medium text-text">{label}</p>
-      <LocationMap center={start} zoom={zoom} onMove={onChange} />
+      <LocationMap center={start} zoom={zoom} onMove={onChange} onUnavailable={fail} />
       <p className="type-small text-text-muted tabular-nums">
-        Mové el mapa hasta que el pin quede en el centro. Ahora: {value.lat.toFixed(5)},{" "}
-        {value.lng.toFixed(5)}
+        {unavailable
+          ? "Sin el mapa no se puede elegir el centro."
+          : `Mové el mapa hasta que el pin quede en el centro. Ahora: ${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}`}
       </p>
     </div>
   );
