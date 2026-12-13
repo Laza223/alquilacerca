@@ -2,6 +2,7 @@
 pnpm-lock.yaml
 pnpm-workspace.yaml
 .next
+.next-e2e
 node_modules
 coverage
 playwright-report

@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     ".claude/worktrees/**",
     ".next/**",
+    ".next-e2e/**",
     "out/**",
     "build/**",
     "coverage/**",

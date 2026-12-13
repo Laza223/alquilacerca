@@ -1,27 +1,26 @@
-import nextEnv from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
+import { isLocalRun, localEnv, SITE_PORT, SITE_URL } from "./tests/e2e/environment";
 import { telemetryEnv } from "./tests/e2e/telemetry-env";
 
-nextEnv.loadEnvConfig(process.cwd());
-
-const PORT = Number(process.env.E2E_PORT ?? 3000);
-const baseURL = `http://localhost:${PORT}`;
+// Se pisa el entorno acá para que lo vean las pruebas, el globalSetup y el sitio que se levanta.
+if (isLocalRun) Object.assign(process.env, localEnv);
 
 /**
- * Pruebas de punta a punta. Necesitan la base local (`pnpm db:up`), migrada y sembrada,
- * y `EMAIL_TRANSPORT=file` para leer los códigos de acceso.
- * En CI corren contra el sitio compilado; en local reusan `pnpm dev` si ya está andando.
+ * Pruebas de punta a punta. Necesitan el Postgres local (`pnpm db:up`), `EMAIL_TRANSPORT=file`
+ * para leer los códigos de acceso y `settings.seed.local.json`.
+ * Corren contra el sitio compilado. En local además preparan la base y compilan, con puerto, base y
+ * carpeta de compilación de este worktree (ver `tests/e2e/environment.ts`).
  */
 export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: false,
   workers: 1,
-  forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  forbidOnly: !isLocalRun,
+  retries: isLocalRun ? 0 : 1,
+  reporter: isLocalRun ? "list" : [["github"], ["html", { open: "never" }]],
   use: {
-    baseURL,
+    baseURL: SITE_URL,
     locale: "es-AR",
     timezoneId: "America/Argentina/Buenos_Aires",
     trace: "retain-on-failure",
@@ -31,7 +30,7 @@ export default defineConfig({
         {
           name: "ac_consent",
           value: "accepted",
-          domain: new URL(baseURL).hostname,
+          domain: new URL(SITE_URL).hostname,
           path: "/",
           expires: -1,
           httpOnly: false,
@@ -49,14 +48,18 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: process.env.CI ? `pnpm start --port ${PORT}` : `pnpm dev --port ${PORT}`,
+    command: isLocalRun
+      ? `pnpm exec tsx tests/e2e/prepare.ts && pnpm build && pnpm start --port ${SITE_PORT}`
+      : `pnpm start --port ${SITE_PORT}`,
     // Playwright prueba esta dirección antes de correr el globalSetup (que carga los avisos de
     // prueba). Si probara la home, guardaría en caché una home vacía por 60 segundos.
-    url: `${baseURL}/robots.txt`,
-    // Medición y errores van a un receptor local, aunque `.env.local` tenga claves reales. Solo vale
-    // para el servidor que levanta Playwright: si reusa uno tuyo, la prueba de privacidad lo avisa.
+    url: `${SITE_URL}/robots.txt`,
+    // Medición y errores van a un receptor local, aunque `.env.local` tenga claves reales.
     env: telemetryEnv,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    // Nunca se reusa un servidor que ya esté andando: podría ser de otro worktree o usar otra base.
+    reuseExistingServer: false,
+    // En local incluye preparar la base y compilar, que se muestra para ver por dónde va.
+    stdout: isLocalRun ? "pipe" : "ignore",
+    timeout: isLocalRun ? 600_000 : 180_000,
   },
 });

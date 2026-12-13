@@ -14,7 +14,12 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
+// Las pruebas de punta a punta en local compilan aparte (tests/e2e/environment.ts). Con su propio
+// tsconfig, Next no suma los tipos de esa carpeta al que usa `pnpm typecheck`.
+const e2eDistDir = process.env.E2E_DIST_DIR;
+
 const nextConfig: NextConfig = {
+  ...(e2eDistDir ? { distDir: e2eDistDir, typescript: { tsconfigPath: "tsconfig.e2e.json" } } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
