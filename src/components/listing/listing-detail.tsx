@@ -273,8 +273,8 @@ export function ListingDetail({
               </p>
             ) : (
               <p className="type-small text-text-muted">
-                Zona aproximada en {zone}. El círculo no es la dirección exacta: el dueño te la pasa
-                cuando lo contactás.
+                Zona aproximada en {zone}. No es la dirección exacta: el dueño te la pasa cuando lo
+                contactás.
               </p>
             )}
             <ZoneMap

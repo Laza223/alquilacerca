@@ -2,7 +2,7 @@
 
 import { Info } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { GeoPoint } from "@/db/schema/types";
 import type { PublishLocality } from "@/modules/geo";
 import { STREET_MAX } from "@/modules/listings/validation";
@@ -64,6 +64,8 @@ export function LocationStep({
   );
   const zoom = values.point || neighborhood ? 16 : locality ? 14 : 11;
   const onMove = useCallback((point: GeoPoint) => update({ point }), [update]);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
+  const onMapUnavailable = useCallback(() => setMapUnavailable(true), []);
 
   return (
     <StepFrame
@@ -111,13 +113,22 @@ export function LocationStep({
       {locality ? (
         <div className="flex flex-col gap-2">
           <p className="font-medium text-text">Ubicá la propiedad</p>
-          <p className="type-small text-text-muted">
-            Mové el mapa hasta que el pin quede sobre la propiedad.
-          </p>
-          <LocationMap center={mapCenter} zoom={zoom} onMove={onMove} />
+          {mapUnavailable ? null : (
+            <p className="type-small text-text-muted">
+              Mové el mapa hasta que el pin quede sobre la propiedad.
+            </p>
+          )}
+          <LocationMap
+            center={mapCenter}
+            zoom={zoom}
+            onMove={onMove}
+            onUnavailable={onMapUnavailable}
+          />
           {errors.point ? (
             <p role="alert" className="type-small text-danger">
-              Mové el mapa para ubicar la propiedad.
+              {mapUnavailable
+                ? "Sin el mapa no podemos guardar la ubicación."
+                : "Mové el mapa para ubicar la propiedad."}
             </p>
           ) : null}
           <p className="flex items-start gap-2 type-small text-text-muted">

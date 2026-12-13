@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { MapUnavailable } from "@/components/ui/map-unavailable";
 import type { GeoPoint } from "@/db/schema/types";
 
 const ZoneMapCanvas = dynamic(() => import("./zone-map-canvas"), {
@@ -33,6 +34,8 @@ type ZoneMapProps = {
 export function ZoneMap({ center, exactPoint, label }: ZoneMapProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const markUnavailable = useCallback(() => setUnavailable(true), []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -49,6 +52,10 @@ export function ZoneMap({ center, exactPoint, label }: ZoneMapProps) {
     return () => observer.disconnect();
   }, []);
 
+  if (unavailable) {
+    return <MapUnavailable>No pudimos mostrar el mapa en este navegador.</MapUnavailable>;
+  }
+
   return (
     <div
       ref={ref}
@@ -57,7 +64,12 @@ export function ZoneMap({ center, exactPoint, label }: ZoneMapProps) {
       data-map-loaded={near ? "true" : "false"}
     >
       {near ? (
-        <ZoneMapCanvas center={center} exactPoint={exactPoint ?? null} label={label} />
+        <ZoneMapCanvas
+          center={center}
+          exactPoint={exactPoint ?? null}
+          label={label}
+          onUnavailable={markUnavailable}
+        />
       ) : (
         <MapPlaceholder text="El mapa se carga al llegar acá" />
       )}

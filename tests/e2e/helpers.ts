@@ -116,3 +116,17 @@ export async function waitForSheetTurnstile(page: Page) {
     { timeout: 20_000 },
   );
 }
+
+/** El admin que crea la siembra local. */
+export const ADMIN_EMAIL = "admin@alquilacerca.test";
+
+export async function signIn(page: Page, email: string, back: string) {
+  await page.goto(`/ingresar/codigo?volver=${encodeURIComponent(back)}`);
+  // El email del admin es fijo: en `.tmp/emails` quedan sus códigos de corridas anteriores.
+  // Hay que esperar el email nuevo antes de leer el código, o se lee uno viejo.
+  const before = await countEmailsTo(email);
+  await requestCode(page, email);
+  await expect.poll(() => countEmailsTo(email), { timeout: 15_000 }).toBeGreaterThan(before);
+  await enterLoginCode(page, email);
+  await page.waitForURL(`**${back}`);
+}

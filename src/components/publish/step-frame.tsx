@@ -91,6 +91,7 @@ export function StepFrame({
       {editing ? null : <ProgressBar step={step} />}
       {/* Al editar, la página de Mi cuenta ya pone el ancho y los márgenes. */}
       <div
+        data-step-body
         className={
           editing
             ? "flex flex-1 flex-col gap-6 pb-32"

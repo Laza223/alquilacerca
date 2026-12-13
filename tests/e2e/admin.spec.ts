@@ -6,24 +6,12 @@
  */
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { query } from "./catalog-db";
-import { countEmailsTo, enterLoginCode, requestCode, uniqueEmail } from "./helpers";
+import { ADMIN_EMAIL, signIn, uniqueEmail } from "./helpers";
 import { expectNoHorizontalScroll } from "./publish-helpers";
 
-const ADMIN_EMAIL = "admin@alquilacerca.test";
 const SAMPLE_UUID = "00000000-0000-4000-8000-000000000000";
-
-async function signIn(page: Page, email: string, back: string) {
-  await page.goto(`/ingresar/codigo?volver=${encodeURIComponent(back)}`);
-  // El email del admin es fijo: en `.tmp/emails` quedan sus códigos de corridas anteriores.
-  // Hay que esperar el email nuevo antes de leer el código, o se lee uno viejo.
-  const before = await countEmailsTo(email);
-  await requestCode(page, email);
-  await expect.poll(() => countEmailsTo(email), { timeout: 15_000 }).toBeGreaterThan(before);
-  await enterLoginCode(page, email);
-  await page.waitForURL(`**${back}`);
-}
 
 /** Todas las direcciones de `/admin`, leídas de los `page.tsx` (con valores de ejemplo). */
 function adminPaths(dir = "src/app/admin"): string[] {

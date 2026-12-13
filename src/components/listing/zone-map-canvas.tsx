@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import type { GeoPoint } from "@/db/schema/types";
+import { reportError } from "@/lib/sentry-client";
 import { circlePolygon } from "@/modules/geo/circle";
 import { ZONE_CIRCLE_RADIUS_M } from "@/modules/geo/public-point";
 
@@ -13,9 +14,15 @@ const PRIMARY = "#0F766E";
 /** Copiado al levantar o compilar (scripts/copy-maplibre-worker.mjs): Next.js lo cambia de lugar. */
 const WORKER_URL = "/vendor/maplibre-gl-worker.mjs";
 
-type Props = { center: GeoPoint; exactPoint: GeoPoint | null; label: string };
+type Props = {
+  center: GeoPoint;
+  exactPoint: GeoPoint | null;
+  label: string;
+  /** El navegador no pudo crear el mapa. */
+  onUnavailable: () => void;
+};
 
-export default function ZoneMapCanvas({ center, exactPoint, label }: Props) {
+export default function ZoneMapCanvas({ center, exactPoint, label, onUnavailable }: Props) {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,16 +33,23 @@ export default function ZoneMapCanvas({ center, exactPoint, label }: Props) {
       (b, [lng, lat]) => b.extend([lng, lat]),
       new maplibregl.LngLatBounds([center.lng, center.lat], [center.lng, center.lat]),
     );
-    const map = new maplibregl.Map({
-      container: container.current,
-      style: MAP_STYLE,
-      bounds,
-      fitBoundsOptions: { padding: 32 },
-      cooperativeGestures: true,
-      attributionControl: { compact: true },
-      dragRotate: false,
-      pitchWithRotate: false,
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: container.current,
+        style: MAP_STYLE,
+        bounds,
+        fitBoundsOptions: { padding: 32 },
+        cooperativeGestures: true,
+        attributionControl: { compact: true },
+        dragRotate: false,
+        pitchWithRotate: false,
+      });
+    } catch (error) {
+      reportError(error);
+      onUnavailable();
+      return;
+    }
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     map.on("load", () => {
@@ -71,7 +85,7 @@ export default function ZoneMapCanvas({ center, exactPoint, label }: Props) {
       marker?.remove();
       map.remove();
     };
-  }, [center, exactPoint]);
+  }, [center, exactPoint, onUnavailable]);
 
   return <div ref={container} className="size-full" role="region" aria-label={label} />;
 }

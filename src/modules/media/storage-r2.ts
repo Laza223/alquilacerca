@@ -23,6 +23,9 @@ export type R2Config = {
   bucket: string;
 };
 
+const PUT_ATTEMPTS = 4;
+const PUT_RETRY_MS = 100;
+
 export function createR2Storage(config: R2Config): ObjectStorage {
   const client = new AwsClient({
     accessKeyId: config.accessKeyId,
@@ -36,6 +39,26 @@ export function createR2Storage(config: R2Config): ObjectStorage {
   async function expectOk(response: Response, action: string, allow: number[] = []) {
     if (response.ok || allow.includes(response.status)) return;
     throw new Error(`R2 ${action} respondió ${response.status}: ${await response.text()}`);
+  }
+
+  /**
+   * PUT desde el servidor. No usa `client.fetch`: ese le pasa a `fetch` un `Request`, y el `fetch`
+   * de Next lo rearma con `request.body`, que es un stream. El pedido sale sin `Content-Length` y
+   * R2 responde 411. Por eso acá se firma y se manda la URL con los bytes aparte, y se reintenta
+   * ante un 429 o un error del servidor.
+   */
+  async function sendPut(url: string, body: Uint8Array<ArrayBuffer>, contentType: string) {
+    for (let attempt = 1; ; attempt++) {
+      const signed = await client.sign(url, {
+        method: "PUT",
+        headers: { "Content-Type": contentType },
+        body,
+      });
+      const response = await fetch(signed.url, { method: "PUT", headers: signed.headers, body });
+      const transient = response.status === 429 || response.status >= 500;
+      if (!transient || attempt === PUT_ATTEMPTS) return response;
+      await new Promise((resolve) => setTimeout(resolve, PUT_RETRY_MS * 2 ** (attempt - 1)));
+    }
   }
 
   return {
@@ -71,11 +94,7 @@ export function createR2Storage(config: R2Config): ObjectStorage {
     },
 
     async put(key: string, body: Buffer, contentType: string): Promise<void> {
-      const response = await client.fetch(objectUrl(key), {
-        method: "PUT",
-        headers: { "Content-Type": contentType },
-        body: new Uint8Array(body),
-      });
+      const response = await sendPut(objectUrl(key), new Uint8Array(body), contentType);
       await expectOk(response, "PUT");
     },
 
