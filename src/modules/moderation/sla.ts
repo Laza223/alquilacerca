@@ -16,7 +16,7 @@ import { sendEmailOnce } from "@/modules/notifications/send-email";
 import { countOpenPaymentIssues } from "@/modules/payments/issues";
 import { getSetting } from "@/modules/settings";
 import { reviewOriginLabel } from "./labels";
-import { overdueInQueue } from "./queue";
+import { overdueInQueue, isPublishedStatus } from "./queue";
 
 const HOUR_MS = 60 * 60 * 1000;
 const LISTED_CASES = 20;
@@ -44,6 +44,7 @@ export async function sendReviewSlaReminders(
       title: listings.title,
       startedAt: listings.reviewStartedAt,
       origin: listings.reviewOrigin,
+      status: listings.status,
     })
     .from(listings)
     .where(overdueInQueue(targetHours, now))
@@ -64,7 +65,7 @@ export async function sendReviewSlaReminders(
     cases: rows.map((row) => ({
       code: row.code,
       title: row.title ?? "Sin título",
-      origin: reviewOriginLabel(row.origin),
+      origin: isPublishedStatus(row.status) ? "Ya publicada" : reviewOriginLabel(row.origin),
       hours: row.startedAt ? Math.floor((now.getTime() - row.startedAt.getTime()) / HOUR_MS) : 0,
     })),
   };

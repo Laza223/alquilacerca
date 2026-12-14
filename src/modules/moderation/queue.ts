@@ -236,6 +236,7 @@ export type ReviewCase = {
     title: string;
     origin: ReviewOrigin | null;
     startedAt: Date | null;
+    version: Date | null;
     ageHours: number | null;
     overdue: boolean;
     locality: string | null;
@@ -433,6 +434,8 @@ export async function getReviewCase(
       title: listing.title ?? "Sin título",
       origin: listing.reviewOrigin,
       startedAt: listing.reviewStartedAt,
+      // Con qué se compara al decidir. Publicado, cualquier cambio del dueño lo invalida.
+      version: isPublishedToCheck(listing) ? listing.updatedAt : listing.reviewStartedAt,
       ageHours: listing.reviewStartedAt
         ? Math.floor((now.getTime() - listing.reviewStartedAt.getTime()) / HOUR_MS)
         : null,

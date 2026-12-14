@@ -712,7 +712,7 @@ describe("publicadas con alertas (D-159)", () => {
 
     const result = await approveReview(t.deps, admin, {
       listingId: listing.id,
-      expectedReviewStartedAt: startedAt,
+      expectedReviewStartedAt: listing.updatedAt,
     });
     expect(result).toMatchObject({ ok: true, status: "active", hiddenMs: 0 });
     const after = await getListing(listing.id);
@@ -720,6 +720,20 @@ describe("publicadas con alertas (D-159)", () => {
     expect(after.expiresAt).toEqual(listing.expiresAt);
     expect((await listReviewQueue(db)).items).toHaveLength(0);
     expect(await t.emails()).toHaveLength(0);
+  });
+
+  it("no se aprueba lo que el dueño cambió mientras se miraba", async () => {
+    const listing = await activeListing({ reviewFlags: flags, reviewStartedAt: new Date() });
+    await db
+      .update(listings)
+      .set({ title: "Otro título", updatedAt: new Date(Date.now() + HOUR) })
+      .where(eq(listings.id, listing.id));
+    expect(
+      await approveReview(t.deps, admin, {
+        listingId: listing.id,
+        expectedReviewStartedAt: listing.updatedAt,
+      }),
+    ).toMatchObject({ ok: false, reason: "changed" });
   });
 
   it("se pueden dar de baja desde la cola", async () => {

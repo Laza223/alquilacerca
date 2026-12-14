@@ -209,7 +209,8 @@ async function saveFlagged(
       ...values,
       reviewOrigin: "edit",
       reviewFlags: mergeFlags(row.reviewFlags, flags),
-      reviewStartedAt: now,
+      // Un caso sin mirar conserva su antigüedad: editarlo no lo manda al final de la cola.
+      reviewStartedAt: row.reviewFlags ? (row.reviewStartedAt ?? now) : now,
       editBaseline: baseline,
       updatedAt: now,
     })

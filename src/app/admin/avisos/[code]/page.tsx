@@ -43,7 +43,7 @@ export default async function AdminListingPage({ params }: { params: Promise<{ c
   const canReject = listing.status !== "rejected" && listing.status !== "draft";
   const info = {
     listingId: listing.id,
-    reviewStartedAt: listing.startedAt?.toISOString() ?? null,
+    reviewStartedAt: listing.version?.toISOString() ?? null,
     fromReports: listing.origin === "reports",
     neverPublished: listing.publishedAt === null,
     published: isPublishedStatus(listing.status),

@@ -133,8 +133,10 @@ export async function approveReview(
     if (!listing) return failure("not_found");
     const published = isPublishedToCheck(listing);
     if (listing.status !== "pending_review" && !published) return failure("not_pending");
+    if (published && listing.deletedAt) return failure("not_pending");
+    const current = published ? listing.updatedAt : listing.reviewStartedAt;
     const seen = input.expectedReviewStartedAt?.getTime() ?? null;
-    if ((listing.reviewStartedAt?.getTime() ?? null) !== seen) return failure("changed");
+    if ((current?.getTime() ?? null) !== seen) return failure("changed");
     if (!listing.ownerId) return failure("not_allowed");
     const [owner] = await tx
       .select({ bannedAt: userProfiles.bannedAt })
@@ -323,6 +325,7 @@ const OTHER_LISTING_STATUSES = [
   "active",
   "paused",
   "rented",
+  "expired",
   "pending_review",
   "pending_payment",
 ] as const satisfies readonly ListingStatus[];

@@ -28,7 +28,7 @@ function decisionInfo(reviewCase: ReviewCase) {
   const { listing, owner, related } = reviewCase;
   return {
     listingId: listing.id,
-    reviewStartedAt: listing.startedAt?.toISOString() ?? null,
+    reviewStartedAt: listing.version?.toISOString() ?? null,
     fromReports: listing.origin === "reports",
     neverPublished: listing.publishedAt === null,
     published: isPublishedStatus(listing.status),
@@ -56,10 +56,13 @@ export default async function ReviewCasePage({ params }: { params: Promise<{ cod
   const reviewCase = await getReviewCase(getDb(), code);
   if (!reviewCase) notFound();
   const { listing, flags, reports, owner, related, preview, founder } = reviewCase;
-  const published = isPublishedToCheck({
-    status: listing.status,
-    reviewFlags: flags.length ? flags : null,
-  });
+  // Si el dueño ya la eliminó, no queda nada que decidir.
+  const published =
+    !listing.deleted &&
+    isPublishedToCheck({
+      status: listing.status,
+      reviewFlags: flags.length ? flags : null,
+    });
   const pending = listing.status === "pending_review" || published;
   const info = decisionInfo(reviewCase);
 

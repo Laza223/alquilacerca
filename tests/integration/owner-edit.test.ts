@@ -179,6 +179,19 @@ describe("cambios que se revisan después (D-159)", () => {
     expect(emails[0]?.text).toContain("sigue publicado");
   });
 
+  it("repetir la misma alerta no vuelve a escribir a admin ni rejuvenece el caso", async () => {
+    const listing = await published();
+    await edit(listing.id, "location", location(moreno));
+    const first = await current(listing.id);
+    const sent = (await readEmails(EMAIL_DIR)).length;
+
+    await edit(listing.id, "location", location(lujan));
+    await edit(listing.id, "location", location(moreno));
+
+    expect(await readEmails(EMAIL_DIR)).toHaveLength(sent);
+    expect((await current(listing.id)).reviewStartedAt).toEqual(first.reviewStartedAt);
+  });
+
   it("mover el pin en pasos chicos se mide contra el lugar aprobado", async () => {
     const listing = await published();
     const step1 = destinationPoint(lujan.center, 200, 0);
