@@ -26,7 +26,7 @@ Decir "dueño o representante autorizado" no alcanza, porque una inmobiliaria es
 
 ## Controles antes de cobrar
 
-Corren cuando el dueño confirma la vista previa. Si alguno salta, el aviso va a revisión y no se cobra.
+Corren cuando el dueño confirma la vista previa. **Solo la identidad bloqueada frena la publicación** (va a revisión y no se cobra). Las demás alertas no hacen esperar: el aviso se publica y entra a la cola para revisarlo después, sin ocultarlo (D-159). Lo mismo con las ediciones sensibles de un aviso publicado.
 
 | Control | Qué mira |
 |---|---|
@@ -47,7 +47,9 @@ Cómo se aplican:
 - **Datos de contacto:** teléfonos (no los montos con `$`), emails, enlaces y direcciones: un prefijo de calle con altura, "al 1200", o la calle cargada en el aviso si no se activó "Mostrar la dirección exacta".
 - **Precio fuera de rango:** se compara con los avisos visibles de la misma localidad, el mismo tipo y la misma moneda.
 
-Un dueño con cuatro departamentos no es una inmobiliaria. Por eso el límite de avisos manda a revisión y no bloquea: admin aprueba y el dueño sigue.
+Un dueño con cuatro departamentos no es una inmobiliaria. Por eso el límite de avisos solo marca: admin mira y decide.
+
+Consecuencia asumida: un teléfono escrito en el título o la descripción se ve publicado hasta que admin lo dé de baja.
 
 ## Teléfonos argentinos
 

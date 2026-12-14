@@ -43,7 +43,9 @@ export default async function ReviewQueuePage() {
                 className="flex flex-col gap-2 rounded-xl border border-border p-4 hover:bg-surface"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="neutral">{reviewOriginLabel(item.origin)}</Badge>
+                  <Badge variant="neutral">
+                    {item.published ? "Ya publicada" : reviewOriginLabel(item.origin)}
+                  </Badge>
                   {item.overdue ? <Badge variant="removed">Demorado</Badge> : null}
                   <span className="type-small text-text-muted tabular-nums">
                     Hace {formatAge(item.ageHours)} · #{item.code}

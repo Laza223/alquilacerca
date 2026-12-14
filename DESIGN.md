@@ -46,7 +46,7 @@ Desde M0 refleja lo construido: tokens en `src/app/globals.css`, componentes bas
 | `--color-accent-tint` | `#FEF3C7` | Fondo de las tres etiquetas |
 | `--color-accent-text` | `#92400E` | Texto de las tres etiquetas |
 
-El ámbar se usa **solo** en tres etiquetas: "Destacado", "Más elegido" y "N% OFF de estreno". En ningún otro lugar.
+El ámbar se usa **solo** en tres etiquetas: "Destacado", "Más elegido" y "Regalo de estreno". En ningún otro lugar.
 
 ### WhatsApp
 
@@ -145,7 +145,7 @@ En escritorio, `display` y `h1` suben un escalón. Los campos de formulario usan
 | Chip seleccionable | 44 de alto, borde gris. Seleccionado: borde petróleo y fondo petróleo suave |
 | Campo | 48 de alto, fondo de superficie, etiqueta arriba, ayuda y error abajo |
 | Precio | Monto con números de ancho fijo y expensas debajo en gris |
-| Etiqueta ámbar | "Destacado", "Más elegido", "N% OFF de estreno" |
+| Etiqueta ámbar | "Destacado", "Más elegido", "Regalo de estreno" |
 | Etiqueta de estado | Gris para borrador y pausado, petróleo para publicado, rojo para dado de baja |
 | Tarjeta de aviso | Foto en proporción 4:3, datos debajo, corazón sobre la foto |
 | Galería | Fotos que se deslizan, con contador. Pantalla completa al tocar |
@@ -267,7 +267,7 @@ Español rioplatense con voseo. Frases cortas, sin tecnicismos y sin exclamacion
 | Cantidades | "1 propiedad", "2 propiedades"; nunca "1 propiedades". Una localidad vacía muestra solo su nombre, sin "0 propiedades" |
 | Gratis y precio | Buscar y escribirle al dueño es gratis. Publicar es pago: se dice con claridad ("Armalo sin costo y pagás recién cuando lo publicás") |
 | Evitar | "sin comisión", "0% comisión", "honorarios" en títulos, hero y beneficios (decir "sin inmobiliarias" o "sin gastos de inmobiliaria"); "Corredor Oeste" (decir "tu zona" o Luján, Moreno, Pilar y zona); "corredores", "sitio de avisos" |
-| N% OFF de estreno | La promoción de lanzamiento por localidad (D-153). En el código y en el panel admin sigue siendo "cupo fundador" |
+| Regalo de estreno | La promoción de lanzamiento por localidad (D-158). En el código y en el panel admin sigue siendo "cupo fundador" |
 
 ### Formatos
 

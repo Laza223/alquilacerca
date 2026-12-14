@@ -2,7 +2,7 @@ export const TERMS_MARKDOWN = `### Lo más importante, en pocas líneas
 
 - AlquilaCerca conecta a dueños con personas que buscan alquilar. No somos inmobiliaria ni corredores, no participamos del alquiler y no cobramos comisión.
 - Solo puede publicar **el dueño o alguien que el dueño autorizó**, y que **no le cobre nada al inquilino** por gestionar el alquiler. No se admiten inmobiliarias ni intermediarios.
-- El dueño paga **una sola vez** para publicar por un plazo. **No hay suscripción ni renovación automática.**
+- El dueño paga **una sola vez** para publicar por un plazo (las primeras de cada localidad son gratis). **No hay suscripción ni renovación automática.**
 - Quien busca alquiler **no paga nada**.
 - Si pagaste, tenés **10 días corridos para arrepentirte** y te devolvemos todo. Usás el [Botón de arrepentimiento](/arrepentimiento), sin necesidad de entrar a tu cuenta.
 - Podés **dar de baja** tu publicación o tu cuenta cuando quieras. Fuera de esos 10 días, los días que no usaste no se devuelven.
@@ -98,39 +98,37 @@ El precio y las condiciones del alquiler los decidís vos, dentro de la ley.
 
 ## 8. Planes, precios y pago
 
-- Publicar es **pago**. Los planes tienen distintas duraciones (hoy, 30, 60 o 90 días) y beneficios. Qué incluye cada uno y cuánto sale se muestra **antes de pagar**.
+- Publicar es **pago**, salvo las publicaciones del regalo de estreno (sección 10). Los planes tienen distintas duraciones (hoy, 30, 60 o 90 días) y beneficios. Qué incluye cada uno y cuánto sale se muestra **antes de pagar**.
 - Los precios están en **pesos argentinos**, son **finales** y pueden variar según la localidad.
 - El precio que vale es el que ves en el momento de tocar "Pagar". Un cambio de precios posterior no afecta lo que ya contrataste.
 - Es un **pago único**. No hay suscripción, débito automático ni renovación automática.
 - Se paga por **Mercado Pago**, con tarjeta de crédito, tarjeta de débito o dinero en cuenta. No se acepta efectivo. El pago lo procesa Mercado Pago y se rige además por sus condiciones. Nosotros no recibimos ni guardamos los datos de tu tarjeta.
-- La publicación sale al aire **cuando Mercado Pago nos confirma el pago**. La pantalla a la que volvés después de pagar solo informa el estado.
+- La publicación paga sale al aire **cuando Mercado Pago nos confirma el pago**. La pantalla a la que volvés después de pagar solo informa el estado.
 - La vigencia se cuenta en **días corridos desde que la publicación sale al aire**.
 
-## 9. Revisión antes de cobrar
+## 9. Controles y revisión
 
-Antes de que puedas pagar, el sistema hace controles automáticos (por ejemplo, para detectar publicaciones de inmobiliarias, duplicados o precios fuera de lo normal). Si alguno salta, una persona revisa tu publicación.
+Tu publicación sale al aire **sin esperar una revisión**. El sistema hace controles automáticos (por ejemplo, para detectar publicaciones de inmobiliarias, duplicados o precios fuera de lo normal) y podemos revisarla después y darla de baja si no cumple estas reglas.
+
+Si tu teléfono, DNI o email están bloqueados, la revisamos **antes** de publicarla:
 
 - Mientras está en revisión **no se te cobra nada**.
-- Si la aprobamos, te avisamos para que puedas pagar.
+- Si la aprobamos, te avisamos para que la publiques.
 - Si la rechazamos, **no hubo cobro**. Te decimos el motivo y cómo pedir que se revise.
-
-El plazo habitual de revisión es de 2 días hábiles.
 
 Que una publicación haya pasado los controles no significa que hayamos verificado su contenido.
 
-## 10. Descuento de estreno (promoción de lanzamiento)
+## 10. Regalo de estreno (promoción de lanzamiento)
 
-Mientras dure la promoción, cada localidad tiene una **cantidad limitada** de publicaciones a un precio rebajado.
+Mientras dure la promoción, las **primeras 3 publicaciones** de cada localidad participante son **gratis**, con el plan de 90 días y sus beneficios.
 
-- **Vigencia de la promoción:** desde el 11/12/2026 hasta el 30/06/2027 o hasta que se agoten los cupos de cada localidad, lo que pase primero.
-- **Cuántos quedan** en cada localidad y el **precio** se muestran en pantalla antes de pagar.
-- **Un cupo por persona en cada localidad.** Se controla por cuenta, teléfono y DNI.
+- **Vigencia de la promoción:** desde el 14/12/2026 hasta el 30/06/2027 o hasta que se usen las publicaciones gratis de cada localidad, lo que pase primero.
+- **Cuántas quedan** en cada localidad se muestra en pantalla antes de publicar.
+- **Una por persona en cada localidad.** Se controla por cuenta, teléfono y DNI. Quien ya publicó allí con el descuento de estreno anterior no recibe además el regalo.
 - Vale solo para la **primera publicación** de cada propiedad. Las renovaciones y el destacado se cobran a precio de lista.
-- Al tocar "Pagar" el cupo queda **reservado por un tiempo limitado**, que se informa en pantalla. Si no completás el pago, se libera.
-- Si tu publicación entra en revisión y había cupos, te guardamos uno, por un plazo máximo, mientras la revisamos y, si la aprobamos, por un tiempo más para que pagues, que te informamos en el email.
-- Si te devolvemos el total de un pago con descuento de estreno, ese cupo vuelve a estar disponible.
+- No pedimos tarjeta ni datos de pago, y la publicación no se renueva sola.
 
-Terminada la promoción o agotados los cupos, se cobra el precio de lista.
+Terminada la promoción o usadas las publicaciones gratis, se cobra el precio de lista.
 
 ## 11. Destacado
 
@@ -146,7 +144,7 @@ Si tu plan incluye difusión fuera del sitio, como una imagen para redes sociale
 
 - **Pausar:** la publicación deja de mostrarse, pero **la vigencia sigue corriendo**.
 - **"Ya lo alquilé":** la publicación se marca como alquilada. No hay devolución ni crédito por los días que quedaban.
-- **Editar:** podés cambiar precio, condiciones, textos y fotos. Si cambiás la localidad, el tipo de propiedad, todas las fotos o movés mucho la ubicación, la publicación vuelve a revisión antes de mostrarse. Una publicación paga es para **una** propiedad: no se puede reciclar para otra.
+- **Editar:** podés cambiar precio, condiciones, textos y fotos. Si cambiás la localidad, el tipo de propiedad, todas las fotos o movés mucho la ubicación, la publicación sigue visible y la podemos revisar después. Una publicación paga es para **una** propiedad: no se puede reciclar para otra.
 - **Eliminar:** podés eliminarlo cuando quieras. No genera devolución, salvo dentro del plazo de arrepentimiento.
 - **Renovar:** pagás de nuevo. Si todavía no venció, los días se suman; si ya venció, cuentan desde el pago.
 - **Vencimiento:** al terminar la vigencia la publicación deja de verse. No se renueva solo.
@@ -204,7 +202,7 @@ Cerrar la cuenta da de baja tus publicaciones. Algunos datos los tenemos que con
 
 | Qué pasó | Qué pasa con la plata |
 |---|---|
-| Tu publicación entró en revisión antes de pagar y la rechazamos | No se cobró nada |
+| Tu publicación entró en revisión antes de publicarse y la rechazamos | No se cobró nada |
 | Te arrepentiste dentro de los 10 días | Te devolvemos el total |
 | Dimos de baja tu publicación porque incumplía estos términos (por ejemplo, era de una inmobiliaria) | No hay devolución, salvo que estés dentro del plazo de arrepentimiento |
 | Tu publicación paga se dio de baja, o no se pudo mostrar (ver sección 20), por un motivo que no es tu culpa | Te devolvemos la parte proporcional de la vigencia que no usaste |

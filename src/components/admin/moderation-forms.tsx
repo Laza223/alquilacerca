@@ -109,7 +109,7 @@ function SuspendUserForm({
         <>
           <CheckboxRow
             label={`Dar de baja también sus ${activeListings} ${activeListings === 1 ? "aviso" : "avisos"}`}
-            hint="Publicados, pausados, alquilados, en revisión o esperando el pago."
+            hint="Publicados, pausados, alquilados, vencidos, en revisión o esperando el pago."
             checked={rejectListings}
             onChange={setRejectListings}
           />
@@ -153,7 +153,7 @@ function BlockFromUserForm({
         </Button>
       }
       title="Bloquear un dato de la cuenta"
-      description="Un aviso nuevo con ese dato, de cualquier cuenta, va a revisión antes de cobrarse."
+      description="Un aviso nuevo con ese dato, de cualquier cuenta, va a revisión antes de publicarse."
       confirmLabel="Bloquear"
       danger
       confirmDisabled={!kind || !reason.trim()}
@@ -197,7 +197,7 @@ function BlockValueFormForm({
         </Button>
       }
       title="Agregar un bloqueo"
-      description="Un aviso nuevo con este dato va a revisión antes de cobrarse. El DNI se guarda solo como huella."
+      description="Un aviso nuevo con este dato va a revisión antes de publicarse. El DNI se guarda solo como huella."
       confirmLabel="Bloquear"
       danger
       confirmDisabled={!value.trim() || !reason.trim()}

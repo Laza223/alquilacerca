@@ -1,3 +1,4 @@
+import { normalizeEmail } from "@/lib/hash";
 /**
  * Confirmar la vista previa (M2, tareas 10 a 12; criterios 10, 11 y 13): los siete controles
  * antes de cobrar, probados de a uno, el paso a `pending_payment` o `pending_review`, los emails
@@ -220,32 +221,47 @@ describe("cada control, por separado, manda a revisión con su marca", () => {
   });
 });
 
-describe("en revisión", () => {
-  it("guarda el origen, la fecha y las marcas, y avisa al dueño y a admin una sola vez", async () => {
+describe("alertas que no frenan la publicación (D-159)", () => {
+  it("guarda las marcas y deja publicar, sin emails de revisión", async () => {
     const row = await readyDraft({ description: "palabraprueba" });
+    const result = await submitListing(deps, row, owner.id);
+    expect(result).toMatchObject({ ok: true, status: "pending_payment", transitioned: true });
+    const saved = await status(row.id);
+    expect(saved).toMatchObject({ status: "pending_payment", reviewOrigin: "pre_payment" });
+    expect(saved.reviewFlags).toEqual([
+      { code: "broker_keywords", detail: { words: ["palabraprueba"] } },
+    ]);
+    expect(await emails()).toHaveLength(0);
+  });
+});
+
+describe("en revisión: identidad bloqueada", () => {
+  async function blockedDraft() {
+    await db
+      .insert(blockedIdentities)
+      .values({ kind: "email", value: normalizeEmail(owner.email) })
+      .onConflictDoNothing();
+    return readyDraft();
+  }
+
+  it("guarda el origen, la fecha y las marcas, y avisa al dueño y a admin una sola vez", async () => {
+    const row = await blockedDraft();
     const first = await submitListing(deps, row, owner.id);
     expect(first).toMatchObject({ ok: true, status: "pending_review", transitioned: true });
     const saved = await status(row.id);
     expect(saved).toMatchObject({ status: "pending_review", reviewOrigin: "pre_payment" });
     expect(saved.reviewStartedAt).toBeInstanceOf(Date);
-    expect(saved.reviewFlags).toEqual([
-      { code: "broker_keywords", detail: { words: ["palabraprueba"] } },
-    ]);
 
     const again = await submitListing(deps, saved, owner.id);
     expect(again).toMatchObject({ ok: true, status: "pending_review", transitioned: false });
-    // Dos toques a la vez sobre el borrador: uno solo lo envía.
     const sent = await emails();
     expect(sent.filter((email) => email.template === "review_started")).toHaveLength(1);
     expect(sent.filter((email) => email.template === "review_started")[0]?.to).toBe(owner.email);
-    expect(
-      sent.filter((email) => email.template === "admin_review_needed").map((email) => email.to),
-    ).toEqual(expect.arrayContaining([...deps.adminEmails]));
     expect(sent.filter((email) => email.template === "admin_review_needed")).toHaveLength(2);
   });
 
   it("dos confirmaciones a la vez envían el aviso una sola vez", async () => {
-    const row = await readyDraft({ description: "palabraprueba" });
+    const row = await blockedDraft();
     const results = await Promise.all([
       submitListing(deps, row, owner.id),
       submitListing(deps, row, owner.id),

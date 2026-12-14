@@ -25,7 +25,7 @@ export async function loadRenewalOptions(
   now: Date = new Date(),
 ): Promise<RenewalOption[]> {
   const offers = await loadPlanOffers(db, listing.localityId);
-  const cards = buildPlanCards(offers, false);
+  const cards = buildPlanCards(offers);
   return cards.map((card) => ({
     ...card,
     newExpiresAt: renewedExpiry(listing.expiresAt, card.durationDays, now),

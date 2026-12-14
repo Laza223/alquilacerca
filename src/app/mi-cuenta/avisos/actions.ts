@@ -137,7 +137,6 @@ const CHECKOUT_ERRORS: Record<Exclude<CreateOrderResult, { ok: true }>["reason"]
   no_prices: "Todavía no hay precios cargados para esto. Probá más tarde.",
   product_unavailable: "Esa opción ya no está disponible. Actualizá la página.",
   profile_incomplete: "Completá tus datos antes de pagar.",
-  founder_unavailable: "Esa opción ya no está disponible. Actualizá la página.",
   exceeds_validity:
     "Ese paquete dura más que la vigencia que le queda a la publicación. Elegí uno más corto o renová primero.",
   provider_error: "Mercado Pago no respondió. No se cobró nada: probá de nuevo en un momento.",
@@ -164,8 +163,7 @@ const EDIT_ERRORS: Record<
   Extract<
     EditResult,
     {
-      kind:
-        "not_found" | "not_editable" | "review_needs_active" | "last_photo" | "account_suspended";
+      kind: "not_found" | "not_editable" | "last_photo" | "account_suspended";
     }
   >["kind"],
   string
@@ -173,8 +171,6 @@ const EDIT_ERRORS: Record<
   not_found: "No encontramos esa publicación.",
   not_editable: "Esta publicación no se puede editar ahora.",
   account_suspended: "Tu cuenta está suspendida: no podés cambiar tus publicaciones.",
-  review_needs_active:
-    "Este cambio se revisa antes de mostrarse, y para eso la publicación tiene que estar activa. Reanudala o renovala y volvé a intentar.",
   last_photo: "La publicación necesita al menos una foto. Subí otra antes de borrar esta.",
 };
 
@@ -182,15 +178,7 @@ const editSchema = z.object({
   listingId: idSchema,
   step: z.enum(["location", "features", "conditions", "title"]),
   data: z.unknown(),
-  confirmReview: z.boolean(),
 });
-
-/** Después de guardar: si fue a revisión, a la ficha del panel; si no, al índice de edición. */
-function afterEdit(listingId: string, review: boolean): string {
-  return review
-    ? `${ownerListingPath(listingId)}?revision=1`
-    : `${editIndexPath(listingId)}?guardado=1`;
-}
 
 export async function saveListingEditAction(input: unknown): Promise<FlowSaveResult> {
   const user = await getCurrentUser();
@@ -198,27 +186,24 @@ export async function saveListingEditAction(input: unknown): Promise<FlowSaveRes
   const parsed = editSchema.safeParse(input);
   if (!parsed.success)
     return { ok: false, fieldErrors: { _form: "No pudimos guardar el cambio." } };
-  const { listingId, step, data, confirmReview } = parsed.data;
+  const { listingId, step, data } = parsed.data;
   const result = await saveListingEdit(editDeps(), {
     userId: user.id,
     listingId,
     step,
     data,
-    confirmReview,
   });
   if (result.ok) {
     refreshPanel(listingId);
-    return { ok: true, next: afterEdit(listingId, result.review) };
+    return { ok: true, next: `${editIndexPath(listingId)}?guardado=1` };
   }
   if (result.kind === "invalid") return { ok: false, fieldErrors: result.fieldErrors };
-  if (result.kind === "needs_confirmation") return { ok: false, reasons: result.reasons };
   return { ok: false, fieldErrors: { _form: EDIT_ERRORS[result.kind] } };
 }
 
 const photoSchema = z.object({
   listingId: idSchema,
   photoId: idSchema,
-  confirmReview: z.boolean(),
 });
 
 export async function deleteListingPhotoAction(input: unknown): Promise<PhotoActionResult> {
@@ -232,11 +217,8 @@ export async function deleteListingPhotoAction(input: unknown): Promise<PhotoAct
   );
   if (result.ok) {
     refreshPanel(parsed.data.listingId);
-    return result.review
-      ? { ok: true, next: `${ownerListingPath(parsed.data.listingId)}?revision=1` }
-      : { ok: true };
+    return { ok: true };
   }
-  if (result.kind === "needs_confirmation") return { ok: false, reasons: result.reasons };
   if (result.kind === "invalid") return { ok: false };
   return { ok: false, message: EDIT_ERRORS[result.kind] };
 }

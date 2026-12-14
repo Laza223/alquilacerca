@@ -76,7 +76,8 @@ export async function loadListingSummary(
 
 export async function sendListingPublished(
   deps: NotificationDeps,
-  input: { orderId: string; listingId: string },
+  /** Sin `orderId`: publicación de regalo de estreno. */
+  input: { orderId: string | null; listingId: string },
 ): Promise<void> {
   const summary = await loadListingSummary(deps.db, input.listingId);
   if (!summary?.ownerEmail || !summary.expiresAt) return;
@@ -90,9 +91,10 @@ export async function sendListingPublished(
       code: summary.code,
       path: summary.path,
       expiresOn: formatDateLong(summary.expiresAt, { withYear: true }),
+      gift: input.orderId === null,
     }),
     entityId: summary.id,
-    occurrenceKey: `order:${input.orderId}`,
+    occurrenceKey: input.orderId ? `order:${input.orderId}` : "gift",
   });
 }
 

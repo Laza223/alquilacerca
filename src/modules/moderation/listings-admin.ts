@@ -114,6 +114,8 @@ const AUDIT_LABELS: Record<string, string> = {
   listing_approved: "Aprobado por admin",
   listing_rejected: "Dado de baja por admin",
   listing_held: "Ocultado por admin y mandado a revisión",
+  gift_published: "Publicado gratis (regalo de estreno)",
+  listing_edit_review: "Editado por el dueño: quedó para revisar",
 };
 
 function statusLabel(value: unknown): string | null {

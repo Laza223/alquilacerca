@@ -36,18 +36,14 @@ export function LocationStep({
 }) {
   const flow = usePublishFlow();
   const save = useCallback(
-    (values: Values, confirmReview: boolean) =>
-      flow.saveStep(
-        "location",
-        {
-          localityId: values.localityId || null,
-          neighborhoodId: values.neighborhoodId || null,
-          point: values.point,
-          streetText: values.streetText,
-          showExactAddress: values.showExactAddress,
-        },
-        confirmReview,
-      ),
+    (values: Values) =>
+      flow.saveStep("location", {
+        localityId: values.localityId || null,
+        neighborhoodId: values.neighborhoodId || null,
+        point: values.point,
+        streetText: values.streetText,
+        showExactAddress: values.showExactAddress,
+      }),
     [flow],
   );
   const form = useStepForm<Values>({ listingId, step: "location", propertyType, initial, save });

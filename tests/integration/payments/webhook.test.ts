@@ -51,7 +51,6 @@ async function listingWithCheckout() {
       userId: owner.id,
       listingId: listing.id,
       planId: await planId(db, "m1"),
-      expectFounder: true,
     },
     new Date(),
   );

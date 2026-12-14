@@ -150,15 +150,16 @@ export const seedPlans = [
 
 /**
  * Precios iniciales por defecto (todas las localidades), en pesos, definidos por Lazar el
- * 08/12/2026 (D-95). Una localidad puede tener precio propio; admin los edita desde M6.
+ * 08/12/2026 (D-95). `founderPrice` quedó de la columna del descuento anterior: va igual al de lista.
+ * Una localidad puede tener precio propio; admin los edita desde M6.
  */
 export const seedDefaultPlanPrices: Record<
   (typeof seedPlans)[number]["code"],
   { listPrice: number; founderPrice: number }
 > = {
-  m1: { listPrice: 49_900, founderPrice: 4_990 },
-  m2: { listPrice: 59_900, founderPrice: 4_990 },
-  m3: { listPrice: 69_900, founderPrice: 4_990 },
+  m1: { listPrice: 49_900, founderPrice: 49_900 },
+  m2: { listPrice: 59_900, founderPrice: 59_900 },
+  m3: { listPrice: 69_900, founderPrice: 69_900 },
 };
 
 /** Paquetes de días destacados que se compran aparte, con su precio en pesos (D-95). */

@@ -1,8 +1,8 @@
 # Pagos
 
-Última actualización: 08/12/2026
+Última actualización: 14/12/2026
 
-Define cómo se cobra, cómo se reserva el cupo fundador y qué pasa cuando algo sale distinto de lo esperado. Las tablas son las de [datos](datos.md).
+Define cómo se cobra, cómo funciona el regalo de estreno y qué pasa cuando algo sale distinto de lo esperado. Las tablas son las de [datos](datos.md).
 
 Este documento fija el comportamiento. Se cobra con Checkout Pro sobre la API de Orders (D-140); lo que se confirmó de la API está en la sección "API de Mercado Pago". El código vive en `src/modules/payments/` y la única pieza que le habla a Mercado Pago es `mercadopago.ts`.
 
@@ -24,7 +24,7 @@ Hay dos "órdenes": la nuestra (tabla `orders`, un intento de cobro) y la de Mer
 | `renewal` | Más vigencia para un aviso ya publicado | Si el aviso no venció, suma días a `expires_at`. Si venció, cuenta desde ahora y vuelve a `active` |
 | `featured` | Días de Destacado | `featured_until` = el mayor entre ahora y su valor actual, más los días comprados |
 
-Solo `publication` puede usar cupo fundador.
+Solo una primera publicación puede salir gratis con el regalo de estreno.
 
 Renovar y destacar se piden desde el panel del dueño (P-52 y P-53) y usan el mismo `createOrder`:
 
@@ -38,50 +38,17 @@ Para un aviso y un plan:
 
 1. Buscar el precio de la localidad en `plan_prices`. Si no hay, usar el precio por defecto del plan.
 2. Si no hay ningún precio cargado, no se puede publicar. La pantalla de planes muestra un mensaje y avisa a admin.
-3. El aviso paga precio fundador si se cumplen las tres condiciones:
-   - Es una orden `publication`.
-   - La localidad tiene cupos fundador disponibles, o el aviso tiene una reserva viva.
-   - El dueño no usó antes un cupo fundador en esa localidad. Se compara por cuenta, teléfono y DNI.
-4. Si no, paga precio de lista.
+3. Toda orden cobra el precio de lista. La columna `founder_price` quedó del descuento anterior: se graba igual a la de lista y no se usa.
 
-La pantalla de planes muestra el precio de lista tachado y el precio fundador solo cuando el paso 3 se cumple.
+## Regalo de estreno
 
-## Cupo fundador
+En el código y en el panel sigue llamándose "cupo fundador". Las primeras `localities.founder_quota_limit` publicaciones de una localidad salen gratis (3 en las ciudades, 0 en las localidades chicas), con el plan de 90 días (`m3`) y sus días destacados (D-158).
 
-### Cómo se cuenta
-
-Cupos usados en una localidad = órdenes `publication` pagadas con `is_founder` + reservas vivas.
-
-Una reserva está viva si no fue consumida y su vencimiento es futuro. No hay tarea que libere reservas: una reserva vencida deja de contar por sí sola en la próxima consulta.
-
-### Contador público
-
-La pantalla de planes y la página de inicio de publicación muestran cuántos lugares con descuento quedan ("Quedan N lugares", D-153), donde N es el límite menos los usados. El número incluye las reservas vivas, así que puede subir si alguien abandona un pago.
-
-Cuando N es cero por reservas vivas y no por pagos, el mensaje cambia: los últimos cupos están reservados y se liberan en minutos si no se completan. El dueño puede pagar precio de lista o esperar.
-
-### Reserva al pagar
-
-Todo ocurre dentro de una sola transacción de base de datos:
-
-1. Bloquear la fila de la localidad. Esto pone en fila a quienes toquen "Pagar" al mismo tiempo en esa localidad.
-2. Si el aviso ya tiene una reserva viva, reutilizarla.
-3. Si no, contar los cupos usados. Si hay lugar y el dueño cumple las condiciones, crear una reserva `checkout` que vence a los `founder_checkout_minutes` minutos (`app_settings`).
-4. Si no hay lugar y la pantalla le había mostrado precio fundador, no se crea nada: P-30 le avisa y le ofrece pagar el precio de lista o esperar (D-81).
-5. Crear la orden con `is_founder` y el monto que corresponda.
-6. Liberar el bloqueo al terminar la transacción.
-
-El link de pago de Mercado Pago vence a los `founder_checkout_minutes` minutos. Si el aviso ya tenía una reserva, se extiende al menos hasta ese momento (D-79). Pasado el vencimiento ya no se puede iniciar el pago.
-
-### Reserva durante una revisión
-
-Si un aviso entra en revisión antes de pagar y en ese momento quedaban cupos, se crea una reserva `review_hold` que vence a los `founder_review_hold_days` días. Ese plazo es un tope por si la revisión se demora. Mientras dura la revisión, ese cupo no se le vende a otro. Cuando admin aprueba (M6, `extendReviewHoldOnApproval`), la reserva pasa a vencer `founder_post_approval_hours` horas después de la aprobación; si ya había vencido, no se recrea (D-88). Si admin rechaza, la reserva se libera (`releaseListingReservation`).
-
-### Pago tardío
-
-Si un pago a precio fundador se aprueba después de que venció la reserva, se respeta igual: el aviso se publica y el pago cuenta como cupo usado. La localidad puede quedar un cupo por encima de su límite. El contador nunca muestra un número negativo.
-
-Este es el único caso en que el límite se supera, y se prefiere a devolverle la plata a alguien que pagó de buena fe.
+- **Quién:** el dueño de una primera publicación lista para publicar, si quedan lugares y no usó antes uno en esa localidad (cuenta, teléfono o DNI, contando las órdenes pagas con el descuento anterior).
+- **Usados:** filas `founder_reservations` con `kind = 'gift'` consumidas. No hay reservas previas.
+- **Cómo se toma:** `claimGiftPublication` (`gift.ts`), en una transacción que bloquea la localidad y el aviso, guarda la declaración, cancela las órdenes pendientes, publica y anota el uso. No crea orden ni habla con Mercado Pago. Repetirlo no hace nada.
+- **Si se agotó** entre que se mostró y se tocó el botón, no se publica ni se cobra: la pantalla pasa a mostrar los planes.
+- **Después:** email `listing_published` sin mención de pago. Las renovaciones y el destacado se pagan.
 
 ## Crear la orden y el link de pago
 
@@ -89,7 +56,7 @@ Al tocar "Pagar":
 
 1. Comprobar sesión, que el aviso sea del usuario y que esté en un estado que admite ese cobro.
 2. Guardar la declaración jurada en `declarations` (solo en `publication`).
-3. Calcular precio y reservar cupo, como se describió arriba.
+3. Calcular el precio, como se describió arriba.
 4. Si el aviso ya tenía una orden `pending` del mismo tipo, cancelarla. Queda una sola orden pendiente por aviso.
 5. Crear la orden en Mercado Pago, que devuelve el link de pago, con:
    - El identificador de la orden como referencia externa y como clave de idempotencia.
@@ -98,12 +65,12 @@ Al tocar "Pagar":
    - Solo medios de acreditación al instante: tarjeta de crédito, tarjeta de débito y dinero en cuenta. Quedan excluidos el efectivo y los cajeros.
    - Modo binario: el pago se aprueba o se rechaza en el momento, sin quedar "en revisión".
    - Reintentos permitidos: después de un rechazo se puede probar de nuevo con el mismo link (D-142).
-   - Vencimiento a los `founder_checkout_minutes` minutos, haya o no reserva.
+   - Vencimiento a los `founder_checkout_minutes` minutos.
 6. Guardar en la orden el identificador de la orden de Mercado Pago y el link, y redirigir al dueño.
 
 La dirección a la que Mercado Pago manda los avisos no se puede indicar por cobro: se carga una sola vez en el panel de la aplicación.
 
-Si Mercado Pago falla en el paso 5, la orden se cancela, la reserva se libera y el dueño ve un error con opción de reintentar.
+Si Mercado Pago falla en el paso 5, la orden se cancela y el dueño ve un error con opción de reintentar.
 
 ## Recibir un aviso de pago
 
@@ -135,9 +102,8 @@ Dentro de una sola transacción:
 2. Si la orden ya está `paid` con ese mismo pago, terminar. No hay nada que hacer.
 3. Comprobar que el monto y la moneda del pago coinciden con la orden.
 4. Marcar la orden `paid` con el identificador del pago y la fecha.
-5. Si tenía reserva, marcarla consumida.
-6. Aplicar el efecto según el tipo de orden.
-7. Escribir en `audit_log`.
+5. Aplicar el efecto según el tipo de orden.
+6. Escribir en `audit_log`.
 
 Después de confirmar la transacción, y sin que un fallo acá deshaga lo anterior:
 
@@ -157,14 +123,14 @@ Después de confirmar la transacción, y sin que un fallo acá deshaga lo anteri
 | Dos avisos distintos por el mismo pago | El segundo encuentra la orden ya `paid` con ese pago y no hace nada |
 | El dueño cierra la pestaña después de pagar | El aviso de pago activa la publicación igual. Si el aviso de pago se pierde, lo recupera la conciliación |
 | El aviso de pago nunca llega | La conciliación consulta las órdenes pendientes cada 10 minutos |
-| Pago aprobado sobre una orden `expired` o `cancelled` | Se aplica igual. Si usaba cupo fundador, vale la regla de pago tardío |
+| Pago aprobado sobre una orden `expired` o `cancelled` | Se aplica igual |
 | Monto del pago distinto al de la orden | No se aplica. Se registra y se avisa a admin con `admin_payment_issue` |
 | Segundo pago aprobado para una orden ya pagada | No se aplica. Se avisa a admin para que lo devuelva |
 | Pago aprobado de una orden `publication` cuando el aviso ya se publicó con otra orden | Pasa cuando el dueño paga un link viejo y uno nuevo. La segunda orden queda `paid`, no cambia la vigencia y se avisa a admin para que la devuelva como `duplicate` |
 | Pago aprobado y el aviso fue rechazado mientras tanto | La orden queda `paid`, el aviso no se publica y se avisa a admin para devolver |
 | Pago aprobado de una cuenta suspendida (con un link de pago que ya tenía abierto) | La orden queda `paid`, el aviso no cambia (ni se publica, ni se renueva, ni se destaca) y se avisa a admin para devolver (`paid_account_suspended`, D-121). Su devolución tampoco toca el aviso |
-| Mercado Pago no responde al crear el link | Error visible con reintento. No queda reserva colgada |
-| El dueño toca "Pagar" dos veces | La segunda vez reutiliza la reserva y reemplaza la orden pendiente |
+| Mercado Pago no responde al crear el link | Error visible con reintento. La orden se cancela |
+| El dueño toca "Pagar" dos veces | La segunda vez reemplaza la orden pendiente |
 
 ## Conciliación
 
@@ -207,7 +173,6 @@ Cuando Mercado Pago informa la devolución:
 - En una devolución total de una publicación, el aviso termina su vigencia en ese momento (D-83).
 - En la de una renovación se sacan solo los días que compró esa orden, y los de destacado que traía el plan; si la vigencia que queda ya pasó, el aviso vence. En la de un destacado se sacan solo los días del paquete (D-118). Las cuentas están en `refundedRenewal` y `refundedFeatured` (`order-state.ts`).
 - Una devolución parcial no cambia la vigencia (D-83). Si llega dos veces, la segunda no hace nada.
-- Si la orden usaba cupo fundador, deja de contar como cupo usado, y la persona puede volver a usar uno (D-82).
 - Un contracargo se trata como una devolución total y además se avisa a admin.
 - Se registra en `audit_log`.
 - Si la orden tiene dos pagos, cada uno manda por su estado: devolver el duplicado no toca el que activó el aviso (D-145).
@@ -282,15 +247,15 @@ En producción sin credenciales no se puede cobrar: falla con un error claro.
 
 Ninguna parte de M3 se da por terminada sin estas pruebas en verde:
 
-1. Dos pedidos de pago simultáneos por el último cupo fundador: uno solo obtiene la reserva.
-2. Una reserva vencida libera el cupo sin que corra ninguna tarea.
+1. Dos personas a la vez por la última publicación gratis: una sola la consigue.
+2. Repetir el regalo sobre el mismo aviso no gasta otro lugar.
 3. El mismo aviso de pago procesado dos veces activa el aviso una sola vez.
 4. Un aviso de pago con firma inválida no cambia nada.
 5. Un pago aprobado sin aviso de pago se aplica por conciliación.
 6. Un pago aprobado con monto distinto no activa el aviso y avisa a admin.
-7. Un pago fundador aprobado después de vencida la reserva publica el aviso.
+7. Un pago aprobado sobre una orden vencida publica el aviso.
 8. Un cambio de precio en admin no modifica una orden ya creada.
 9. Una renovación de un aviso vigente suma días; la de uno vencido cuenta desde el pago.
-10. Una devolución total informada por Mercado Pago termina la vigencia y libera el cupo.
-11. Un dueño que ya usó un cupo fundador en una localidad no ve precio fundador en un segundo aviso ahí.
+10. Una devolución total informada por Mercado Pago termina la vigencia.
+11. Un dueño que ya usó el regalo en una localidad no lo ve en un segundo aviso ahí.
 12. El recorrido completo en el entorno de prueba de Mercado Pago, con tarjeta aprobada y con tarjeta rechazada.

@@ -76,9 +76,7 @@ export function TypeStep({
       step="type"
       title={flow.mode === "edit" ? "¿Qué tipo de propiedad es?" : "¿Qué vas a alquilar?"}
       description={
-        flow.mode === "edit"
-          ? "Cambiar el tipo manda la publicación a revisión. Después revisás las características."
-          : undefined
+        flow.mode === "edit" ? "Si cambiás el tipo, después revisá las características." : undefined
       }
       backHref="/publicar"
       formError={error}

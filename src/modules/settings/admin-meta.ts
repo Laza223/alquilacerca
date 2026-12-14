@@ -50,7 +50,7 @@ export const SETTING_GROUPS: readonly { id: SettingGroupId; title: string; descr
     {
       id: "moderation",
       title: "Revisión de avisos",
-      description: "Qué manda un aviso a revisión antes de cobrar y en cuánto se responde.",
+      description: "Qué marca un aviso para revisar y en cuánto se responde.",
     },
     {
       id: "reports",
@@ -69,8 +69,8 @@ export const SETTING_GROUPS: readonly { id: SettingGroupId; title: string; descr
     },
     {
       id: "founder",
-      title: "Cupo fundador",
-      description: "Cuánto tiempo se guarda un cupo mientras alguien paga o espera la revisión.",
+      title: "Pago",
+      description: "Cuánto tiempo tiene alguien para completar un pago.",
     },
     {
       id: "emails",
@@ -227,19 +227,9 @@ const META: Partial<Record<SettingKey, SettingMeta>> = {
     unit: { kind: "window", one: "pedido", many: "pedidos" },
   },
   founder_checkout_minutes: {
-    label: "Reserva de cupo al ir a pagar",
+    label: "Duración del link de pago",
     group: "founder",
     unit: { kind: "duration", unit: "minutes" },
-  },
-  founder_review_hold_days: {
-    label: "Cupo guardado durante la revisión",
-    group: "founder",
-    unit: { kind: "duration", unit: "days" },
-  },
-  founder_post_approval_hours: {
-    label: "Cupo guardado después de aprobar",
-    group: "founder",
-    unit: { kind: "duration", unit: "hours" },
   },
   max_saved_searches_per_user: {
     label: "Búsquedas guardadas por cuenta",

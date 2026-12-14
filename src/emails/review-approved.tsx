@@ -12,8 +12,6 @@ export type ReviewApprovedEmailProps = {
   kind: "can_pay" | "republished";
   /** Enlace para seguir desde cualquier dispositivo (`can_pay`). */
   continueUrl?: string;
-  /** Hasta cuándo sigue reservado el cupo fundador, si tenía (`can_pay`). */
-  founderUntil?: string;
   /** Nueva fecha de vencimiento (`republished`). */
   expiresOn?: string;
   listingUrl?: string;
@@ -32,7 +30,6 @@ export function ReviewApprovedEmail({
   code,
   kind,
   continueUrl,
-  founderUntil,
   expiresOn,
   listingUrl,
 }: ReviewApprovedEmailProps) {
@@ -54,18 +51,13 @@ export function ReviewApprovedEmail({
     );
   }
   return (
-    <BaseLayout siteUrl={siteUrl} preview="Ya podés elegir tu plan y publicarla">
+    <BaseLayout siteUrl={siteUrl} preview="Te falta el último paso">
       <Text style={emailText.heading}>Tu publicación ya se puede publicar</Text>
       <Text style={emailText.body}>
-        Revisamos tu publicación «{title}» (número {code}) y está todo bien. Para publicarla, elegí
-        tu plan y pagá.
+        Revisamos tu publicación «{title}» (número {code}) y está todo bien. Te falta el último paso
+        para que salga al aire.
       </Text>
-      {founderUntil ? (
-        <Text style={emailText.body}>
-          Te guardamos el descuento de estreno hasta el {founderUntil}.
-        </Text>
-      ) : null}
-      {continueUrl ? <EmailButton href={continueUrl}>Elegir mi plan</EmailButton> : null}
+      {continueUrl ? <EmailButton href={continueUrl}>Publicar</EmailButton> : null}
       <Text style={emailText.muted}>
         El enlace te pide ingresar con la misma cuenta con la que cargaste la publicación.
       </Text>
@@ -79,7 +71,6 @@ ReviewApprovedEmail.PreviewProps = {
   code: 1001,
   kind: "can_pay",
   continueUrl: "http://localhost:3000/publicar/retomar/ejemplo",
-  founderUntil: "10 de diciembre a las 18:00",
 } satisfies ReviewApprovedEmailProps;
 
 export default ReviewApprovedEmail;

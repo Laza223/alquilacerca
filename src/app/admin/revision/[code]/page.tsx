@@ -1,3 +1,4 @@
+import { OTHER_LISTING_STATUSES } from "@/modules/moderation/decisions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,13 +12,14 @@ import { Badge } from "@/components/ui/badge";
 import { getDb } from "@/db/client";
 import { requireAdmin } from "@/modules/auth/session";
 import { reviewOriginLabel } from "@/modules/moderation/labels";
+import { isPublishedStatus, isPublishedToCheck } from "@/modules/moderation/queue";
 import { getReviewCase, type ReviewCase } from "@/modules/moderation/queue";
 import { approveCaseAction, rejectCaseAction, revealDniAction } from "../actions";
 
 export const metadata: Metadata = { title: "Caso de revisión" };
 
 /** Estados que "dar de baja sus otros avisos" alcanza (los mismos que `rejectListing`). */
-const OTHER_ACTIVE = new Set(["active", "paused", "rented", "pending_review", "pending_payment"]);
+const OTHER_ACTIVE = new Set<string>(OTHER_LISTING_STATUSES);
 
 function parseCode(raw: string): number | null {
   return /^\d{1,9}$/.test(raw) ? Number(raw) : null;
@@ -27,9 +29,10 @@ function decisionInfo(reviewCase: ReviewCase) {
   const { listing, owner, related } = reviewCase;
   return {
     listingId: listing.id,
-    reviewStartedAt: listing.startedAt?.toISOString() ?? null,
+    reviewStartedAt: listing.version?.toISOString() ?? null,
     fromReports: listing.origin === "reports",
     neverPublished: listing.publishedAt === null,
+    published: isPublishedStatus(listing.status),
     canSanction: owner !== null && !owner.isAdmin,
     owner: owner
       ? {
@@ -54,7 +57,14 @@ export default async function ReviewCasePage({ params }: { params: Promise<{ cod
   const reviewCase = await getReviewCase(getDb(), code);
   if (!reviewCase) notFound();
   const { listing, flags, reports, owner, related, preview, founder } = reviewCase;
-  const pending = listing.status === "pending_review";
+  // Si el dueño ya la eliminó, no queda nada que decidir.
+  const published =
+    !listing.deleted &&
+    isPublishedToCheck({
+      status: listing.status,
+      reviewFlags: flags.length ? flags : null,
+    });
+  const pending = !listing.deleted && (listing.status === "pending_review" || published);
   const info = decisionInfo(reviewCase);
 
   return (
@@ -65,12 +75,16 @@ export default async function ReviewCasePage({ params }: { params: Promise<{ cod
         description={
           <span className="flex flex-wrap items-center gap-2">
             <ListingStatusBadge status={listing.status} />
-            {pending ? <Badge variant="neutral">{reviewOriginLabel(listing.origin)}</Badge> : null}
+            {pending ? (
+              <Badge variant="neutral">
+                {published ? "Ya publicada" : reviewOriginLabel(listing.origin)}
+              </Badge>
+            ) : null}
             {listing.overdue ? <Badge variant="removed">Demorado</Badge> : null}
             <span className="tabular-nums">
               #{listing.code}
               {pending && listing.startedAt
-                ? ` · en revisión hace ${formatAge(listing.ageHours)}`
+                ? ` · ${isPublishedStatus(listing.status) ? "en la lista" : "en revisión"} hace ${formatAge(listing.ageHours)}`
                 : ""}
             </span>
           </span>
@@ -80,7 +94,11 @@ export default async function ReviewCasePage({ params }: { params: Promise<{ cod
       {pending ? (
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 sm:flex-row">
           <ApproveCase info={info} action={approveCaseAction} />
-          <RejectCase info={info} action={rejectCaseAction} />
+          <RejectCase
+            info={info}
+            action={rejectCaseAction}
+            label={published ? "Dar de baja" : "Rechazar"}
+          />
         </div>
       ) : (
         <p role="status" className="rounded-xl bg-surface px-4 py-3 text-text">
@@ -92,7 +110,7 @@ export default async function ReviewCasePage({ params }: { params: Promise<{ cod
       )}
 
       {flags.length ? (
-        <AdminSection title="Por qué está en revisión">
+        <AdminSection title={published ? "Alertas para revisar" : "Por qué está en revisión"}>
           <ul className="flex flex-col gap-2">
             {flags.map((flag, index) => (
               <li key={`${flag.code}-${index}`} className="rounded-lg border border-border p-3">
@@ -200,14 +218,10 @@ export default async function ReviewCasePage({ params }: { params: Promise<{ cod
         </AdminSection>
       ) : null}
 
-      {founder.counter ? (
-        <AdminSection title="Cupo fundador de la localidad">
+      {founder ? (
+        <AdminSection title="Publicaciones gratis de la localidad">
           <p className="text-text">
-            {founder.counter.paid} pagos y {founder.counter.reserved} reservados de{" "}
-            {founder.counter.limit}.{" "}
-            {founder.reservation
-              ? `Este aviso tiene un lugar guardado hasta el ${formatDateTime(founder.reservation.expiresAt)}.`
-              : "Este aviso no tiene un lugar guardado."}
+            {founder.used} {founder.used === 1 ? "usada" : "usadas"} de {founder.limit}.
           </p>
         </AdminSection>
       ) : null}

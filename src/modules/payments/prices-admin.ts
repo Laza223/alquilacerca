@@ -30,7 +30,7 @@ function failure(reason: PriceFailureReason, message = MESSAGES[reason]): PriceF
   return { ok: false, reason, message };
 }
 
-export type PriceCell = { listPrice: number; founderPrice: number };
+export type PriceCell = { listPrice: number };
 
 export type PricingTable = {
   plans: {
@@ -71,9 +71,7 @@ export async function getPricingTable(db: Executor): Promise<PricingTable> {
         includedFeaturedDays: plan.includedFeaturedDays,
         isActive: plan.isActive,
         position: plan.position,
-        defaultPrice: fallback
-          ? { listPrice: fallback.listPrice, founderPrice: fallback.founderPrice }
-          : null,
+        defaultPrice: fallback ? { listPrice: fallback.listPrice } : null,
         localityPrices: own
           .flatMap((price) =>
             price.localityId
@@ -81,7 +79,7 @@ export async function getPricingTable(db: Executor): Promise<PricingTable> {
                   {
                     localityId: price.localityId,
                     localityName: localityName.get(price.localityId) ?? "—",
-                    price: { listPrice: price.listPrice, founderPrice: price.founderPrice },
+                    price: { listPrice: price.listPrice },
                   },
                 ]
               : [],
@@ -116,7 +114,7 @@ async function currentPrice(
   localityId: string | null,
 ): Promise<PriceCell | null> {
   const [row] = await tx
-    .select({ listPrice: planPrices.listPrice, founderPrice: planPrices.founderPrice })
+    .select({ listPrice: planPrices.listPrice })
     .from(planPrices)
     .where(priceWhere(planId, localityId));
   return row ?? null;
@@ -127,7 +125,6 @@ export type SetPlanPriceInput = {
   /** Nulo: el precio por defecto. */
   localityId: string | null;
   listPrice: number;
-  founderPrice: number;
 };
 
 /** Pone (o reemplaza) el precio de un plan, por defecto o para una localidad. */
@@ -138,15 +135,8 @@ export async function setPlanPrice(
 ): Promise<PriceResult> {
   return deps.db.transaction(async (tx) => {
     await assertAdminActor(tx, actor, deps.adminEmails);
-    if (
-      !isPositiveInt(input.listPrice) ||
-      !isPositiveInt(input.founderPrice) ||
-      input.founderPrice > input.listPrice
-    ) {
-      return failure(
-        "invalid",
-        "Los precios son enteros mayores a cero y el fundador no supera al de lista.",
-      );
+    if (!isPositiveInt(input.listPrice)) {
+      return failure("invalid", "El precio es un número entero mayor a cero.");
     }
     const [plan] = await tx
       .select({ code: plans.code })
@@ -168,11 +158,12 @@ export async function setPlanPrice(
         planId: input.planId,
         localityId: input.localityId,
         listPrice: input.listPrice,
-        founderPrice: input.founderPrice,
+        // Columna del descuento anterior: la base exige un valor y ya no se usa.
+        founderPrice: input.listPrice,
       })
       .onConflictDoUpdate({
         target: [planPrices.planId, planPrices.localityId],
-        set: { listPrice: input.listPrice, founderPrice: input.founderPrice, updatedAt: now },
+        set: { listPrice: input.listPrice, founderPrice: input.listPrice, updatedAt: now },
       });
     await recordAudit(tx, {
       actorId: actor.id,
@@ -183,7 +174,7 @@ export async function setPlanPrice(
         plan: plan.code,
         localityId: input.localityId,
         before,
-        after: { listPrice: input.listPrice, founderPrice: input.founderPrice },
+        after: { listPrice: input.listPrice },
       },
     });
     return { ok: true } as const;

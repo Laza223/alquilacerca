@@ -80,12 +80,8 @@ export default async function EditIndexPage({
       <div className="flex items-start gap-2 rounded-lg border border-border bg-surface px-3 py-3 type-small text-text">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
         <p>
-          El precio, las condiciones, las características y la descripción se actualizan al momento.
-          Cambiar la localidad o el tipo, mover la ubicación lejos o quedarte sin las fotos con las
-          que se publicó manda la publicación a revisión: deja de verse hasta que la revisemos.
-          {visible
-            ? null
-            : " Esos cambios se piden con la publicación activa: mientras esté pausada, alquilada o vencida, no se pueden guardar."}
+          Los cambios se ven al momento. Si cambiás la localidad o el tipo, movés la ubicación lejos
+          o reemplazás todas las fotos, la podemos revisar después, sin ocultarla.
         </p>
       </div>
       <nav aria-label="Qué querés cambiar">

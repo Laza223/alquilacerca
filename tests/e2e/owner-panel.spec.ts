@@ -16,7 +16,7 @@ import {
 
 /**
  * M5 · Panel del dueño, a 360 píxeles, con Mercado Pago simulado. Publica un aviso pagando y
- * después recorre Mis avisos, pausar y reanudar, editar sin y con revisión, renovar y destacar
+ * después recorre Mis avisos, pausar y reanudar, editar, renovar y destacar
  * pagando, y "Ya lo alquilé". Usa los precios de prueba de `pnpm db:seed:demo`.
  */
 test.setTimeout(420_000);
@@ -39,7 +39,8 @@ async function listingByCode(code: string): Promise<ListingRow> {
   return row!;
 }
 
-async function publishPaying(page: Page): Promise<string> {
+/** Publica con el regalo de estreno: entra directo, sin pasar por Mercado Pago. */
+async function publishGift(page: Page): Promise<string> {
   await startDraft(page);
   await fillLocation(page, "Luján");
   await fillFeatures(page);
@@ -55,8 +56,10 @@ async function publishPaying(page: Page): Promise<string> {
   const text = await page.getByText(/Número de propiedad: \d+/).textContent();
   const code = /(\d+)/.exec(text ?? "")![1]!;
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Pagar con Mercado Pago" }).click();
-  await payApproved(page);
+  await page.getByRole("button", { name: "Publicar gratis" }).click();
+  await page.waitForURL("**/mi-cuenta/avisos/*?regalo=1");
+  await expect(page.getByTestId("gift-published")).toBeVisible();
+  await expectNoHorizontalScroll(page);
   return code;
 }
 
@@ -76,7 +79,7 @@ test.beforeAll(async () => {
 });
 
 test("el dueño administra su aviso desde el panel", async ({ page }) => {
-  const code = await publishPaying(page);
+  const code = await publishGift(page);
   const published = await listingByCode(code);
   const detailPath = `/mi-cuenta/avisos/${published.id}`;
 
@@ -192,7 +195,7 @@ test("el dueño administra su aviso desde el panel", async ({ page }) => {
   await page.getByRole("button", { name: "Volver a publicar" }).click();
   await expect(status(page)).toHaveText("Publicado");
 
-  // Cambiar la localidad pide confirmación y manda el aviso a revisión (criterio 6).
+  // Cambiar la localidad se guarda, sigue publicado y queda para revisar (criterio 6).
   await page.goto(`${detailPath}/editar/ubicacion`);
   await expect(page.getByLabel("Localidad", { exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("Localidad", { exact: true }).selectOption({ label: "Mercedes" });
@@ -204,16 +207,11 @@ test("el dueño administra su aviso desde el panel", async ({ page }) => {
   // El teclado mueve el mapa con una animación: el punto recién se guarda cuando termina.
   await expect(page.getByTestId("location-map-canvas")).toHaveAttribute("data-moved", "true");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  const sheet = page.getByTestId("edit-review-sheet");
-  await expect(sheet.getByText("Tu publicación va a revisión")).toBeVisible();
-  await expect(sheet.getByText("Cambiaste la localidad.")).toBeVisible();
-  await expectNoHorizontalScroll(page);
-  await sheet.getByRole("button", { name: "Guardar y mandar a revisión" }).click();
-  await page.waitForURL(`**${detailPath}?revision=1`);
-  await expect(page.getByTestId("edit-in-review")).toBeVisible();
-  await expect(status(page)).toHaveText("En revisión");
-  const inReview = await listingByCode(code);
-  expect(inReview).toMatchObject({ status: "pending_review", review_origin: "edit" });
+  await page.waitForURL(`**${detailPath}/editar?guardado=1`);
+  const moved = await listingByCode(code);
+  expect(moved).toMatchObject({ status: "active", review_origin: "edit" });
+  await page.goto(detailPath);
+  await expect(status(page)).toHaveText("Publicado");
 
   // El aviso de otra cuenta no existe para este dueño (criterio 1).
   const [other] = await query<{ id: string }>(

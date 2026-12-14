@@ -158,25 +158,14 @@ export function PhotoUploader({
     }
   }
 
-  async function remove(photo: UploaderPhoto, confirmReview = false) {
+  async function remove(photo: UploaderPhoto) {
     const previous = photosRef.current;
     const next = previous.filter((item) => item.id !== photo.id);
     setPhotos(next);
-    const result: PhotoActionResult = await flow
-      .deletePhoto(photo.id, confirmReview)
-      .catch(() => ({ ok: false }));
+    const result: PhotoActionResult = await flow.deletePhoto(photo.id).catch(() => ({ ok: false }));
     if (!result.ok) {
       setPhotos(previous);
-      if (result.reasons) {
-        // Al editar: borrar la última foto original manda el aviso a revisión.
-        flow.askConfirmation(result.reasons, () => void remove(photo, true));
-        return;
-      }
       setMessage(result.message ?? "No pudimos borrar la foto. Probá de nuevo.");
-      return;
-    }
-    if (result.next) {
-      window.location.assign(result.next);
       return;
     }
     if (next.length === 0) uploadQueue.markUnverified(listingId);

@@ -120,7 +120,7 @@ export function ComponentGallery() {
         <div className="flex flex-wrap gap-2">
           <HighlightBadge label="Destacado" />
           <HighlightBadge label="Más elegido" />
-          <HighlightBadge label="90% OFF de estreno" />
+          <HighlightBadge label="Regalo de estreno" />
           <Badge variant="neutral">Borrador</Badge>
           <Badge variant="neutral">Pausado</Badge>
           <Badge variant="published">Publicado</Badge>

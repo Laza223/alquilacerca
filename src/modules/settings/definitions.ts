@@ -124,18 +124,7 @@ export const settingDefinitions = {
   },
   founder_checkout_minutes: {
     schema: positiveInt,
-    description:
-      "Minutos que dura una reserva de cupo fundador al ir a pagar, y el link de pago de Mercado Pago.",
-  },
-  founder_review_hold_days: {
-    schema: positiveInt,
-    description:
-      "Días que se guarda un cupo fundador mientras el aviso está en revisión antes de pagar (tope).",
-  },
-  founder_post_approval_hours: {
-    schema: positiveInt,
-    description:
-      "Horas que sigue guardado el cupo fundador después de que admin aprueba la revisión.",
+    description: "Minutos que dura el link de pago de Mercado Pago.",
   },
   withdrawal_limit_ip: {
     schema: rateWindow,

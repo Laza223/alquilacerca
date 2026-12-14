@@ -137,9 +137,9 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-20 Inicio de publicación
 
 - **Dirección:** `/publicar` · **Milestone:** M2
-- **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin intermediarios), cómo funciona en tres pasos, "desde $X", el descuento de estreno de la localidad si quedan lugares, y preguntas frecuentes.
+- **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin intermediarios), cómo funciona en tres pasos, "desde $X", las publicaciones gratis que quedan en la localidad, si quedan, y preguntas frecuentes.
 - **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso" y "Empezar otro aviso".
-- **Desde M3:** "desde $X" es el menor precio de lista cargado (de cualquier localidad o el precio por defecto). El cupo fundador va aparte, con los lugares que quedan en la localidad del aviso en curso, si hay uno y quedan lugares.
+- **Desde M3:** "desde $X" es el menor precio de lista cargado (de cualquier localidad o el precio por defecto). El regalo de estreno va aparte, con las publicaciones gratis que quedan en la localidad del aviso en curso, si hay uno.
 - **Sin precios cargados (o sin borrador con localidad):** en lugar de "desde $X" y del cupo fundador dice "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás." Entre las preguntas frecuentes: "¿Me cobran si mi aviso queda en revisión? No. Si tu aviso necesita una revisión, no se cobra nada." Textos aprobados por Lazar.
 - **Enlace vencido o de otra cuenta:** si se llega desde el enlace del email con `?enlace=vencido` o `?enlace=otra-cuenta`, un aviso lo explica arriba.
 
@@ -209,13 +209,12 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-30 Plan y pago
 
 - **Milestone:** M3
-- **Muestra:** tres tarjetas de plan con la del medio marcada "Más elegido", precio total, precio por mes y ahorro. Si hay cupo fundador: etiqueta "N% OFF de estreno" (el menor descuento entre los planes, D-153), precio de lista tachado, precio rebajado y "Quedan N lugares". Resumen con el total. Declaración jurada con casilla obligatoria. Botón "Pagar con Mercado Pago".
+- **Muestra:** con regalo de estreno, una sola tarjeta del plan de 90 días (precio de lista tachado, "Gratis", "Quedan N lugares"), la declaración y el botón "Publicar gratis" (D-158). Sin regalo, tres tarjetas de plan con la del medio marcada "Más elegido", precio total, precio por mes y ahorro; resumen con el total, declaración jurada con casilla obligatoria y botón "Pagar con Mercado Pago".
 - **Estados:**
-  - Último cupo reservado por otra persona: aviso con las dos opciones, pagar precio de lista o esperar.
+  - Regalo agotado justo al tocar el botón: lo avisa y muestra los planes; no cobra nada solo.
   - Sin precios cargados: mensaje de que todavía no se puede publicar en esa localidad.
   - Error de Mercado Pago: mensaje y reintentar.
 - **Nota:** el botón de pago no se habilita sin la casilla. El total queda en una barra fija abajo, junto al botón.
-- **Último cupo reservado:** si al tocar "Pagar" el cupo fundador ya no está, no se crea la orden y la pantalla vuelve a mostrar los precios de lista con el aviso (D-81).
 - **Sin precios:** muestra el código del aviso y la aclaración de que no se cobró nada; a admin le llega un aviso una vez por localidad y día (D-87).
 
 ### Direcciones auxiliares del quiz
@@ -352,28 +351,28 @@ Todas bajo `/admin`, solo para el rol `admin`. Pensadas para escritorio, usables
 
 - **Milestone:** M6
 - **Dirección:** `/admin/revision`
-- **Muestra:** casos con origen (antes de pagar, reportes, edición o revisión manual), antigüedad, motivos y marca de "Demorado" cuando superan `review_target_hours` (D-126).
+- **Muestra:** casos con origen (antes de pagar, reportes, revisión manual, o "Ya publicada" para las que se revisan sin ocultar), antigüedad, motivos y marca de "Demorado" cuando superan `review_target_hours` (D-126).
 - **Acciones:** abrir un caso. Los más viejos van primero.
 
 ### P-72 Detalle de un caso
 
 - **Milestone:** M6
 - **Dirección:** `/admin/revision/[código]`
-- **Muestra:** el aviso completo (la misma vista previa que ve el dueño), los controles que saltaron o los reportes recibidos, los otros avisos del mismo dueño y de otras cuentas con el mismo teléfono, el cupo fundador de la localidad, y los datos del dueño con el DNI oculto hasta pedirlo.
+- **Muestra:** el aviso completo (la misma vista previa que ve el dueño), los controles que saltaron o los reportes recibidos, los otros avisos del mismo dueño y de otras cuentas con el mismo teléfono, las publicaciones gratis de la localidad, y los datos del dueño con el DNI oculto hasta pedirlo.
 - **Acciones:** aprobar (en un caso por reportes, eligiendo si los reportes se descartan o se confirman); rechazar con motivo, nota interna y mensaje para el dueño; en el mismo paso, suspender la cuenta, bloquear teléfono y DNI y dar de baja sus otros avisos, viendo antes cuántas cuentas comparten esos datos.
 
 ### P-73 Localidades y barrios
 
 - **Milestone:** M6
 - **Dirección:** `/admin/localidades`, `/admin/localidades/nueva`, `/admin/localidades/[id]`
-- **Muestra:** localidades con partido, estado, cupo fundador (límite, usados, reservados), barrios y avisos publicados.
-- **Acciones:** crear una localidad (con un partido existente o nuevo), activarla y desactivarla, editar su cupo (nunca por debajo de usados más reservados), crear y editar barrios ubicando el centro en el mapa, e importar barrios desde el archivo de OpenStreetMap revisado, eligiendo con casillas (D-132, D-133). Desactivar no esconde los avisos ya publicados (D-136).
+- **Muestra:** localidades con partido, estado, publicaciones gratis (usadas y límite), barrios y avisos publicados.
+- **Acciones:** crear una localidad (con un partido existente o nuevo), activarla y desactivarla, editar su número de publicaciones gratis (nunca por debajo de las usadas), crear y editar barrios ubicando el centro en el mapa, e importar barrios desde el archivo de OpenStreetMap revisado, eligiendo con casillas (D-132, D-133). Desactivar no esconde los avisos ya publicados (D-136).
 
 ### P-74 Planes y precios
 
 - **Milestone:** M6
 - **Dirección:** `/admin/precios`
-- **Muestra:** precios por defecto y por localidad de cada plan (lista y fundador), días de Destacado incluidos y paquetes de días destacados. Lo que falta se ve como "sin precio".
+- **Muestra:** precios por defecto y por localidad de cada plan, días de Destacado incluidos y paquetes de días destacados. Lo que falta se ve como "sin precio".
 - **Nota:** cada cambio pide confirmación mostrando el antes y el después, y no afecta órdenes ya creadas (D-134).
 
 ### P-75 Avisos

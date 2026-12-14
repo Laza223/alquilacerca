@@ -8,11 +8,11 @@ export type AdminReviewNeededEmailProps = {
   locality: string;
   reasons: string[];
   /**
-   * Antes de pagar (por defecto), oculto por reportes con el aviso ya publicado, o editado por el
-   * dueño con un cambio que pide revisión. `broker_contact`: el dueño avisa que lo contactó una
+   * Antes de pagar (por defecto), recién publicado con alertas, oculto por reportes, o editado por
+   * el dueño con un cambio que pide revisión (sigue publicado). `broker_contact`: el dueño avisa que lo contactó una
    * inmobiliaria (el aviso sigue publicado; hay que mirar sus contactos).
    */
-  origin?: "pre_payment" | "reports" | "edit" | "broker_contact";
+  origin?: "pre_payment" | "published" | "reports" | "edit" | "broker_contact";
 };
 
 export function adminReviewNeededSubject(code: number) {
@@ -35,11 +35,13 @@ export function AdminReviewNeededEmail({
         «{title}», código {code}, en {locality}.{" "}
         {origin === "reports"
           ? "Estaba publicado y quedó oculto por reportes."
-          : origin === "edit"
-            ? "Estaba publicado y el dueño lo editó: quedó oculto hasta que se revise."
-            : origin === "broker_contact"
-              ? "El dueño avisa que lo contactó una inmobiliaria. El aviso sigue publicado: mirá sus contactos recientes en el registro."
-              : "Todavía no pagó."}
+          : origin === "published"
+            ? "Ya está publicado: miralo y, si algo está mal, dalo de baja."
+            : origin === "edit"
+              ? "El dueño lo editó y sigue publicado: miralo y, si algo está mal, dalo de baja."
+              : origin === "broker_contact"
+                ? "El dueño avisa que lo contactó una inmobiliaria. El aviso sigue publicado: mirá sus contactos recientes en el registro."
+                : "Todavía no pagó."}
       </Text>
       <Text style={emailText.body}>Por qué llegó a revisión:</Text>
       {reasons.map((reason) => (

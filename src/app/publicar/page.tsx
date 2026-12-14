@@ -11,7 +11,6 @@ import { formatMoney } from "@/lib/money";
 import { faqJsonLd, MAIN_ZONE, pageRobots } from "@/lib/seo";
 import { findCurrentListing } from "@/modules/listings/drafts";
 import { founderSpotsLeft, lowestPublishedPrice } from "@/modules/payments/plan-view";
-import { launchLabel } from "@/modules/payments/price-math";
 import { readViewer } from "./_lib/context";
 
 // Textos en borrador: los aprueba Lazar (docs/designs/seo.md, "Título y descripción").
@@ -43,7 +42,7 @@ const BENEFITS = [
 const STEPS = [
   "Cargá los datos y las fotos desde el celular. Tarda unos minutos.",
   "Mirá cómo queda tu publicación antes de publicarla.",
-  "Pagá y tu publicación sale al aire. Las consultas te llegan por WhatsApp.",
+  "Publicala y sale al aire al instante. Las consultas te llegan por WhatsApp.",
 ];
 
 const FAQ = [
@@ -53,8 +52,9 @@ const FAQ = [
       "Publicar tiene un costo único por publicación, sin suscripción. Ves el precio al final, con tu publicación ya armada, y no se cobra nada hasta que pagás.",
   },
   {
-    question: "¿Me cobran si mi publicación queda en revisión?",
-    answer: "No. Si tu publicación necesita una revisión, no se cobra nada.",
+    question: "¿Tengo que esperar a que la revisen?",
+    answer:
+      "No. Sale al aire apenas la publicás. Podemos revisarla después y darla de baja si no cumple las reglas.",
   },
   {
     question: "¿Se ve mi dirección o mi teléfono?",
@@ -75,8 +75,8 @@ const LINK_NOTICES: Record<string, string> = {
 };
 
 /**
- * P-20: qué se consigue, cómo funciona, el precio ("desde $X" y el descuento de estreno de la
- * localidad del borrador, si hay precios cargados) y preguntas frecuentes.
+ * P-20: qué se consigue, cómo funciona, el precio ("desde $X" y el regalo de estreno de la
+ * localidad del borrador, si queda) y preguntas frecuentes.
  */
 export default async function PublishStartPage({
   searchParams,
@@ -188,12 +188,12 @@ export default async function PublishStartPage({
             </p>
             {founder && founder.available > 0 ? (
               <div className="flex flex-col gap-2 pt-2">
-                <HighlightBadge label={launchLabel(founder.discountPercent)} />
+                <HighlightBadge label="Regalo de estreno" />
                 <p className="type-small text-text tabular-nums" data-testid="founder-spots">
                   {founder.available === 1
-                    ? `Queda 1 lugar con descuento en ${founder.localityName}.`
-                    : `Quedan ${founder.available} lugares con descuento en ${founder.localityName}.`}{" "}
-                  Es para las primeras publicaciones de cada localidad, una por persona.
+                    ? `Queda 1 publicación gratis en ${founder.localityName}.`
+                    : `Quedan ${founder.available} publicaciones gratis en ${founder.localityName}.`}{" "}
+                  Son las primeras de cada localidad, por 90 días, una por persona.
                 </p>
               </div>
             ) : null}

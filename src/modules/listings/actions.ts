@@ -15,7 +15,6 @@ import { listingPhotos, listings, orders } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
 import { isUserBanned } from "@/modules/auth/banned";
 import type { ObjectStorage } from "@/modules/media/storage";
-import { releaseListingReservation } from "@/modules/payments/founder-quota";
 import { getSetting } from "@/modules/settings";
 import type { InvalidateListing } from "./cache";
 import { applyCheckinAnswer } from "./checkin";
@@ -259,7 +258,6 @@ export async function deleteListing(
       )
       .returning({ id: listings.id });
     if (!updated) return false;
-    await releaseListingReservation(tx, row.id, now);
     const cancelled = await tx
       .update(orders)
       .set({ status: "cancelled", updatedAt: now })

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { query } from "./catalog-db";
 import { enterLoginCode, readEmail, requestCode, uniqueEmail } from "./helpers";
 import {
   group,
@@ -70,11 +71,11 @@ test.describe("Publicar una propiedad", () => {
 
     await page.getByRole("button", { name: "Confirmar y seguir" }).click();
     await page.waitForURL("**/publicar/plan");
-    // Luján tiene precios de prueba: P-30 muestra los planes (el pago se prueba en publish-and-pay).
+    // Luján tiene precios de prueba: P-30 ofrece publicar gratis (publicar y pagar se prueban en publish-and-pay).
     await expect(
       page.getByRole("heading", { name: "Tu publicación está lista para publicarse" }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Pagar con Mercado Pago" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Publicar gratis" })).toBeDisabled();
     await expectNoHorizontalScroll(page);
     // Donde se cobra el pie sigue: ahí están los botones de arrepentimiento y de baja.
     await expect(
@@ -86,9 +87,7 @@ test.describe("Publicar una propiedad", () => {
     expect(resume.text).toMatch(/\/publicar\/retomar\/[\w-]+/);
   });
 
-  test("con datos de contacto en la descripción queda en revisión y no pasa a pagar", async ({
-    page,
-  }) => {
+  test("con una identidad bloqueada queda en revisión y no pasa a publicar", async ({ page }) => {
     await startDraft(page);
     await fillLocation(page);
     await fillFeatures(page);
@@ -96,8 +95,10 @@ test.describe("Publicar una propiedad", () => {
     await choosePhotos(page, 1);
     await waitForReadyPhotos(page, 1);
     await page.getByRole("button", { name: "Continuar al título" }).click();
-    await fillTitle(page, "Lindo depto. Llamame al 11 5555-1234 o escribime a dueno@example.com");
-    await login(page, uniqueEmail("e2e-revision"));
+    await fillTitle(page);
+    const email = uniqueEmail("e2e-revision");
+    await query("insert into blocked_identities (kind, value) values ('email', $1)", [email]);
+    await login(page, email);
     await fillOwner(page);
 
     await page.getByRole("button", { name: "Confirmar y seguir" }).click();

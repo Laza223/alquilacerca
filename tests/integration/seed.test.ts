@@ -64,7 +64,7 @@ describe("datos iniciales", () => {
     }
   });
 
-  it("las ciudades llevan cupo de estreno y las localidades chicas no", async () => {
+  it("las ciudades llevan publicaciones gratis y las localidades chicas no", async () => {
     const quota = Object.fromEntries(
       (await db.select().from(localities)).map((row) => [row.slug, row.founderQuotaLimit]),
     );
@@ -77,7 +77,7 @@ describe("datos iniciales", () => {
       "marcos-paz",
       "merlo",
     ]) {
-      expect(quota[city], city).toBe(10);
+      expect(quota[city], city).toBe(3);
     }
     for (const small of [
       "jauregui",

@@ -1,10 +1,9 @@
 /**
  * Crear una orden y su link de pago (ver docs/designs/pagos.md, "Crear la orden y el link de pago").
  *
- * Una transacción corta bloquea la localidad (pone en fila a quienes pagan a la vez ahí) y el
- * aviso, guarda la declaración, congela el precio, reserva el cupo fundador si corresponde y
- * reemplaza la orden pendiente anterior. El link de Mercado Pago se pide afuera de la transacción;
- * si falla, la orden se cancela y la reserva creada en este intento se libera.
+ * Una transacción corta bloquea la localidad y el aviso, guarda la declaración, congela el precio
+ * de lista y reemplaza la orden pendiente anterior. El link de Mercado Pago se pide afuera de la
+ * transacción; si falla, la orden se cancela. El regalo de estreno no pasa por acá (`gift.ts`).
  */
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database, Transaction } from "@/db/client";
@@ -14,17 +13,11 @@ import { isUserBanned } from "@/modules/auth/banned";
 import { getSetting } from "@/modules/settings";
 import { recordDeclaration, type DeclarationContext } from "./declarations";
 import type { PaymentDeps } from "./deps";
-import {
-  founderEligibility,
-  lockLocality,
-  type LiveReservation,
-  releaseReservation,
-  reserveForCheckout,
-} from "./founder-quota";
+import { lockLocality } from "./founder-quota";
 import { loadListingSummary, notifyPaymentIssue } from "./notify";
 import { featuredFits } from "./order-state";
 import { orderPaidWhileSuspended } from "./payment-lock";
-import { chargeFor, loadPlanOffers } from "./pricing";
+import { loadPlanOffers } from "./pricing";
 
 const MINUTE_MS = 60 * 1000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -51,14 +44,12 @@ export type CreateOrderInput =
       userId: string;
       listingId: string;
       planId: string;
-      /** La pantalla le mostró precio fundador. Si ya no hay cupo, no se crea nada. */
-      expectFounder: boolean;
     } & DeclarationContext)
   | { kind: "renewal"; userId: string; listingId: string; planId: string }
   | { kind: "featured"; userId: string; listingId: string; packId: string };
 
 export type CreateOrderResult =
-  | { ok: true; orderId: string; checkoutUrl: string; amount: number; isFounder: boolean }
+  | { ok: true; orderId: string; checkoutUrl: string; amount: number }
   | {
       ok: false;
       reason:
@@ -67,7 +58,6 @@ export type CreateOrderResult =
         | "no_prices"
         | "product_unavailable"
         | "profile_incomplete"
-        | "founder_unavailable"
         /** Destacado: el paquete no entra en la vigencia que le queda al aviso. */
         | "exceeds_validity"
         /** Destacado: el aviso está pausado o vencido; primero hay que reanudarlo o renovarlo. */
@@ -83,9 +73,7 @@ type Prepared =
       orderId: string;
       title: string;
       amount: number;
-      isFounder: boolean;
       checkoutExpiresAt: Date;
-      createdReservationId: string | null;
     };
 
 export async function createOrder(
@@ -141,11 +129,10 @@ export async function createOrder(
       orderId: prepared.orderId,
       checkoutUrl: checkout.checkoutUrl,
       amount: prepared.amount,
-      isFounder: prepared.isFounder,
     };
   } catch (error) {
     console.error("Mercado Pago no creó el link de pago", error);
-    await cancelAfterProviderError(db, prepared.orderId, prepared.createdReservationId, now);
+    await cancelAfterProviderError(db, prepared.orderId, now);
     return { ok: false, reason: "provider_error" };
   }
 }
@@ -194,15 +181,12 @@ async function prepareOrder(
     return { ok: false, reason: "invalid_state" };
   }
 
-  let listPrice: number;
   let amount: number;
   let days: number;
   let includedFeaturedDays: number | null = null;
   let planId: string | null = null;
   let featuredPackId: string | null = null;
-  let isFounder = false;
   let title: string;
-  let reservation: LiveReservation | null = null;
 
   if (input.kind === "featured") {
     const [pack] = await tx
@@ -214,7 +198,6 @@ async function prepareOrder(
     if (!featuredFits(listing.featuredUntil, listing.expiresAt, pack.days, now)) {
       return { ok: false, reason: "exceeds_validity" };
     }
-    listPrice = pack.price;
     amount = pack.price;
     days = pack.days;
     featuredPackId = pack.id;
@@ -224,19 +207,7 @@ async function prepareOrder(
     if (!offers.length) return { ok: false, reason: "no_prices" };
     const offer = offers.find((candidate) => candidate.planId === input.planId);
     if (!offer) return { ok: false, reason: "product_unavailable" };
-    if (input.kind === "publication") {
-      const eligibility = await founderEligibility(
-        tx,
-        { userId: input.userId, localityId, listingId: listing.id },
-        now,
-        limit,
-      );
-      isFounder = eligibility.eligible;
-      if (input.expectFounder && !isFounder) return { ok: false, reason: "founder_unavailable" };
-      if (eligibility.eligible) reservation = eligibility.reservation;
-    }
-    listPrice = offer.listPrice;
-    amount = chargeFor(offer, isFounder);
+    amount = offer.listPrice;
     days = offer.durationDays;
     includedFeaturedDays = offer.includedFeaturedDays;
     planId = offer.planId;
@@ -289,11 +260,10 @@ async function prepareOrder(
       planId,
       featuredPackId,
       localityId,
-      listPrice,
+      listPrice: amount,
       amount,
       days,
       includedFeaturedDays,
-      isFounder,
       status: "pending",
       checkoutExpiresAt,
       declarationId,
@@ -303,23 +273,12 @@ async function prepareOrder(
     .returning({ id: orders.id });
   if (!order) throw new Error("No se pudo crear la orden");
 
-  let createdReservationId: string | null = null;
-  if (isFounder) {
-    const reserved = await reserveForCheckout(
-      tx,
-      { localityId, listingId: listing.id, userId: input.userId, orderId: order.id, reservation },
-      checkoutExpiresAt,
-      now,
-    );
-    if (reserved.created) createdReservationId = reserved.reservationId;
-  }
-
   await recordAudit(tx, {
     actorId: input.userId,
     action: "order_created",
     entityType: "order",
     entityId: order.id,
-    data: { kind: input.kind, listPrice, amount, isFounder, listingId: listing.id },
+    data: { kind: input.kind, amount, listingId: listing.id },
   });
 
   return {
@@ -327,18 +286,11 @@ async function prepareOrder(
     orderId: order.id,
     title,
     amount,
-    isFounder,
     checkoutExpiresAt,
-    createdReservationId,
   };
 }
 
-async function cancelAfterProviderError(
-  db: Database,
-  orderId: string,
-  createdReservationId: string | null,
-  now: Date,
-) {
+async function cancelAfterProviderError(db: Database, orderId: string, now: Date) {
   await db.transaction(async (tx) => {
     const cancelled = await tx
       .update(orders)
@@ -353,7 +305,6 @@ async function cancelAfterProviderError(
         data: { from: "pending", to: "cancelled", reason: "provider_error" },
       });
     }
-    if (createdReservationId) await releaseReservation(tx, createdReservationId, now);
   });
 }
 

@@ -1,3 +1,4 @@
+import { normalizeEmail } from "@/lib/hash";
 /**
  * Moderación desde admin (M6, tareas 3 a 6, 11 y 17; criterios 1 a 5 y 10): aprobar y rechazar
  * casos de la cola, recuperar el tiempo oculto, la baja completa, ocultar y revisar, ver un DNI,
@@ -8,7 +9,6 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   auditLog,
   blockedIdentities,
-  founderReservations,
   listings,
   orders,
   reports,
@@ -34,7 +34,6 @@ import { revealDni } from "@/modules/moderation/identity";
 import { getReviewCase, listReviewQueue } from "@/modules/moderation/queue";
 import { submitReport } from "@/modules/moderation/reports";
 import { sendReviewSlaReminders } from "@/modules/moderation/sla";
-import { getFounderCounter } from "@/modules/payments/founder-quota";
 import { createOrder, getOrderResult } from "@/modules/payments/orders";
 import { testDb } from "../helpers";
 import {
@@ -104,12 +103,14 @@ async function getListing(id: string) {
   return row;
 }
 
-/** Un borrador con una palabra de inmobiliaria: al enviarlo va a la cola antes de pagar. */
+/** Un borrador de una identidad bloqueada: al enviarlo queda en revisión antes de publicarse. */
 async function submittedToReview(ownerId = owner.id, now = new Date()): Promise<ListingRow> {
-  const draft = await insertListing(db, lujan, {
-    ownerId,
-    title: "Depto luminoso palabraprueba",
-  });
+  const [account] = await db.select({ email: user.email }).from(user).where(eq(user.id, ownerId));
+  await db
+    .insert(blockedIdentities)
+    .values({ kind: "email", value: normalizeEmail(account!.email) })
+    .onConflictDoNothing();
+  const draft = await insertListing(db, lujan, { ownerId });
   await addReadyPhoto(db, draft.id);
   const result = await submitListing(t.deps, draft, ownerId, now);
   if (!result.ok || result.status !== "pending_review") {
@@ -122,14 +123,6 @@ async function activeListing(overrides: Partial<typeof listings.$inferInsert> = 
   return insertListing(db, lujan, { ...activeValues(owner.id), ...overrides });
 }
 
-async function liveHold(listingId: string) {
-  const [row] = await db
-    .select()
-    .from(founderReservations)
-    .where(eq(founderReservations.listingId, listingId));
-  return row ?? null;
-}
-
 /** Cuenta con antigüedad, para que su reporte pese completo. */
 async function reporter() {
   const account = await createUser(db, { profile: null });
@@ -140,12 +133,10 @@ async function reporter() {
   return { id: account.id, banned: false };
 }
 
-describe("aprobar un caso antes de pagar", () => {
-  it("pasa a pending_payment, extiende la reserva y manda el enlace para pagar", async () => {
+describe("aprobar un caso antes de publicar", () => {
+  it("pasa a pending_payment y manda el enlace para publicar", async () => {
     const submittedAt = new Date();
     const listing = await submittedToReview(owner.id, submittedAt);
-    expect(await liveHold(listing.id)).toMatchObject({ kind: "review_hold" });
-
     const approvedAt = new Date(submittedAt.getTime() + 2 * HOUR);
     const result = await approveReview(
       t.deps,
@@ -153,18 +144,12 @@ describe("aprobar un caso antes de pagar", () => {
       { listingId: listing.id, expectedReviewStartedAt: listing.reviewStartedAt },
       approvedAt,
     );
-    expect(result).toMatchObject({ ok: true, status: "pending_payment", holdExtended: true });
-
-    const after = await getListing(listing.id);
-    expect(after).toMatchObject({
+    expect(result).toMatchObject({ ok: true, status: "pending_payment" });
+    expect(await getListing(listing.id)).toMatchObject({
       status: "pending_payment",
       reviewFlags: null,
       reviewedBy: admin.id,
     });
-    expect((await liveHold(listing.id))?.expiresAt).toEqual(
-      new Date(approvedAt.getTime() + 48 * HOUR),
-    );
-
     const sent = (await t.emails()).filter((email) => email.template === "review_approved");
     expect(sent).toHaveLength(1);
     expect(sent[0]?.to).toBe(owner.email);
@@ -172,32 +157,6 @@ describe("aprobar un caso antes de pagar", () => {
 
     const audit = await expectAudited(db, "listing_approved", listing.id, admin);
     expect(audit?.data).toMatchObject({ from: "pending_review", to: "pending_payment" });
-
-    // Con la reserva guardada, paga a precio fundador.
-    const order = await createOrder(
-      pay.deps,
-      {
-        kind: "publication",
-        userId: owner.id,
-        listingId: listing.id,
-        planId: await planId(db, "m1"),
-        expectFounder: true,
-      },
-      new Date(approvedAt.getTime() + HOUR),
-    );
-    expect(order).toMatchObject({ ok: true, isFounder: true, amount: TEST_PRICES.m1.founderPrice });
-  });
-
-  it("si la reserva ya había vencido no la recrea (D-88)", async () => {
-    const submittedAt = new Date(Date.now() - 8 * DAY);
-    const listing = await submittedToReview(owner.id, submittedAt);
-    const before = await liveHold(listing.id);
-    const result = await approveReview(t.deps, admin, {
-      listingId: listing.id,
-      expectedReviewStartedAt: listing.reviewStartedAt,
-    });
-    expect(result).toMatchObject({ ok: true, status: "pending_payment", holdExtended: false });
-    expect((await liveHold(listing.id))?.expiresAt).toEqual(before?.expiresAt);
   });
 
   it("no aprueba un caso que cambió, uno ya resuelto ni el de una cuenta suspendida", async () => {
@@ -238,11 +197,9 @@ describe("aprobar un caso antes de pagar", () => {
 });
 
 describe("rechazar", () => {
-  it("libera el cupo reservado, no cobra nada y avisa al dueño", async () => {
+  it("no cobra nada y avisa al dueño", async () => {
     const now = new Date();
     const listing = await submittedToReview(owner.id, now);
-    expect((await getFounderCounter(db, lujan.id, now)).reserved).toBe(1);
-
     const result = await rejectListing(
       t.deps,
       admin,
@@ -260,9 +217,6 @@ describe("rechazar", () => {
       rejectionReason: "broker",
       rejectionNote: "Publica muchos avisos con la misma foto",
     });
-    const counter = await getFounderCounter(db, lujan.id, new Date(now.getTime() + 1000));
-    expect(counter).toMatchObject({ reserved: 0, paid: 0 });
-
     const sent = (await t.emails()).filter((email) => email.template === "listing_rejected");
     expect(sent).toHaveLength(1);
     expect(sent[0]?.text).toContain("Vimos que sos una inmobiliaria.");
@@ -278,7 +232,6 @@ describe("rechazar", () => {
       userId: owner.id,
       listingId: listing.id,
       planId: await planId(db, "m1"),
-      expectFounder: false,
     });
     if (!order.ok) throw new Error(order.reason);
     expect((await getOrderResult(db, order.orderId, owner.id))?.checkoutUrl).not.toBeNull();
@@ -413,7 +366,6 @@ describe("baja completa", () => {
         userId: owner.id,
         listingId: toPay.id,
         planId: await planId(db, "m1"),
-        expectFounder: false,
       }),
     ).toEqual({ ok: false, reason: "account_suspended" });
 
@@ -680,7 +632,7 @@ describe("solo admin", () => {
       revealDni(t.deps, common, { kind: "profile", userId: owner.id }, TEST_KEYS),
     ).rejects.toBeInstanceOf(NotAdminError);
     expect((await getListing(listing.id)).status).toBe("pending_review");
-    expect(await db.select().from(blockedIdentities)).toHaveLength(0);
+    expect(await db.select().from(blockedIdentities)).toHaveLength(1);
     expect(await lastAudit(db, "dni_viewed", owner.id)).toBeNull();
   });
 
@@ -742,5 +694,73 @@ describe("aviso de demora", () => {
     await setSettings(db, { review_target_hours: 2 });
     expect((await sendReviewSlaReminders(t.deps, now)).overdue).toBe(1);
     expect((await listReviewQueue(db, now)).overdue).toBe(1);
+  });
+});
+
+describe("publicadas con alertas (D-159)", () => {
+  const flags = [{ code: "broker_keywords", detail: { words: ["palabraprueba"] } }];
+
+  it("están en la cola sin dejar de verse, y «Está bien» solo las saca", async () => {
+    const startedAt = new Date(Date.now() - HOUR);
+    const listing = await activeListing({ reviewFlags: flags, reviewStartedAt: startedAt });
+    await activeListing();
+
+    const queue = await listReviewQueue(db);
+    expect(queue.items).toEqual([
+      expect.objectContaining({ listingId: listing.id, published: true }),
+    ]);
+
+    const result = await approveReview(t.deps, admin, {
+      listingId: listing.id,
+      expectedReviewStartedAt: listing.updatedAt,
+    });
+    expect(result).toMatchObject({ ok: true, status: "active", hiddenMs: 0 });
+    const after = await getListing(listing.id);
+    expect(after).toMatchObject({ status: "active", reviewFlags: null, reviewedBy: admin.id });
+    expect(after.expiresAt).toEqual(listing.expiresAt);
+    expect((await listReviewQueue(db)).items).toHaveLength(0);
+    expect(await t.emails()).toHaveLength(0);
+  });
+
+  it("no se aprueba lo que el dueño cambió mientras se miraba", async () => {
+    const listing = await activeListing({ reviewFlags: flags, reviewStartedAt: new Date() });
+    await db
+      .update(listings)
+      .set({ title: "Otro título", updatedAt: new Date(Date.now() + HOUR) })
+      .where(eq(listings.id, listing.id));
+    expect(
+      await approveReview(t.deps, admin, {
+        listingId: listing.id,
+        expectedReviewStartedAt: listing.updatedAt,
+      }),
+    ).toMatchObject({ ok: false, reason: "changed" });
+  });
+
+  it("se pueden dar de baja desde la cola", async () => {
+    const listing = await activeListing({ reviewFlags: flags, reviewStartedAt: new Date() });
+    const result = await rejectListing(t.deps, admin, { listingId: listing.id, reason: "broker" });
+    expect(result).toMatchObject({ ok: true });
+    expect((await getListing(listing.id)).status).toBe("rejected");
+    expect((await listReviewQueue(db)).items).toHaveLength(0);
+  });
+
+  it("una eliminada no se puede aprobar", async () => {
+    const listing = await activeListing({ status: "pending_review", deletedAt: new Date() });
+    expect(
+      await approveReview(t.deps, admin, {
+        listingId: listing.id,
+        expectedReviewStartedAt: listing.reviewStartedAt,
+      }),
+    ).toMatchObject({ ok: false, reason: "not_pending" });
+  });
+
+  it("alquiladas o vencidas también se pueden revisar", async () => {
+    const rented = await activeListing({
+      status: "rented",
+      rentedAt: new Date(),
+      reviewFlags: flags,
+      reviewStartedAt: new Date(),
+    });
+    expect((await listReviewQueue(db)).items.map((item) => item.listingId)).toEqual([rented.id]);
   });
 });

@@ -3,11 +3,10 @@
  */
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { auditLog, declarations, emailLog, localities, orders, planPrices } from "@/db/schema";
+import { auditLog, declarations, emailLog, orders, planPrices } from "@/db/schema";
 import { decryptText } from "@/lib/crypto";
 import { applyPayment } from "@/modules/payments/apply-payment";
 import { DECLARATION_TEXT_VERSION } from "@/modules/payments/declarations";
-import { getFounderCounter } from "@/modules/payments/founder-quota";
 import { EXCLUDED_PAYMENT_TYPES } from "@/modules/payments/mercadopago";
 import { createOrder } from "@/modules/payments/orders";
 import { testDb } from "../helpers";
@@ -50,13 +49,12 @@ beforeEach(async () => {
   t = await paymentTestDeps(db, "orders");
 });
 
-async function publicationInput(listingId: string, extra: { expectFounder?: boolean } = {}) {
+async function publicationInput(listingId: string) {
   return {
     kind: "publication" as const,
     userId: owner.id,
     listingId,
     planId: await planId(db, "m2"),
-    expectFounder: extra.expectFounder ?? false,
     ipHash: "huella-de-prueba",
     userAgent: "Prueba/1.0",
   };
@@ -66,12 +64,8 @@ describe("crear la orden", () => {
   it("congela el precio, guarda la declaración y arma el link de pago", async () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const now = new Date();
-    const result = await createOrder(
-      t.deps,
-      await publicationInput(listing.id, { expectFounder: true }),
-      now,
-    );
-    expect(result).toMatchObject({ ok: true, isFounder: true, amount: 2_222 });
+    const result = await createOrder(t.deps, await publicationInput(listing.id), now);
+    expect(result).toMatchObject({ ok: true, amount: 22_222 });
     if (!result.ok) return;
 
     const order = await getOrder(db, result.orderId);
@@ -79,9 +73,9 @@ describe("crear la orden", () => {
       status: "pending",
       kind: "publication",
       listPrice: 22_222,
-      amount: 2_222,
+      amount: 22_222,
       days: 60,
-      isFounder: true,
+      isFounder: false,
     });
     expect(order.checkoutExpiresAt.getTime()).toBe(now.getTime() + 30 * MINUTE);
 
@@ -100,7 +94,7 @@ describe("crear la orden", () => {
 
     // El link de Mercado Pago (simulado) tiene la referencia, el monto y el vencimiento.
     const checkout = await t.fake.getCheckout(await mpOrderOf(db, order.id));
-    expect(checkout).toMatchObject({ orderId: order.id, amount: 2_222 });
+    expect(checkout).toMatchObject({ orderId: order.id, amount: 22_222 });
     // El título que ve la persona en Mercado Pago usa "propiedad", no "aviso".
     expect(checkout?.title).toBe(`AlquilaCerca · Publicación 60 días · propiedad ${listing.code}`);
     expect(checkout?.returnUrl).toBe(`http://localhost:3000/pago/resultado?orden=${order.id}`);
@@ -119,10 +113,10 @@ describe("crear la orden", () => {
     // Admin sube el precio.
     await db
       .update(planPrices)
-      .set({ listPrice: 99_999, founderPrice: 9_999 })
+      .set({ listPrice: 99_999, founderPrice: 99_999 })
       .where(eq(planPrices.localityId, lujan.id));
     const order = await getOrder(db, result.orderId);
-    expect(order.amount).toBe(2_222);
+    expect(order.amount).toBe(22_222);
     // Y el pago por el monto original se aplica.
     const payment = await t.fake.pay(await mpOrderOf(db, order.id));
     expect((await applyPayment(t.deps, payment, { source: "webhook" })).outcome).toBe("applied");
@@ -144,41 +138,17 @@ describe("crear la orden", () => {
     expect(pending).toHaveLength(1);
   });
 
-  it("si Mercado Pago falla, la orden se cancela y no queda reserva colgada", async () => {
+  it("si Mercado Pago falla, la orden se cancela y se puede reintentar", async () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const now = new Date();
     t.fake.failNextCreate();
-    const result = await createOrder(
-      t.deps,
-      await publicationInput(listing.id, { expectFounder: true }),
-      now,
-    );
+    const result = await createOrder(t.deps, await publicationInput(listing.id), now);
     expect(result).toEqual({ ok: false, reason: "provider_error" });
     const [order] = await db.select().from(orders).where(eq(orders.listingId, listing.id));
     expect(order?.status).toBe("cancelled");
-    expect((await getFounderCounter(db, lujan.id, now)).available).toBe(20);
     // Reintentar funciona.
-    const retry = await createOrder(
-      t.deps,
-      await publicationInput(listing.id, { expectFounder: true }),
-      now,
-    );
-    expect(retry).toMatchObject({ ok: true, isFounder: true });
-  });
-
-  it("si el cupo fundador desapareció, no crea nada y avisa", async () => {
-    await db.update(localities).set({ founderQuotaLimit: 0 }).where(eq(localities.id, lujan.id));
-    const listing = await pendingPaymentListing(db, lujan, owner.id);
-    const result = await createOrder(
-      t.deps,
-      await publicationInput(listing.id, { expectFounder: true }),
-      new Date(),
-    );
-    expect(result).toEqual({ ok: false, reason: "founder_unavailable" });
-    expect(await db.select().from(orders).where(eq(orders.listingId, listing.id))).toHaveLength(0);
-    // Con precio de lista, sí.
-    const listPrice = await createOrder(t.deps, await publicationInput(listing.id), new Date());
-    expect(listPrice).toMatchObject({ ok: true, isFounder: false, amount: 22_222 });
+    const retry = await createOrder(t.deps, await publicationInput(listing.id), now);
+    expect(retry).toMatchObject({ ok: true });
   });
 
   it("criterio 17: sin precios para la localidad no deja pagar y avisa a admin una vez por día", async () => {
@@ -206,7 +176,7 @@ describe("crear la orden", () => {
       ownerId: owner.id,
     });
     const result = await createOrder(t.deps, await publicationInput(listing.id), new Date());
-    expect(result).toMatchObject({ ok: true, amount: 4_444 });
+    expect(result).toMatchObject({ ok: true, amount: 44_444 });
   });
 
   it("no deja pagar el aviso de otra persona ni un borrador", async () => {

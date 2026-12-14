@@ -52,9 +52,9 @@ El acuerdo lo cerrás vos con quien alquila: AlquilaCerca no participa del alqui
 
 1. Entrá a [Publicar](/publicar) y cargá los datos y las fotos desde el celular. Tarda unos minutos.
 2. Mirá cómo queda tu publicación antes de que salga.
-3. Pagá con Mercado Pago y tu publicación sale al aire. Es un pago único por publicación, sin suscripción.
+3. Publicala y sale al aire al instante. Es un pago único por Mercado Pago, sin suscripción; si en tu localidad quedan publicaciones de regalo, no pagás nada.
 
-Si tu publicación necesita una revisión, no se te cobra nada mientras tanto.
+Podemos revisarla después y darla de baja si no cumple las reglas.
 
 ## Cuando ya alquilaste
 

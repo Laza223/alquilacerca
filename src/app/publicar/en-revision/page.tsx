@@ -44,7 +44,7 @@ export default async function InReviewPage() {
         </p>
         <p className="type-body text-text-muted">
           Te avisamos por email en menos de {hoursText(targetHours)}. Si está todo bien, vas a poder
-          elegir el plan y pagar.
+          publicarla.
         </p>
         <p className="type-small text-text-muted tabular-nums">
           Número de propiedad: {listing.code}

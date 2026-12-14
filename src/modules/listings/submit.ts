@@ -1,10 +1,11 @@
 /**
  * Confirmar la vista previa (ver docs/designs/flujos.md, "Controles antes de pagar").
  *
- * Revisa que el borrador esté completo, corre los controles antes de cobrar y lo pasa a
- * `pending_payment` (sin alertas) o a `pending_review` (con alertas, `review_origin = pre_payment`).
- * La transición es atómica (`WHERE status = 'draft'`): un doble toque no la repite ni duplica los
- * emails. Los emails salen después de guardar, y si fallan no deshacen nada.
+ * Revisa que el borrador esté completo, corre los controles y lo pasa a `pending_payment`. Las
+ * alertas quedan guardadas y se revisan con el aviso ya publicado; solo una identidad bloqueada
+ * espera en `pending_review` antes de publicar (D-159). La transición es atómica
+ * (`WHERE status = 'draft'`): un doble toque no la repite ni duplica los emails. Los emails salen
+ * después de guardar, y si fallan no deshacen nada.
  */
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
@@ -13,7 +14,6 @@ import { AdminReviewNeededEmail, adminReviewNeededSubject } from "@/emails/admin
 import { ReviewStartedEmail, REVIEW_STARTED_SUBJECT } from "@/emails/review-started";
 import { isUserBanned } from "@/modules/auth/banned";
 import type { NotificationDeps } from "@/modules/notifications/deps";
-import { createReviewHold } from "@/modules/payments/founder-quota";
 import { sendEmail } from "@/modules/notifications/send-email";
 import { getSetting } from "@/modules/settings";
 import { getDraftProgress, type ListingRow } from "./drafts";
@@ -62,7 +62,7 @@ export async function submitListing(
   const subject = await loadCheckSubject(db, listing);
   if (!subject) return { ok: false, reason: "not_allowed" };
   const flags = await runPrePaymentChecks(db, subject, now);
-  const toReview = flags.length > 0;
+  const toReview = flags.some((flag) => flag.code === "blocked_identity");
   const status = toReview ? "pending_review" : "pending_payment";
   assertTransition("draft", status, toReview ? "system" : "owner");
 
@@ -70,8 +70,8 @@ export async function submitListing(
     .update(listings)
     .set({
       status,
-      reviewOrigin: toReview ? "pre_payment" : null,
-      reviewFlags: toReview ? flags : null,
+      reviewOrigin: flags.length ? "pre_payment" : null,
+      reviewFlags: flags.length ? flags : null,
       reviewStartedAt: toReview ? now : null,
       updatedAt: now,
     })
@@ -90,19 +90,6 @@ export async function submitListing(
   }
 
   if (toReview) {
-    // Si quedaban cupos fundador, se guarda uno mientras dura la revisión (ver
-    // docs/designs/pagos.md, "Reserva durante una revisión"). Un fallo no frena el envío.
-    if (listing.localityId) {
-      try {
-        await createReviewHold(
-          db,
-          { listingId: listing.id, localityId: listing.localityId, userId },
-          now,
-        );
-      } catch (error) {
-        console.error("No se pudo reservar el cupo fundador durante la revisión", error);
-      }
-    }
     try {
       await sendReviewEmails(deps, listing, subject.email, flags);
     } catch (error) {
