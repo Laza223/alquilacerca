@@ -20,7 +20,7 @@ export default async function AdminBlocksPage() {
     <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Bloqueos"
-        description="Un aviso nuevo con alguno de estos datos va a revisión antes de cobrarse, sea de la cuenta que sea."
+        description="Un aviso nuevo con alguno de estos datos va a revisión antes de publicarse, sea de la cuenta que sea."
         actions={<BlockValueForm action={blockValueAction} />}
       />
       {rows.length === 0 ? (

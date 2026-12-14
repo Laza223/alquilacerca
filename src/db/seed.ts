@@ -22,6 +22,9 @@ import {
 import { assertNeighborhoodSlug } from "@/modules/geo/zones";
 import { isSettingKey, parseSettingValue } from "@/modules/settings/definitions";
 
+/** Ajustes que ya no existen (D-158): un archivo de configuración viejo puede traerlos. */
+const RETIRED_SETTINGS = new Set(["founder_review_hold_days", "founder_post_approval_hours"]);
+
 export type SeedReport = {
   settingsInserted: string[];
   settingsSkipped: string[];
@@ -123,7 +126,7 @@ export async function seed(db: Database, settings: Record<string, unknown>): Pro
 
     const report: SeedReport = { settingsInserted: [], settingsSkipped: [] };
     for (const [key, raw] of Object.entries(settings)) {
-      if (key.startsWith("_")) continue;
+      if (key.startsWith("_") || RETIRED_SETTINGS.has(key)) continue;
       if (!isSettingKey(key)) throw new Error(`Clave de configuración desconocida: "${key}"`);
       if (raw === null || raw === undefined) {
         report.settingsSkipped.push(key);

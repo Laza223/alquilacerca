@@ -21,10 +21,7 @@ export function TitleStep({
   initial: Values;
 }) {
   const flow = usePublishFlow();
-  const save = useCallback(
-    (values: Values, confirmReview: boolean) => flow.saveStep("title", values, confirmReview),
-    [flow],
-  );
+  const save = useCallback((values: Values) => flow.saveStep("title", values), [flow]);
   const form = useStepForm<Values>({ listingId, step: "title", propertyType, initial, save });
   const { values, update, errors } = form;
   const descriptionId = useId();

@@ -71,8 +71,7 @@ export function ConditionsStep({
 }) {
   const flow = usePublishFlow();
   const save = useCallback(
-    (values: ConditionsValues, confirmReview: boolean) =>
-      flow.saveStep("conditions", values, confirmReview),
+    (values: ConditionsValues) => flow.saveStep("conditions", values),
     [flow],
   );
   const form = useStepForm<ConditionsValues>({

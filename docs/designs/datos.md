@@ -71,7 +71,7 @@ Partido o departamento. Sirve para agrupar localidades y para desambiguar nombre
 | `slug` | text | Único dentro de la provincia. `open-door` |
 | `status` | `locality_status` | `inactive` o `active` |
 | `center` | `geo_point` | Centro del mapa al elegir la localidad |
-| `founder_quota_limit` | int | Por defecto 10 |
+| `founder_quota_limit` | int | Publicaciones de regalo de la localidad. Por defecto 3 (D-158) |
 | `activated_at` | timestamptz | Cuándo se activó |
 
 Una localidad `inactive` no acepta avisos, pero sí acepta alertas de inquilinos. Eso muestra dónde hay demanda antes de abrir una ciudad.
@@ -295,7 +295,7 @@ Clave primaria: (`saved_search_id`, `listing_id`), más `created_at`. Evita avis
 | `plan_id` | uuid | |
 | `locality_id` | uuid | Nulo significa precio por defecto |
 | `list_price` | int | Precio de lista en pesos |
-| `founder_price` | int | Precio fundador en pesos |
+| `founder_price` | int | Del descuento anterior: se graba igual a `list_price` y no se usa (D-158) |
 
 Único por (`plan_id`, `locality_id`), con los nulos tratados como iguales (un solo precio por defecto por plan). Si una localidad no tiene precio propio, usa el precio por defecto. Sin ninguno de los dos, la localidad no tiene precios y P-30 no deja pagar.
 
@@ -329,7 +329,7 @@ Una orden es un intento de cobro. Guarda el precio tal como estaba al crearla, p
 | `amount` | int | Lo que se cobra |
 | `days` | int | Días de vigencia o de destacado que compra, congelados al crear la orden (D-92) |
 | `included_featured_days` | int | Días de destacado incluidos en el plan al crear la orden. Nulo: toda la vigencia |
-| `is_founder` | boolean | Si usa un cupo fundador |
+| `is_founder` | boolean | Pagó con el descuento de estreno anterior. Las órdenes nuevas van en falso |
 | `status` | `order_status` | Ver estados |
 | `mp_order_id` | text | Orden de Mercado Pago (`ORD…`) |
 | `mp_payment_id` | text | **Único.** Pago que activó la orden (`PAY…`). Impide registrar dos veces el mismo pago |
@@ -351,12 +351,12 @@ Una orden es un intento de cobro. Guarda el precio tal como estaba al crearla, p
 | `locality_id` | uuid | |
 | `listing_id` | uuid | |
 | `user_id` | text | |
-| `kind` | `reservation_kind` | `checkout` o `review_hold` |
-| `order_id` | uuid | Para `checkout` |
+| `kind` | `reservation_kind` | `gift`: regalo usado. `checkout` y `review_hold` son del descuento anterior y ya no se crean |
+| `order_id` | uuid | Solo en las `checkout` viejas |
 | `expires_at` | timestamptz | |
-| `consumed_at` | timestamptz | Se completa cuando el pago se aprueba |
+| `consumed_at` | timestamptz | En `gift`, cuándo se publicó |
 
-Una reserva está **viva** si `consumed_at` es nulo y `expires_at` es futuro.
+Un regalo usado es una fila `gift` con `consumed_at`.
 
 ### `payment_events`
 
@@ -416,7 +416,7 @@ Clave y valor (`jsonb`). Guarda los límites y umbrales que se ajustan sin despl
 | `value` | jsonb | Validado contra el esquema de cada clave |
 | `updated_by` | text | Quién lo cambió por última vez (`seed` o el admin) |
 
-Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. M3 suma `founder_checkout_minutes`, `founder_review_hold_days`, `founder_post_approval_hours`, `withdrawal_limit_ip` y `withdrawal_limit_email` (D-90). M5 suma `rented_checkin_days`, `expiry_reminder_days` y `edit_pin_review_meters` (D-108); el tope de intentos de ingreso por IP suma `login_limit_ip` (D-148). Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
+Las claves, su tipo y su explicación están en `src/modules/settings/definitions.ts`. M3 suma `founder_checkout_minutes` (duración del link de pago), `withdrawal_limit_ip` y `withdrawal_limit_email` (D-90). M5 suma `rented_checkin_days`, `expiry_reminder_days` y `edit_pin_review_meters` (D-108); el tope de intentos de ingreso por IP suma `login_limit_ip` (D-148). Los valores no están en el repositorio: `pnpm db:seed` los toma de un archivo privado (`settings.seed.local.json`, con `settings.seed.example.json` como modelo) y solo inserta las claves que faltan, sin pisar lo que cambió admin. Si una clave obligatoria falta, la lectura falla con un error claro: el código nunca usa un número propio en su lugar.
 
 ### `rate_limits`
 
@@ -519,7 +519,7 @@ El prompt original listaba `REJECTED_BROKER`. Acá es `rejected` con `rejection_
 | `report_reason` | `broker`, `charges_commission`, `scam`, `already_rented`, `wrong_info`, `other` |
 | `order_kind` | `publication`, `renewal`, `featured` |
 | `order_status` | `pending`, `paid`, `expired`, `cancelled`, `refunded` |
-| `reservation_kind` | `checkout`, `review_hold` |
+| `reservation_kind` | `checkout`, `review_hold`, `gift` |
 
 Vivienda es `apartment`, `house`, `ph` y `room`. Comercial es `shop` y `office`. La categoría se deduce del tipo; no se guarda.
 
@@ -543,8 +543,8 @@ Estas reglas no dependen de que una tarea programada haya corrido.
 - **Visible en el catálogo:** `status = 'active' AND expires_at > now() AND deleted_at IS NULL`.
 - **Ficha alquilada visible:** `status = 'rented'` y `rented_at` dentro de los últimos 30 días. Muestra el cartel "Alquilado" y no tiene botón de contacto.
 - **Destacado:** `featured_until > now()`.
-- **Cupos fundador usados en una localidad:** órdenes `paid` con `is_founder` y `kind = 'publication'`, más reservas vivas.
-- **Cupos fundador disponibles:** `founder_quota_limit` menos los usados, con mínimo 0.
+- **Publicaciones gratis usadas en una localidad:** filas `gift` consumidas.
+- **Publicaciones gratis disponibles:** `founder_quota_limit` menos las usadas, con mínimo 0.
 
 ## Qué nunca sale al público
 
@@ -583,7 +583,7 @@ El punto público no se recalcula en cada visita. Si cambiara cada vez, alguien 
 - Provincia Buenos Aires.
 - Partidos: Luján, General Rodríguez, Mercedes, Moreno, Pilar, Marcos Paz y Merlo.
 - Localidades activas: Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno, Pilar, Marcos Paz, Merlo, Torres, Pueblo Nuevo, Carlos Keen, Olivera y Cortínez, con su centro tomado de OpenStreetMap.
-- Cupo fundador: 10 en las ciudades y 0 en las localidades chicas (Jáuregui, Open Door, Torres, Pueblo Nuevo, Carlos Keen, Olivera y Cortínez), que cobran precio de lista (D-155). Lo fija `founderQuotaLimit` en `src/db/seed-data.ts`; la siembra no pisa lo que admin cambió en P-73.
+- Publicaciones gratis: 3 en las ciudades y 0 en las localidades chicas (Jáuregui, Open Door, Torres, Pueblo Nuevo, Carlos Keen, Olivera y Cortínez), que cobran precio de lista (D-155, D-158). Lo fija `founderQuotaLimit` en `src/db/seed-data.ts`; la siembra no pisa lo que admin cambió en P-73.
 - Barrios de cada localidad: los carga Lazar (ver decisiones abiertas en [decisiones](../producto/decisiones.md)). Hasta entonces `seedNeighborhoods` queda vacío en `src/db/seed-data.ts`.
 
 ### Datos de prueba

@@ -23,6 +23,7 @@ import { parseCatalogFilters } from "@/modules/listings/filters";
 import { searchPublicListings } from "@/modules/listings/public";
 import { applyPayment } from "@/modules/payments/apply-payment";
 import { getFounderCounter } from "@/modules/payments/founder-quota";
+import { claimGiftPublication } from "@/modules/payments/gift";
 import { createOrder } from "@/modules/payments/orders";
 import { testDb } from "../helpers";
 import { adminTestDeps, createAdmin, expectAudited, type TestAdmin } from "../admin-fixtures";
@@ -81,8 +82,8 @@ async function auditCount() {
   return row?.total ?? 0;
 }
 
-/** Publica un aviso en la localidad pagando con Mercado Pago simulado, a precio fundador. */
-async function payFounderListing(localityId: string, center: { lat: number; lng: number }) {
+/** Publica un aviso en la localidad pagando con Mercado Pago simulado, pagando. */
+async function payListing(localityId: string, center: { lat: number; lng: number }) {
   const owner = await createUser(db);
   const listing = await pendingPaymentListing(
     db,
@@ -94,7 +95,6 @@ async function payFounderListing(localityId: string, center: { lat: number; lng:
     userId: owner.id,
     listingId: listing.id,
     planId: await planId(db, "m1"),
-    expectFounder: true,
   });
   if (!created.ok) throw new Error(created.reason);
   return { listing, owner, created };
@@ -107,14 +107,14 @@ describe("criterio 6: abrir una ciudad nueva sin tocar código", () => {
     await expectAudited(db, "locality_created", created.id, admin);
     expect(t.zonesInvalidated()).toBe(1);
 
-    const detail = await getAdminLocality(db, created.id, new Date());
+    const detail = await getAdminLocality(db, created.id);
     expect(detail).toMatchObject({
       name: "Ciudad de Prueba",
       status: "inactive",
       districtName: "Partido de Prueba",
       hasPrices: false,
     });
-    expect(detail?.founder).toMatchObject({ limit: 2, paid: 0, reserved: 0 });
+    expect(detail?.founder).toMatchObject({ limit: 2, used: 0 });
 
     const centro = await createNeighborhood(t.deps, admin, {
       localityId: created.id,
@@ -128,15 +128,14 @@ describe("criterio 6: abrir una ciudad nueva sin tocar código", () => {
 
     // Precios de prueba para esa localidad, y recién ahí se activa.
     await setPrices(db, created.id);
-    expect((await getAdminLocality(db, created.id, new Date()))?.hasPrices).toBe(true);
+    expect((await getAdminLocality(db, created.id))?.hasPrices).toBe(true);
 
     const filters = parseCatalogFilters({ localidad: CITY_SLUG });
     const activated = await setLocalityStatus(t.deps, admin, { id: created.id, status: "active" });
     expect(activated).toMatchObject({ ok: true, status: "active", changed: true });
     await expectAudited(db, "locality_activated", created.id, admin);
 
-    const { listing, created: order } = await payFounderListing(created.id, NEW_CITY.center);
-    expect(order.isFounder).toBe(true);
+    const { listing, created: order } = await payListing(created.id, NEW_CITY.center);
     const payment = await pay.fake.pay(await mpOrderOf(db, order.orderId));
     const applied = await applyPayment(pay.deps, payment, { source: "webhook" });
     expect(applied).toMatchObject({ outcome: "applied" });
@@ -144,19 +143,19 @@ describe("criterio 6: abrir una ciudad nueva sin tocar código", () => {
     const found = await searchPublicListings(db, filters);
     expect(found.listings.map((item) => item.code)).toContain(listing.code);
 
-    const [row] = (await listAdminLocalities(db, new Date())).filter((r) => r.id === created.id);
+    const [row] = (await listAdminLocalities(db)).filter((r) => r.id === created.id);
     expect(row).toMatchObject({
       status: "active",
       neighborhoodsCount: 1,
       visibleListings: 1,
       districtName: "Partido de Prueba",
     });
-    expect(row?.founder).toMatchObject({ limit: 2, paid: 1, reserved: 0 });
+    expect(row?.founder).toMatchObject({ limit: 2, used: 0 });
   });
 
   it("activar sin precios es posible (los precios son de otra pantalla), pero la lista avisa que no hay", async () => {
     const created = await newCity();
-    expect((await getAdminLocality(db, created.id, new Date()))?.hasPrices).toBe(false);
+    expect((await getAdminLocality(db, created.id))?.hasPrices).toBe(false);
   });
 
   it("desactivar no borra nada y se puede volver a activar", async () => {
@@ -285,35 +284,37 @@ describe("altas y validaciones", () => {
 });
 
 describe("cupo fundador", () => {
-  it("no puede bajar de usados + reservados, y sí hasta ese número", async () => {
+  it("no puede bajar de las gratis ya usadas, y sí hasta ese número", async () => {
     const city = await newCity();
     await setPrices(db, city.id);
     await setLocalityStatus(t.deps, admin, { id: city.id, status: "active" });
-
-    // Un cupo usado (pago) y uno reservado (orden pendiente con reserva viva).
-    const paid = await payFounderListing(city.id, NEW_CITY.center);
-    await applyPayment(pay.deps, await pay.fake.pay(await mpOrderOf(db, paid.created.orderId)), {
-      source: "webhook",
-    });
-    await payFounderListing(city.id, NEW_CITY.center);
-    expect(await getFounderCounter(db, city.id, new Date())).toMatchObject({
-      limit: 2,
-      paid: 1,
-      reserved: 1,
-    });
+    for (let index = 0; index < 2; index += 1) {
+      const owner = await createUser(db);
+      const listing = await pendingPaymentListing(
+        db,
+        { id: city.id, name: NEW_CITY.name, center: NEW_CITY.center },
+        owner.id,
+      );
+      const claimed = await claimGiftPublication(pay.deps, {
+        userId: owner.id,
+        listingId: listing.id,
+      });
+      expect(claimed.ok).toBe(true);
+    }
+    expect(await getFounderCounter(db, city.id)).toMatchObject({ limit: 2, used: 2 });
 
     const before = await auditCount();
     const tooLow = await updateLocality(t.deps, admin, { id: city.id, founderQuotaLimit: 1 });
     expect(tooLow).toMatchObject({ ok: false, reason: "quota_below_used" });
-    expect(tooLow.ok ? "" : tooLow.message).toContain("1 usados y 1 reservados");
-    expect((await getFounderCounter(db, city.id, new Date())).limit).toBe(2);
+    expect(tooLow.ok ? "" : tooLow.message).toContain("ya se usaron");
+    expect((await getFounderCounter(db, city.id)).limit).toBe(2);
     expect(await auditCount()).toBe(before);
 
     const exact = await updateLocality(t.deps, admin, { id: city.id, founderQuotaLimit: 2 });
     expect(exact).toMatchObject({ ok: true, changed: false });
     const raised = await updateLocality(t.deps, admin, { id: city.id, founderQuotaLimit: 5 });
     expect(raised).toMatchObject({ ok: true, changed: true });
-    expect((await getFounderCounter(db, city.id, new Date())).limit).toBe(5);
+    expect((await getFounderCounter(db, city.id)).limit).toBe(5);
     const audit = await expectAudited(db, "locality_updated", city.id, admin);
     expect(audit?.data).toMatchObject({
       before: { founderQuotaLimit: 2 },

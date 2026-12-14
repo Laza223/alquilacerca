@@ -42,6 +42,8 @@ type CaseInfo = {
   reviewStartedAt: string | null;
   fromReports: boolean;
   neverPublished: boolean;
+  /** Se ve en el sitio (o está pausado): aprobar solo lo saca de la cola. */
+  published: boolean;
   /** Se puede ofrecer la baja completa (hay dueño y no es admin). */
   canSanction: boolean;
   owner: {
@@ -67,16 +69,18 @@ function ApproveCaseForm({
     <ConfirmDialog
       trigger={
         <Button variant="primary" size="lg" className="w-full sm:w-auto">
-          Aprobar
+          {info.published ? "Está bien" : "Aprobar"}
         </Button>
       }
-      title="¿Aprobar el aviso?"
+      title={info.published ? "¿Está todo bien?" : "¿Aprobar el aviso?"}
       description={
-        info.neverPublished
-          ? "Pasa a esperar el pago. Le mandamos al dueño un email con el enlace para pagar."
-          : "Vuelve a publicarse y recupera el tiempo que estuvo oculto. Le avisamos al dueño."
+        info.published
+          ? "Sigue publicado y sale de la cola. No le avisamos al dueño."
+          : info.neverPublished
+            ? "Queda listo para publicarse. Le mandamos al dueño un email con el enlace."
+            : "Vuelve a publicarse y recupera el tiempo que estuvo oculto. Le avisamos al dueño."
       }
-      confirmLabel="Aprobar"
+      confirmLabel={info.published ? "Está bien" : "Aprobar"}
       pending={state.status === "pending"}
       error={state.status === "error" ? state.message : undefined}
       onConfirm={async () => {

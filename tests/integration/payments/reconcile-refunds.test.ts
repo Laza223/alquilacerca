@@ -6,7 +6,6 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { emailLog, orders } from "@/db/schema";
 import { expireListings } from "@/modules/listings/expiry";
 import { applyPayment } from "@/modules/payments/apply-payment";
-import { getFounderCounter } from "@/modules/payments/founder-quota";
 import { createOrder } from "@/modules/payments/orders";
 import { reconcileOrders } from "@/modules/payments/reconcile";
 import type { ProviderPayment } from "@/modules/payments/types";
@@ -50,7 +49,7 @@ beforeEach(async () => {
   t = await paymentTestDeps(db, "reconcile");
 });
 
-async function publicationOrder(listingId: string, now: Date, founder = false) {
+async function publicationOrder(listingId: string, now: Date) {
   const created = await createOrder(
     t.deps,
     {
@@ -58,7 +57,6 @@ async function publicationOrder(listingId: string, now: Date, founder = false) {
       userId: owner.id,
       listingId,
       planId: await planId(db, "m1"),
-      expectFounder: founder,
     },
     now,
   );
@@ -225,19 +223,17 @@ describe("prueba 5: conciliación", () => {
 });
 
 describe("prueba 10: devoluciones", () => {
-  async function paidFounderListing(now: Date) {
+  async function paidListing(now: Date) {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
-    const order = await publicationOrder(listing.id, now, true);
+    const order = await publicationOrder(listing.id, now);
     const payment = await t.fake.pay(await mpOrderOf(db, order.orderId), { now });
     await applyPayment(t.deps, payment, { source: "webhook", now });
     return { listing, order, payment };
   }
 
-  it("una devolución total termina la vigencia y libera el cupo", async () => {
+  it("una devolución total termina la vigencia", async () => {
     const now = new Date();
-    const { listing, order, payment } = await paidFounderListing(now);
-    expect((await getFounderCounter(db, lujan.id, now)).paid).toBe(1);
-
+    const { listing, order, payment } = await paidListing(now);
     const later = new Date(now.getTime() + DAY);
     const refunded = await t.fake.refund(payment.id);
     t.invalidated.length = 0;
@@ -246,13 +242,12 @@ describe("prueba 10: devoluciones", () => {
 
     expect(await getOrder(db, order.orderId)).toMatchObject({
       status: "refunded",
-      refundAmount: 1_111,
+      refundAmount: 11_111,
       refundReason: null,
     });
     const ended = await getListing(db, listing.id);
     expect(ended.status).toBe("expired");
     expect(ended.expiresAt?.getTime()).toBe(later.getTime());
-    expect((await getFounderCounter(db, lujan.id, later)).paid).toBe(0);
     expect(t.invalidated).toEqual([listing.code]);
 
     // Idempotente.
@@ -263,7 +258,7 @@ describe("prueba 10: devoluciones", () => {
 
   it("una devolución parcial deja la vigencia como está", async () => {
     const now = new Date();
-    const { listing, order, payment } = await paidFounderListing(now);
+    const { listing, order, payment } = await paidListing(now);
     const partial = await t.fake.refund(payment.id, 500);
     await applyPayment(t.deps, partial, { source: "webhook", now });
     expect(await getOrder(db, order.orderId)).toMatchObject({
@@ -275,7 +270,7 @@ describe("prueba 10: devoluciones", () => {
 
   it("un contracargo termina la vigencia y avisa a admin", async () => {
     const now = new Date();
-    const { listing, payment } = await paidFounderListing(now);
+    const { listing, payment } = await paidListing(now);
     const chargeback = await t.fake.chargeback(payment.id);
     expect((await applyPayment(t.deps, chargeback, { source: "webhook", now })).outcome).toBe(
       "refund_applied",

@@ -4,7 +4,7 @@
  * Cada número sale de la misma regla que usa el resto del sistema, para que coincida con una
  * consulta directa a la base:
  * - Avisos activos: `visibleListing()` (lo que ve el público), por localidad.
- * - Cupo fundador: `getFounderCounter` (pagos y reservas vivas).
+ * - Publicaciones gratis: `getFounderCounter` (las ya usadas).
  * - Ingresos: órdenes cobradas en el período por fecha de pago (`paid_at`), aunque después se
  *   hayan devuelto; las devoluciones van aparte, por fecha de devolución.
  * - Contactos: filas de `leads` creadas en el período (personas distintas que escribieron a un
@@ -67,7 +67,7 @@ export async function getDashboard(
     openPaymentIssues,
     [withdrawals],
   ] = await Promise.all([
-    listAdminLocalities(db, now),
+    listAdminLocalities(db),
     db
       .select({
         amount: sql<number>`coalesce(sum(${orders.amount}), 0)::int`,

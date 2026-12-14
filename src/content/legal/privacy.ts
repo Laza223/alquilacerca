@@ -62,7 +62,7 @@ Para buscar y ver propiedades no tenés que dar ningún dato.
 
 No usamos tus datos para otra cosa sin avisarte y, cuando corresponde, sin tu consentimiento.
 
-**Controles automáticos.** Antes de cobrar, el sistema revisa las publicaciones y puede mandarlas a revisión. También puede ocultar una publicación que junta reportes, o marcar una cuenta con un uso fuera de lo normal. En esos casos **una persona revisa y decide**: el sistema no rechaza publicaciones ni suspende cuentas solo.
+**Controles automáticos.** El sistema revisa las publicaciones y puede marcarlas para que las miremos, antes o después de publicadas. También puede ocultar una publicación que junta reportes, o marcar una cuenta con un uso fuera de lo normal. En esos casos **una persona revisa y decide**: el sistema no rechaza publicaciones ni suspende cuentas solo.
 
 ## 5. Quién ve tus datos
 

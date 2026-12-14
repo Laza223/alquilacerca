@@ -59,12 +59,6 @@ export function PlanCard({
         </span>
       </div>
       <div className="flex flex-col gap-0.5">
-        {plan.listPrice !== null ? (
-          <span className="type-small text-text-muted tabular-nums line-through">
-            <span className="sr-only">Precio de lista: </span>
-            {formatMoney(plan.listPrice)}
-          </span>
-        ) : null}
         <span className="type-price text-text">{formatMoney(plan.amount)}</span>
         <span className="type-small text-text-muted tabular-nums">
           {formatMoney(plan.monthly)} por mes · pago único

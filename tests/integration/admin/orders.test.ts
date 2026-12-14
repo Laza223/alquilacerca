@@ -77,7 +77,6 @@ async function paidOrder(account = owner) {
     userId: account.id,
     listingId: listing.id,
     planId: await planId(db, "m1"),
-    expectFounder: true,
   });
   if (!created.ok) throw new Error(created.reason);
   const payment = await pay.fake.pay(await mpOrderOf(db, created.orderId));
@@ -125,8 +124,8 @@ describe("exportación para facturar (criterio 9)", () => {
     expect(row).toMatchObject({
       Orden: orderId,
       Tipo: "Publicación",
-      Monto: String(TEST_PRICES.m1.founderPrice),
-      Fundador: "sí",
+      Monto: String(TEST_PRICES.m1.listPrice),
+      Fundador: "no",
       Estado: "Pagada",
       Nombre: "Lucía",
       Apellido: "Pagos",
@@ -241,7 +240,6 @@ describe("facturación y devoluciones", () => {
       userId: owner.id,
       listingId: listing.id,
       planId: await planId(db, "m1"),
-      expectFounder: false,
     });
     if (!created.ok) throw new Error(created.reason);
     expect(

@@ -79,7 +79,6 @@ async function publicationOrder(listingId: string, code: "m1" | "m2" | "m3" = "m
     userId: owner.id,
     listingId,
     planId: await planId(db, code),
-    expectFounder: false,
     ipHash: "huella-de-prueba",
     userAgent: "Prueba/1.0",
   });
@@ -91,21 +90,19 @@ describe("cambiar un precio", () => {
     const m1 = await planId(db, "m1");
     const first = await pendingPaymentListing(db, lujan, owner.id);
     const oldOrder = await publicationOrder(first.id);
-    // Hay cupo fundador: la orden se crea a precio fundador.
-    expect(oldOrder).toMatchObject({ ok: true, amount: TEST_PRICES.m1.founderPrice });
+    expect(oldOrder).toMatchObject({ ok: true, amount: TEST_PRICES.m1.listPrice });
     if (!oldOrder.ok) return;
 
     const result = await setPlanPrice(deps, admin, {
       planId: m1,
       localityId: null,
       listPrice: 44_444,
-      founderPrice: 4_444,
     });
     expect(result).toEqual({ ok: true });
 
     const kept = await getOrder(db, oldOrder.orderId);
     expect(kept).toMatchObject({
-      amount: TEST_PRICES.m1.founderPrice,
+      amount: TEST_PRICES.m1.listPrice,
       listPrice: TEST_PRICES.m1.listPrice,
     });
 
@@ -113,14 +110,13 @@ describe("cambiar un precio", () => {
     const newOrder = await publicationOrder(second.id);
     expect(await frozenListPrice(newOrder)).toBe(44_444);
     if (!newOrder.ok) return;
-    // Cobra el precio nuevo (fundador si hay cupo, si no, el de lista).
-    expect([4_444, 44_444]).toContain(newOrder.amount);
+    expect(newOrder.amount).toBe(44_444);
 
     const audit = await expectAudited(db, "plan_price_set", m1, admin);
     expect(audit?.data).toMatchObject({
       localityId: null,
-      before: TEST_PRICES.m1,
-      after: { listPrice: 44_444, founderPrice: 4_444 },
+      before: { listPrice: TEST_PRICES.m1.listPrice },
+      after: { listPrice: 44_444 },
     });
   });
 
@@ -130,17 +126,15 @@ describe("cambiar un precio", () => {
       planId: m1,
       localityId: null,
       listPrice: 11_111,
-      founderPrice: 1_111,
     });
     await setPlanPrice(deps, admin, {
       planId: m1,
       localityId: null,
       listPrice: 12_222,
-      founderPrice: 1_222,
     });
     const rows = await priceRows("m1");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ localityId: null, listPrice: 12_222, founderPrice: 1_222 });
+    expect(rows[0]).toMatchObject({ localityId: null, listPrice: 12_222 });
   });
 
   it("el precio de la localidad gana al de por defecto", async () => {
@@ -149,13 +143,11 @@ describe("cambiar un precio", () => {
       planId: m1,
       localityId: null,
       listPrice: 11_111,
-      founderPrice: 1_111,
     });
     await setPlanPrice(deps, admin, {
       planId: m1,
       localityId: lujan.id,
       listPrice: 15_555,
-      founderPrice: 5_555,
     });
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     expect(await frozenListPrice(await publicationOrder(listing.id))).toBe(15_555);
@@ -166,21 +158,16 @@ describe("cambiar un precio", () => {
     });
     const audit = await expectAudited(db, "plan_price_removed", m1, admin);
     expect(audit?.data).toMatchObject({
-      before: { listPrice: 15_555, founderPrice: 5_555 },
+      before: { listPrice: 15_555 },
       after: null,
     });
     const again = await pendingPaymentListing(db, lujan, owner.id);
     expect(await frozenListPrice(await publicationOrder(again.id))).toBe(11_111);
   });
 
-  it("rechaza fundador mayor a lista y montos que no son enteros positivos", async () => {
+  it("rechaza montos que no son enteros positivos", async () => {
     const m1 = await planId(db, "m1");
-    for (const bad of [
-      { listPrice: 1_111, founderPrice: 11_111 },
-      { listPrice: 0, founderPrice: 0 },
-      { listPrice: -5, founderPrice: -6 },
-      { listPrice: 1_111.5, founderPrice: 1_000 },
-    ]) {
+    for (const bad of [{ listPrice: 0 }, { listPrice: -5 }, { listPrice: 1_111.5 }]) {
       const result = await setPlanPrice(deps, admin, { planId: m1, localityId: null, ...bad });
       expect(result).toMatchObject({ ok: false, reason: "invalid" });
     }
@@ -206,14 +193,14 @@ describe("cambiar un precio", () => {
 
   it("la tabla muestra por defecto, por localidad, destacado y paquetes", async () => {
     await setPrices(db, null);
-    await setPrices(db, lujan.id, { m2: { listPrice: 23_333, founderPrice: 2_333 } });
+    await setPrices(db, lujan.id, { m2: { listPrice: 23_333, founderPrice: 23_333 } });
     const table = await getPricingTable(db);
     const m2 = table.plans.find((plan) => plan.code === "m2");
-    expect(m2?.defaultPrice).toEqual(TEST_PRICES.m2);
+    expect(m2?.defaultPrice).toEqual({ listPrice: TEST_PRICES.m2.listPrice });
     expect(m2?.localityPrices).toEqual([
       expect.objectContaining({
         localityId: lujan.id,
-        price: { listPrice: 23_333, founderPrice: 2_333 },
+        price: { listPrice: 23_333 },
       }),
     ]);
     expect(table.packs.length).toBeGreaterThan(0);
@@ -292,7 +279,6 @@ describe("una cuenta común no puede cambiar precios", () => {
         planId: m1,
         localityId: null,
         listPrice: 9_999,
-        founderPrice: 999,
       }),
     ).rejects.toBeInstanceOf(NotAdminError);
     await expect(

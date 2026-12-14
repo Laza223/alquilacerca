@@ -30,11 +30,11 @@ Depende de la localidad y del plan. Lo ves antes de pagar. Es un pago único: no
 
 ### Pagué y mi publicación no aparece
 
-La publicación sale al aire cuando Mercado Pago confirma el pago, normalmente en unos minutos. Si pasó más de una hora, escribinos.
+La publicación paga sale al aire cuando Mercado Pago confirma el pago, normalmente en unos minutos. Si pasó más de una hora, escribinos.
 
 ### Mi publicación está en revisión
 
-Mientras la revisamos no se te cobra nada. Te avisamos por email cuando haya una respuesta.
+Las publicaciones salen al aire sin esperar. Solo en casos puntuales las revisamos antes: ahí no se te cobra nada y te avisamos por email cuando haya una respuesta.
 
 ### Ya lo alquilé
 

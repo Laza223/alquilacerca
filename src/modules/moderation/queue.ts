@@ -1,8 +1,9 @@
 /**
  * Cola de revisión y detalle de un caso (P-71 y P-72; ver docs/designs/flujos.md, "10. Moderación").
  *
- * Una sola cola con tres orígenes (antes de pagar, reportes, edición) más la revisión que abre
- * admin a mano. Los más viejos van primero. Un caso está demorado cuando lleva en la cola más que
+ * Una sola cola con dos clases de casos: ocultos en revisión (identidad bloqueada, reportes, o los
+ * que abre admin a mano) y ya publicados con alertas, que se revisan sin ocultarlos (D-159). Los más
+ * viejos van primero. Un caso está demorado cuando lleva en la cola más que
  * `review_target_hours` (el mismo plazo que se le promete al dueño): nada de un 24 fijo.
  *
  * Nada de esto descifra el DNI: el caso dice solo si está cargado. Verlo es una acción aparte
@@ -26,7 +27,6 @@ import { z } from "zod";
 import type { Database, Executor } from "@/db/client";
 import {
   blockedIdentities,
-  founderReservations,
   listings,
   localities,
   neighborhoods,
@@ -38,7 +38,7 @@ import {
 import { normalizeEmail } from "@/lib/hash";
 import { getListingPreview, type PublicListingDetail } from "@/modules/listings/public";
 import { REVIEW_FLAG_LABELS, type ReviewFlagCode } from "@/modules/listings/pre-payment-checks";
-import type { ListingStatus } from "@/modules/listings/state";
+import { EDITABLE_STATUSES, type ListingStatus } from "@/modules/listings/state";
 import { getFounderCounter, type FounderCounter } from "@/modules/payments/founder-quota";
 import { getSetting } from "@/modules/settings";
 import { REPORT_REASON_LABELS, type ReportReason } from "./report-reasons";
@@ -85,9 +85,25 @@ export function overdueSince(targetHours: number, now: Date): Date {
   return new Date(now.getTime() - targetHours * HOUR_MS);
 }
 
-/** Casos en la cola: avisos en revisión que no se dieron de baja. */
+/** Publicado, pausado, alquilado o vencido: lo que el dueño todavía puede editar y volver a mostrar. */
+export function isPublishedStatus(status: ListingStatus): boolean {
+  return (EDITABLE_STATUSES as readonly ListingStatus[]).includes(status);
+}
+
+/** ¿Ya salió publicado y tiene alertas que admin todavía no miró? */
+export function isPublishedToCheck(row: { status: ListingStatus; reviewFlags: unknown }): boolean {
+  return isPublishedStatus(row.status) && row.reviewFlags !== null;
+}
+
+/** Casos en la cola: en revisión o publicados con alertas, sin dar de baja. */
 export function inReviewQueue(): SQL {
-  return and(eq(listings.status, "pending_review"), sql`${listings.deletedAt} is null`) as SQL;
+  return and(
+    or(
+      eq(listings.status, "pending_review"),
+      and(inArray(listings.status, [...EDITABLE_STATUSES]), isNotNull(listings.reviewFlags)),
+    ),
+    sql`${listings.deletedAt} is null`,
+  ) as SQL;
 }
 
 /** Casos demorados: el mismo filtro que la cola, más viejos que el plazo. */
@@ -103,6 +119,8 @@ export type ReviewQueueItem = {
   listingId: string;
   code: number;
   title: string;
+  /** Ya se ve en el sitio: se revisa sin ocultarlo. */
+  published: boolean;
   origin: ReviewOrigin | null;
   startedAt: Date | null;
   ageHours: number | null;
@@ -121,6 +139,7 @@ export async function listReviewQueue(db: Database, now: Date = new Date()): Pro
       listingId: listings.id,
       code: listings.code,
       title: listings.title,
+      status: listings.status,
       origin: listings.reviewOrigin,
       startedAt: listings.reviewStartedAt,
       flags: listings.reviewFlags,
@@ -152,6 +171,7 @@ export async function listReviewQueue(db: Database, now: Date = new Date()): Pro
       listingId: row.listingId,
       code: row.code,
       title: row.title ?? "Sin título",
+      published: row.status !== "pending_review",
       origin: row.origin,
       startedAt: row.startedAt,
       ageHours: row.startedAt
@@ -234,10 +254,7 @@ export type ReviewCase = {
   owner: OwnerSummary | null;
   related: RelatedListing[];
   preview: PublicListingDetail | null;
-  founder: {
-    reservation: { kind: "checkout" | "review_hold"; expiresAt: Date } | null;
-    counter: FounderCounter | null;
-  };
+  founder: FounderCounter | null;
   hasPendingOrder: boolean;
   targetHours: number;
 };
@@ -403,16 +420,6 @@ export async function getReviewCase(
   const targetHours = await getSetting("review_target_hours", db);
   const owner = listing.ownerId ? await loadOwnerSummary(db, listing.ownerId) : null;
 
-  const [reservation] = await db
-    .select({ kind: founderReservations.kind, expiresAt: founderReservations.expiresAt })
-    .from(founderReservations)
-    .where(
-      and(
-        eq(founderReservations.listingId, listing.id),
-        sql`${founderReservations.consumedAt} is null`,
-        sql`${founderReservations.expiresAt} > ${now.toISOString()}`,
-      ),
-    );
   const [pending] = await db
     .select({ total: count() })
     .from(orders)
@@ -430,7 +437,7 @@ export async function getReviewCase(
         ? Math.floor((now.getTime() - listing.reviewStartedAt.getTime()) / HOUR_MS)
         : null,
       overdue:
-        listing.status === "pending_review" &&
+        (listing.status === "pending_review" || isPublishedToCheck(listing)) &&
         listing.reviewStartedAt !== null &&
         listing.reviewStartedAt < overdueSince(targetHours, now),
       locality: row.locality,
@@ -451,10 +458,7 @@ export async function getReviewCase(
       ? await loadRelatedListings(db, listing.id, listing.ownerId, owner?.whatsapp ?? null)
       : [],
     preview: await getListingPreview(db, listing.id),
-    founder: {
-      reservation: reservation ?? null,
-      counter: listing.localityId ? await getFounderCounter(db, listing.localityId, now) : null,
-    },
+    founder: listing.localityId ? await getFounderCounter(db, listing.localityId) : null,
     hasPendingOrder: (pending?.total ?? 0) > 0,
     targetHours,
   };

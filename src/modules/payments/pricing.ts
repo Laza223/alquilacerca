@@ -11,13 +11,7 @@ import type { Executor } from "@/db/client";
 import { featuredPacks, planPrices, plans } from "@/db/schema";
 import type { PlanOffer } from "./price-math";
 
-export {
-  chargeFor,
-  lowestListPrice,
-  monthlyPrice,
-  savingsVersus,
-  type PlanOffer,
-} from "./price-math";
+export { lowestListPrice, monthlyPrice, savingsVersus, type PlanOffer } from "./price-math";
 
 /** Planes activos con su precio para la localidad, en el orden de la tabla. */
 export async function loadPlanOffers(db: Executor, localityId: string): Promise<PlanOffer[]> {
@@ -31,7 +25,6 @@ export async function loadPlanOffers(db: Executor, localityId: string): Promise<
       position: plans.position,
       localityId: planPrices.localityId,
       listPrice: planPrices.listPrice,
-      founderPrice: planPrices.founderPrice,
     })
     .from(plans)
     .innerJoin(
@@ -61,7 +54,6 @@ export async function loadPlanOffers(db: Executor, localityId: string): Promise<
       includedFeaturedDays: row.includedFeaturedDays,
       isMostPopular: row.isMostPopular,
       listPrice: row.listPrice,
-      founderPrice: row.founderPrice,
     }));
 }
 

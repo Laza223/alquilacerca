@@ -27,8 +27,6 @@
   "action_token_days": null,
   "review_target_hours": null,
   "founder_checkout_minutes": null,
-  "founder_review_hold_days": null,
-  "founder_post_approval_hours": null,
   "withdrawal_limit_ip": null,
   "withdrawal_limit_email": null,
   "rented_checkin_days": null,

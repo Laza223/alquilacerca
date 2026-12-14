@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Plan y pago", robots: { index: false
 export const dynamic = "force-dynamic";
 
 /**
- * P-30: plan, cupo fundador, declaración jurada y pago. Un aviso en revisión nunca llega acá.
+ * P-30: regalo de estreno o plan, declaración jurada y pago. Un aviso en revisión nunca llega acá.
  * Sin precios cargados para la localidad, explica que todavía no se puede publicar.
  */
 export default async function PlanPage() {
@@ -31,7 +31,6 @@ export default async function PlanPage() {
   }
 
   const data = await loadPlanPage(db, {
-    listingId: listing.id,
     localityId: listing.localityId,
     userId: user.id,
   });
@@ -65,8 +64,9 @@ export default async function PlanPage() {
       <header className="flex flex-col gap-2">
         <h1 className="type-h1 text-text">Tu publicación está lista para publicarse</h1>
         <p className="type-body text-text-muted">
-          Pagás una sola vez, sin suscripción. Apenas Mercado Pago confirma el pago, tu publicación
-          sale al aire.
+          {data.gift
+            ? "Aceptá la declaración y sale al aire al instante."
+            : "Pagás una sola vez, sin suscripción. Apenas Mercado Pago confirma el pago, tu publicación sale al aire."}
         </p>
         <p className="type-small text-text-muted tabular-nums">
           Número de propiedad: {listing.code}
@@ -74,7 +74,7 @@ export default async function PlanPage() {
       </header>
       <PlanCheckout
         plans={data.offers}
-        founder={data.founder}
+        gift={data.gift}
         declarationText={DECLARATION_TEXT}
         localityName={data.localityName}
       />

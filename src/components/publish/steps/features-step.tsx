@@ -79,13 +79,12 @@ export function FeaturesStep({
 }) {
   const flow = usePublishFlow();
   const save = useCallback(
-    (values: FeaturesValues, confirmReview: boolean) =>
+    (values: FeaturesValues) =>
       flow.saveStep(
         "features",
         newPropertyType
           ? { ...payload(shape, values), propertyType: newPropertyType }
           : payload(shape, values),
-        confirmReview,
       ),
     [flow, newPropertyType, shape],
   );

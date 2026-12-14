@@ -23,7 +23,7 @@ Clasificado de alquileres de dueño directo. Paga el dueño por publicar; el inq
 ## Reglas que no se rompen
 
 1. **Datos privados.** El teléfono, el DNI, el punto exacto y la calle de un aviso no salen por la lectura pública. Las páginas públicas leen avisos solo por `src/modules/listings/public.ts`.
-2. **Pagos.** Solo un pago confirmado por Mercado Pago desde el servidor activa algo. La página de retorno no activa nada.
+2. **Pagos.** Solo un pago confirmado por Mercado Pago desde el servidor activa algo. La página de retorno no activa nada. La única excepción es el regalo de estreno (`src/modules/payments/gift.ts`, D-158).
 3. **Idempotencia.** Aplicar un pago dos veces da el mismo resultado que aplicarlo una. Hay una sola función que aplica pagos.
 4. **Sin depender de tareas.** Lo que el usuario ve no depende de que una tarea programada haya corrido. Vencimientos y reservas se resuelven con filtros por fecha.
 5. **Reglas en módulos.** Las reglas del negocio viven en `src/modules/` y tienen pruebas. Las rutas solo validan la entrada y llaman a un módulo.
@@ -71,7 +71,7 @@ Definidos en M0. Cómo levantar el proyecto: [README](README.md#levantar-el-proy
 - Lectura pública de avisos: `src/modules/listings/public.ts` (versión con caché: `catalog`). Filtros y direcciones: `src/modules/listings/filters.ts`. Invalidar caché: `invalidateListing` en `src/modules/listings/cache.ts`.
 - Fotos: `src/modules/media/images.ts`. Sin `NEXT_PUBLIC_IMAGES_URL` salen de `/api/imagenes` (solo fuera de producción).
 - Emails: `sendEmail` en `src/modules/notifications/send-email.ts`; plantillas en `src/emails/`.
-- Pagos: `src/modules/payments/`. Crear órdenes: `createOrder` en `orders.ts`. La única función que aplica pagos: `applyPayment` en `apply-payment.ts`. Mercado Pago real en `mercadopago.ts`, simulado en `provider-fake.ts` (elige `getPaymentProvider` en `provider.ts`). Avisos de pago: `/api/webhooks/mercadopago`. Opciones de renovar y destacar del panel: `panel-offers.ts`.
+- Pagos: `src/modules/payments/`. Crear órdenes: `createOrder` en `orders.ts`. La única función que aplica pagos: `applyPayment` en `apply-payment.ts`. Regalo de estreno: `claimGiftPublication` en `gift.ts`. Mercado Pago real en `mercadopago.ts`, simulado en `provider-fake.ts` (elige `getPaymentProvider` en `provider.ts`). Avisos de pago: `/api/webhooks/mercadopago`. Opciones de renovar y destacar del panel: `panel-offers.ts`.
 - Panel del dueño: lectura en `src/modules/listings/owner.ts`, acciones de estado en `actions.ts`, edición de avisos publicados en `edit.ts` (pantallas en `src/app/mi-cuenta/avisos/`). El quiz en modo edición usa `EditFlowProvider` de `src/components/publish/publish-flow.tsx`.
 - Admin: páginas en `src/app/admin/` (cada `page.tsx` empieza con `requireAdmin`, cada acción con `return runAdminAction(...)` de `src/app/admin/_lib/guard.ts`; lo vigila `tests/unit/admin-guards-static.test.ts`). Reglas en `src/modules/moderation/` (cola, decisiones, `revealDni`, tablero), `src/modules/geo/admin.ts`, `src/modules/payments/{prices-admin,orders-admin,export,withdrawal-admin}.ts` y `src/modules/settings/admin.ts`. Cada mutación llama `assertAdminActor` y deja `recordAudit`. Componentes en `src/components/admin/`.
 

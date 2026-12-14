@@ -124,16 +124,12 @@ const edit = (
   listingId: string,
   step: "location" | "features" | "conditions" | "title",
   data: unknown,
-  confirmReview?: boolean,
-) => saveListingEdit(deps, { userId: owner.id, listingId, step, data, confirmReview });
+) => saveListingEdit(deps, { userId: owner.id, listingId, step, data });
 
 describe("cambios libres", () => {
   it("el precio se guarda al momento y la ficha lo muestra sin revisión (criterio 5)", async () => {
     const listing = await published();
-    expect(await edit(listing.id, "conditions", conditions(520_000))).toEqual({
-      ok: true,
-      review: false,
-    });
+    expect(await edit(listing.id, "conditions", conditions(520_000))).toEqual({ ok: true });
     const row = await current(listing.id);
     expect(row.status).toBe("active");
     expect(row.priceAmount).toBe(520_000);
@@ -146,15 +142,12 @@ describe("cambios libres", () => {
     const listing = await published();
     expect(
       await edit(listing.id, "title", { title: "Depto luminoso con balcón", description: "Lindo" }),
-    ).toEqual({ ok: true, review: false });
+    ).toEqual({ ok: true });
   });
 
   it("también se edita un aviso pausado o alquilado", async () => {
     const paused = await published({ status: "paused" });
-    expect(await edit(paused.id, "conditions", conditions(300_000))).toEqual({
-      ok: true,
-      review: false,
-    });
+    expect(await edit(paused.id, "conditions", conditions(300_000))).toEqual({ ok: true });
     expect((await current(paused.id)).status).toBe("paused");
   });
 
@@ -165,129 +158,70 @@ describe("cambios libres", () => {
   });
 });
 
-describe("cambios que piden revisión", () => {
-  it("cambiar la localidad pide confirmación y después saca el aviso del catálogo (criterio 6)", async () => {
-    const listing = await published();
-    const first = await edit(listing.id, "location", location(moreno));
-    expect(first).toMatchObject({ ok: false, kind: "needs_confirmation" });
-    // El pin también se mueve: admin ve las dos marcas, con la distancia.
-    expect(first.ok ? [] : "reasons" in first ? first.reasons : []).toContain(
-      "Cambiaste la localidad.",
-    );
-    expect((await current(listing.id)).localityId).toBe(lujan.id);
+describe("cambios que se revisan después (D-159)", () => {
+  const codes = (row: { reviewFlags: unknown }) =>
+    ((row.reviewFlags ?? []) as { code: string }[]).map((flag) => flag.code);
 
-    expect(await edit(listing.id, "location", location(moreno), true)).toEqual({
-      ok: true,
-      review: true,
-    });
+  it("cambiar la localidad se guarda, sigue visible y queda marcado (criterio 6)", async () => {
+    const listing = await published();
+    expect(await edit(listing.id, "location", location(moreno))).toEqual({ ok: true });
     const row = await current(listing.id);
-    expect(row.status).toBe("pending_review");
-    expect(row.reviewOrigin).toBe("edit");
-    expect(row.localityId).toBe(moreno.id);
+    expect(row).toMatchObject({ status: "active", reviewOrigin: "edit", localityId: moreno.id });
     expect(row.reviewStartedAt).not.toBeNull();
-    expect(row.reviewFlags).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          code: "edit_locality",
-          detail: { from: lujan.id, to: moreno.id },
-        }),
-      ]),
-    );
-    expect((await getPublicListingPage(db, listing.code))?.state).toBe("gone");
+    expect(codes(row)).toContain("edit_locality");
+    expect((await getPublicListingPage(db, listing.code))?.state).toBe("visible");
 
     const emails = await readEmails(EMAIL_DIR);
-    expect(emails.map((email) => email.template).sort()).toEqual([
+    expect(emails.map((email) => email.template)).toEqual([
       "admin_review_needed",
       "admin_review_needed",
-      "review_started",
     ]);
-    expect(emails.find((email) => email.template === "review_started")?.text).toContain(
-      "Cambiaste datos de tu publicación",
-    );
+    expect(emails[0]?.text).toContain("sigue publicado");
   });
 
   it("mover el pin en pasos chicos se mide contra el lugar aprobado", async () => {
     const listing = await published();
     const step1 = destinationPoint(lujan.center, 200, 0);
     const step2 = destinationPoint(lujan.center, 400, 0);
-    expect(await edit(listing.id, "location", location(lujan, step1))).toEqual({
-      ok: true,
-      review: false,
-    });
+    await edit(listing.id, "location", location(lujan, step1));
+    expect((await current(listing.id)).reviewFlags).toBeNull();
     // Desde el último guardado son 200 metros, pero desde el lugar aprobado son 400.
-    expect(await edit(listing.id, "location", location(lujan, step2))).toMatchObject({
-      ok: false,
-      kind: "needs_confirmation",
-    });
+    await edit(listing.id, "location", location(lujan, step2));
+    expect(codes(await current(listing.id))).toEqual(["edit_pin_moved"]);
   });
 
-  it("cambiar el tipo se guarda junto con las características y pide revisión", async () => {
+  it("un teléfono en la descripción marca el texto sin renovar el ancla de fotos y pin", async () => {
     const listing = await published();
-    const house = {
-      propertyType: "house",
-      rooms: 4,
-      bedrooms: 3,
-      bathrooms: 2,
-      areaM2: 120,
-      hasGarage: true,
-      hasOutdoor: true,
-      petsAllowed: true,
-      furnished: false,
-    };
-    expect(await edit(listing.id, "features", house)).toMatchObject({
-      kind: "needs_confirmation",
-      reasons: ["Cambiaste el tipo de propiedad."],
+    await edit(listing.id, "title", {
+      title: "Depto luminoso",
+      description: "Llamame al 11 2345 6789",
     });
-    expect(await edit(listing.id, "features", house, true)).toEqual({ ok: true, review: true });
     const row = await current(listing.id);
-    expect(row.propertyType).toBe("house");
-    expect(row.rooms).toBe(4);
-    // Las mismas características sin cambiar el tipo: libre.
-    const other = await published();
-    expect(
-      await edit(other.id, "features", { ...house, propertyType: undefined, rooms: 3 }),
-    ).toEqual({ ok: true, review: false });
-  });
-
-  it("un teléfono en la descripción pide revisión", async () => {
-    const listing = await published();
-    expect(
-      await edit(listing.id, "title", {
-        title: "Depto luminoso",
-        description: "Llamame al 11 2345 6789",
-      }),
-    ).toMatchObject({ kind: "needs_confirmation", reasons: [expect.stringContaining("teléfono")] });
-
-    // Confirmado, va a revisión por el texto, pero el ancla de fotos y pin no se renueva: una
-    // revisión por el texto no aprueba fotos nuevas ni un pin movido de a poco.
-    expect(
-      await edit(
-        listing.id,
-        "title",
-        { title: "Depto luminoso", description: "Llamame al 11 2345 6789" },
-        true,
-      ),
-    ).toEqual({ ok: true, review: true });
-    const row = await current(listing.id);
+    expect(codes(row)).toEqual(["contact_in_text"]);
     expect(row.editBaseline).toEqual({
       exactPoint: listing.exactPoint,
       photosAt: listing.publishedAt!.toISOString(),
     });
   });
 
-  it("con el aviso pausado, alquilado o vencido el cambio sensible no se guarda", async () => {
-    for (const overrides of [
-      { status: "paused" as const },
-      { status: "rented" as const, rentedAt: new Date() },
-      { expiresAt: new Date(Date.now() - DAY) },
-    ]) {
-      const listing = await published(overrides);
-      expect(await edit(listing.id, "location", location(moreno), true)).toEqual({
-        ok: false,
-        kind: "review_needs_active",
-      });
-      expect((await current(listing.id)).localityId).toBe(lujan.id);
-    }
+  it("las alertas de ediciones distintas se acumulan", async () => {
+    const listing = await published();
+    await edit(listing.id, "title", {
+      title: "Depto luminoso",
+      description: "Llamame al 11 2345 6789",
+    });
+    await edit(listing.id, "location", location(moreno));
+    expect(codes(await current(listing.id))).toEqual(
+      expect.arrayContaining(["contact_in_text", "edit_locality"]),
+    );
+  });
+
+  it("con el aviso pausado el cambio también se guarda y queda marcado", async () => {
+    const listing = await published({ status: "paused" });
+    expect(await edit(listing.id, "location", location(moreno))).toEqual({ ok: true });
+    const row = await current(listing.id);
+    expect(row).toMatchObject({ status: "paused", localityId: moreno.id });
+    expect(codes(row)).toContain("edit_locality");
   });
 });
 
@@ -318,31 +252,20 @@ describe("qué se puede editar", () => {
 });
 
 describe("fotos", () => {
-  const remove = (listingId: string, photoId: string, confirmReview?: boolean) =>
-    deleteListingPhoto(
-      { ...deps, storage },
-      { userId: owner.id, listingId, photoId, confirmReview },
-    );
+  const remove = (listingId: string, photoId: string) =>
+    deleteListingPhoto({ ...deps, storage }, { userId: owner.id, listingId, photoId });
 
-  it("reemplazar todas las fotos de a una pide revisión: compara cuáles, no cuántas", async () => {
+  it("reemplazar todas las fotos de a una marca el aviso: compara cuáles, no cuántas", async () => {
     const listing = await published();
     // Sube dos nuevas: el aviso sigue teniendo cuatro.
     await photo(listing.id, 2, new Date());
     await photo(listing.id, 3, new Date());
 
-    expect(await remove(listing.id, listing.photos[0]!)).toEqual({ ok: true, review: false });
-    expect(await remove(listing.id, listing.photos[1]!)).toMatchObject({
-      kind: "needs_confirmation",
-      reasons: ["Te quedás sin ninguna de las fotos con las que se publicó."],
-    });
-    // Nada cambió: la foto sigue.
-    expect(
-      await db.select().from(listingPhotos).where(eq(listingPhotos.id, listing.photos[1]!)),
-    ).toHaveLength(1);
-
-    expect(await remove(listing.id, listing.photos[1]!, true)).toEqual({ ok: true, review: true });
+    expect(await remove(listing.id, listing.photos[0]!)).toEqual({ ok: true });
+    expect((await current(listing.id)).reviewFlags).toBeNull();
+    expect(await remove(listing.id, listing.photos[1]!)).toEqual({ ok: true });
     const row = await current(listing.id);
-    expect(row.status).toBe("pending_review");
+    expect(row.status).toBe("active");
     expect(row.reviewFlags).toEqual([expect.objectContaining({ code: "edit_photos_replaced" })]);
     expect(await storage.head(`photos/${listing.id}/${listing.photos[1]}`)).toBeNull();
   });
@@ -350,7 +273,7 @@ describe("fotos", () => {
   it("nunca deja el aviso sin fotos", async () => {
     const listing = await published();
     await remove(listing.id, listing.photos[0]!);
-    expect(await remove(listing.id, listing.photos[1]!, true)).toEqual({
+    expect(await remove(listing.id, listing.photos[1]!)).toEqual({
       ok: false,
       kind: "last_photo",
     });

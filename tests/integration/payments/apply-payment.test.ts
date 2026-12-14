@@ -8,13 +8,11 @@ import {
   emailLog,
   featuredPacks,
   listings,
-  localities,
   orders,
   plans,
   userProfiles,
 } from "@/db/schema";
 import { applyPayment } from "@/modules/payments/apply-payment";
-import { getFounderCounter } from "@/modules/payments/founder-quota";
 import { createOrder, getOrderResult } from "@/modules/payments/orders";
 import type { ProviderPayment } from "@/modules/payments/types";
 import { testDb } from "../helpers";
@@ -58,7 +56,7 @@ beforeEach(async () => {
 
 async function order(
   listingId: string,
-  input: { kind?: "publication" | "renewal"; plan?: "m1" | "m2" | "m3"; founder?: boolean } = {},
+  input: { kind?: "publication" | "renewal"; plan?: "m1" | "m2" | "m3" } = {},
   now = new Date(),
 ) {
   const plan = await planId(db, input.plan ?? "m1");
@@ -71,7 +69,6 @@ async function order(
           userId: owner.id,
           listingId,
           planId: plan,
-          expectFounder: input.founder ?? false,
         },
     now,
   );
@@ -103,10 +100,10 @@ async function adminIssueEmails() {
 }
 
 describe("camino feliz", () => {
-  it("publica el aviso, consume la reserva, invalida la caché y manda un email", async () => {
+  it("publica el aviso, invalida la caché y manda un email", async () => {
     const listing = await pendingPaymentListing(db, lujan, owner.id);
     const now = new Date();
-    const created = await order(listing.id, { plan: "m2", founder: true }, now);
+    const created = await order(listing.id, { plan: "m2" }, now);
     const payment = await t.fake.pay(await mpOrderOf(db, created.orderId), { now });
     const result = await applyPayment(t.deps, payment, { source: "webhook", now });
     expect(result).toEqual({ outcome: "applied", orderId: created.orderId });
@@ -117,7 +114,6 @@ describe("camino feliz", () => {
     expect(published.expiresAt?.getTime()).toBe(now.getTime() + 60 * DAY);
     const paid = await getOrder(db, created.orderId);
     expect(paid).toMatchObject({ status: "paid", mpPaymentId: payment.id });
-    expect(await getFounderCounter(db, lujan.id, now)).toMatchObject({ paid: 1, reserved: 0 });
     expect(t.invalidated).toEqual([listing.code]);
     const emails = await t.emails();
     expect(emails.filter((email) => email.template === "listing_published")).toHaveLength(1);
@@ -172,49 +168,44 @@ describe("prueba 6: monto distinto", () => {
   });
 });
 
-describe("prueba 7: pago fundador después de vencida la reserva", () => {
-  it("publica el aviso y el pago cuenta como cupo usado, aunque la localidad se pase del límite", async () => {
-    await db.update(localities).set({ founderQuotaLimit: 1 }).where(eq(localities.id, lujan.id));
+describe("prueba 7: pago tardío sobre una orden vencida", () => {
+  it("se aplica igual y publica el aviso", async () => {
     const now = new Date();
     const listing = await pendingPaymentListing(db, lujan, owner.id);
-    const created = await order(listing.id, { founder: true }, now);
-
-    // La reserva vence; otro dueño se queda con el único cupo y paga.
-    const later = new Date(now.getTime() + 40 * MINUTE);
+    const created = await order(listing.id, {}, now);
     await db.update(orders).set({ status: "expired" }).where(eq(orders.id, created.orderId));
-    const other = await createUser(db);
-    const otherListing = await pendingPaymentListing(db, lujan, other.id);
-    const otherOrder = await createOrder(
-      t.deps,
-      {
-        kind: "publication",
-        userId: other.id,
-        listingId: otherListing.id,
-        planId: await planId(db, "m1"),
-        expectFounder: true,
-      },
-      later,
-    );
-    if (!otherOrder.ok) throw new Error(otherOrder.reason);
-    await applyPayment(
-      t.deps,
-      approvedPayment(otherOrder.orderId, otherOrder.amount, later, "555000222"),
-      { source: "webhook", now: later },
-    );
 
-    // Llega tarde el pago aprobado del primero, a precio fundador.
-    const late = approvedPayment(created.orderId, 1_111, later);
+    const later = new Date(now.getTime() + 40 * MINUTE);
+    const late = approvedPayment(created.orderId, created.amount, later);
     const result = await applyPayment(t.deps, late, { source: "webhook", now: later });
+
     expect(result.outcome).toBe("applied");
     expect((await getListing(db, listing.id)).status).toBe("active");
-    expect(await getOrder(db, created.orderId)).toMatchObject({ status: "paid", isFounder: true });
-    const counter = await getFounderCounter(db, lujan.id, later);
-    expect(counter).toMatchObject({ paid: 2, available: 0 });
     const audit = await db
       .select()
       .from(auditLog)
       .where(and(eq(auditLog.entityId, created.orderId), eq(auditLog.action, "order_paid")));
-    expect(audit[0]?.data).toMatchObject({ lateFounder: true, from: "expired" });
+    expect(audit[0]?.data).toMatchObject({ from: "expired" });
+  });
+});
+
+describe("orden pendiente del descuento de estreno anterior", () => {
+  it("se sigue aplicando por el monto con el que se creó", async () => {
+    const listing = await pendingPaymentListing(db, lujan, owner.id);
+    const created = await order(listing.id);
+    await db
+      .update(orders)
+      .set({ isFounder: true, amount: 4_990 })
+      .where(eq(orders.id, created.orderId));
+
+    const now = new Date();
+    const result = await applyPayment(t.deps, approvedPayment(created.orderId, 4_990, now), {
+      source: "webhook",
+      now,
+    });
+
+    expect(result.outcome).toBe("applied");
+    expect((await getListing(db, listing.id)).status).toBe("active");
   });
 });
 

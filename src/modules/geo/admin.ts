@@ -174,7 +174,7 @@ export type AdminLocalityRow = {
 };
 
 /** Todas las localidades con lo que P-73 muestra en la lista. */
-export async function listAdminLocalities(db: Executor, now: Date): Promise<AdminLocalityRow[]> {
+export async function listAdminLocalities(db: Executor): Promise<AdminLocalityRow[]> {
   const [rows, neighborhoodCounts, listingCounts] = await Promise.all([
     db
       .select({
@@ -207,7 +207,7 @@ export async function listAdminLocalities(db: Executor, now: Date): Promise<Admi
       ...row,
       neighborhoodsCount: neighborhoodsBy.get(row.id) ?? 0,
       visibleListings: listingsBy.get(row.id) ?? 0,
-      founder: await getFounderCounter(db, row.id, now),
+      founder: await getFounderCounter(db, row.id),
     })),
   );
 }
@@ -230,7 +230,6 @@ export type AdminLocalityDetail = AdminLocalityRow & {
 export async function getAdminLocality(
   db: Executor,
   id: string,
-  now: Date,
 ): Promise<AdminLocalityDetail | null> {
   if (!z.uuid().safeParse(id).success) return null;
   const [row] = await db
@@ -265,7 +264,7 @@ export async function getAdminLocality(
       .select({ total: count() })
       .from(listings)
       .where(and(eq(listings.localityId, id), visibleListing())),
-    getFounderCounter(db, id, now),
+    getFounderCounter(db, id),
     loadPlanOffers(db, id),
   ]);
   return {
@@ -453,7 +452,7 @@ export type UpdateLocalityResult = { ok: true; changed: boolean } | GeoFailure;
 
 /**
  * Cambia el nombre (no la dirección), el centro o el cupo fundador. El cupo no puede quedar por
- * debajo de los usados (órdenes fundador pagas) más los reservados (reservas vivas).
+ * debajo de las publicaciones gratis ya usadas.
  */
 export async function updateLocality(
   deps: AdminDeps,
@@ -467,7 +466,7 @@ export async function updateLocality(
 
   const result = await deps.db.transaction(async (tx): Promise<UpdateLocalityResult> => {
     await assertAdminActor(tx, actor, deps.adminEmails);
-    // Bloquea la fila: quienes pagan a la vez en esta localidad quedan en fila (founder-quota.ts).
+    // Bloquea la fila: quienes publican a la vez en esta localidad quedan en fila (founder-quota.ts).
     const currentLimit = await lockLocality(tx, input.id);
     if (currentLimit === null) return failure("not_found", "No encontramos esa localidad.");
     const [row] = await tx
@@ -491,10 +490,9 @@ export async function updateLocality(
       after.center = input.center;
     }
     if (input.founderQuotaLimit !== undefined && input.founderQuotaLimit !== currentLimit) {
-      const counter = await getFounderCounter(tx, input.id, now, currentLimit);
-      const inUse = counter.paid + counter.reserved;
-      if (input.founderQuotaLimit < inUse) {
-        const message = `El cupo no puede ser menor a ${inUse}: hay ${counter.paid} usados y ${counter.reserved} reservados.`;
+      const counter = await getFounderCounter(tx, input.id, currentLimit);
+      if (input.founderQuotaLimit < counter.used) {
+        const message = `El número no puede ser menor a ${counter.used}: ya se usaron.`;
         return failure("quota_below_used", message, { founderQuotaLimit: message });
       }
       changes.founderQuotaLimit = input.founderQuotaLimit;

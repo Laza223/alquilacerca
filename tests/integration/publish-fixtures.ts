@@ -36,8 +36,6 @@ export const PUBLISH_TEST_SETTINGS = {
   pending_photo_ttl_hours: 24,
   review_target_hours: 24,
   founder_checkout_minutes: 30,
-  founder_review_hold_days: 7,
-  founder_post_approval_hours: 48,
   rented_checkin_days: 15,
   expiry_reminder_days: 3,
   edit_pin_review_meters: 300,

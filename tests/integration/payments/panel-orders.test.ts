@@ -108,7 +108,6 @@ describe("renovar", () => {
     );
     if (!created.ok) throw new Error(created.reason);
     expect(created.amount).toBe(TEST_PRICES.m1.listPrice);
-    expect(created.isFounder).toBe(false);
 
     const payment = approved(created.orderId, created.amount, now, "777000001");
     expect((await applyPayment(t.deps, payment, { source: "webhook", now })).outcome).toBe(

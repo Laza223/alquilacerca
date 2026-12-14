@@ -7,15 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import {
-  auditLog,
-  founderReservations,
-  leads,
-  listingDailyStats,
-  listingPhotos,
-  listings,
-  orders,
-} from "@/db/schema";
+import { auditLog, leads, listingDailyStats, listingPhotos, listings, orders } from "@/db/schema";
 import { dayKey } from "@/lib/dates";
 import {
   deleteListing,
@@ -288,7 +280,7 @@ describe("eliminar", () => {
     });
   });
 
-  it("libera la reserva de cupo y cancela la orden pendiente de un aviso sin pagar", async () => {
+  it("cancela la orden pendiente de un aviso sin pagar", async () => {
     const listing = await insertListing(db, lujan, {
       ownerId: owner.id,
       status: "pending_payment",
@@ -306,20 +298,7 @@ describe("eliminar", () => {
       status: "pending",
       checkoutExpiresAt: future,
     });
-    await db.insert(founderReservations).values({
-      localityId: lujan.id,
-      listingId: listing.id,
-      userId: owner.id,
-      kind: "review_hold",
-      expiresAt: future,
-    });
-
     expect(await deleteListing(deps, input(listing.id))).toEqual({ ok: true });
-    const [reservation] = await db
-      .select()
-      .from(founderReservations)
-      .where(eq(founderReservations.listingId, listing.id));
-    expect(reservation!.expiresAt.getTime()).toBeLessThanOrEqual(Date.now());
     const [cancelled] = await db.select().from(orders).where(eq(orders.listingId, listing.id));
     expect(cancelled?.status).toBe("cancelled");
   });

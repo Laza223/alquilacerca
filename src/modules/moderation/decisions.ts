@@ -9,15 +9,7 @@
 import { and, asc, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 import { createElement } from "react";
 import type { Transaction } from "@/db/client";
-import {
-  blockedIdentities,
-  founderReservations,
-  listings,
-  orders,
-  reports,
-  user,
-  userProfiles,
-} from "@/db/schema";
+import { blockedIdentities, listings, orders, reports, user, userProfiles } from "@/db/schema";
 import {
   LISTING_REJECTED_SUBJECT,
   LISTING_REMOVED_SUBJECT,
@@ -26,7 +18,7 @@ import {
 import { LISTING_HIDDEN_SUBJECT, ListingHiddenEmail } from "@/emails/listing-hidden";
 import { ReviewApprovedEmail, reviewApprovedSubject } from "@/emails/review-approved";
 import { fingerprint, type SecretKeys } from "@/lib/crypto";
-import { formatDateLong, formatTime } from "@/lib/dates";
+import { formatDateLong } from "@/lib/dates";
 import { normalizeEmail } from "@/lib/hash";
 import { normalizeArPhone, PHONE_ERROR_MESSAGE } from "@/lib/phone";
 import { recordAudit } from "@/modules/audit/log";
@@ -35,16 +27,12 @@ import { createResumeToken, resumeUrl } from "@/modules/listings/drafts";
 import { assertTransition, type ListingStatus } from "@/modules/listings/state";
 import { DNI_ERROR_MESSAGE, normalizeDni } from "@/modules/listings/validation";
 import { sendEmail } from "@/modules/notifications/send-email";
-import {
-  extendReviewHoldOnApproval,
-  releaseListingReservation,
-} from "@/modules/payments/founder-quota";
 import { loadListingSummary } from "@/modules/payments/notify";
 import { paymentHadNoListingEffect } from "@/modules/payments/payment-lock";
 import { getSetting } from "@/modules/settings";
 import type { AdminDeps } from "./deps";
 import { REJECTION_REASON_LABELS, type RejectionReason } from "./labels";
-import { MANUAL_REVIEW_FLAG } from "./queue";
+import { isPublishedToCheck, MANUAL_REVIEW_FLAG } from "./queue";
 
 export type DecisionFailureReason =
   | "not_found"
@@ -118,19 +106,18 @@ export type ApproveInput = {
 export type ApproveResult =
   | {
       ok: true;
-      status: "pending_payment" | "active";
+      status: ListingStatus;
       expiresAt: Date | null;
       featuredUntil: Date | null;
       hiddenMs: number;
-      holdExtended: boolean;
     }
   | DecisionFailure;
 
 /**
  * Aprueba un caso de la cola.
- * - Si el aviso nunca se publicó: pasa a `pending_payment`, la reserva `review_hold` del cupo
- *   fundador pasa a vencer `founder_post_approval_hours` después (si no había vencido, D-88) y el
- *   dueño recibe el email con un enlace para pagar desde cualquier dispositivo.
+ * - Si el aviso ya está publicado con alertas: solo se limpian. No cambia nada más ni se avisa.
+ * - Si el aviso nunca se publicó: pasa a `pending_payment` y el dueño recibe el email con un enlace
+ *   para publicarlo desde cualquier dispositivo.
  * - Si ya estaba publicado: vuelve a `active` y recupera el tiempo que estuvo oculto, en la
  *   vigencia y en el Destacado que tuviera corriendo.
  */
@@ -144,7 +131,8 @@ export async function approveReview(
     await assertAdminActor(tx, actor, deps.adminEmails);
     const listing = await lockListing(tx, input.listingId);
     if (!listing) return failure("not_found");
-    if (listing.status !== "pending_review") return failure("not_pending");
+    const published = isPublishedToCheck(listing);
+    if (listing.status !== "pending_review" && !published) return failure("not_pending");
     const seen = input.expectedReviewStartedAt?.getTime() ?? null;
     if ((listing.reviewStartedAt?.getTime() ?? null) !== seen) return failure("changed");
     if (!listing.ownerId) return failure("not_allowed");
@@ -153,6 +141,34 @@ export async function approveReview(
       .from(userProfiles)
       .where(eq(userProfiles.userId, listing.ownerId));
     if (owner?.bannedAt) return failure("owner_banned");
+
+    if (published) {
+      await tx
+        .update(listings)
+        .set({ reviewFlags: null, reviewedBy: actor.id, reviewedAt: now, updatedAt: now })
+        .where(eq(listings.id, listing.id));
+      await recordAudit(tx, {
+        actorId: actor.id,
+        action: "listing_approved",
+        entityType: "listing",
+        entityId: listing.id,
+        data: {
+          code: listing.code,
+          from: listing.status,
+          to: listing.status,
+          origin: listing.reviewOrigin,
+        },
+      });
+      return {
+        ok: true as const,
+        listing,
+        checkedOnly: true,
+        to: listing.status,
+        expiresAt: listing.expiresAt,
+        featuredUntil: listing.featuredUntil,
+        hiddenMs: 0,
+      };
+    }
 
     const startedAt = listing.reviewStartedAt ?? now;
     // Si mientras estaba oculto se devolvió un pago del aviso, no hay tiempo pagado que devolver
@@ -208,19 +224,6 @@ export async function approveReview(
         .where(and(eq(reports.listingId, listing.id), eq(reports.status, "open")));
     }
 
-    const holdExtended = toPay ? await extendReviewHoldOnApproval(tx, listing.id, now) : false;
-    const [hold] = holdExtended
-      ? await tx
-          .select({ expiresAt: founderReservations.expiresAt })
-          .from(founderReservations)
-          .where(
-            and(
-              eq(founderReservations.listingId, listing.id),
-              isNull(founderReservations.consumedAt),
-            ),
-          )
-      : [];
-
     await recordAudit(tx, {
       actorId: actor.id,
       action: "listing_approved",
@@ -236,21 +239,28 @@ export async function approveReview(
         expiresAt: expiresAt?.toISOString() ?? null,
         featuredUntil: featuredUntil?.toISOString() ?? null,
         reportsOutcome,
-        holdExtended,
       },
     });
     return {
       ok: true as const,
       listing,
+      checkedOnly: false,
       to,
       expiresAt,
       featuredUntil,
       hiddenMs,
-      holdExtended,
-      founderUntil: hold?.expiresAt ?? null,
     };
   });
   if (!outcome.ok) return outcome;
+  if (outcome.checkedOnly) {
+    return {
+      ok: true,
+      status: outcome.to,
+      expiresAt: outcome.expiresAt,
+      featuredUntil: outcome.featuredUntil,
+      hiddenMs: 0,
+    };
+  }
 
   const { listing } = outcome;
   if (outcome.to === "active") invalidateAll(deps, [listing.code]);
@@ -270,9 +280,6 @@ export async function approveReview(
           code: listing.code,
           kind: "can_pay",
           continueUrl: resumeUrl(deps.siteUrl, token),
-          founderUntil: outcome.founderUntil
-            ? `${formatDateLong(outcome.founderUntil)} a las ${formatTime(outcome.founderUntil)}`
-            : undefined,
         }),
         entityId: listing.id,
       });
@@ -306,7 +313,6 @@ export async function approveReview(
     expiresAt: outcome.expiresAt,
     featuredUntil: outcome.featuredUntil,
     hiddenMs: outcome.hiddenMs,
-    holdExtended: outcome.holdExtended,
   };
 }
 
@@ -348,7 +354,7 @@ export type RejectResult =
 
 type Rejected = Pick<ListingRow, "id" | "code" | "title" | "ownerId" | "publishedAt">;
 
-/** Pasa un aviso ya bloqueado a `rejected`, libera su cupo y confirma sus reportes abiertos. */
+/** Pasa un aviso ya bloqueado a `rejected` y confirma sus reportes abiertos. */
 async function rejectLocked(
   tx: Transaction,
   actor: AdminActor,
@@ -374,10 +380,9 @@ async function rejectLocked(
       updatedAt: now,
     })
     .where(eq(listings.id, listing.id));
-  // La reserva de cupo fundador deja de contar desde ahora. La orden pendiente, si la hay, no se
-  // cancela: la conciliación solo mira órdenes pendientes, y si alguien paga igual, `applyPayment`
-  // la deja paga sin publicar y avisa a admin para devolver (ver docs/designs/pagos.md).
-  await releaseListingReservation(tx, listing.id, now);
+  // La orden pendiente, si la hay, no se cancela: la conciliación solo mira órdenes pendientes, y si
+  // alguien paga igual, `applyPayment` la deja paga sin publicar y avisa a admin para devolver (ver
+  // docs/designs/pagos.md).
   await tx
     .update(reports)
     .set({ status: "upheld", resolvedBy: actor.id, resolvedAt: now, updatedAt: now })

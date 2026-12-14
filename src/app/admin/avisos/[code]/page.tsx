@@ -13,7 +13,7 @@ import { formatMoney } from "@/lib/money";
 import { requireAdmin } from "@/modules/auth/session";
 import { ORDER_KIND_LABELS, ORDER_STATUS_LABELS } from "@/modules/moderation/labels";
 import { getListingTimeline, listListingOrders } from "@/modules/moderation/listings-admin";
-import { getReviewCase } from "@/modules/moderation/queue";
+import { getReviewCase, isPublishedStatus } from "@/modules/moderation/queue";
 import { holdListingAction, rejectCaseAction } from "../../revision/actions";
 
 export const metadata: Metadata = { title: "Aviso" };
@@ -46,6 +46,7 @@ export default async function AdminListingPage({ params }: { params: Promise<{ c
     reviewStartedAt: listing.startedAt?.toISOString() ?? null,
     fromReports: listing.origin === "reports",
     neverPublished: listing.publishedAt === null,
+    published: isPublishedStatus(listing.status),
     canSanction: owner !== null && !owner.isAdmin,
     owner: owner
       ? {

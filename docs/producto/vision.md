@@ -36,16 +36,16 @@ Un aviso ya publicado puede comprar días de Destacado aparte, desde el panel de
 
 La cantidad de días de Destacado que incluye cada plan es configurable (`plans.included_featured_days`). Arranca en 15 días para `m2` y 30 para `m3`; `m1` no incluye destacado (D-95).
 
-### Cupo fundador
+### Regalo de estreno
 
-Cada localidad arranca con 10 cupos fundador (en pantalla, "N% OFF de estreno"). Mientras queden cupos, el dueño ve el precio de lista tachado y paga un precio fundador bajo, que es un pago real por Mercado Pago. La ficha de planes muestra un contador verdadero: "Sos de los primeros en Luján: pagás con descuento. Quedan 3 lugares."
+Las primeras 3 publicaciones de cada ciudad son gratis, con el plan de 90 días completo (D-158). La pantalla muestra el precio de lista tachado y cuántos lugares quedan.
 
 Reglas:
 
-- Un cupo por persona por localidad.
-- El cupo se reserva al tocar "Pagar" y la reserva vence sola a los 30 minutos si no se paga.
-- La cantidad de cupos y el precio fundador se editan desde admin, por localidad.
-- Agotado el cupo, se cobra precio de lista sin intervención manual.
+- Una por persona por localidad.
+- Se toma y se publica en el momento, sin pasar por Mercado Pago.
+- La cantidad se edita desde admin, por localidad.
+- Agotado el regalo, se cobra precio de lista sin intervención manual.
 - Las renovaciones van a precio de lista.
 
 El objetivo del cupo es llenar el catálogo de cada localidad y, a la vez, comprobar que los dueños pagan y que el cobro funciona. No es una fuente de ingresos.

@@ -20,7 +20,6 @@ export type PricesActions = {
     planId: string;
     localityId: string | null;
     listPrice: number;
-    founderPrice: number;
   }>;
   removePrice: Action<{ planId: string; localityId: string }>;
   setFeaturedDays: Action<{ planId: string; includedFeaturedDays: number | null }>;
@@ -30,9 +29,7 @@ export type PricesActions = {
 const NO_PRICE = "sin precio";
 
 function priceText(price: PriceCell | null): string {
-  return price
-    ? `lista ${formatMoney(price.listPrice)} · fundador ${formatMoney(price.founderPrice)}`
-    : NO_PRICE;
+  return price ? formatMoney(price.listPrice) : NO_PRICE;
 }
 
 function featuredText(days: number | null): string {
@@ -76,19 +73,9 @@ function EditPriceForm({
   const { state, run } = useAdminAction();
   const [chosen, setChosen] = useState("");
   const [list, setList] = useState<number | null>(current?.listPrice ?? null);
-  const [founder, setFounder] = useState<number | null>(current?.founderPrice ?? null);
   const targetLocality = localityChoices ? chosen : localityId;
-  const invalid =
-    list === null ||
-    founder === null ||
-    list <= 0 ||
-    founder <= 0 ||
-    founder > list ||
-    (localityChoices !== undefined && !chosen);
-  const nextText =
-    list !== null && founder !== null
-      ? priceText({ listPrice: list, founderPrice: founder })
-      : "completá los dos precios";
+  const invalid = list === null || list <= 0 || (localityChoices !== undefined && !chosen);
+  const nextText = list !== null ? priceText({ listPrice: list }) : "completá el precio";
   const where = localityChoices
     ? (localityChoices.find((choice) => choice.value === chosen)?.label ?? "una localidad")
     : localityName;
@@ -107,13 +94,12 @@ function EditPriceForm({
       pending={state.status === "pending"}
       error={state.status === "error" ? state.message : undefined}
       onConfirm={async () => {
-        if (invalid || list === null || founder === null) return false;
+        if (invalid || list === null) return false;
         const result = await run(() =>
           action({
             planId: plan.id,
             localityId: targetLocality === "" ? null : targetLocality,
             listPrice: list,
-            founderPrice: founder,
           }),
         );
         return Boolean(result?.ok);
@@ -129,22 +115,6 @@ function EditPriceForm({
         />
       ) : null}
       <MoneyField label="Precio de lista" prefix="$" value={list} onChange={setList} />
-      <MoneyField
-        label="Precio fundador"
-        prefix="$"
-        value={founder}
-        onChange={setFounder}
-        hint={
-          list !== null && founder !== null && founder > list
-            ? undefined
-            : "No puede superar al de lista."
-        }
-        error={
-          list !== null && founder !== null && founder > list
-            ? "El fundador no puede superar al de lista."
-            : undefined
-        }
-      />
       <Change before={priceText(current)} after={nextText} />
     </ConfirmDialog>
   );
@@ -318,8 +288,7 @@ function PlanBlock({
         <thead>
           <tr>
             <Th>Dónde rige</Th>
-            <Th>Lista</Th>
-            <Th>Fundador</Th>
+            <Th>Precio</Th>
             <Th>
               <span className="sr-only">Acciones</span>
             </Th>
@@ -330,9 +299,6 @@ function PlanBlock({
             <Td>Por defecto</Td>
             <Td className="tabular-nums">
               {plan.defaultPrice ? formatMoney(plan.defaultPrice.listPrice) : NO_PRICE}
-            </Td>
-            <Td className="tabular-nums">
-              {plan.defaultPrice ? formatMoney(plan.defaultPrice.founderPrice) : NO_PRICE}
             </Td>
             <Td>
               <EditPrice
@@ -349,7 +315,6 @@ function PlanBlock({
             <Tr key={row.localityId}>
               <Td>{row.localityName}</Td>
               <Td className="tabular-nums">{formatMoney(row.price.listPrice)}</Td>
-              <Td className="tabular-nums">{formatMoney(row.price.founderPrice)}</Td>
               <Td>
                 <div className="flex gap-2">
                   <EditPrice

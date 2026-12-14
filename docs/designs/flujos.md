@@ -9,12 +9,12 @@ Describe paso a paso qué hace cada persona y qué hace el sistema. Los nombres 
 ```mermaid
 stateDiagram-v2
     [*] --> draft
-    draft --> pending_payment: controles sin alertas
-    draft --> pending_review: controles con alertas
-    pending_review --> pending_payment: admin aprueba (antes de pagar)
+    draft --> pending_payment: confirma la vista previa
+    draft --> pending_review: identidad bloqueada
+    pending_review --> pending_payment: admin aprueba (antes de publicar)
     pending_review --> active: admin aprueba (aviso ya publicado)
     pending_review --> rejected: admin rechaza
-    pending_payment --> active: pago aprobado
+    pending_payment --> active: pago aprobado o regalo de estreno
     active --> paused: dueño pausa
     paused --> active: dueño reanuda
     active --> rented: "Ya lo alquilé"
@@ -23,7 +23,7 @@ stateDiagram-v2
     active --> expired: vence la vigencia
     paused --> expired: vence la vigencia
     expired --> active: renovación paga
-    active --> pending_review: reportes o edición sensible
+    active --> pending_review: reportes o revisión manual
     active --> rejected: admin da de baja
 ```
 
@@ -31,18 +31,18 @@ stateDiagram-v2
 
 | De | A | Quién | Condición | Efectos |
 |---|---|---|---|---|
-| `draft` | `pending_payment` | Dueño | Confirma la vista previa y los controles no encuentran nada | Pasa a elegir plan |
-| `draft` | `pending_review` | Sistema | Algún control salta | `review_origin = pre_payment`. Email al dueño y aviso a admin. Si quedaban cupos fundador, se crea una reserva `review_hold` |
-| `pending_review` | `pending_payment` | Admin | Aprueba un aviso que todavía no pagó | Email "ya podés publicar", con enlace para pagar. La reserva `review_hold` pasa a vencer `founder_post_approval_hours` después |
+| `draft` | `pending_payment` | Dueño | Confirma la vista previa | Pasa a elegir plan o a publicar gratis. Las alertas quedan guardadas |
+| `draft` | `pending_review` | Sistema | Teléfono, DNI o email bloqueado | `review_origin = pre_payment`. Email al dueño y aviso a admin |
+| `pending_review` | `pending_payment` | Admin | Aprueba un aviso que todavía no se publicó | Email "ya podés publicar", con enlace |
 | `pending_review` | `rejected` | Admin | Rechaza | Email con el motivo. Si no había pagado, no hubo cobro |
-| `pending_payment` | `active` | Sistema | Pago aprobado | `published_at` y `expires_at` se fijan. Se aplica el destacado del plan. Email de confirmación. Se genera la imagen para compartir |
+| `pending_payment` | `active` | Sistema | Pago aprobado o regalo de estreno | `published_at` y `expires_at` se fijan. Se aplica el destacado del plan. Email de confirmación. Con alertas, aviso a admin |
 | `active` | `paused` | Dueño | | La vigencia sigue corriendo |
 | `paused` | `active` | Dueño | `expires_at` futuro | |
 | `active`, `paused` | `rented` | Dueño | Desde el panel o desde el enlace del email | `rented_at` se fija. La ficha muestra "Alquilado" por 30 días |
 | `rented` | `active` | Dueño | `expires_at` futuro | Para cuando la operación se cae |
 | `active`, `paused` | `expired` | Sistema | `expires_at` pasó | Email de vencimiento con botón para renovar |
 | `expired` | `active` | Sistema | Renovación paga | `expires_at` = ahora + días del plan |
-| `active` | `pending_review` | Sistema o admin | Reportes sobre el umbral, edición sensible, o admin lo oculta para revisar | `review_origin` = `reports`, `edit` o nulo (revisión manual, D-122). El aviso deja de verse |
+| `active` | `pending_review` | Sistema o admin | Reportes sobre el umbral, o admin lo oculta para revisar | `review_origin` = `reports` o nulo (revisión manual, D-122). El aviso deja de verse |
 | `pending_review` | `active` | Admin | Aprueba un aviso que ya estaba publicado | A `expires_at` y al Destacado que estuviera corriendo se les suma el tiempo que estuvo oculto (D-123) |
 | cualquiera | `rejected` | Admin | Incumplimiento comprobado | Email con el motivo. Sin devolución si el incumplimiento es del dueño |
 
@@ -62,7 +62,7 @@ El plan se elige al final. El dueño ve su aviso armado antes de ver cuánto sal
 
 | # | Paso | Qué se carga | Notas |
 |---|---|---|---|
-| 0 | Inicio | Nada | Explica cómo funciona, muestra "desde $X" y el cupo fundador de la zona si lo hay |
+| 0 | Inicio | Nada | Explica cómo funciona, muestra "desde $X" y las publicaciones gratis de la zona si quedan |
 | 1 | Tipo | `property_type` | Seis chips: Depto, Casa, PH, Habitación, Local, Oficina |
 | 2 | Ubicación | Localidad, barrio, pin, calle opcional | El mapa se centra en el barrio y el dueño mueve el pin. Casilla "Mostrar la dirección exacta", apagada por defecto |
 | 3 | Características | Ambientes, dormitorios, baños, m², cochera, patio o balcón, mascotas, amoblado | En Local y Oficina cambia: m², baños, vidriera, depósito y rubros permitidos |
@@ -71,7 +71,7 @@ El plan se elige al final. El dueño ve su aviso armado antes de ver cuánto sal
 | 6 | Título y descripción | `title`, `description` | El título se propone solo a partir de los datos y se puede editar |
 | 7 | Tus datos | Login, nombre, apellido, DNI y WhatsApp | Botón "Probá tu WhatsApp" que abre un chat con el número cargado |
 | 8 | Vista previa | Nada | La ficha tal como la va a ver un inquilino |
-| 9 | Plan y pago | Plan, declaración jurada | Tabla de planes, cupo fundador si aplica, casilla obligatoria y botón de pago |
+| 9 | Plan y pago | Plan, declaración jurada | Regalo de estreno o tabla de planes, casilla obligatoria y botón |
 
 El objetivo de 90 segundos se mide sobre los pasos 1 a 4 y 6. Las fotos y el login no entran en esa cuenta.
 
@@ -112,7 +112,7 @@ Al confirmar la vista previa, el sistema revisa:
 
 El detalle de cada control está en [moderacion-y-privacidad](moderacion-y-privacidad.md).
 
-Sin alertas, el aviso pasa a `pending_payment`. Con alguna alerta pasa a `pending_review` y el dueño ve una pantalla que explica que su aviso se está revisando, que no se le cobró nada y el plazo esperado (`review_target_hours`). Solo si hubo transición se mandan `review_started` al dueño y `admin_review_needed` a cada admin, así un doble toque no duplica emails.
+Solo una identidad bloqueada manda el aviso a `pending_review`. Con cualquier otra alerta, o sin ninguna, pasa a `pending_payment`: las marcas quedan guardadas y, una vez publicado, el aviso entra a la cola de revisión sin dejar de verse (D-159). En `pending_review` y el dueño ve una pantalla que explica que su aviso se está revisando, que no se le cobró nada y el plazo esperado (`review_target_hours`). Solo si hubo transición se mandan `review_started` al dueño y `admin_review_needed` a cada admin, así un doble toque no duplica emails.
 
 Desde `pending_payment`, el dueño va a `/publicar/plan` (P-30). Si la localidad no tiene precios cargados, el aviso queda guardado y todavía no se puede pagar. Un aviso en revisión nunca llega a esa pantalla.
 
@@ -121,7 +121,7 @@ Desde `pending_payment`, el dueño va a `/publicar/plan` (P-30). Si la localidad
 Resumen. El detalle está en [pagos](pagos.md).
 
 1. El dueño elige un plan, tilda la declaración jurada y toca "Pagar".
-2. El sistema guarda la declaración, crea la orden con el precio de ese momento y, si corresponde, reserva un cupo fundador.
+2. El sistema guarda la declaración y crea la orden con el precio de ese momento. Con regalo de estreno no hay orden ni Mercado Pago: toca "Publicar gratis" y sale al aire (D-158).
 3. El dueño paga en Mercado Pago.
 4. Mercado Pago avisa al sistema. El sistema comprueba el pago directamente con Mercado Pago y, si está aprobado, activa el aviso.
 5. El dueño vuelve a una página que muestra el estado real de su orden. Esa página no activa nada: si el dueño cierra la pestaña, el aviso se publica igual.
@@ -185,10 +185,10 @@ Un reporte por "ya está alquilado" sobre un aviso activo además dispara el ema
 |---|---|---|
 | Ya lo alquilé | Pasa a `rented` | Aviso `active` o `paused` |
 | Pausar / Reanudar | Alterna entre `paused` y `active` | Vigencia no vencida |
-| Editar | Abre el quiz con los datos cargados, por secciones | Aviso ya publicado y en `active`, `paused`, `rented` o `expired` (D-100, D-101). Un aviso sin pagar o en revisión no se edita |
+| Editar | Abre el quiz con los datos cargados, por secciones. Un cambio sensible se guarda, sigue visible y queda para revisar (D-159) | Aviso ya publicado y en `active`, `paused`, `rented` o `expired` (D-100). Un aviso sin pagar o en revisión no se edita |
 | Renovar | Crea una orden `renewal` | Aviso `active`, `paused`, `rented` o `expired` |
 | Destacar | Crea una orden `featured` | Aviso `active` y vigente: pausado o vencido se frena y se le pide reanudarlo o renovarlo (D-112). Solo se ofrecen paquetes que entran en la vigencia que queda |
-| Eliminar | Un borrador se borra con sus fotos. El resto queda dado de baja (`deleted_at`), libera la reserva del cupo fundador y cancela las órdenes pendientes (D-115) | Siempre, con confirmación |
+| Eliminar | Un borrador se borra con sus fotos. El resto queda dado de baja (`deleted_at`), cancela las órdenes pendientes (D-115) | Siempre, con confirmación |
 | Volver a publicar | `rented` a `active`. Si supera `max_active_listings_per_owner`, se permite y queda anotado para admin (D-113) | Vigencia no vencida |
 | Me contactó una inmobiliaria | Queda registrado con los contactos recientes del aviso y avisa a admin, una vez por día por aviso (D-116) | Aviso con contactos |
 | Seguir publicando, Pagar, Ver estado | Deja ese aviso como el aviso en curso del quiz y lo abre en su paso | Aviso todavía sin publicar |

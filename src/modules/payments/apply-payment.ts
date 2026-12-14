@@ -15,6 +15,7 @@ import type { Transaction } from "@/db/client";
 import { founderReservations, listings, orders } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
 import { isUserBanned } from "@/modules/auth/banned";
+import { notifyFlaggedListing } from "@/modules/listings/review-notice";
 import { assertTransition } from "@/modules/listings/state";
 import type { PaidEvent, PaymentDeps } from "./deps";
 import {
@@ -210,6 +211,8 @@ async function applyApproved(
               expiresAt,
               now,
             ),
+            // Con alertas, desde acá corre el plazo de revisión (el aviso ya se ve).
+            reviewStartedAt: listing.reviewFlags ? now : listing.reviewStartedAt,
             updatedAt: now,
           })
           .where(eq(listings.id, listing.id));
@@ -352,6 +355,13 @@ async function afterPaid(deps: PaymentDeps, event: PaidEvent, effect: PaidEffect
       await PAID_EMAILS[effect](deps, { orderId: event.orderId, listingId: event.listingId }, now);
     } catch (error) {
       console.error("No se pudo mandar el email del pago", error);
+    }
+  }
+  if (effect === "published") {
+    try {
+      await notifyFlaggedListing(deps, event.listingId, "published");
+    } catch (error) {
+      console.error("No se pudo avisar a admin de una publicación con alertas", error);
     }
   }
   try {

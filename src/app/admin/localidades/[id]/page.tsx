@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Localidad" };
 export default async function LocalityPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin(`/admin/localidades/${encodeURIComponent((await params).id)}`);
   const { id } = await params;
-  const locality = await getAdminLocality(getDb(), id, new Date());
+  const locality = await getAdminLocality(getDb(), id);
   if (!locality) notFound();
   const isActive = locality.status === "active";
   const center = locality.center;
@@ -51,8 +51,8 @@ export default async function LocalityPage({ params }: { params: Promise<{ id: s
             { label: "Avisos visibles", value: locality.visibleListings },
             { label: "Barrios", value: locality.neighborhoodsCount },
             {
-              label: "Cupo fundador",
-              value: `${locality.founder.paid} usados · ${locality.founder.reserved} reservados · límite ${locality.founder.limit}`,
+              label: "Publicaciones gratis",
+              value: `${locality.founder.used} ${locality.founder.used === 1 ? "usada" : "usadas"} de ${locality.founder.limit}`,
             },
           ]}
         />

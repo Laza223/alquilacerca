@@ -209,6 +209,9 @@ export const founderReservations = pgTable(
     orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    /** En `gift`: teléfono y huella del DNI con los que se tomó, aunque después cambien. */
+    whatsappE164: text("whatsapp_e164"),
+    dniHash: text("dni_hash"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

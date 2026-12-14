@@ -1,4 +1,4 @@
-import { ArrowLeft, Info, Sparkles } from "lucide-react";
+import { ArrowLeft, CircleCheck, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,9 +25,9 @@ export default async function OwnerListingPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ revision?: string }>;
+  searchParams: Promise<{ regalo?: string }>;
 }) {
-  const [{ id }, { revision }] = await Promise.all([params, searchParams]);
+  const [{ id }, { regalo }] = await Promise.all([params, searchParams]);
   const user = await requireUser(ownerListingPath(id));
   const listing = await getOwnerListing(getDb(), user.id, id);
   if (!listing) notFound();
@@ -57,13 +57,11 @@ export default async function OwnerListingPage({
         </div>
       </header>
 
-      {revision === "1" && listing.status === "pending_review" ? (
-        <Alert data-testid="edit-in-review">
-          <Info aria-hidden />
-          <AlertTitle>Guardamos el cambio y tu publicación está en revisión</AlertTitle>
-          <AlertDescription>
-            No se ve hasta que la revisemos. Te avisamos por email cuando vuelva a estar en línea.
-          </AlertDescription>
+      {regalo === "1" && listing.status === "active" ? (
+        <Alert data-testid="gift-published">
+          <CircleCheck aria-hidden />
+          <AlertTitle>¡Listo! Tu publicación ya está en línea</AlertTitle>
+          <AlertDescription>Fue gratis, por ser de las primeras de tu localidad.</AlertDescription>
         </Alert>
       ) : null}
 
@@ -95,9 +93,7 @@ export default async function OwnerListingPage({
           </p>
         ) : null}
         {state.phase === "pending_review" && published ? (
-          <p className="text-text-muted">
-            En revisión por un cambio: no se ve hasta que la revisemos.
-          </p>
+          <p className="text-text-muted">En revisión: no se ve hasta que la revisemos.</p>
         ) : null}
       </section>
 

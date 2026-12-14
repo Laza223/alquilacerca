@@ -18,17 +18,11 @@ function pricesDeps() {
 
 const amount = z.number().int("Es un número entero.").positive("Tiene que ser mayor a cero.");
 
-const priceSchema = z
-  .object({
-    planId: z.uuid(),
-    localityId: z.uuid().nullable(),
-    listPrice: amount,
-    founderPrice: amount,
-  })
-  .refine((data) => data.founderPrice <= data.listPrice, {
-    path: ["founderPrice"],
-    message: "El precio fundador no puede superar al de lista.",
-  });
+const priceSchema = z.object({
+  planId: z.uuid(),
+  localityId: z.uuid().nullable(),
+  listPrice: amount,
+});
 
 export async function setPlanPriceAction(input: z.input<typeof priceSchema>) {
   return runAdminAction(priceSchema, input, async (data, admin) => {

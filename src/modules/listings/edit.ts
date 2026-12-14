@@ -5,32 +5,28 @@
  *   panel (D-100) y en revisión tampoco: admin aprueba lo que vio (D-101).
  * - **Libre:** precio, expensas, condiciones, características, título y descripción, agregar y
  *   reordenar fotos. Se guarda al momento y la ficha cambia sin revisión (criterio 5).
- * - **Con nueva revisión:** cambiar la localidad o el tipo, mover el pin más de
- *   `edit_pin_review_meters` de donde estaba al aprobarse, quedarse sin ninguna de las fotos
- *   originales, o escribir en el título o la descripción palabras de inmobiliaria o datos de
- *   contacto. El aviso pasa a `pending_review` con `review_origin = edit` y deja de verse
- *   (criterio 6). Evita que un aviso pago se use para publicar otra propiedad.
+ * - **Con alerta:** cambiar la localidad o el tipo, mover el pin más de `edit_pin_review_meters`
+ *   de donde estaba al aprobarse, quedarse sin ninguna de las fotos originales, o escribir en el
+ *   título o la descripción palabras de inmobiliaria o datos de contacto. Se guarda y sigue
+ *   visible, con la alerta en la cola de revisión de admin (D-159). Evita que un aviso pago se use
+ *   para publicar otra propiedad sin que nadie lo vea.
  *
  * El pin y las fotos se comparan contra un ancla (`listings.edit_baseline`), no contra el último
  * guardado: así varios cambios chicos seguidos no esquivan la revisión (D-102). El ancla se fija en
- * la primera edición y se renueva cada vez que una edición manda el aviso a revisión.
+ * la primera edición y se renueva cada vez que una edición levanta una alerta.
  *
  * Todo pasa en una transacción con el aviso bloqueado: lo que se decide y lo que se guarda salen de
- * la misma fila, así una pausa o un pago en paralelo no dejan un cambio sensible sin revisión.
+ * la misma fila, así una pausa o un pago en paralelo no dejan un cambio sensible sin alerta.
  */
 import { and, asc, eq, isNull, lte } from "drizzle-orm";
-import { createElement } from "react";
 import type { Transaction } from "@/db/client";
-import { listingPhotos, listings, localities, user } from "@/db/schema";
+import { listingPhotos, listings } from "@/db/schema";
 import type { EditBaseline } from "@/db/schema/listings";
-import { AdminReviewNeededEmail, adminReviewNeededSubject } from "@/emails/admin-review-needed";
-import { ReviewStartedEmail, REVIEW_STARTED_SUBJECT } from "@/emails/review-started";
 import { recordAudit } from "@/modules/audit/log";
 import { isUserBanned } from "@/modules/auth/banned";
 import { distanceMeters } from "@/modules/geo/public-point";
 import type { ObjectStorage } from "@/modules/media/storage";
 import type { NotificationDeps } from "@/modules/notifications/deps";
-import { sendEmail } from "@/modules/notifications/send-email";
 import { getSetting } from "@/modules/settings";
 import type { InvalidateListing } from "./cache";
 import {
@@ -41,8 +37,9 @@ import {
   type BuildResult,
   type ListingRow,
 } from "./drafts";
-import { REVIEW_FLAG_LABELS, type ReviewFlag, type ReviewFlagCode } from "./pre-payment-checks";
-import { assertTransition, EDITABLE_STATUSES, isEditablePublished } from "./state";
+import type { ReviewFlag } from "./pre-payment-checks";
+import { notifyFlaggedListing } from "./review-notice";
+import { EDITABLE_STATUSES, isEditablePublished } from "./state";
 import { findBrokerKeywords, findContactData } from "./text-checks";
 import { fieldErrorsFrom, typeStepSchema, type FieldErrors } from "./validation";
 
@@ -59,34 +56,12 @@ export type EditInput = {
   listingId: string;
   step: EditStep;
   data: unknown;
-  /** El dueño ya vio que el cambio manda el aviso a revisión y confirmó. */
-  confirmReview?: boolean;
 };
 
 export type EditResult =
-  | { ok: true; review: boolean }
+  | { ok: true }
   | { ok: false; kind: "invalid"; fieldErrors: FieldErrors }
-  /** El cambio pide revisión: la pantalla lo explica y vuelve a mandar con `confirmReview`. */
-  | { ok: false; kind: "needs_confirmation"; reasons: string[] }
-  | {
-      ok: false;
-      kind:
-        "not_found" | "not_editable" | "review_needs_active" | "last_photo" | "account_suspended";
-    };
-
-/** Lo que la pantalla le dice al dueño antes de confirmar, en sus palabras. */
-const OWNER_REASONS: Partial<Record<ReviewFlagCode, string>> = {
-  edit_locality: "Cambiaste la localidad.",
-  edit_property_type: "Cambiaste el tipo de propiedad.",
-  edit_pin_moved: "Moviste la ubicación lejos de donde estaba.",
-  edit_photos_replaced: "Te quedás sin ninguna de las fotos con las que se publicó.",
-  broker_keywords: "El texto tiene palabras que usan las inmobiliarias.",
-  contact_in_text: "El texto tiene un teléfono, un email, un enlace o una dirección.",
-};
-
-export function ownerReasons(flags: readonly ReviewFlag[]): string[] {
-  return flags.map((flag) => OWNER_REASONS[flag.code] ?? REVIEW_FLAG_LABELS[flag.code]);
-}
+  | { ok: false; kind: "not_found" | "not_editable" | "last_photo" | "account_suspended" };
 
 // --- Reglas puras ------------------------------------------------------------------------------
 
@@ -191,12 +166,27 @@ async function buildFor(
 }
 
 type Decision =
-  | { kind: "saved"; code: number; review: false }
-  | { kind: "review"; code: number; flags: ReviewFlag[]; listing: ListingRow }
+  | { kind: "saved"; code: number; listingId: string; flagged: boolean }
   | Exclude<EditResult, { ok: true }>;
 
-/** Una edición que pide revisión: guarda, oculta el aviso y renueva el ancla, en la misma fila. */
-async function sendToReview(
+/** Las alertas nuevas reemplazan a las del mismo tipo; las demás que estaban se conservan. */
+function mergeFlags(current: unknown, added: ReviewFlag[]): ReviewFlag[] {
+  const codes = new Set<string>(added.map((flag) => flag.code));
+  const kept = Array.isArray(current) ? (current as ReviewFlag[]) : [];
+  return [...kept.filter((flag) => !codes.has(flag.code)), ...added];
+}
+
+/**
+ * ¿Levantó una alerta que el aviso no tenía? Solo ahí se le escribe a admin: guardar muchas veces lo
+ * mismo no puede gastar la cuota de emails, que es la misma que manda los códigos de ingreso.
+ */
+function hasNewFlag(row: Pick<ListingRow, "reviewFlags">, flags: ReviewFlag[]): boolean {
+  const current = Array.isArray(row.reviewFlags) ? (row.reviewFlags as ReviewFlag[]) : [];
+  return flags.some((flag) => !current.some((known) => known.code === flag.code));
+}
+
+/** Una edición con alerta: guarda, anota la alerta y renueva el ancla, sin ocultar el aviso. */
+async function saveFlagged(
   tx: Transaction,
   row: ListingRow,
   values: ListingValues,
@@ -204,23 +194,21 @@ async function sendToReview(
   userId: string,
   now: Date,
 ) {
-  assertTransition("active", "pending_review", "system");
-  // La revisión solo renueva el ancla de lo que se revisó: una revisión por el texto no vuelve
-  // "aprobadas" las fotos nuevas ni un pin movido de a poco.
+  // La alerta solo renueva el ancla de lo que la levantó: una por el texto no vuelve "aprobadas"
+  // las fotos nuevas ni un pin movido de a poco.
   const anchor = editAnchor(row);
   const codes = new Set(flags.map((flag) => flag.code));
-  const locationReviewed = codes.has("edit_locality") || codes.has("edit_pin_moved");
+  const locationFlagged = codes.has("edit_locality") || codes.has("edit_pin_moved");
   const baseline: EditBaseline = {
-    exactPoint: locationReviewed ? (values.exactPoint ?? row.exactPoint) : anchor.exactPoint,
+    exactPoint: locationFlagged ? (values.exactPoint ?? row.exactPoint) : anchor.exactPoint,
     photosAt: codes.has("edit_photos_replaced") ? now.toISOString() : anchor.photosAt,
   };
   await tx
     .update(listings)
     .set({
       ...values,
-      status: "pending_review",
       reviewOrigin: "edit",
-      reviewFlags: flags,
+      reviewFlags: mergeFlags(row.reviewFlags, flags),
       reviewStartedAt: now,
       editBaseline: baseline,
       updatedAt: now,
@@ -231,27 +219,8 @@ async function sendToReview(
     action: "listing_edit_review",
     entityType: "listing",
     entityId: row.id,
-    data: { from: row.status, to: "pending_review", flags },
+    data: { from: row.status, to: row.status, flags },
   });
-}
-
-/**
- * Decide qué hacer con un cambio que pide revisión. Solo un aviso publicado y vigente pasa a
- * revisión (no hay transiciones desde pausado, alquilado o vencido): en los otros estados el
- * cambio no se guarda y la pantalla lo explica.
- */
-function reviewGate(
-  row: ListingRow,
-  flags: ReviewFlag[],
-  confirmReview: boolean | undefined,
-  now: Date,
-): Exclude<EditResult, { ok: true }> | null {
-  if (!flags.length) return null;
-  const live = row.status === "active" && row.expiresAt !== null && row.expiresAt > now;
-  if (!live) return { ok: false, kind: "review_needs_active" };
-  if (!confirmReview)
-    return { ok: false, kind: "needs_confirmation", reasons: ownerReasons(flags) };
-  return null;
 }
 
 /** Guarda un paso de la edición de un aviso publicado. */
@@ -287,38 +256,32 @@ export async function saveListingEdit(
           })
         : []),
     ];
-    const gate = reviewGate(row, flags, input.confirmReview, now);
-    if (gate) return gate;
 
     if (flags.length) {
-      await sendToReview(tx, row, values, flags, input.userId, now);
-      return { kind: "review", code: row.code, flags, listing: row };
+      await saveFlagged(tx, row, values, flags, input.userId, now);
+    } else {
+      await tx
+        .update(listings)
+        .set({ ...values, editBaseline: anchor, updatedAt: now })
+        .where(eq(listings.id, row.id));
     }
-    await tx
-      .update(listings)
-      .set({ ...values, editBaseline: anchor, updatedAt: now })
-      .where(eq(listings.id, row.id));
-    return { kind: "saved", code: row.code, review: false };
+    return { kind: "saved", code: row.code, listingId: row.id, flagged: hasNewFlag(row, flags) };
   });
 
   return finish(deps, decision);
 }
 
 async function finish(deps: EditDeps, decision: Decision): Promise<EditResult> {
-  if (decision.kind === "saved") {
-    deps.invalidate(decision.code);
-    return { ok: true, review: false };
-  }
-  if (decision.kind === "review") {
-    deps.invalidate(decision.code);
+  if (!("code" in decision)) return decision;
+  deps.invalidate(decision.code);
+  if (decision.flagged) {
     try {
-      await sendEditReviewEmails(deps, decision.listing.id, decision.flags);
+      await notifyFlaggedListing(deps, decision.listingId, "edit");
     } catch (error) {
-      console.error("No se pudieron mandar los emails de revisión de la edición", error);
+      console.error("No se pudo avisar a admin de una edición con alertas", error);
     }
-    return { ok: true, review: true };
   }
-  return decision;
+  return { ok: true };
 }
 
 // --- Fotos -------------------------------------------------------------------------------------
@@ -341,12 +304,12 @@ async function originalPhotos(tx: Transaction, row: ListingRow, exceptId?: strin
 
 /**
  * Borrar una foto de un aviso publicado. Nunca deja el aviso sin fotos. Si se va la última foto
- * original (compara cuáles son, no cuántas hay), es un reemplazo de fotos: pide revisión como los
- * otros cambios sensibles. Primero se borra el archivo y después la fila.
+ * original (compara cuáles son, no cuántas hay), es un reemplazo de fotos: levanta una alerta como
+ * los otros cambios sensibles. Primero se borra el archivo y después la fila.
  */
 export async function deleteListingPhoto(
   deps: EditDeps & { storage: ObjectStorage },
-  input: { userId: string; listingId: string; photoId: string; confirmReview?: boolean },
+  input: { userId: string; listingId: string; photoId: string },
   now: Date = new Date(),
 ): Promise<EditResult> {
   const decision = await deps.db.transaction(async (tx): Promise<Decision> => {
@@ -372,70 +335,18 @@ export async function deleteListingPhoto(
       before > 0 && after === 0
         ? [{ code: "edit_photos_replaced", detail: { originals: before } }]
         : [];
-    const gate = reviewGate(row, flags, input.confirmReview, now);
-    if (gate) return gate;
 
     await deps.storage.delete(photo.key);
     await tx.delete(listingPhotos).where(eq(listingPhotos.id, photo.id));
     if (flags.length) {
-      await sendToReview(tx, row, {}, flags, input.userId, now);
-      return { kind: "review", code: row.code, flags, listing: row };
+      await saveFlagged(tx, row, {}, flags, input.userId, now);
+    } else {
+      await tx
+        .update(listings)
+        .set({ editBaseline: editAnchor(row), updatedAt: now })
+        .where(eq(listings.id, row.id));
     }
-    await tx
-      .update(listings)
-      .set({ editBaseline: editAnchor(row), updatedAt: now })
-      .where(eq(listings.id, row.id));
-    return { kind: "saved", code: row.code, review: false };
+    return { kind: "saved", code: row.code, listingId: row.id, flagged: hasNewFlag(row, flags) };
   });
   return finish(deps, decision);
-}
-
-// --- Emails ------------------------------------------------------------------------------------
-
-async function sendEditReviewEmails(deps: EditDeps, listingId: string, flags: ReviewFlag[]) {
-  const { db, transport, siteUrl } = deps;
-  const [row] = await db
-    .select({
-      code: listings.code,
-      title: listings.title,
-      email: user.email,
-      locality: localities.name,
-    })
-    .from(listings)
-    .innerJoin(user, eq(user.id, listings.ownerId))
-    .leftJoin(localities, eq(localities.id, listings.localityId))
-    .where(eq(listings.id, listingId));
-  if (!row) return;
-  const targetHours = await getSetting("review_target_hours", db);
-  const title = row.title ?? "Tu publicación";
-  await sendEmail(db, transport, {
-    template: "review_started",
-    to: row.email,
-    subject: REVIEW_STARTED_SUBJECT,
-    react: createElement(ReviewStartedEmail, {
-      siteUrl,
-      title,
-      code: row.code,
-      targetHours,
-      origin: "edit",
-    }),
-    entityId: listingId,
-  });
-  const reasons = flags.map((flag) => REVIEW_FLAG_LABELS[flag.code]);
-  for (const admin of deps.adminEmails) {
-    await sendEmail(db, transport, {
-      template: "admin_review_needed",
-      to: admin,
-      subject: adminReviewNeededSubject(row.code),
-      react: createElement(AdminReviewNeededEmail, {
-        siteUrl,
-        title,
-        code: row.code,
-        locality: row.locality ?? "",
-        reasons,
-        origin: "edit",
-      }),
-      entityId: listingId,
-    });
-  }
 }

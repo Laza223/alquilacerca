@@ -130,7 +130,7 @@ export default async function AdminDashboardPage({
           <Stat
             label="Ingresos"
             value={formatMoney(data.revenue.amount)}
-            detail={`${data.revenue.orders} ${data.revenue.orders === 1 ? "cobro" : "cobros"}, ${data.revenue.founderOrders} a precio fundador`}
+            detail={`${data.revenue.orders} ${data.revenue.orders === 1 ? "cobro" : "cobros"}, ${data.revenue.founderOrders} con descuento de estreno`}
           />
           <Stat
             label="Devoluciones"
@@ -151,13 +151,13 @@ export default async function AdminDashboardPage({
       </AdminSection>
 
       <AdminSection title="Por localidad">
-        <AdminTable caption="Avisos y cupo fundador por localidad">
+        <AdminTable caption="Avisos y publicaciones gratis por localidad">
           <thead>
             <tr>
               <Th>Localidad</Th>
               <Th>Estado</Th>
               <Th>Avisos publicados</Th>
-              <Th>Cupo fundador</Th>
+              <Th>Publicaciones gratis</Th>
             </tr>
           </thead>
           <tbody>
@@ -172,10 +172,6 @@ export default async function AdminDashboardPage({
                 <Td className="tabular-nums">{row.visibleListings}</Td>
                 <Td className="tabular-nums">
                   {row.founder.available} libres de {row.founder.limit}
-                  <span className="text-text-muted">
-                    {" "}
-                    ({row.founder.paid} pagos, {row.founder.reserved} reservados)
-                  </span>
                 </Td>
               </Tr>
             ))}

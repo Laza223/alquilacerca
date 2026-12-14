@@ -38,7 +38,9 @@ import { getStorage } from "@/modules/media/storage";
 import { deletePhoto, reorderPhotos } from "@/modules/media/uploads";
 import { notificationDeps } from "@/modules/notifications/deps";
 import { paymentDeps } from "@/modules/payments/deps";
+import { claimGiftPublication } from "@/modules/payments/gift";
 import { createOrder } from "@/modules/payments/orders";
+import { ownerListingPath } from "@/app/mi-cuenta/avisos/paths";
 import { draftCookieOptions } from "./_lib/cookies";
 import { pathForSubmitted, readViewer } from "./_lib/context";
 
@@ -188,27 +190,17 @@ const checkoutSchema = z.object({
   planId: z.uuid(),
   /** La casilla de la declaración jurada. Sin tildarla no se puede pagar. */
   accepted: z.literal(true),
-  /** La pantalla mostraba precio fundador. */
-  expectFounder: z.boolean(),
 });
 
 export type CheckoutActionResult =
   | { ok: true; checkoutUrl: string }
   | {
       ok: false;
-      reason:
-        | "founder_unavailable"
-        | "provider_error"
-        | "no_prices"
-        | "invalid"
-        | "lost"
-        | "account_suspended";
+      reason: "provider_error" | "no_prices" | "invalid" | "lost" | "account_suspended";
       message: string;
     };
 
 const CHECKOUT_MESSAGES: Record<Exclude<CheckoutActionResult, { ok: true }>["reason"], string> = {
-  founder_unavailable:
-    "Justo se reservó el último lugar con descuento. Podés pagar el precio de lista o esperar unos minutos: si alguien no completa su pago, el lugar se libera.",
   provider_error: "Mercado Pago no respondió. No se cobró nada: probá de nuevo en un momento.",
   no_prices: "Todavía no se puede publicar en esta localidad: estamos cargando los precios.",
   invalid: "Elegí un plan y tildá la declaración para seguir.",
@@ -235,13 +227,11 @@ export async function startCheckoutAction(input: unknown): Promise<CheckoutActio
     userId: user.id,
     listingId: listing.id,
     planId: parsed.data.planId,
-    expectFounder: parsed.data.expectFounder,
     ipHash: ip ? keyedHash(ip, serverEnv().HASH_SECRET) : null,
     userAgent: requestHeaders.get("user-agent"),
   });
   if (result.ok) return { ok: true, checkoutUrl: result.checkoutUrl };
   switch (result.reason) {
-    case "founder_unavailable":
     case "provider_error":
     case "no_prices":
     case "account_suspended":
@@ -252,5 +242,59 @@ export async function startCheckoutAction(input: unknown): Promise<CheckoutActio
       redirect(pathForSubmitted(listing) ?? "/publicar");
     default:
       return { ok: false, reason: "invalid", message: CHECKOUT_MESSAGES.invalid };
+  }
+}
+
+// --- Regalo de estreno (P-30) -----------------------------------------------------------------
+
+const giftSchema = z.object({ accepted: z.literal(true) });
+
+export type GiftActionResult = {
+  ok: false;
+  reason: "gift_unavailable" | "account_suspended" | "invalid" | "lost";
+  message: string;
+};
+
+const GIFT_MESSAGES: Record<GiftActionResult["reason"], string> = {
+  gift_unavailable:
+    "Justo se usó la última publicación gratis. No se cobró nada: si querés, elegí un plan.",
+  account_suspended: "Tu cuenta está suspendida y no puede publicar propiedades.",
+  invalid: "Tildá la declaración para seguir.",
+  lost: CHECKOUT_MESSAGES.lost,
+};
+
+/** "Publicar gratis": guarda la declaración, publica y lleva al panel. */
+export async function claimGiftAction(input: unknown): Promise<GiftActionResult> {
+  const fail = (reason: GiftActionResult["reason"]): GiftActionResult => ({
+    ok: false,
+    reason,
+    message: GIFT_MESSAGES[reason],
+  });
+  if (!giftSchema.safeParse(input).success) return fail("invalid");
+  const { viewer, user } = await readViewer();
+  if (!user) redirect(PUBLISH_STEP_PATHS.owner);
+  const listing = await findCurrentListing(getDb(), viewer);
+  if (!listing || listing.ownerId !== user.id) return fail("lost");
+  if (listing.status !== "pending_payment") redirect(pathForSubmitted(listing) ?? "/publicar");
+
+  const requestHeaders = await headers();
+  const ip = clientIpFrom(requestHeaders);
+  const result = await claimGiftPublication(paymentDeps(), {
+    userId: user.id,
+    listingId: listing.id,
+    ipHash: ip ? keyedHash(ip, serverEnv().HASH_SECRET) : null,
+    userAgent: requestHeaders.get("user-agent"),
+  });
+  if (result.ok) redirect(`${ownerListingPath(listing.id)}?regalo=1`);
+  switch (result.reason) {
+    case "gift_unavailable":
+    case "account_suspended":
+      return fail(result.reason);
+    case "profile_incomplete":
+      redirect(PUBLISH_STEP_PATHS.owner);
+    case "invalid_state":
+      redirect(pathForSubmitted(listing) ?? "/publicar");
+    default:
+      return fail("lost");
   }
 }

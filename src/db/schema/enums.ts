@@ -86,8 +86,11 @@ export const orderStatus = pgEnum("order_status", [
   "refunded",
 ]);
 
-/** Reserva de cupo fundador: al ir a pagar o mientras el aviso está en revisión. */
-export const reservationKind = pgEnum("reservation_kind", ["checkout", "review_hold"]);
+/**
+ * `gift`: publicación de regalo de estreno usada. `checkout` y `review_hold` son del descuento
+ * anterior y ya no se crean.
+ */
+export const reservationKind = pgEnum("reservation_kind", ["checkout", "review_hold", "gift"]);
 
 /** Motivo de una devolución. Lo completa admin. */
 export const refundReason = pgEnum("refund_reason", [

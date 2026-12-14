@@ -14,8 +14,7 @@ type Options<T> = {
   step: PublishStep;
   propertyType: string;
   initial: T;
-  /** `confirmReview`: el dueño ya aceptó que el cambio mande el aviso a revisión (solo al editar). */
-  save: (values: T, confirmReview: boolean) => Promise<FlowSaveResult>;
+  save: (values: T) => Promise<FlowSaveResult>;
   /** Campos que no se guardan en el navegador (por ejemplo, el DNI). */
   privateFields?: readonly (keyof T)[];
 };
@@ -45,8 +44,7 @@ function writeLocal(key: string, value: unknown) {
  *   o se cierra la pestaña antes de guardar.
  * - Sin conexión, el envío espera y sale solo cuando vuelve (P-20 a P-27, "Sin conexión").
  * - Al guardar bien, mide el tiempo del paso (PostHog) y pasa al siguiente.
- * - Al editar un aviso publicado no usa el navegador ni mide el embudo, y si el cambio manda el
- *   aviso a revisión pide confirmación antes de guardarlo.
+ * - Al editar un aviso publicado no usa el navegador ni mide el embudo.
  */
 export function useStepForm<T extends Record<string, unknown>>(options: Options<T>) {
   const { listingId, step, propertyType, initial, save, privateFields } = options;
@@ -62,7 +60,7 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
   const valuesRef = useRef(values);
   const startedAt = useRef(0);
   const waitingOnline = useRef(false);
-  const submitRef = useRef<(confirmReview?: boolean) => Promise<void>>(async () => {});
+  const submitRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
     startedAt.current = Date.now();
@@ -96,67 +94,60 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
     [editing, key, privateFields],
   );
 
-  const submit = useCallback(
-    async (confirmReview = false): Promise<void> => {
-      const waitForConnection = () => {
-        setOffline(true);
-        setPending(false);
-        if (waitingOnline.current) return;
-        waitingOnline.current = true;
-        window.addEventListener(
-          "online",
-          () => {
-            waitingOnline.current = false;
-            setOffline(false);
-            void submitRef.current();
-          },
-          { once: true },
-        );
-      };
+  const submit = useCallback(async (): Promise<void> => {
+    const waitForConnection = () => {
+      setOffline(true);
+      setPending(false);
+      if (waitingOnline.current) return;
+      waitingOnline.current = true;
+      window.addEventListener(
+        "online",
+        () => {
+          waitingOnline.current = false;
+          setOffline(false);
+          void submitRef.current();
+        },
+        { once: true },
+      );
+    };
 
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        waitForConnection();
-        return;
-      }
-      setPending(true);
-      setErrors({});
-      let result: FlowSaveResult;
-      try {
-        result = await save(valuesRef.current, confirmReview);
-      } catch {
-        // Una acción del servidor que no llega es un corte de conexión.
-        waitForConnection();
-        return;
-      }
-      if (!result.ok) {
-        setPending(false);
-        if ("reasons" in result) {
-          flow.askConfirmation(result.reasons, () => void submitRef.current(true));
-          return;
-        }
-        setErrors(result.fieldErrors);
-        setRejections((count) => count + 1);
-        return;
-      }
-      if (editing) {
-        router.push(result.next);
-        router.refresh();
-        return;
-      }
-      try {
-        window.localStorage.removeItem(key);
-      } catch {
-        // nada
-      }
-      track("publish_step_completed", {
-        step,
-        property_type: propertyType,
-        seconds: secondsSince(startedAt.current),
-      });
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      waitForConnection();
+      return;
+    }
+    setPending(true);
+    setErrors({});
+    let result: FlowSaveResult;
+    try {
+      result = await save(valuesRef.current);
+    } catch {
+      // Una acción del servidor que no llega es un corte de conexión.
+      waitForConnection();
+      return;
+    }
+    if (!result.ok) {
+      setPending(false);
+      setErrors(result.fieldErrors);
+      setRejections((count) => count + 1);
+      return;
+    }
+    if (editing) {
       router.push(result.next);
-    },
-    [editing, flow, key, propertyType, router, save, step],
-  );
+      router.refresh();
+      return;
+    }
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      // nada
+    }
+    track("publish_step_completed", {
+      step,
+      property_type: propertyType,
+      seconds: secondsSince(startedAt.current),
+    });
+    router.push(result.next);
+  }, [editing, key, propertyType, router, save, step]);
 
   useEffect(() => {
     submitRef.current = submit;

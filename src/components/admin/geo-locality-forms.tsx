@@ -96,11 +96,11 @@ export function GeoLocalityCreateForm({
         />
       ) : null}
       <TextField
-        label="Cupo fundador"
+        label="Publicaciones gratis"
         value={quota}
         onChange={setQuota}
         inputMode="numeric"
-        hint="Cuántos avisos pueden publicarse a precio fundador en esta localidad."
+        hint="Cuántas publicaciones de regalo de estreno hay en esta localidad."
         error={errors.founderQuotaLimit}
       />
       <GeoPointPicker
@@ -129,7 +129,7 @@ export function GeoLocalityCreateForm({
   );
 }
 
-/** Nombre, centro y cupo fundador de una localidad, con lo usado y reservado a la vista. */
+/** Nombre, centro y publicaciones gratis de una localidad, con las usadas a la vista. */
 export function GeoLocalityEditForm({
   locality,
   action,
@@ -138,7 +138,7 @@ export function GeoLocalityEditForm({
     id: string;
     name: string;
     center: GeoPoint;
-    founder: { limit: number; paid: number; reserved: number };
+    founder: { limit: number; used: number };
   };
   action: (input: UpdateLocalityInput) => Promise<ActionResult<{ changed: boolean }>>;
 }) {
@@ -147,7 +147,7 @@ export function GeoLocalityEditForm({
   const [quota, setQuota] = useState(String(locality.founder.limit));
   const [center, setCenter] = useState(locality.center);
   const [localError, setLocalError] = useState<Record<string, string>>({});
-  const inUse = locality.founder.paid + locality.founder.reserved;
+  const inUse = locality.founder.used;
   const errors = { ...state.fieldErrors, ...localError };
 
   async function submit(event: React.FormEvent) {
@@ -176,11 +176,11 @@ export function GeoLocalityEditForm({
         La dirección del sitio no cambia aunque cambies el nombre.
       </p>
       <TextField
-        label="Cupo fundador"
+        label="Publicaciones gratis"
         value={quota}
         onChange={setQuota}
         inputMode="numeric"
-        hint={`Hay ${locality.founder.paid} usados y ${locality.founder.reserved} reservados: el cupo no puede ser menor a ${inUse}.`}
+        hint={`Ya se usaron ${inUse}: el número no puede ser menor.`}
         error={errors.founderQuotaLimit}
       />
       <GeoPointPicker label="Centro de la localidad" value={center} onChange={setCenter} />
