@@ -744,6 +744,16 @@ describe("publicadas con alertas (D-159)", () => {
     expect((await listReviewQueue(db)).items).toHaveLength(0);
   });
 
+  it("una eliminada no se puede aprobar", async () => {
+    const listing = await activeListing({ status: "pending_review", deletedAt: new Date() });
+    expect(
+      await approveReview(t.deps, admin, {
+        listingId: listing.id,
+        expectedReviewStartedAt: listing.reviewStartedAt,
+      }),
+    ).toMatchObject({ ok: false, reason: "not_pending" });
+  });
+
   it("alquiladas o vencidas también se pueden revisar", async () => {
     const rented = await activeListing({
       status: "rented",

@@ -1,3 +1,4 @@
+import { OTHER_LISTING_STATUSES } from "@/modules/moderation/decisions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,7 +19,7 @@ import { approveCaseAction, rejectCaseAction, revealDniAction } from "../actions
 export const metadata: Metadata = { title: "Caso de revisión" };
 
 /** Estados que "dar de baja sus otros avisos" alcanza (los mismos que `rejectListing`). */
-const OTHER_ACTIVE = new Set(["active", "paused", "rented", "pending_review", "pending_payment"]);
+const OTHER_ACTIVE = new Set<string>(OTHER_LISTING_STATUSES);
 
 function parseCode(raw: string): number | null {
   return /^\d{1,9}$/.test(raw) ? Number(raw) : null;
@@ -63,7 +64,7 @@ export default async function ReviewCasePage({ params }: { params: Promise<{ cod
       status: listing.status,
       reviewFlags: flags.length ? flags : null,
     });
-  const pending = listing.status === "pending_review" || published;
+  const pending = !listing.deleted && (listing.status === "pending_review" || published);
   const info = decisionInfo(reviewCase);
 
   return (

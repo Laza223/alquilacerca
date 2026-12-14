@@ -109,7 +109,7 @@ function SuspendUserForm({
         <>
           <CheckboxRow
             label={`Dar de baja también sus ${activeListings} ${activeListings === 1 ? "aviso" : "avisos"}`}
-            hint="Publicados, pausados, alquilados, en revisión o esperando el pago."
+            hint="Publicados, pausados, alquilados, vencidos, en revisión o esperando el pago."
             checked={rejectListings}
             onChange={setRejectListings}
           />

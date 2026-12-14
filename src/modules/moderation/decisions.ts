@@ -133,7 +133,7 @@ export async function approveReview(
     if (!listing) return failure("not_found");
     const published = isPublishedToCheck(listing);
     if (listing.status !== "pending_review" && !published) return failure("not_pending");
-    if (published && listing.deletedAt) return failure("not_pending");
+    if (listing.deletedAt) return failure("not_pending");
     const current = published ? listing.updatedAt : listing.reviewStartedAt;
     const seen = input.expectedReviewStartedAt?.getTime() ?? null;
     if ((current?.getTime() ?? null) !== seen) return failure("changed");
@@ -321,7 +321,7 @@ export async function approveReview(
 // --- Rechazar o dar de baja ---------------------------------------------------------------------
 
 /** Estados de los que "dar de baja sus otros avisos" saca a un aviso. */
-const OTHER_LISTING_STATUSES = [
+export const OTHER_LISTING_STATUSES = [
   "active",
   "paused",
   "rented",

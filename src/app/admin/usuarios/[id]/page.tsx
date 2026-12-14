@@ -1,3 +1,4 @@
+import { OTHER_LISTING_STATUSES } from "@/modules/moderation/decisions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,7 +17,7 @@ import { blockUserIdentityAction, reactivateUserAction, suspendUserAction } from
 
 export const metadata: Metadata = { title: "Usuario" };
 
-const SUSPENDABLE = new Set(["active", "paused", "rented", "pending_review", "pending_payment"]);
+const SUSPENDABLE = new Set<string>(OTHER_LISTING_STATUSES);
 
 /** P-76 Ficha de una cuenta: datos, avisos, contactos recientes, marcas y acciones. */
 export default async function AdminUserPage({ params }: { params: Promise<{ id: string }> }) {

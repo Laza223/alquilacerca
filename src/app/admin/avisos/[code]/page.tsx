@@ -1,3 +1,4 @@
+import { OTHER_LISTING_STATUSES } from "@/modules/moderation/decisions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,7 +19,7 @@ import { holdListingAction, rejectCaseAction } from "../../revision/actions";
 
 export const metadata: Metadata = { title: "Aviso" };
 
-const OTHER_ACTIVE = new Set(["active", "paused", "rented", "pending_review", "pending_payment"]);
+const OTHER_ACTIVE = new Set<string>(OTHER_LISTING_STATUSES);
 
 /** P-75 Detalle de un aviso: datos, historial, órdenes y acciones de admin. */
 export default async function AdminListingPage({ params }: { params: Promise<{ code: string }> }) {
