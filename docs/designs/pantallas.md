@@ -32,7 +32,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 
 - **Dirección:** `/` · **Milestone:** M1
 - **Para qué:** explicar qué es el sitio y llevar al inquilino a su localidad y al dueño a publicar.
-- **Muestra:** mensaje principal ("Alquileres dueño directo en tu zona"), selector de ciudad o barrio, propiedades destacadas y recientes, localidades (con su cantidad de propiedades solo si es mayor a 0), "¿Cómo funciona AlquilaCerca?" en tres puntos, bloque para dueños ("¿Tenés una casa, depto o local para alquilar?", "Publicar mi propiedad") con "desde $X" y cupo fundador si lo hay, y un enlace discreto "¿Te pasaron un número de propiedad?" que abre el buscador por número.
+- **Muestra:** mensaje principal ("Alquileres dueño directo en tu zona"), buscador de ciudad o barrio, desplegable de localidades activas (sin mostrar cantidad por localidad; al entrar pide permiso de ubicación al navegador y, si la persona acepta y está dentro de una localidad cubierta, la deja seleccionada automáticamente; si rechaza o está fuera de cobertura queda vacío), propiedades destacadas y recientes, "¿Cómo funciona AlquilaCerca?" en tres puntos, bloque para dueños ("¿Tenés una casa, depto o local para alquilar?", "Publicar mi propiedad") con "desde $X" y cupo fundador si lo hay, y un enlace discreto "¿Te pasaron un número de propiedad?" que abre el buscador por número.
 - **Acciones:** elegir localidad, abrir un aviso, ir a publicar.
 - **Vacío:** si todavía no hay avisos, los bloques de avisos se reemplazan por el llamado a publicar y por "Avisame cuando haya alquileres en mi zona".
 
