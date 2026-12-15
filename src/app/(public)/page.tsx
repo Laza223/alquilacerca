@@ -113,14 +113,15 @@ export default async function HomePage() {
               Estamos arrancando. Si tenés una propiedad para alquilar, publicala vos; si buscás, te
               avisamos apenas entre algo en tu zona.
             </p>
-            <div className="flex flex-wrap gap-2">
-              <Button asChild>
+            <div className="flex w-full flex-wrap gap-2">
+              <Button asChild className="w-full sm:w-auto">
                 <Link href="/publicar">Publicar mi propiedad</Link>
               </Button>
               <AlertButton
                 criteria={null}
                 localities={alertLocalities}
                 label="Avisame cuando haya alquileres en mi zona"
+                className="w-full sm:w-auto"
               />
             </div>
           </section>

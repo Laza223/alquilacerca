@@ -10,6 +10,7 @@ import { Bell, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { cn } from "cn";
 import { createAlertAction } from "@/app/(public)/actions";
 import { useAuthAction } from "@/components/auth/login-sheet";
 import { track } from "@/components/tracking/track";
@@ -42,6 +43,7 @@ type Props = {
   label?: string;
   variant?: "primary" | "secondary" | "text";
   block?: boolean;
+  className?: string;
 };
 
 type Result =
@@ -59,6 +61,7 @@ export function AlertButton({
   label = "Avisame cuando haya algo nuevo",
   variant = "secondary",
   block,
+  className,
 }: Props) {
   const id = useId();
   const router = useRouter();
@@ -109,6 +112,10 @@ export function AlertButton({
         variant={variant}
         size="md"
         block={block}
+        className={cn(
+          "h-auto min-h-11 max-w-full py-2 text-center leading-snug whitespace-normal",
+          className,
+        )}
         onClick={() => {
           setResult({ kind: "idle" });
           setOpen(true);
@@ -116,7 +123,7 @@ export function AlertButton({
         data-testid="alert-button"
       >
         <Bell aria-hidden />
-        {label}
+        <span>{label}</span>
       </Button>
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent aria-describedby={`${id}-description`}>
