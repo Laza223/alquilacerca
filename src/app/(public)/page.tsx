@@ -9,12 +9,12 @@ import { connection } from "next/server";
 import { CodeSearch } from "@/components/listing/code-search";
 import { AlertButton } from "@/components/listing/alert-sheet";
 import { ListingGrid } from "@/components/listing/listing-grid";
+import { LocalitySelect } from "@/components/listing/locality-select";
 import { PublishCta } from "@/components/listing/publish-cta";
 import { ZoneSearch } from "@/components/listing/zone-search";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { homeJsonLd, MAIN_ZONE, pageRobots, SITE_NAME } from "@/lib/seo";
-import { localityPath } from "@/lib/slugs";
 import { catalogZones } from "@/modules/geo/cached";
 import { catalog } from "@/modules/listings/public";
 
@@ -52,6 +52,12 @@ export default async function HomePage() {
     slug: zone.slug,
     name: zone.name,
   }));
+  const localityOptions = zones.map((zone) => ({
+    provinceSlug: zone.provinceSlug,
+    slug: zone.slug,
+    name: zone.name,
+    center: zone.center,
+  }));
   const hasListings = home.total > 0;
 
   return (
@@ -68,29 +74,8 @@ export default async function HomePage() {
             </p>
           </div>
           <ZoneSearch className="max-w-xl" />
-          {home.localities.length > 0 && (
-            <nav aria-label="Localidades" className="flex flex-col gap-2">
-              <ul className="flex flex-wrap gap-2">
-                {home.localities.map((locality) => (
-                  <li key={locality.slug}>
-                    <Link
-                      href={localityPath(locality.provinceSlug, locality.slug)}
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-border-strong bg-card px-4 font-medium text-text shadow-2xs transition-[transform,background-color,border-color,box-shadow] duration-150 hover:border-text/35 hover:bg-surface active:scale-[0.98]"
-                    >
-                      {locality.name}
-                      {locality.count > 0 && (
-                        <span className="type-small font-normal text-text-muted tabular-nums">
-                          {locality.count}
-                          <span className="sr-only">
-                            {locality.count === 1 ? " propiedad" : " propiedades"}
-                          </span>
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          {localityOptions.length > 0 && (
+            <LocalitySelect localities={localityOptions} className="max-w-xl" />
           )}
         </div>
       </section>
@@ -163,7 +148,7 @@ export default async function HomePage() {
           </ul>
         </section>
 
-        <PublishCta />
+        <PublishCta variant="secondary" />
 
         <details className="group max-w-form">
           <summary className="inline-flex min-h-11 cursor-pointer items-center type-small text-text-muted underline underline-offset-4 hover:text-text">

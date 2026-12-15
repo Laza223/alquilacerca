@@ -288,16 +288,18 @@ export type FilterZone = {
   provinceSlug: string;
   slug: string;
   name: string;
+  center: GeoPoint | null;
   neighborhoods: { slug: string; name: string }[];
 };
 
-/** Localidades activas con sus barrios, para la hoja de filtros. */
+/** Localidades activas con sus barrios, para la hoja de filtros y el selector de la home. */
 export async function listFilterZones(db: Database): Promise<FilterZone[]> {
   const rows = await db
     .select({
       provinceSlug: provinces.slug,
       slug: localities.slug,
       name: localities.name,
+      center: localities.center,
       neighborhoodSlug: neighborhoods.slug,
       neighborhoodName: neighborhoods.name,
     })
@@ -315,6 +317,7 @@ export async function listFilterZones(db: Database): Promise<FilterZone[]> {
       provinceSlug: row.provinceSlug,
       slug: row.slug,
       name: row.name,
+      center: row.center,
       neighborhoods: [],
     };
     if (row.neighborhoodSlug && row.neighborhoodName) {

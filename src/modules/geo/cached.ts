@@ -31,7 +31,7 @@ export const catalogZones = {
     cachedRead(["nearby-localities", localityId], [ZONES_TAG], () =>
       nearbyLocalities(getDb(), localityId),
     ),
-  filterZones: () => cachedRead(["filter-zones"], [ZONES_TAG], () => listFilterZones(getDb())),
+  filterZones: () => cachedRead(["filter-zones-v2"], [ZONES_TAG], () => listFilterZones(getDb())),
   search: (query: string) =>
     cachedRead(["zone-search", query.toLowerCase()], [ZONES_TAG], () =>
       searchZones(getDb(), query),

@@ -8,19 +8,49 @@ async function expectNoOverflow(page: Page, label: string) {
   expect(overflow, `${label} se desborda`).toBeLessThanOrEqual(0);
 }
 
-test("P-01 home: localidades con cantidad, destacados y recientes", async ({ page }) => {
+test("P-01 home: selector de localidades sin cantidades, destacados y recientes", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Alquileres dueño directo en tu zona",
   );
-  const localities = page.getByRole("navigation", { name: "Localidades" }).first();
-  await expect(localities.getByRole("link", { name: /Luján/ })).toBeVisible();
+  const localitySelect = page.getByLabel("Elegí tu localidad");
+  await expect(localitySelect).toBeVisible();
+  const options = await localitySelect.locator("option").allInnerTexts();
+  expect(options).toContain("Luján");
+  expect(options).toContain("Pilar");
+  // Ninguna opción del selector muestra números de resultados.
+  for (const option of options) expect(option).not.toMatch(/\d/);
+
   await expect(page.getByRole("heading", { name: "Recién publicados" })).toBeVisible();
-  // Una localidad sin propiedades no muestra "0 propiedades": solo su nombre.
-  await expect(page.getByText(/\b0 propiedades\b/)).toHaveCount(0);
   await expect(page.getByText(/\bavisos?\b/i)).toHaveCount(0);
   await expect(page.locator("main article").first()).toBeVisible();
   await expectNoOverflow(page, "home");
+
+  await localitySelect.selectOption({ label: "Luján" });
+  await page.getByRole("button", { name: "Ver alquileres" }).click();
+  await expect(page).toHaveURL(/\/buenos-aires\/lujan$/);
+});
+
+test("P-01 home: autocompleta el selector con la ubicación del navegador", async ({ browser }) => {
+  const pilarContext = await browser.newContext({
+    geolocation: { latitude: -34.4586, longitude: -58.9142 },
+    permissions: ["geolocation"],
+  });
+  const pilarPage = await pilarContext.newPage();
+  await pilarPage.goto("/");
+  await expect(pilarPage.getByLabel("Elegí tu localidad")).toHaveValue("/buenos-aires/pilar");
+  await pilarContext.close();
+
+  const farContext = await browser.newContext({
+    geolocation: { latitude: -34.6037, longitude: -58.3816 }, // CABA, fuera de cobertura
+    permissions: ["geolocation"],
+  });
+  const farPage = await farContext.newPage();
+  await farPage.goto("/");
+  await expect(farPage.getByLabel("Elegí tu localidad")).toHaveValue("");
+  await farContext.close();
 });
 
 test("criterio 8: tipo y barrio en el mismo lugar de la dirección", async ({ page }) => {
