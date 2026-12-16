@@ -174,11 +174,21 @@ describe("borrar", () => {
     vi.unstubAllGlobals();
   });
 
-  it("una que el servidor rechazó y borró ya no ocupa lugar", async () => {
+  it("una que el servidor rechazó y borró ya no ocupa lugar ni se cuenta como pendiente", async () => {
     replies = [permit("p1"), [422, { code: "invalid_image", message: "No pudimos leerla." }]];
     addOne();
     await settled("error");
     expect(only().photoId).toBeNull();
+    // La vista previa armada antes todavía la trae como pendiente.
+    expect(lib.uploadQueue.isForgotten("p1")).toBe(true);
+  });
+
+  it("si el servidor ya la tiene lista, la que figuraba fallida queda como subida", async () => {
+    replies = [permit("p1"), "network"];
+    addOne();
+    await settled("error");
+    lib.uploadQueue.settle([photo("p1")]);
+    expect(only()).toMatchObject({ status: "done", photo: photo("p1"), error: null });
   });
 
   it("una foto borrada sale de la cola y queda anotada: no vuelve al entrar de nuevo", async () => {

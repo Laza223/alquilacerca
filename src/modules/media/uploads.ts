@@ -12,7 +12,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, inArray, isNotNull, isNull, max, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Database } from "@/db/client";
+import type { Database, Executor } from "@/db/client";
 import { listingPhotos, listings } from "@/db/schema";
 import type { TurnstileVerifier } from "@/lib/turnstile";
 import { isUserBanned } from "@/modules/auth/banned";
@@ -398,28 +398,35 @@ export async function discardPendingPhotos(
   if (!ids.length || !photosEditable(listing) || (await frozenBySuspension(deps.db, listing))) {
     return { removed: 0, ready: [] };
   }
-  const photos = await deps.db
+  const requested = and(eq(listingPhotos.listingId, listing.id), inArray(listingPhotos.id, ids));
+  // Con las filas tomadas, una confirmación que llegue en el medio espera y después no encuentra
+  // nada que marcar: nunca se borra una foto que ya se le dio por buena a alguien.
+  const removed = await deps.db.transaction(async (tx) => {
+    const pending = await tx
+      .select({ id: listingPhotos.id, storageKey: listingPhotos.storageKey })
+      .from(listingPhotos)
+      .where(and(requested, eq(listingPhotos.status, "pending")))
+      .for("update");
+    return deletePhotoRows({ db: tx, storage: deps.storage }, pending);
+  });
+  const ready = await deps.db
     .select()
     .from(listingPhotos)
-    .where(and(eq(listingPhotos.listingId, listing.id), inArray(listingPhotos.id, ids)));
-  const removed = await deletePhotoRows(
-    deps,
-    photos.filter((photo) => photo.status === "pending"),
-  );
-  const ready = photos
-    .filter((photo) => photo.status === "ready")
-    .map(({ id, storageKey, width, height }) => ({
+    .where(and(requested, eq(listingPhotos.status, "ready")));
+  return {
+    removed,
+    ready: ready.map(({ id, storageKey, width, height }) => ({
       id,
       storageKey,
       width: width ?? 0,
       height: height ?? 0,
-    }));
-  return { removed, ready };
+    })),
+  };
 }
 
 /** Para borrar varias de una vez (limpiezas). */
 export async function deletePhotoRows(
-  deps: Pick<UploadDeps, "db" | "storage">,
+  deps: { db: Executor; storage: ObjectStorage },
   photos: { id: string; storageKey: string }[],
 ): Promise<number> {
   let deleted = 0;

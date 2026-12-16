@@ -157,6 +157,23 @@ test("una foto que no subió deja ver y tocar sus dos botones", async ({ page })
   await expect(tile).toHaveCount(0);
 });
 
+test('si se perdió solo la respuesta, "Quitar" no borra la foto ya guardada', async ({ page }) => {
+  await toPhotos(page);
+  // El servidor confirma la foto, pero la respuesta no llega al celular.
+  await page.route(/\/api\/uploads\/[0-9a-f-]{36}$/, async (route) => {
+    await route.fetch();
+    await route.abort();
+  });
+  await choosePhotos(page, 1);
+  const tile = page.getByTestId("photo-uploading");
+  await expect(tile).toHaveAttribute("data-status", "error", { timeout: 30_000 });
+  await tile.getByRole("button", { name: "Quitar esta foto" }).click();
+  await expect(tile).toHaveCount(0);
+  await expect(page.getByTestId("photo-ready")).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByTestId("photo-ready")).toHaveCount(1);
+});
+
 test.describe("Botones y mensajes", () => {
   test("si el servidor falla, lo dice y deja reintentar (no es la conexión)", async ({ page }) => {
     await startDraft(page);

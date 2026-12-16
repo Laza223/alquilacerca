@@ -269,6 +269,8 @@ async function runUpload(localId: string) {
     const known = error instanceof UploadError ? error : null;
     // El servidor la rechazó y borró su fila: ese permiso ya no ocupa lugar.
     if (known?.code === "invalid_image" || known?.code === "size_mismatch") {
+      const rejected = find(localId)?.photoId;
+      if (rejected) forgotten.add(rejected);
       patch(localId, { photoId: null });
     }
     if (known?.code === "captcha") {
@@ -376,6 +378,17 @@ export const uploadQueue = {
         });
     };
     attempt();
+  },
+  /**
+   * El servidor ya tiene listas estas fotos. Si alguna figuraba fallida es porque se perdió solo la
+   * respuesta: queda como subida, sin botones que la puedan borrar por error.
+   */
+  settle(ready: readonly ConfirmedPhoto[]) {
+    for (const item of items) {
+      if (item.status !== "error") continue;
+      const photo = ready.find((other) => other.id === item.photoId);
+      if (photo) patch(item.localId, { status: "done", photo, error: null, blob: null });
+    }
   },
   /** Una foto ya subida que se borró: sale de la fila y no vuelve a aparecer. */
   forget(photoId: string) {

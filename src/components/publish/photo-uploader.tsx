@@ -73,6 +73,12 @@ export function PhotoUploader({
   });
   const [message, setMessage] = useState<string | null>(null);
   const flow = usePublishFlow();
+  const showReady = useCallback((ready: readonly UploaderPhoto[]) => {
+    setPhotos((current) => [
+      ...current,
+      ...ready.filter((photo) => !current.some((other) => other.id === photo.id)),
+    ]);
+  }, []);
   const [dragId, setDragId] = useState<string | null>(null);
   const photosRef = useRef(photos);
   useEffect(() => {
@@ -110,10 +116,7 @@ export function PhotoUploader({
       .discardPendingPhotos(orphans)
       .then(({ removed, ready }) => {
         // Las que terminaron mientras se armaba la pantalla: hay que mostrarlas.
-        setPhotos((current) => [
-          ...current,
-          ...ready.filter((photo) => !current.some((other) => other.id === photo.id)),
-        ]);
+        showReady(ready);
         if (!removed) return;
         setMessage(
           removed === 1
@@ -123,7 +126,12 @@ export function PhotoUploader({
       })
       // Sin conexión no pasa nada: el tope se libera igual cuando vence el permiso.
       .catch(() => {});
-  }, [flow, listingId, pendingPhotoIds]);
+  }, [flow, listingId, pendingPhotoIds, showReady]);
+
+  // Si solo se perdió la respuesta, la pantalla ya la trae lista: deja de figurar como fallida.
+  useEffect(() => {
+    uploadQueue.settle(initialPhotos);
+  }, [initialPhotos]);
 
   useEffect(() => {
     uploadQueue.setTokenProvider(() => {
@@ -166,6 +174,18 @@ export function PhotoUploader({
       tokenRef.current = token;
     }
   }, []);
+
+  /**
+   * "Quitar" en una que figura fallida. Solo borra lo que quedó a medias: si el servidor ya la tenía
+   * lista (se perdió la respuesta), no se borra y aparece con las demás.
+   */
+  function quit(item: UploadItem) {
+    uploadQueue.discard(item.localId, async (photoId) => {
+      const { removed, ready } = await flow.discardPendingPhotos([photoId]);
+      showReady(ready);
+      return { ok: removed > 0 };
+    });
+  }
 
   // --- Elegir fotos ---
   const inProgress = unfinished.filter((item) => item.status !== "error").length;
@@ -381,11 +401,7 @@ export function PhotoUploader({
             </li>
           ))}
           {unfinished.map((item) => (
-            <UploadTile
-              key={item.localId}
-              item={item}
-              onRemove={() => uploadQueue.discard(item.localId, flow.deletePhoto)}
-            />
+            <UploadTile key={item.localId} item={item} onRemove={() => quit(item)} />
           ))}
         </ul>
       ) : null}

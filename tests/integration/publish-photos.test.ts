@@ -6,7 +6,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import exifReader from "exif-reader";
 import sharp from "sharp";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -397,6 +397,40 @@ describe("subidas que se cortaron", () => {
       code: "not_found",
     });
     expect(await storage.head(`photos/${listing.id}/${permit.photoId}`)).toBeNull();
+  });
+
+  it("descartar no borra una que se terminó de confirmar en el medio", async () => {
+    const listing = await draft();
+    const body = await cleanJpeg(400, 300);
+    const permit = await requestUpload(deps, listing, {
+      contentType: "image/jpeg",
+      bytes: body.length,
+      turnstileToken: "token-de-prueba",
+    });
+    if (!permit.ok) throw new Error(permit.message);
+    let flipped: Promise<{ id: string }[]> = Promise.resolve([]);
+    const confirmsMidway = {
+      ...deps,
+      storage: {
+        ...storage,
+        delete: async (key: string) => {
+          // Lo que hace `confirmUpload` al terminar. Con la fila tomada tiene que esperar.
+          flipped = db
+            .update(listingPhotos)
+            .set({ status: "ready" })
+            .where(and(eq(listingPhotos.id, permit.photoId), eq(listingPhotos.status, "pending")))
+            .returning({ id: listingPhotos.id })
+            .then((rows) => rows);
+          await Promise.race([flipped, new Promise((resolve) => setTimeout(resolve, 300))]);
+          await storage.delete(key);
+        },
+      },
+    };
+    await discardPendingPhotos(confirmsMidway, listing, [permit.photoId]);
+    const confirmed = (await flipped).length > 0;
+    const rows = await db.select().from(listingPhotos).where(eq(listingPhotos.id, permit.photoId));
+    // Si la confirmación llegó a marcarla, la fila tiene que seguir.
+    expect(confirmed && rows.length === 0).toBe(false);
   });
 
   it("confirmar un número que no es de ninguna fila no borra un archivo que otra usa", async () => {
