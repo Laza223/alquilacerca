@@ -158,6 +158,7 @@ export function CheckboxRow({
         <input
           id={id}
           type="checkbox"
+          autoComplete="off"
           checked={checked}
           onChange={(event) => onChange(event.target.checked)}
           className="size-5 shrink-0 cursor-pointer accent-primary"

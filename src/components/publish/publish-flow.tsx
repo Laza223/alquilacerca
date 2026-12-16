@@ -1,14 +1,17 @@
 "use client";
 
+import type { DiscardResult } from "@/modules/media/uploads";
 import { createContext, useContext, useMemo } from "react";
 import type * as React from "react";
 import {
   deleteListingPhotoAction,
+  discardListingPhotosAction,
   reorderListingPhotosAction,
   saveListingEditAction,
 } from "@/app/mi-cuenta/avisos/actions";
 import {
   deletePhotoAction,
+  discardPendingPhotosAction,
   reorderPhotosAction,
   saveStepAction,
   type StepActionResult,
@@ -26,6 +29,7 @@ export type PublishFlow = {
   saveStep: (step: FlowStep, data: unknown) => Promise<FlowSaveResult>;
   deletePhoto: (photoId: string) => Promise<PhotoActionResult>;
   reorderPhotos: (ids: string[]) => Promise<{ ok: boolean }>;
+  discardPendingPhotos: (ids: string[]) => Promise<DiscardResult>;
   /** Al editar: a dónde vuelve "Atrás" y el texto del botón principal. */
   backHref: string | null;
   primaryLabel: string | null;
@@ -36,6 +40,7 @@ const PUBLISH_FLOW: PublishFlow = {
   saveStep: (step, data) => saveStepAction(step, data),
   deletePhoto: (photoId) => deletePhotoAction(photoId),
   reorderPhotos: (ids) => reorderPhotosAction(ids),
+  discardPendingPhotos: (ids) => discardPendingPhotosAction(ids),
   backHref: null,
   primaryLabel: null,
 };
@@ -66,6 +71,7 @@ export function EditFlowProvider({
       saveStep: (step, data) => saveListingEditAction({ listingId, step, data }),
       deletePhoto: (photoId) => deleteListingPhotoAction({ listingId, photoId }),
       reorderPhotos: (ids) => reorderListingPhotosAction({ listingId, ids }),
+      discardPendingPhotos: (ids) => discardListingPhotosAction({ listingId, ids }),
       backHref,
       primaryLabel: "Guardar cambios",
     }),

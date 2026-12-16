@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { TypeStep } from "@/components/publish/steps/type-step";
 import { getDb } from "@/db/client";
-import { findCurrentListing } from "@/modules/listings/drafts";
+import { findCurrentListing, isResumable } from "@/modules/listings/drafts";
 import type { PropertyType } from "@/modules/listings/labels";
-import { pathForSubmitted, readViewer } from "../_lib/context";
+import { pathForSubmitted, readViewer, requireLoginIfExpired } from "../_lib/context";
 
 export const metadata: Metadata = { title: "Publicar: tipo", robots: { index: false } };
 
@@ -20,7 +20,9 @@ export default async function TypePage({
   if (!fresh) {
     const { viewer } = await readViewer();
     const listing = await findCurrentListing(getDb(), viewer);
-    if (listing) {
+    if (!listing) await requireLoginIfExpired(viewer);
+    // Una ya publicada no traba: se elige el tipo de la siguiente.
+    if (listing && isResumable(listing)) {
       const submitted = pathForSubmitted(listing);
       if (submitted) redirect(submitted);
       current = listing.propertyType;

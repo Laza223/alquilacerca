@@ -17,6 +17,7 @@ import { createLocalStorage, type LocalStorage } from "@/modules/media/storage-l
 import {
   confirmUpload,
   deletePhoto,
+  discardPendingPhotos,
   listDraftPhotos,
   reorderPhotos,
   requestUpload,
@@ -296,6 +297,134 @@ describe("topes y verificación anti-bot", () => {
       code: "invalid_image",
     });
     expect(await storage.head(`photos/${listing.id}/${permit.photoId}`)).toBeNull();
+  });
+});
+
+describe("subidas que se cortaron", () => {
+  /** Un permiso pedido cuyo archivo nunca llegó: lo que deja un corte o una recarga. */
+  async function interrupted(listing: ListingRow, body: Buffer, replaces?: string) {
+    const permit = await requestUpload(deps, listing, {
+      contentType: "image/jpeg",
+      bytes: body.length,
+      turnstileToken: "token-de-prueba",
+      replaces,
+    });
+    if (!permit.ok) throw new Error(permit.message);
+    return permit.photoId;
+  }
+
+  async function photoIds(listingId: string) {
+    const rows = await db
+      .select({ id: listingPhotos.id })
+      .from(listingPhotos)
+      .where(eq(listingPhotos.listingId, listingId));
+    return rows.map((row) => row.id).sort();
+  }
+
+  it("el reintento reemplaza a la que quedó a medias: no ocupan dos lugares", async () => {
+    await setSettings(db, { max_photos_per_listing: 2 });
+    const listing = await draft();
+    const body = await cleanJpeg(400, 300);
+    const ready = (await upload(listing, body)).permit.photoId;
+    const cut = await interrupted(listing, body);
+    const retried = await interrupted(listing, body, cut);
+    expect(await photoIds(listing.id)).toEqual([ready, retried].sort());
+  });
+
+  it("si la que se reemplaza era la única, no vuelve a pedir la verificación", async () => {
+    const listing = await draft();
+    const body = await cleanJpeg(400, 300);
+    const cut = await interrupted(listing, body);
+    const retried = await requestUpload(deps, listing, {
+      contentType: "image/jpeg",
+      bytes: body.length,
+      replaces: cut,
+    });
+    expect(retried.ok).toBe(true);
+  });
+
+  it("reemplazar no saca una foto lista ni una de otra publicación", async () => {
+    const listing = await draft();
+    const other = await draft();
+    const body = await cleanJpeg(400, 300);
+    const ready = (await upload(listing, body)).permit.photoId;
+    const foreign = await interrupted(other, body);
+    const first = await interrupted(listing, body, ready);
+    const second = await interrupted(listing, body, foreign);
+    expect(await photoIds(listing.id)).toEqual([ready, first, second].sort());
+    expect(await photoIds(other.id)).toEqual([foreign]);
+  });
+
+  it("si la descartaron mientras subía, el archivo que llega tarde no queda suelto", async () => {
+    const listing = await draft();
+    const body = await cleanJpeg(400, 300);
+    const permit = await requestUpload(deps, listing, {
+      contentType: "image/jpeg",
+      bytes: body.length,
+      turnstileToken: "token-de-prueba",
+    });
+    if (!permit.ok) throw new Error(permit.message);
+    await discardPendingPhotos(deps, listing, [permit.photoId]);
+    await browserPut(permit.upload, body);
+    expect(await confirmUpload(deps, listing, permit.photoId)).toMatchObject({ code: "not_found" });
+    expect(await storage.head(`photos/${listing.id}/${permit.photoId}`)).toBeNull();
+  });
+
+  it("si la descartan mientras se está confirmando, tampoco queda el archivo", async () => {
+    const listing = await draft();
+    // Con ubicación, para que la confirmación vuelva a escribir el archivo ya limpio.
+    const body = await jpegWithGps();
+    const permit = await requestUpload(deps, listing, {
+      contentType: "image/jpeg",
+      bytes: body.length,
+      original: true,
+      turnstileToken: "token-de-prueba",
+    });
+    if (!permit.ok) throw new Error(permit.message);
+    await browserPut(permit.upload, body);
+    const discardsMidway = {
+      ...deps,
+      storage: {
+        ...storage,
+        get: async (key: string) => {
+          const file = await storage.get(key);
+          await discardPendingPhotos(deps, listing, [permit.photoId]);
+          return file;
+        },
+      },
+    };
+    expect(await confirmUpload(discardsMidway, listing, permit.photoId)).toMatchObject({
+      code: "not_found",
+    });
+    expect(await storage.head(`photos/${listing.id}/${permit.photoId}`)).toBeNull();
+  });
+
+  it("confirmar un número que no es de ninguna fila no borra un archivo que otra usa", async () => {
+    const listing = await draft();
+    const name = "0b1f6c9e-4a2d-4c3b-9a51-2f3d8e7c6a10";
+    const storageKey = `photos/${listing.id}/${name}`;
+    await storage.put(storageKey, await cleanJpeg(400, 300), "image/jpeg");
+    await db.insert(listingPhotos).values({ listingId: listing.id, storageKey, position: 0 });
+    expect(await confirmUpload(deps, listing, name)).toMatchObject({ code: "not_found" });
+    expect(await storage.head(storageKey)).not.toBeNull();
+  });
+
+  it("descartar las que quedaron a medias borra solo las pendientes que se piden", async () => {
+    const listing = await draft();
+    const other = await draft();
+    const body = await cleanJpeg(400, 300);
+    const ready = (await upload(listing, body)).permit.photoId;
+    const orphan = await interrupted(listing, body);
+    const inFlight = await interrupted(listing, body);
+    const foreign = await interrupted(other, body);
+
+    // La que ya terminó no se borra: se devuelve, para que la pantalla la muestre.
+    expect(await discardPendingPhotos(deps, listing, [ready, orphan, foreign, "x"])).toEqual({
+      removed: 1,
+      ready: [expect.objectContaining({ id: ready, width: 400, height: 300 })],
+    });
+    expect(await photoIds(listing.id)).toEqual([ready, inFlight].sort());
+    expect(await photoIds(other.id)).toEqual([foreign]);
   });
 });
 

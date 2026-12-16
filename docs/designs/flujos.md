@@ -78,8 +78,8 @@ El objetivo de 90 segundos se mide sobre los pasos 1 a 4 y 6. Las fotos y el log
 ### Borrador
 
 1. Al completar el paso 1 se crea un aviso `draft` sin dueño ni localidad, y se guarda un token en una cookie del navegador (`ac_draft`). La base guarda solo la huella del token. Hay un tope de borradores por dispositivo y por día (`max_drafts_per_device_day`).
-2. Cada paso guarda al tocar "Seguir". Lo que se escribe también queda en el navegador (salvo el DNI), así que si se corta la conexión o se cierra la pestaña antes de guardar, no se pierde. Sin conexión, el paso espera y se manda solo cuando vuelve. Si el dueño cierra el navegador y vuelve, retoma en el primer paso que falta.
-3. Acceso al borrador: el dueño con sesión o, mientras no tenga dueño, quien tenga el token. En el paso 7, el login vuelve a `/publicar/continuar`, que asocia el borrador a la cuenta (`owner_id`) con una actualización atómica y lleva al paso que falta. Funciona igual con Google y con el código por email. Desde ahí el token solo ya no alcanza. Sin la cookie del dispositivo, la cuenta retoma su último borrador o su aviso listo para pagar (D-94).
+2. Cada paso guarda al tocar "Seguir". Lo que se escribe también queda en el navegador (salvo el DNI), así que si se corta la conexión o se cierra la pestaña antes de guardar, no se pierde. Sin conexión, el paso espera y se manda solo cuando vuelve. Si la falla es otra (del servidor, o un despliegue con la pantalla abierta), lo dice y deja reintentar: no se queda esperando una conexión que no se cortó. Si el dueño cierra el navegador y vuelve, retoma en el primer paso que falta.
+3. Acceso al borrador: el dueño con sesión o, mientras no tenga dueño, quien tenga el token. En el paso 7, el login vuelve a `/publicar/continuar`, que asocia el borrador a la cuenta (`owner_id`) con una actualización atómica y lleva al paso que falta. Funciona igual con Google y con el código por email. Desde ahí el token solo ya no alcanza. Sin la cookie del dispositivo, la cuenta retoma su último borrador o su aviso listo para pagar (D-94). Si la sesión vence o se cierra a mitad de camino, cualquier paso manda a ingresar con la vuelta a `/publicar/continuar`: no se pierde nada. Un aviso ya publicado no traba empezar otro.
 4. Esa misma asociación manda, una sola vez, un email con un enlace para seguir el aviso (`resume_draft`). El enlace no inicia sesión: el borrador tiene el DNI y el WhatsApp, así que pide ingresar con esa misma cuenta y recién ahí lo abre en el dispositivo nuevo. Abrir el enlace no cambia nada en la base (algunos correos abren los enlaces solos).
 5. Un borrador con dueño y sin actividad recibe un recordatorio a cada una de las horas de `draft_reminder_hours`, una sola vez por período de inactividad. Pasados `draft_retention_days` sin actividad ya no se retoma (filtro por fecha) y la limpieza lo borra con sus fotos.
 6. Un aviso que ya salió del borrador no se edita desde el quiz: cada paso lo manda a "En revisión" o a la pantalla de pago.
@@ -92,7 +92,14 @@ El objetivo de 90 segundos se mide sobre los pasos 1 a 4 y 6. Las fotos y el log
 4. El sistema confirma: comprueba que el archivo exista y tenga el tamaño pedido (si no, lo borra), lo lee y, si trae datos de ubicación u otros metadatos, lo reescribe limpio. Recién ahí la foto pasa a `ready`.
 5. Si la compresión falla en un celular viejo, se sube la foto original con un tope de tamaño mayor (`max_original_photo_bytes`). El paso 4 la achica y la limpia. El servidor lee JPEG, PNG, WebP, AVIF, GIF y TIFF y siempre la deja como JPEG limpio; HEIC (que `sharp` no decodifica) y SVG se rechazan. Cada fallo manda a PostHog `photo_upload_failed` con la etapa y el tipo, sin datos personales.
 
-Antes de la primera subida de un borrador se pide una verificación anti-bot; hasta que pasa, las fotos suben de a una. Hay topes de fotos por borrador y de borradores por dispositivo.
+Antes de la primera subida de un borrador se pide una verificación anti-bot; hasta que pasa, las fotos suben de a una. Si el servidor la vuelve a pedir (por ejemplo, después de borrar todas las fotos), la verificación aparece de nuevo y la subida se reintenta sola. Hay topes de fotos por borrador y de borradores por dispositivo.
+
+Una subida cortada no ocupa lugar para siempre:
+
+- "Reintentar" primero comprueba si la foto ya había llegado (pudo perderse solo la respuesta). Si no, pide un permiso nuevo que reemplaza al anterior.
+- "Quitar" borra también la fila que quedó en el servidor.
+- Lo que quedó a medias por una recarga o por salir del sitio se borra al volver a Fotos, con un aviso para elegirlas de nuevo. La vista previa también las cuenta.
+- El botón de Google, que sale del sitio, espera a que terminen las subidas en curso.
 
 La cola de subidas vive fuera de las pantallas: el dueño puede seguir con los pasos siguientes mientras suben, y una línea arriba del quiz dice cuántas faltan. "Seguir" en Fotos solo espera a que el servidor conozca la primera. Sin conexión, la cola se pausa y sigue sola cuando vuelve. La vista previa espera a que terminen antes de enviar.
 

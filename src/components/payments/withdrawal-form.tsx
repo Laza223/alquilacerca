@@ -7,6 +7,7 @@ import { submitWithdrawalAction } from "@/app/(public)/arrepentimiento/actions";
 import { useTurnstileSiteKey } from "@/components/auth/login-sheet";
 import { FieldShell, TextField } from "@/components/publish/form-controls";
 import { Button } from "@/components/ui/button";
+import { actionErrorMessage } from "@/lib/action-errors";
 import { formatWait } from "@/lib/dates";
 
 type Values = {
@@ -79,8 +80,8 @@ export function WithdrawalForm() {
           } else {
             setFormError("Revisá los datos marcados.");
           }
-        } catch {
-          setFormError("Sin conexión. Probá de nuevo cuando vuelva la conexión.");
+        } catch (caught) {
+          setFormError(actionErrorMessage(caught));
         } finally {
           turnstile.current?.reset();
           setToken(null);

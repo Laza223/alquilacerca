@@ -2,7 +2,7 @@
 
 import { Check, Gift, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import {
   claimGiftAction,
   startCheckoutAction,
@@ -10,8 +10,10 @@ import {
   type GiftActionResult,
 } from "@/app/publicar/actions";
 import { BeforePaying } from "@/components/payments/before-paying";
+import { useResetOnRestore } from "@/components/use-reset-on-restore";
 import { HighlightBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { actionErrorMessage } from "@/lib/action-errors";
 import { formatMoney } from "@/lib/money";
 import { buildPlanCards, type PlanOffer } from "@/modules/payments/price-math";
 import { PlanCard } from "./plan-card";
@@ -44,6 +46,9 @@ export function PlanCheckout({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const reset = useCallback(() => setPending(false), []);
+  useResetOnRestore(reset);
+
   const cards = buildPlanCards(plans);
   const selected = cards.find((card) => card.planId === planId);
 
@@ -55,8 +60,7 @@ export function PlanCheckout({
     try {
       result = await claimGiftAction({ accepted: true });
     } catch (caught) {
-      if (caught && typeof caught === "object" && "digest" in caught) throw caught;
-      setError("Sin conexión. Probá de nuevo cuando vuelva la conexión.");
+      setError(actionErrorMessage(caught));
       setPending(false);
       return;
     }
@@ -76,9 +80,7 @@ export function PlanCheckout({
     try {
       result = await startCheckoutAction({ planId, accepted: true });
     } catch (caught) {
-      // La redirección de Next.js llega como una excepción especial: hay que dejarla pasar.
-      if (caught && typeof caught === "object" && "digest" in caught) throw caught;
-      setError("Sin conexión. No se cobró nada: probá de nuevo cuando vuelva la conexión.");
+      setError(`${actionErrorMessage(caught)} No se cobró nada.`);
       setPending(false);
       return;
     }
@@ -154,6 +156,8 @@ export function PlanCheckout({
             id={declarationId}
             type="checkbox"
             checked={accepted}
+            // Sin esto el navegador la vuelve a marcar al volver atrás y el botón no se entera.
+            autoComplete="off"
             onChange={(event) => setAccepted(event.target.checked)}
             className="mt-0.5 size-5 shrink-0 accent-primary"
           />

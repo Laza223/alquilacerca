@@ -140,7 +140,7 @@ async function StepFor({
           listingId={row.id}
           propertyType={row.propertyType}
           photos={ready}
-          hasServerPhotos={photos.length > 0}
+          pendingPhotoIds={photos.filter((p) => p.status === "pending").map((p) => p.id)}
           maxPhotos={maxPhotos}
           turnstileSiteKey={publicEnv.turnstileSiteKey}
         />

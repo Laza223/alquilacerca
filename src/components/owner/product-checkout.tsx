@@ -1,12 +1,14 @@
 "use client";
 
 import { Lock } from "lucide-react";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { cn } from "cn";
 import { startPanelCheckoutAction } from "@/app/mi-cuenta/avisos/actions";
 import { BeforePaying } from "@/components/payments/before-paying";
+import { useResetOnRestore } from "@/components/use-reset-on-restore";
 import { PlanCard } from "@/components/publish/plan-card";
 import { Button } from "@/components/ui/button";
+import { actionErrorMessage } from "@/lib/action-errors";
 import { formatMoney } from "@/lib/money";
 import type { PlanCardData } from "@/modules/payments/price-math";
 
@@ -34,6 +36,8 @@ export function ProductCheckout(props: Props) {
   const [selected, setSelected] = useState(0);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const reset = useCallback(() => setPending(false), []);
+  useResetOnRestore(reset);
   const id = optionId(props, selected);
   const amount =
     props.kind === "renewal" ? props.options[selected]?.amount : props.options[selected]?.price;
@@ -46,9 +50,9 @@ export function ProductCheckout(props: Props) {
       props.kind === "renewal"
         ? { kind: "renewal", listingId: props.listingId, planId: id }
         : { kind: "featured", listingId: props.listingId, packId: id };
-    const result = await startPanelCheckoutAction(input).catch(() => ({
+    const result = await startPanelCheckoutAction(input).catch((caught) => ({
       ok: false as const,
-      message: "Sin conexión. No se cobró nada: probá de nuevo cuando vuelva la conexión.",
+      message: `${actionErrorMessage(caught)} No se cobró nada.`,
     }));
     if (result.ok) {
       window.location.assign(result.checkoutUrl);

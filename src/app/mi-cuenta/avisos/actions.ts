@@ -30,7 +30,7 @@ import {
 } from "@/modules/listings/edit";
 import { getOwnerListingRow } from "@/modules/listings/owner";
 import { getStorage } from "@/modules/media/storage";
-import { reorderPhotos } from "@/modules/media/uploads";
+import { discardPendingPhotos, reorderPhotos, type DiscardResult } from "@/modules/media/uploads";
 import { reportBrokerContact } from "@/modules/moderation/broker-contact";
 import { notificationDeps } from "@/modules/notifications/deps";
 import { paymentDeps } from "@/modules/payments/deps";
@@ -224,6 +224,16 @@ export async function deleteListingPhotoAction(input: unknown): Promise<PhotoAct
 }
 
 const reorderSchema = z.object({ listingId: idSchema, ids: z.array(idSchema).max(100) });
+
+export async function discardListingPhotosAction(input: unknown): Promise<DiscardResult> {
+  const user = await getCurrentUser();
+  const parsed = reorderSchema.safeParse(input);
+  if (!user || !parsed.success) return { removed: 0, ready: [] };
+  const db = getDb();
+  const row = await getOwnerListingRow(db, user.id, parsed.data.listingId);
+  if (!row) return { removed: 0, ready: [] };
+  return discardPendingPhotos({ db, storage: getStorage() }, row, parsed.data.ids);
+}
 
 export async function reorderListingPhotosAction(input: unknown): Promise<{ ok: boolean }> {
   const user = await getCurrentUser();

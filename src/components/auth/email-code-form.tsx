@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { actionErrorMessage } from "@/lib/action-errors";
 import { authClient } from "@/modules/auth/auth-client";
 
 /** Espera en pantalla antes de poder pedir otro código. El límite real lo pone el servidor. */
@@ -83,17 +84,26 @@ export function EmailCodeForm({
     }
     setPending(true);
     setError(null);
-    const { error: requestError } = await authClient.emailOtp.sendVerificationOtp({
-      email: parsed.data,
-      type: "sign-in",
-      fetchOptions: { headers: { "x-turnstile-token": token } },
-    });
-    // Cada token de Turnstile sirve una sola vez.
-    setToken(null);
-    turnstile.current?.reset();
+    let failure: string | null;
+    try {
+      const { error: requestError } = await authClient.emailOtp.sendVerificationOtp({
+        email: parsed.data,
+        type: "sign-in",
+        fetchOptions: { headers: { "x-turnstile-token": token } },
+      });
+      failure = requestError ? errorMessage(requestError) : null;
+    } catch (caught) {
+      failure = actionErrorMessage(caught);
+    }
+    // Cada token de Turnstile sirve una sola vez. Sin conexión el pedido no salió: el token sigue
+    // sirviendo, y reiniciar el control sin red lo deja roto.
+    if (navigator.onLine) {
+      setToken(null);
+      turnstile.current?.reset();
+    }
     setPending(false);
-    if (requestError) {
-      setError(errorMessage(requestError));
+    if (failure) {
+      setError(failure);
       return;
     }
     setEmail(parsed.data);
@@ -106,7 +116,15 @@ export function EmailCodeForm({
     if (value.length !== CODE_LENGTH || pending) return;
     setPending(true);
     setError(null);
-    const { error: signInError } = await authClient.signIn.emailOtp({ email, otp: value });
+    let signInError;
+    try {
+      ({ error: signInError } = await authClient.signIn.emailOtp({ email, otp: value }));
+    } catch (caught) {
+      // El código no llegó al servidor: queda escrito para volver a tocar "Entrar".
+      setPending(false);
+      setError(actionErrorMessage(caught));
+      return;
+    }
     if (signInError) {
       setPending(false);
       // Si el servidor frenó el ingreso por muchos intentos, el código no se gastó: queda

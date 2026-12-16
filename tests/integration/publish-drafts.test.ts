@@ -17,6 +17,7 @@ import {
   createResumeToken,
   findCurrentListing,
   getDraftProgress,
+  needsLoginToContinue,
   parseDraftCookie,
   resolveResumeToken,
   saveConditionsStep,
@@ -31,8 +32,10 @@ import { testDb } from "./helpers";
 import {
   cleanupPublishData,
   activeLocality,
+  activeValues,
   addReadyPhoto,
   createUser,
+  insertListing,
   resetPublishData,
   setSettings,
   TEST_KEYS,
@@ -396,5 +399,39 @@ describe("datos del dueño", () => {
     const [after] = await db.select().from(userProfiles).where(eq(userProfiles.userId, owner.id));
     expect(after?.dniHash).toBe(before?.dniHash);
     expect(after?.firstName).toBe("Ana María");
+  });
+});
+
+describe("sesión vencida a mitad de la publicación", () => {
+  async function owned() {
+    const user = await createUser(db);
+    const { created, viewer } = await newDraft(user.id);
+    return { id: created.id, viewer };
+  }
+
+  it("con la cookie de una publicación con dueño y sin sesión, hay que entrar", async () => {
+    const { viewer } = await owned();
+    const loggedOut = { userId: null, cookie: viewer.cookie };
+    expect(await findCurrentListing(db, loggedOut)).toBeNull();
+    expect(await needsLoginToContinue(db, loggedOut)).toBe(true);
+  });
+
+  it("con sesión, sin cookie o sin dueño, no", async () => {
+    const { viewer } = await owned();
+    const anonymous = await newDraft(null, "dispositivo-b");
+    expect(await needsLoginToContinue(db, viewer)).toBe(false);
+    expect(await needsLoginToContinue(db, { userId: null, cookie: null })).toBe(false);
+    expect(await needsLoginToContinue(db, anonymous.viewer)).toBe(false);
+  });
+
+  it("si ya no queda nada por seguir (publicada o borrada), tampoco", async () => {
+    const user = await createUser(db);
+    const locality = await activeLocality(db);
+    const published = await insertListing(db, locality, activeValues(user.id));
+    const deleted = await insertListing(db, locality, { ownerId: user.id, deletedAt: new Date() });
+    for (const { id } of [published, deleted]) {
+      const loggedOut = { userId: null, cookie: { id, token: null } };
+      expect(await needsLoginToContinue(db, loggedOut)).toBe(false);
+    }
   });
 });

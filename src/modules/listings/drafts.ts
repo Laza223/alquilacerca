@@ -132,6 +132,29 @@ export async function findCurrentListing(
   return latest ?? null;
 }
 
+/** Estados en los que todavía queda algo por hacer con la publicación desde el quiz. */
+export function isResumable(listing: Pick<ListingRow, "status">): boolean {
+  return ["draft", "pending_payment", "pending_review"].includes(listing.status);
+}
+
+/**
+ * La cookie apunta a una publicación con dueño, sin terminar, y no hay sesión: venció o se cerró.
+ * No se perdió nada; hay que volver a entrar.
+ */
+export async function needsLoginToContinue(
+  db: Database,
+  viewer: DraftViewer,
+  now: Date = new Date(),
+): Promise<boolean> {
+  if (viewer.userId || !viewer.cookie) return false;
+  const [row] = await db
+    .select({ ownerId: listings.ownerId, status: listings.status, updatedAt: listings.updatedAt })
+    .from(listings)
+    .where(and(eq(listings.id, viewer.cookie.id), isNull(listings.deletedAt)));
+  if (!row?.ownerId || !isResumable(row)) return false;
+  return !isStaleDraft(row, await retentionCutoff(db, now));
+}
+
 // --- Crear ------------------------------------------------------------------------------------
 
 export type CreateDraftResult =

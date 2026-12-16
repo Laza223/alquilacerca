@@ -25,14 +25,22 @@ export default async function LoginPage({
 
   const inAppBrowser = detectInAppBrowser(requestHeaders.get("user-agent"));
   const env = serverEnv();
+  // Quien vuelve a mitad de una publicación tiene que saber que no perdió nada.
+  const publishing = returnTo === "/publicar/continuar";
 
   return (
     <section className="mx-auto flex w-full max-w-form flex-1 flex-col items-center gap-6 px-4 py-10">
       <Logo variant="mark" size="sm" />
       <div className="flex w-full flex-col gap-2 text-center">
-        <h1 className="type-h1 text-text">Entrá para hablar con dueños o publicar</h1>
+        <h1 className="type-h1 text-text">
+          {publishing
+            ? "Entrá para seguir con tu publicación"
+            : "Entrá para hablar con dueños o publicar"}
+        </h1>
         <p className="type-body text-text-muted">
-          Es gratis y no necesitás crear contraseña. Cuidamos que no entren inmobiliarias ni spam.
+          {publishing
+            ? "Lo que cargaste está guardado. Es gratis y no necesitás crear contraseña."
+            : "Es gratis y no necesitás crear contraseña. Cuidamos que no entren inmobiliarias ni spam."}
         </p>
       </div>
       <LoginOptions

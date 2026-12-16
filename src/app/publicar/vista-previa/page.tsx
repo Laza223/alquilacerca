@@ -4,6 +4,7 @@ import { ListingDetail } from "@/components/listing/listing-detail";
 import { PreviewActions, PreviewBanner } from "@/components/publish/preview-actions";
 import { getDb } from "@/db/client";
 import { getListingPreview } from "@/modules/listings/public";
+import { listDraftPhotos } from "@/modules/media/uploads";
 import { PUBLISH_STEP_PATHS } from "@/modules/listings/validation";
 import { loadStep } from "../_lib/context";
 
@@ -15,13 +16,21 @@ export const metadata: Metadata = { title: "Publicar: vista previa", robots: { i
  */
 export default async function PreviewPage() {
   const { listing } = await loadStep("preview");
-  const detail = await getListingPreview(getDb(), listing.id);
+  const [detail, photos] = await Promise.all([
+    getListingPreview(getDb(), listing.id),
+    listDraftPhotos(getDb(), listing.id),
+  ]);
   if (!detail) redirect(PUBLISH_STEP_PATHS.location);
+  const pendingPhotoIds = photos.filter((p) => p.status === "pending").map((p) => p.id);
   return (
     <div className="flex flex-1 flex-col pb-40">
       <PreviewBanner />
       <ListingDetail listing={detail} nearbyFeatured={[]} similar={[]} mode="preview" />
-      <PreviewActions listingId={listing.id} propertyType={listing.propertyType} />
+      <PreviewActions
+        listingId={listing.id}
+        propertyType={listing.propertyType}
+        pendingPhotoIds={pendingPhotoIds}
+      />
     </div>
   );
 }

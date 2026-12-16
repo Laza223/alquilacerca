@@ -7,6 +7,7 @@ import {
   DRAFT_COOKIE,
   findCurrentListing,
   getDraftProgress,
+  needsLoginToContinue,
   parseDraftCookie,
   type DraftViewer,
   type ListingRow,
@@ -34,6 +35,19 @@ export function pathForSubmitted(listing: Pick<ListingRow, "status">): string | 
   return null;
 }
 
+/** Entrar y volver a la publicación que se estaba cargando. */
+export const LOGIN_TO_CONTINUE = `/ingresar?volver=${encodeURIComponent("/publicar/continuar")}`;
+
+/** A dónde ir sin publicación a la vista: al inicio, salvo que solo haya vencido la sesión. */
+export async function pathWithoutListing(viewer: DraftViewer): Promise<string> {
+  return (await needsLoginToContinue(getDb(), viewer)) ? LOGIN_TO_CONTINUE : "/publicar";
+}
+
+/** Si la publicación sigue ahí y solo venció la sesión, manda a entrar antes de seguir. */
+export async function requireLoginIfExpired(viewer: DraftViewer): Promise<void> {
+  if (await needsLoginToContinue(getDb(), viewer)) redirect(LOGIN_TO_CONTINUE);
+}
+
 export type StepContext = {
   listing: ListingRow;
   progress: DraftProgress;
@@ -49,7 +63,7 @@ export async function loadStep(step: PublishStep): Promise<StepContext> {
   const { viewer, user } = await readViewer();
   const db = getDb();
   const listing = await findCurrentListing(db, viewer);
-  if (!listing) redirect("/publicar");
+  if (!listing) redirect(await pathWithoutListing(viewer));
   const submitted = pathForSubmitted(listing);
   if (submitted) redirect(submitted);
   const progress = await getDraftProgress(db, listing);

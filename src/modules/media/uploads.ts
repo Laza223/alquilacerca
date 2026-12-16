@@ -34,6 +34,8 @@ export const requestUploadSchema = z.object({
   /** Plan B: la foto original, porque el celular no la pudo comprimir. */
   original: z.boolean().default(false),
   turnstileToken: z.string().max(2048).nullish(),
+  /** Al reintentar: el permiso anterior de esta misma foto, que quedó a medias. */
+  replaces: z.uuid().nullish(),
 });
 
 export type UploadError = {
@@ -147,6 +149,9 @@ export async function requestUpload(
     }
   }
 
+  // Recién acá: la fila que se reemplaza es la prueba de que la verificación ya se pasó.
+  if (data.replaces) await discardPendingPhotos(deps, listing, [data.replaces]);
+
   const photoId = randomUUID();
   const storageKey = photoStorageKey(listing.id, photoId);
   const outcome = await db.transaction(async (tx) => {
@@ -209,6 +214,26 @@ async function discardPhoto(deps: UploadDeps, photo: { id: string; storageKey: s
   await deps.db.delete(listingPhotos).where(eq(listingPhotos.id, photo.id));
 }
 
+export type DiscardResult = {
+  removed: number;
+  ready: { id: string; storageKey: string; width: number; height: number }[];
+};
+
+/**
+ * Borra un archivo que ninguna fila señala: se descartó el permiso (desde otra pestaña o
+ * dispositivo) mientras la foto todavía subía, y ninguna limpieza lo encontraría después.
+ */
+async function deleteUnreferenced(deps: UploadDeps, storageKey: string): Promise<boolean> {
+  const [row] = await deps.db
+    .select({ id: listingPhotos.id })
+    .from(listingPhotos)
+    .where(eq(listingPhotos.storageKey, storageKey))
+    .limit(1);
+  if (row) return false;
+  await deps.storage.delete(storageKey);
+  return true;
+}
+
 export async function confirmUpload(
   deps: UploadDeps,
   listing: ListingRow,
@@ -223,7 +248,10 @@ export async function confirmUpload(
     .select()
     .from(listingPhotos)
     .where(and(eq(listingPhotos.id, photoId), eq(listingPhotos.listingId, listing.id)));
-  if (!photo) return fail(404, "not_found", "No encontramos la foto.");
+  if (!photo) {
+    await deleteUnreferenced(deps, photoStorageKey(listing.id, photoId));
+    return fail(404, "not_found", "No encontramos la foto.");
+  }
   if (photo.status === "ready") {
     return {
       ok: true,
@@ -255,10 +283,15 @@ export async function confirmUpload(
   }
   if (clean.rewritten) await deps.storage.put(photo.storageKey, clean.rewritten, "image/jpeg");
 
-  await deps.db
+  const updated = await deps.db
     .update(listingPhotos)
     .set({ status: "ready", width: clean.width, height: clean.height, bytes: clean.bytes })
-    .where(and(eq(listingPhotos.id, photo.id), eq(listingPhotos.status, "pending")));
+    .where(and(eq(listingPhotos.id, photo.id), eq(listingPhotos.status, "pending")))
+    .returning({ id: listingPhotos.id });
+  // Sin fila para marcar: o la confirmó otro pedido a la vez, o la descartaron mientras tanto.
+  if (!updated.length && (await deleteUnreferenced(deps, photo.storageKey))) {
+    return fail(404, "not_found", "No encontramos la foto.");
+  }
   await deps.db.update(listings).set({ updatedAt: new Date() }).where(eq(listings.id, listing.id));
   return {
     ok: true,
@@ -349,6 +382,39 @@ export async function deletePhoto(
   await deps.db.delete(listingPhotos).where(eq(listingPhotos.id, photo.id));
   await deps.db.update(listings).set({ updatedAt: new Date() }).where(eq(listings.id, listing.id));
   return { ok: true };
+}
+
+/**
+ * Borra fotos que quedaron a medias (se cortó la subida o se recargó la página): ocupan lugar del
+ * tope y no se ven, así que nadie las puede borrar a mano. Solo borra las `pending` que se piden;
+ * las que mientras tanto terminaron de confirmarse se devuelven en `ready`.
+ */
+export async function discardPendingPhotos(
+  deps: Pick<UploadDeps, "db" | "storage">,
+  listing: ListingRow,
+  photoIds: readonly string[],
+): Promise<DiscardResult> {
+  const ids = photoIds.filter((id) => z.uuid().safeParse(id).success);
+  if (!ids.length || !photosEditable(listing) || (await frozenBySuspension(deps.db, listing))) {
+    return { removed: 0, ready: [] };
+  }
+  const photos = await deps.db
+    .select()
+    .from(listingPhotos)
+    .where(and(eq(listingPhotos.listingId, listing.id), inArray(listingPhotos.id, ids)));
+  const removed = await deletePhotoRows(
+    deps,
+    photos.filter((photo) => photo.status === "pending"),
+  );
+  const ready = photos
+    .filter((photo) => photo.status === "ready")
+    .map(({ id, storageKey, width, height }) => ({
+      id,
+      storageKey,
+      width: width ?? 0,
+      height: height ?? 0,
+    }));
+  return { removed, ready };
 }
 
 /** Para borrar varias de una vez (limpiezas). */

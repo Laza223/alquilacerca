@@ -14,6 +14,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { actionErrorMessage } from "@/lib/action-errors";
 
 /**
  * P-54: confirmar "Ya lo alquilé". Confirmación corta y, después, un agradecimiento. Es la acción
@@ -40,10 +41,9 @@ export function MarkRentedSheet({
   async function confirm() {
     setPending(true);
     setError(null);
-    const result = await ownerListingAction({ listingId, action: "mark_rented" }).catch(() => ({
-      ok: false as const,
-      message: "Sin conexión. Probá de nuevo cuando vuelva.",
-    }));
+    const result = await ownerListingAction({ listingId, action: "mark_rented" }).catch(
+      (caught) => ({ ok: false as const, message: actionErrorMessage(caught) }),
+    );
     setPending(false);
     if (!result.ok) {
       setError(result.message);

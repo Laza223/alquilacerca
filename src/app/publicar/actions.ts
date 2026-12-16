@@ -35,14 +35,24 @@ import {
   type FieldErrors,
 } from "@/modules/listings/validation";
 import { getStorage } from "@/modules/media/storage";
-import { deletePhoto, reorderPhotos } from "@/modules/media/uploads";
+import {
+  deletePhoto,
+  discardPendingPhotos,
+  reorderPhotos,
+  type DiscardResult,
+} from "@/modules/media/uploads";
 import { notificationDeps } from "@/modules/notifications/deps";
 import { paymentDeps } from "@/modules/payments/deps";
 import { claimGiftPublication } from "@/modules/payments/gift";
 import { createOrder } from "@/modules/payments/orders";
 import { ownerListingPath } from "@/app/mi-cuenta/avisos/paths";
 import { draftCookieOptions } from "./_lib/cookies";
-import { pathForSubmitted, readViewer } from "./_lib/context";
+import {
+  LOGIN_TO_CONTINUE,
+  pathForSubmitted,
+  readViewer,
+  requireLoginIfExpired,
+} from "./_lib/context";
 
 export type StepActionResult = { ok: true; next: string } | { ok: false; fieldErrors: FieldErrors };
 
@@ -54,6 +64,8 @@ const LOST: StepActionResult = {
 async function editableListing(): Promise<ListingRow | null> {
   const { viewer } = await readViewer();
   const listing = await findCurrentListing(getDb(), viewer);
+  // Con la sesión vencida no está "perdida": se manda a entrar en vez de decir que no aparece.
+  if (!listing) await requireLoginIfExpired(viewer);
   return listing && listing.status === "draft" ? listing : null;
 }
 
@@ -82,6 +94,8 @@ export async function chooseTypeAction(input: {
   const db = getDb();
   const { viewer, user } = await readViewer();
   const current = input.fresh ? null : await findCurrentListing(db, viewer);
+  // Sin sesión no se arranca otra por encima de la que está a medias.
+  if (!input.fresh && !current) await requireLoginIfExpired(viewer);
   if (current?.status === "draft") {
     return toResult(await saveTypeStep(db, current, parsed.data), PUBLISH_STEP_PATHS.location);
   }
@@ -127,9 +141,7 @@ export async function saveStepAction(step: SavableStep, input: unknown): Promise
 /** Paso 7: datos del dueño. Pide sesión y asocia el borrador si todavía no tenía dueño. */
 export async function saveOwnerAction(input: unknown): Promise<StepActionResult> {
   const { viewer, user } = await readViewer();
-  if (!user) {
-    return { ok: false, fieldErrors: { _form: "Ingresá con tu email para seguir." } };
-  }
+  if (!user) redirect(LOGIN_TO_CONTINUE);
   const db = getDb();
   const listing = await findCurrentListing(db, viewer);
   if (!listing || listing.status !== "draft") return LOST;
@@ -156,12 +168,22 @@ export async function deletePhotoAction(photoId: string): Promise<{ ok: boolean 
   return deletePhoto({ db: getDb(), storage: getStorage() }, listing, photoId);
 }
 
+const photoIdsSchema = z.array(z.uuid()).max(100);
+
+/** Al volver a Fotos: borra las que quedaron a medias de una visita anterior. */
+export async function discardPendingPhotosAction(ids: unknown): Promise<DiscardResult> {
+  const listing = await editableListing();
+  const parsed = photoIdsSchema.safeParse(ids);
+  if (!listing || !parsed.success) return { removed: 0, ready: [] };
+  return discardPendingPhotos({ db: getDb(), storage: getStorage() }, listing, parsed.data);
+}
+
 export type SubmitActionResult = { ok: false; message: string };
 
 /** Vista previa: "Continuar". Corre los controles y lleva a pagar o a "En revisión". */
 export async function submitListingAction(): Promise<SubmitActionResult> {
   const { viewer, user } = await readViewer();
-  if (!user) redirect(PUBLISH_STEP_PATHS.owner);
+  if (!user) redirect(LOGIN_TO_CONTINUE);
   const db = getDb();
   const listing = await findCurrentListing(db, viewer);
   if (!listing) redirect("/publicar");
@@ -177,7 +199,11 @@ export async function submitListingAction(): Promise<SubmitActionResult> {
   }
   if (result.reason === "incomplete") {
     if (result.step === "photos") {
-      return { ok: false, message: "Esperá a que termine de subir al menos una foto." };
+      // Si hubiera una subiendo, la vista previa habría esperado antes de llamar.
+      return {
+        ok: false,
+        message: "Todavía no hay ninguna foto subida. Volvé a Fotos y elegilas de nuevo.",
+      };
     }
     redirect(PUBLISH_STEP_PATHS[result.step]);
   }
@@ -213,7 +239,7 @@ export async function startCheckoutAction(input: unknown): Promise<CheckoutActio
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "invalid", message: CHECKOUT_MESSAGES.invalid };
   const { viewer, user } = await readViewer();
-  if (!user) redirect(PUBLISH_STEP_PATHS.owner);
+  if (!user) redirect(LOGIN_TO_CONTINUE);
   const listing = await findCurrentListing(getDb(), viewer);
   if (!listing || listing.ownerId !== user.id) {
     return { ok: false, reason: "lost", message: CHECKOUT_MESSAGES.lost };
@@ -272,7 +298,7 @@ export async function claimGiftAction(input: unknown): Promise<GiftActionResult>
   });
   if (!giftSchema.safeParse(input).success) return fail("invalid");
   const { viewer, user } = await readViewer();
-  if (!user) redirect(PUBLISH_STEP_PATHS.owner);
+  if (!user) redirect(LOGIN_TO_CONTINUE);
   const listing = await findCurrentListing(getDb(), viewer);
   if (!listing || listing.ownerId !== user.id) return fail("lost");
   if (listing.status !== "pending_payment") redirect(pathForSubmitted(listing) ?? "/publicar");

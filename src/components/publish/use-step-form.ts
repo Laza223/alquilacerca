@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { secondsSince, track } from "@/components/tracking/track";
+import { actionErrorMessage, classifyActionError } from "@/lib/action-errors";
 import type { FieldErrors, PublishStep } from "@/modules/listings/validation";
 import { usePublishFlow, type FlowSaveResult } from "./publish-flow";
 
@@ -120,9 +121,16 @@ export function useStepForm<T extends Record<string, unknown>>(options: Options<
     let result: FlowSaveResult;
     try {
       result = await save(valuesRef.current);
-    } catch {
-      // Una acción del servidor que no llega es un corte de conexión.
-      waitForConnection();
+    } catch (caught) {
+      const message = actionErrorMessage(caught);
+      // Solo sin conexión tiene sentido esperar: si no, nunca llegaría el aviso de que volvió.
+      if (classifyActionError(caught) === "offline") {
+        waitForConnection();
+        return;
+      }
+      setPending(false);
+      setErrors({ _form: message });
+      setRejections((count) => count + 1);
       return;
     }
     if (!result.ok) {
