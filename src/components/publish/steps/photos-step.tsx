@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { secondsSince, track } from "@/components/tracking/track";
 import { PUBLISH_STEP_PATHS } from "@/modules/listings/validation";
 import { PhotoUploader, type UploaderPhoto } from "../photo-uploader";
@@ -13,22 +13,30 @@ export function PhotosStep({
   listingId,
   propertyType,
   photos,
-  hasServerPhotos,
+  pendingPhotoIds,
   maxPhotos,
   turnstileSiteKey,
 }: {
   listingId: string;
   propertyType: string;
   photos: UploaderPhoto[];
-  hasServerPhotos: boolean;
+  pendingPhotoIds: string[];
   maxPhotos: number;
   turnstileSiteKey: string;
 }) {
   const router = useRouter();
   const flow = usePublishFlow();
   const editing = flow.mode === "edit";
-  const [count, setCount] = useState(photos.length);
+  // `total` cuenta también las que están subiendo; `ready`, las que el servidor ya tiene listas.
+  const [{ total, ready }, setCounts] = useState({ total: photos.length, ready: photos.length });
+  const onCountChange = useCallback(
+    (nextTotal: number, nextReady: number) => setCounts({ total: nextTotal, ready: nextReady }),
+    [],
+  );
   const [waiting, setWaiting] = useState(false);
+  // La espera de las fotos se corta al salir: si no, envía o cambia de pantalla por su cuenta.
+  const stopWaiting = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopWaiting.current?.(), []);
   const startedAt = useRef(0);
   useEffect(() => {
     startedAt.current = Date.now();
@@ -47,7 +55,7 @@ export function PhotosStep({
       primary={{
         label: "Continuar al título",
         editLabel: "Listo",
-        disabled: count === 0,
+        disabled: total === 0,
         pending: waiting,
         pendingLabel: "Preparando tus fotos…",
         onClick: () => {
@@ -61,17 +69,18 @@ export function PhotosStep({
               step: "photos",
               property_type: propertyType,
               seconds: secondsSince(startedAt.current),
-              photos: count,
+              photos: total,
             });
             router.push(PUBLISH_STEP_PATHS.title);
           };
           // El paso siguiente pide que el servidor ya conozca al menos una foto. Si todas están
           // todavía preparándose en el celular, se espera solo a la primera.
-          if (photos.length > 0 || registeredCount(uploadQueue.getSnapshot(), listingId) > 0) {
+          if (ready > 0 || registeredCount(uploadQueue.getSnapshot(), listingId) > 0) {
             next();
             return;
           }
           setWaiting(true);
+          stopWaiting.current?.();
           const stop = uploadQueue.subscribe(() => {
             const snapshot = uploadQueue.getSnapshot();
             const allFailed = snapshot.items.every(
@@ -85,16 +94,17 @@ export function PhotosStep({
               setWaiting(false);
             }
           });
+          stopWaiting.current = stop;
         },
       }}
     >
       <PhotoUploader
         listingId={listingId}
         initialPhotos={photos}
-        hasServerPhotos={hasServerPhotos}
+        pendingPhotoIds={pendingPhotoIds}
         maxPhotos={maxPhotos}
         turnstileSiteKey={turnstileSiteKey}
-        onCountChange={setCount}
+        onCountChange={onCountChange}
       />
     </StepFrame>
   );

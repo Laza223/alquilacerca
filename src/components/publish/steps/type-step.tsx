@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { secondsSince, track } from "@/components/tracking/track";
 import { cn } from "cn";
 import { chooseTypeAction } from "@/app/publicar/actions";
+import { actionErrorMessage } from "@/lib/action-errors";
 import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES, type PropertyType } from "@/modules/listings/labels";
 import { usePublishFlow } from "../publish-flow";
 import { StepFrame } from "../step-frame";
@@ -65,8 +66,8 @@ export function TypeStep({
         seconds: secondsSince(startedAt.current),
       });
       router.push(result.next);
-    } catch {
-      setError("Sin conexión. Elegí de nuevo cuando vuelva la conexión.");
+    } catch (caught) {
+      setError(actionErrorMessage(caught));
       setPending(false);
     }
   }

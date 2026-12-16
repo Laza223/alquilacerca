@@ -6,7 +6,7 @@ import { sendDraftResumeEmail } from "@/modules/listings/draft-emails";
 import { claimDraft, findCurrentListing, getDraftProgress } from "@/modules/listings/drafts";
 import { PUBLISH_STEP_PATHS } from "@/modules/listings/validation";
 import { notificationDeps } from "@/modules/notifications/deps";
-import { pathForSubmitted, readViewer } from "../_lib/context";
+import { pathForSubmitted, pathWithoutListing, readViewer } from "../_lib/context";
 
 export const metadata: Metadata = { title: "Seguir con mi publicación", robots: { index: false } };
 
@@ -19,7 +19,7 @@ export default async function ContinuePage() {
   const { viewer, user } = await readViewer();
   const db = getDb();
   let listing = await findCurrentListing(db, viewer);
-  if (!listing) redirect("/publicar");
+  if (!listing) redirect(await pathWithoutListing(viewer));
 
   if (user && !listing.ownerId && (await claimDraft(db, listing, viewer))) {
     const listingId = listing.id;

@@ -9,7 +9,7 @@ import { HighlightBadge } from "@/components/ui/badge";
 import { guidePath } from "@/content/guides";
 import { formatMoney } from "@/lib/money";
 import { faqJsonLd, MAIN_ZONE, pageRobots } from "@/lib/seo";
-import { findCurrentListing } from "@/modules/listings/drafts";
+import { findCurrentListing, isResumable, needsLoginToContinue } from "@/modules/listings/drafts";
 import { founderSpotsLeft, lowestPublishedPrice } from "@/modules/payments/plan-view";
 import { readViewer } from "./_lib/context";
 
@@ -88,6 +88,9 @@ export default async function PublishStartPage({
   const db = getDb();
   const current = await findCurrentListing(db, viewer);
   const notice = enlace ? LINK_NOTICES[enlace] : undefined;
+  // Una ya publicada no tiene nada que "seguir"; una con la sesión vencida, sí.
+  const resumable =
+    (current !== null && isResumable(current)) || (await needsLoginToContinue(db, viewer));
   const [fromPrice, founder] = await Promise.all([
     lowestPublishedPrice(db),
     current?.localityId ? founderSpotsLeft(db, current.localityId) : Promise.resolve(null),
@@ -113,7 +116,7 @@ export default async function PublishStartPage({
       ) : null}
 
       <div className="flex flex-col gap-2.5">
-        {current ? (
+        {resumable ? (
           <>
             <Button asChild block>
               <Link href="/publicar/continuar">Seguir con mi publicación</Link>

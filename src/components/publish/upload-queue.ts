@@ -39,7 +39,13 @@ export type UploadItem = {
   photo: ConfirmedPhoto | null;
 };
 
-type Internal = UploadItem & { file: File; blob: Blob | null; original: boolean };
+type Internal = UploadItem & {
+  file: File;
+  blob: Blob | null;
+  original: boolean;
+  /** Ya se reintentó solo porque el servidor pidió la verificación de nuevo. */
+  verificationRetried: boolean;
+};
 
 export type QueueSnapshot = {
   items: readonly UploadItem[];
@@ -66,6 +72,8 @@ let offline = false;
 const running = new Set<string>();
 /** Avisos que ya tienen al menos una foto aceptada: ya no piden verificación. */
 const verifiedListings = new Set<string>();
+/** Fotos borradas en esta visita: la pantalla guardada en el navegador todavía puede traerlas. */
+const forgotten = new Set<string>();
 let tokenProvider: (() => Promise<string | null>) | null = null;
 const listeners = new Set<() => void>();
 const completedListeners = new Set<(photo: ConfirmedPhoto, listingId: string) => void>();
@@ -145,8 +153,9 @@ async function postJson(url: string, body?: unknown): Promise<Record<string, unk
     const code = typeof data.code === "string" ? data.code : undefined;
     const message =
       typeof data.message === "string" ? data.message : "No se pudo subir. Probá de nuevo.";
-    // Permiso vencido o verificación fallida se arreglan reintentando; el resto, no.
-    const retryable = response.status >= 500 || code === "captcha" || code === "missing";
+    // Permiso vencido, fila borrada o verificación fallida se arreglan reintentando; el resto, no.
+    const retryable =
+      response.status >= 500 || ["captcha", "missing", "not_found"].includes(code ?? "");
     throw new UploadError(message, retryable, code);
   }
   return data;
@@ -206,10 +215,34 @@ async function prepare(item: Internal): Promise<{ blob: Blob; original: boolean 
   }
 }
 
+/** Códigos de la confirmación que significan que ese permiso no sirve y hay que subir de nuevo. */
+const UPLOAD_AGAIN = new Set(["missing", "not_found", "size_mismatch"]);
+
+async function confirm(photoId: string, listingId: string): Promise<ConfirmedPhoto> {
+  const data = await postJson(`/api/uploads/${photoId}`, { listingId });
+  return data.photo as ConfirmedPhoto;
+}
+
+function finish(localId: string, listingId: string, photo: ConfirmedPhoto) {
+  patch(localId, { status: "done", photo, blob: null });
+  for (const listener of completedListeners) listener(photo, listingId);
+}
+
 async function runUpload(localId: string) {
   const start = find(localId);
   if (!start) return;
   try {
+    // Un intento anterior llegó a pedir permiso: puede que la foto ya esté y se haya perdido solo
+    // la respuesta. Subirla otra vez la duplicaría.
+    if (start.photoId) {
+      patch(localId, { status: "confirming", progress: 1 });
+      try {
+        finish(localId, start.listingId, await confirm(start.photoId, start.listingId));
+        return;
+      } catch (error) {
+        if (!(error instanceof UploadError && UPLOAD_AGAIN.has(error.code ?? ""))) throw error;
+      }
+    }
     const { blob, original } = await prepare(start);
     patch(localId, { status: "uploading", progress: 0 });
 
@@ -221,22 +254,35 @@ async function runUpload(localId: string) {
       bytes: blob.size,
       original,
       turnstileToken,
+      replaces: start.photoId,
     });
     verifiedListings.add(start.listingId);
     const photoId = String(permit.photoId);
+    // El anterior quedó reemplazado: una pantalla armada antes no tiene que contarlo como pendiente.
+    if (start.photoId) forgotten.add(start.photoId);
     patch(localId, { photoId });
     const upload = permit.upload as { url: string; headers: Record<string, string> };
 
     await putFile(upload, blob, (value) => patch(localId, { progress: value }));
     patch(localId, { status: "confirming", progress: 1 });
 
-    const confirmed = await postJson(`/api/uploads/${photoId}`, { listingId: start.listingId });
-    const photo = confirmed.photo as ConfirmedPhoto;
-    patch(localId, { status: "done", photo, blob: null });
-    for (const listener of completedListeners) listener(photo, start.listingId);
+    finish(localId, start.listingId, await confirm(photoId, start.listingId));
   } catch (error) {
     const known = error instanceof UploadError ? error : null;
-    if (known?.code === "captcha") verifiedListings.delete(start.listingId);
+    // El servidor la rechazó y borró su fila: ese permiso ya no ocupa lugar.
+    if (known?.code === "invalid_image" || known?.code === "size_mismatch") {
+      const rejected = find(localId)?.photoId;
+      if (rejected) forgotten.add(rejected);
+      patch(localId, { photoId: null });
+    }
+    if (known?.code === "captcha") {
+      verifiedListings.delete(start.listingId);
+      // El navegador creía tenerla pasada y el servidor ya no: se consigue y se reintenta, una vez.
+      if (!start.verificationRetried) {
+        patch(localId, { status: "waiting", progress: 0, verificationRetried: true });
+        return;
+      }
+    }
     // Se registran los rechazos del servidor y lo inesperado. No los cortes de red ni la
     // compresión, que ya se registró en `prepare`.
     if (!known || known.code) {
@@ -294,6 +340,7 @@ export const uploadQueue = {
       file,
       blob: null,
       original: false,
+      verificationRetried: false,
     }));
     items = [...items, ...added];
     publish();
@@ -302,15 +349,59 @@ export const uploadQueue = {
   retry(localId: string) {
     const item = find(localId);
     if (!item || item.status !== "error") return;
-    patch(localId, { status: "waiting", error: null, progress: 0 });
+    patch(localId, { status: "waiting", error: null, progress: 0, verificationRetried: false });
     pump();
   },
-  remove(localId: string) {
+  /** Saca una foto de la fila. Devuelve su permiso, si tenía, para borrarlo en el servidor. */
+  remove(localId: string): string | null {
     const item = find(localId);
-    if (!item || running.has(localId)) return;
+    if (!item || running.has(localId)) return null;
     URL.revokeObjectURL(item.previewUrl);
     items = items.filter((other) => other.localId !== localId);
     publish();
+    return item.photoId;
+  },
+  /**
+   * "Quitar" una que no se subió. Solo queda anotada si el servidor la borró. Sin conexión se
+   * vuelve a pedir apenas vuelve; si no llega a pasar, la limpieza al entrar a Fotos la levanta.
+   */
+  discard(localId: string, deleteOnServer: (photoId: string) => Promise<{ ok: boolean }>) {
+    const photoId = uploadQueue.remove(localId);
+    if (!photoId) return;
+    const attempt = () => {
+      deleteOnServer(photoId)
+        .then((result) => {
+          if (result.ok) uploadQueue.forget(photoId);
+        })
+        .catch(() => {
+          if (typeof window !== "undefined") {
+            window.addEventListener("online", attempt, { once: true });
+          }
+        });
+    };
+    attempt();
+  },
+  /**
+   * El servidor ya tiene listas estas fotos. Si alguna figuraba fallida es porque se perdió solo la
+   * respuesta: queda como subida, sin botones que la puedan borrar por error.
+   */
+  settle(ready: readonly ConfirmedPhoto[]) {
+    for (const item of items) {
+      if (item.status !== "error") continue;
+      const photo = ready.find((other) => other.id === item.photoId);
+      if (!photo) continue;
+      patch(item.localId, { error: null });
+      finish(item.localId, item.listingId, photo);
+    }
+  },
+  /** Una foto ya subida que se borró: sale de la fila y no vuelve a aparecer. */
+  forget(photoId: string) {
+    forgotten.add(photoId);
+    items = items.filter((item) => item.photoId !== photoId && item.photo?.id !== photoId);
+    publish();
+  },
+  isForgotten(photoId: string): boolean {
+    return forgotten.has(photoId);
   },
   /** El aviso ya tiene fotos aceptadas (vienen del servidor): no hace falta verificar de nuevo. */
   markVerified(listingId: string) {
@@ -348,6 +439,22 @@ export function useUploadQueue(): QueueSnapshot {
     uploadQueue.getSnapshot,
     () => SERVER_SNAPSHOT,
   );
+}
+
+/**
+ * Se cumple cuando no queda ninguna foto en camino (las que fallaron no se esperan). `null` si no
+ * hay nada que esperar. Se usa antes de salir del sitio, que es cuando la fila se pierde.
+ */
+export function waitForUploads(): Promise<void> | null {
+  const busy = () => items.some((item) => item.status !== "done" && item.status !== "error");
+  if (!busy()) return null;
+  return new Promise((resolve) => {
+    const stop = uploadQueue.subscribe(() => {
+      if (busy()) return;
+      stop();
+      resolve();
+    });
+  });
 }
 
 /** Fotos del aviso que el servidor ya conoce (con permiso dado), terminadas o no. */

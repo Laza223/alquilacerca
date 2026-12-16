@@ -12,7 +12,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, inArray, isNotNull, isNull, max, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Database } from "@/db/client";
+import type { Database, Executor } from "@/db/client";
 import { listingPhotos, listings } from "@/db/schema";
 import type { TurnstileVerifier } from "@/lib/turnstile";
 import { isUserBanned } from "@/modules/auth/banned";
@@ -34,6 +34,8 @@ export const requestUploadSchema = z.object({
   /** Plan B: la foto original, porque el celular no la pudo comprimir. */
   original: z.boolean().default(false),
   turnstileToken: z.string().max(2048).nullish(),
+  /** Al reintentar: el permiso anterior de esta misma foto, que quedó a medias. */
+  replaces: z.uuid().nullish(),
 });
 
 export type UploadError = {
@@ -147,6 +149,9 @@ export async function requestUpload(
     }
   }
 
+  // Recién acá: la fila que se reemplaza es la prueba de que la verificación ya se pasó.
+  if (data.replaces) await discardPendingPhotos(deps, listing, [data.replaces]);
+
   const photoId = randomUUID();
   const storageKey = photoStorageKey(listing.id, photoId);
   const outcome = await db.transaction(async (tx) => {
@@ -209,6 +214,26 @@ async function discardPhoto(deps: UploadDeps, photo: { id: string; storageKey: s
   await deps.db.delete(listingPhotos).where(eq(listingPhotos.id, photo.id));
 }
 
+export type DiscardResult = {
+  removed: number;
+  ready: { id: string; storageKey: string; width: number; height: number }[];
+};
+
+/**
+ * Borra un archivo que ninguna fila señala: se descartó el permiso (desde otra pestaña o
+ * dispositivo) mientras la foto todavía subía, y ninguna limpieza lo encontraría después.
+ */
+async function deleteUnreferenced(deps: UploadDeps, storageKey: string): Promise<boolean> {
+  const [row] = await deps.db
+    .select({ id: listingPhotos.id })
+    .from(listingPhotos)
+    .where(eq(listingPhotos.storageKey, storageKey))
+    .limit(1);
+  if (row) return false;
+  await deps.storage.delete(storageKey);
+  return true;
+}
+
 export async function confirmUpload(
   deps: UploadDeps,
   listing: ListingRow,
@@ -223,7 +248,10 @@ export async function confirmUpload(
     .select()
     .from(listingPhotos)
     .where(and(eq(listingPhotos.id, photoId), eq(listingPhotos.listingId, listing.id)));
-  if (!photo) return fail(404, "not_found", "No encontramos la foto.");
+  if (!photo) {
+    await deleteUnreferenced(deps, photoStorageKey(listing.id, photoId));
+    return fail(404, "not_found", "No encontramos la foto.");
+  }
   if (photo.status === "ready") {
     return {
       ok: true,
@@ -255,10 +283,15 @@ export async function confirmUpload(
   }
   if (clean.rewritten) await deps.storage.put(photo.storageKey, clean.rewritten, "image/jpeg");
 
-  await deps.db
+  const updated = await deps.db
     .update(listingPhotos)
     .set({ status: "ready", width: clean.width, height: clean.height, bytes: clean.bytes })
-    .where(and(eq(listingPhotos.id, photo.id), eq(listingPhotos.status, "pending")));
+    .where(and(eq(listingPhotos.id, photo.id), eq(listingPhotos.status, "pending")))
+    .returning({ id: listingPhotos.id });
+  // Sin fila para marcar: o la confirmó otro pedido a la vez, o la descartaron mientras tanto.
+  if (!updated.length && (await deleteUnreferenced(deps, photo.storageKey))) {
+    return fail(404, "not_found", "No encontramos la foto.");
+  }
   await deps.db.update(listings).set({ updatedAt: new Date() }).where(eq(listings.id, listing.id));
   return {
     ok: true,
@@ -351,9 +384,49 @@ export async function deletePhoto(
   return { ok: true };
 }
 
+/**
+ * Borra fotos que quedaron a medias (se cortó la subida o se recargó la página): ocupan lugar del
+ * tope y no se ven, así que nadie las puede borrar a mano. Solo borra las `pending` que se piden;
+ * las que mientras tanto terminaron de confirmarse se devuelven en `ready`.
+ */
+export async function discardPendingPhotos(
+  deps: Pick<UploadDeps, "db" | "storage">,
+  listing: ListingRow,
+  photoIds: readonly string[],
+): Promise<DiscardResult> {
+  const ids = photoIds.filter((id) => z.uuid().safeParse(id).success);
+  if (!ids.length || !photosEditable(listing) || (await frozenBySuspension(deps.db, listing))) {
+    return { removed: 0, ready: [] };
+  }
+  const requested = and(eq(listingPhotos.listingId, listing.id), inArray(listingPhotos.id, ids));
+  // Con las filas tomadas, una confirmación que llegue en el medio espera y después no encuentra
+  // nada que marcar: nunca se borra una foto que ya se le dio por buena a alguien.
+  const removed = await deps.db.transaction(async (tx) => {
+    const pending = await tx
+      .select({ id: listingPhotos.id, storageKey: listingPhotos.storageKey })
+      .from(listingPhotos)
+      .where(and(requested, eq(listingPhotos.status, "pending")))
+      .for("update");
+    return deletePhotoRows({ db: tx, storage: deps.storage }, pending);
+  });
+  const ready = await deps.db
+    .select()
+    .from(listingPhotos)
+    .where(and(requested, eq(listingPhotos.status, "ready")));
+  return {
+    removed,
+    ready: ready.map(({ id, storageKey, width, height }) => ({
+      id,
+      storageKey,
+      width: width ?? 0,
+      height: height ?? 0,
+    })),
+  };
+}
+
 /** Para borrar varias de una vez (limpiezas). */
 export async function deletePhotoRows(
-  deps: Pick<UploadDeps, "db" | "storage">,
+  deps: { db: Executor; storage: ObjectStorage },
   photos: { id: string; storageKey: string }[],
 ): Promise<number> {
   let deleted = 0;

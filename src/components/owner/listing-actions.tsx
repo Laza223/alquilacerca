@@ -37,6 +37,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { actionErrorMessage } from "@/lib/action-errors";
 import type { OwnerAction, OwnerPhase } from "@/modules/listings/owner";
 import { MarkRentedSheet } from "./mark-rented-sheet";
 
@@ -49,11 +50,6 @@ type Props = {
   path: string | null;
 };
 
-const OFFLINE: PanelActionResult = {
-  ok: false,
-  message: "Sin conexión. Probá de nuevo cuando vuelva.",
-};
-
 /** Acciones de P-51 según el estado del aviso. La más importante va primero y grande. */
 export function ListingActions({ listingId, title, phase, actions, path }: Props) {
   const router = useRouter();
@@ -64,7 +60,9 @@ export function ListingActions({ listingId, title, phase, actions, path }: Props
   async function run(action: "pause" | "resume" | "republish") {
     setPending(action);
     setError(null);
-    const result = await ownerListingAction({ listingId, action }).catch(() => OFFLINE);
+    const result = await ownerListingAction({ listingId, action }).catch(
+      (caught): PanelActionResult => ({ ok: false, message: actionErrorMessage(caught) }),
+    );
     setPending(null);
     if (!result.ok) setError(result.message);
     router.refresh();
@@ -217,7 +215,9 @@ function DeleteSheet({ listingId, draft }: { listingId: string; draft: boolean }
   async function confirm() {
     setPending(true);
     setError(null);
-    const result = await ownerListingAction({ listingId, action: "delete" }).catch(() => OFFLINE);
+    const result = await ownerListingAction({ listingId, action: "delete" }).catch(
+      (caught): PanelActionResult => ({ ok: false, message: actionErrorMessage(caught) }),
+    );
     if (!result.ok) {
       setPending(false);
       setError(result.message);

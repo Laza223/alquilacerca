@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/drawer";
 import { submitListingAction, type SubmitActionResult } from "@/app/publicar/actions";
 import { secondsSince, track } from "@/components/tracking/track";
+import { actionErrorMessage } from "@/lib/action-errors";
 import { PUBLISH_STEP_PATHS } from "@/modules/listings/validation";
 import { ProgressBar } from "./step-frame";
 import { unfinishedFor, uploadQueue, useUploadQueue } from "./upload-queue";
@@ -49,18 +50,27 @@ export function PreviewBanner() {
 export function PreviewActions({
   listingId,
   propertyType,
+  pendingPhotoIds,
 }: {
   listingId: string;
   propertyType: string;
+  pendingPhotoIds: string[];
 }) {
   const router = useRouter();
   const queue = useUploadQueue();
   const unfinished = unfinishedFor(queue, listingId);
   const uploading = unfinished.filter((item) => item.status !== "error").length;
   const failed = unfinished.length - uploading;
+  // Las que el servidor espera y esta pantalla ya no está subiendo (recarga, ida al login).
+  const lost = pendingPhotoIds.filter(
+    (id) => !queue.items.some((item) => item.photoId === id) && !uploadQueue.isForgotten(id),
+  ).length;
   const [pending, setPending] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // La espera de las fotos se corta al salir: si no, envía o cambia de pantalla por su cuenta.
+  const stopWaiting = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopWaiting.current?.(), []);
   const startedAt = useRef(0);
   useEffect(() => {
     startedAt.current = Date.now();
@@ -91,9 +101,7 @@ export function PreviewActions({
       const result: SubmitActionResult | undefined = await submitListingAction();
       if (result) setError(result.message);
     } catch (caught) {
-      // La redirección de Next.js llega como una excepción especial: hay que dejarla pasar.
-      if (caught && typeof caught === "object" && "digest" in caught) throw caught;
-      setError("Sin conexión. Probá de nuevo cuando vuelva la conexión.");
+      setError(actionErrorMessage(caught));
     }
     setPending(false);
   }
@@ -101,6 +109,7 @@ export function PreviewActions({
   // "Confirmar y seguir" con fotos subiendo: espera y envía solo cuando terminan.
   function submitWhenUploaded() {
     setWaiting(true);
+    stopWaiting.current?.();
     const stop = uploadQueue.subscribe(() => {
       const left = unfinishedFor(uploadQueue.getSnapshot(), listingId).filter(
         (item) => item.status !== "error",
@@ -110,6 +119,7 @@ export function PreviewActions({
       setWaiting(false);
       void submit();
     });
+    stopWaiting.current = stop;
   }
 
   const label = waiting
@@ -123,11 +133,13 @@ export function PreviewActions({
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-soft backdrop-blur">
       <div className="mx-auto flex w-full max-w-form flex-col gap-2">
-        {failed > 0 ? (
+        {failed + lost > 0 ? (
           <p role="alert" className="type-small text-danger">
-            {failed === 1 ? "Una foto no se subió." : `${failed} fotos no se subieron.`}{" "}
+            {failed + lost === 1
+              ? "Una foto no se subió."
+              : `${failed + lost} fotos no se subieron.`}{" "}
             <Link href={PUBLISH_STEP_PATHS.photos} className="underline underline-offset-4">
-              Revisalas en Fotos
+              {failed + lost === 1 ? "Revisala en Fotos" : "Revisalas en Fotos"}
             </Link>
           </p>
         ) : null}

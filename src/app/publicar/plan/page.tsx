@@ -9,7 +9,7 @@ import { findCurrentListing } from "@/modules/listings/drafts";
 import { PUBLISH_STEP_PATHS } from "@/modules/listings/validation";
 import { DECLARATION_TEXT } from "@/modules/payments/declarations";
 import { loadPlanPage } from "@/modules/payments/plan-view";
-import { readViewer } from "../_lib/context";
+import { pathWithoutListing, readViewer } from "../_lib/context";
 
 export const metadata: Metadata = { title: "Plan y pago", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function PlanPage() {
   const { viewer, user } = await readViewer();
   const db = getDb();
   const listing = await findCurrentListing(db, viewer);
-  if (!listing) redirect("/publicar");
+  if (!listing) redirect(await pathWithoutListing(viewer));
   if (listing.status === "pending_review") redirect("/publicar/en-revision");
   if (listing.status === "draft") redirect("/publicar/continuar");
   if (listing.status !== "pending_payment") redirect("/publicar");

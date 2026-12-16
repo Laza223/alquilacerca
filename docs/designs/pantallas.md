@@ -122,6 +122,7 @@ Cada pantalla tiene un código (`P-01`) que usan los documentos de [plan](../pla
 - **Dirección:** `/ingresar`, y como hoja contextual (P-62) · **Milestone:** M0
 - **Muestra:** "Continuar con Google" y "Recibir un código por email". Enlaces a términos y privacidad.
 - **Dentro de Facebook o Instagram:** el código por email va primero, y debajo una nota corta que explica que Google no funciona en ese navegador y cómo abrir el sitio en Chrome o Safari.
+- **Con la vuelta a la publicación** (sesión vencida a mitad de camino): el título pasa a "Entrá para seguir con tu publicación" y abajo dice que lo cargado está guardado.
 
 ### P-11 Código por email
 
@@ -138,7 +139,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 
 - **Dirección:** `/publicar` · **Milestone:** M2
 - **Muestra:** qué se consigue (publicás vos, te escriben a vos, sin intermediarios), cómo funciona en tres pasos, "desde $X", las publicaciones gratis que quedan en la localidad, si quedan, y preguntas frecuentes.
-- **Acciones:** "Publicar mi propiedad". Si hay un borrador abierto, "Seguir con mi aviso" y "Empezar otro aviso".
+- **Acciones:** "Publicar mi propiedad". Si hay una publicación sin terminar (borrador, lista para pagar o en revisión), "Seguir con mi publicación" y "Empezar otra publicación". Con la sesión vencida se ofrece igual, y lleva a ingresar. Una ya publicada no cuenta.
 - **Desde M3:** "desde $X" es el menor precio de lista cargado (de cualquier localidad o el precio por defecto). El regalo de estreno va aparte, con las publicaciones gratis que quedan en la localidad del aviso en curso, si hay uno.
 - **Sin precios cargados (o sin borrador con localidad):** en lugar de "desde $X" y del cupo fundador dice "Publicar tiene un costo único por aviso, sin suscripción. Ves el precio al final, con tu aviso ya armado, y no se cobra nada hasta que pagás." Entre las preguntas frecuentes: "¿Me cobran si mi aviso queda en revisión? No. Si tu aviso necesita una revisión, no se cobra nada." Textos aprobados por Lazar.
 - **Enlace vencido o de otra cuenta:** si se llega desde el enlace del email con `?enlace=vencido` o `?enlace=otra-cuenta`, un aviso lo explica arriba.
@@ -199,7 +200,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 
 - **Milestone:** M2
 - **Muestra:** la ficha tal como la va a ver un inquilino, con una franja arriba que dice "Así se va a ver tu aviso". Es la misma ficha de P-04 armada con la misma lectura pública, sin compartir, guardar, reportar, avisos relacionados ni barra inferior, y con el botón de WhatsApp inactivo.
-- **Acciones:** "Editar" (abre una hoja con cada paso y vuelve al que se toque) y "Continuar". Si quedan fotos subiendo, "Continuar" espera a que terminen y después envía.
+- **Acciones:** "Editar" (abre una hoja con cada paso y vuelve al que se toque) y "Continuar". Si quedan fotos subiendo, "Continuar" espera a que terminen y después envía. Si alguna no terminó de subir, lo dice con un enlace a Fotos.
 
 ### P-29 En revisión
 

@@ -35,6 +35,8 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { detectInAppBrowser, inAppBrowserName, type InAppBrowser } from "@/lib/in-app-browser";
+import { useResetOnRestore } from "@/components/use-reset-on-restore";
+import { actionErrorMessage } from "@/lib/action-errors";
 import { authClient, googleErrorMessage } from "@/modules/auth/auth-client";
 import { EmailCodeForm } from "./email-code-form";
 import { GoogleIcon } from "./google-icon";
@@ -138,15 +140,24 @@ export function LoginSheetProvider({
     if (intent) handlers.current.get(intent.action)?.(intent);
   }
 
+  const resetGoogle = useCallback(() => setGooglePending(false), []);
+  useResetOnRestore(resetGoogle);
+
   async function google() {
     setGooglePending(true);
     setGoogleError(null);
-    const { error } = await authClient.signIn.social({
-      provider: "google",
-      callbackURL: returnUrl,
-    });
-    if (error) {
-      setGoogleError(googleErrorMessage(error));
+    let failure: string | null;
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: returnUrl,
+      });
+      failure = error ? googleErrorMessage(error) : null;
+    } catch (caught) {
+      failure = actionErrorMessage(caught);
+    }
+    if (failure) {
+      setGoogleError(failure);
       setGooglePending(false);
     }
   }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getDb } from "@/db/client";
 import { findCurrentListing } from "@/modules/listings/drafts";
 import { getSetting } from "@/modules/settings";
-import { pathForSubmitted, readViewer } from "../_lib/context";
+import { pathForSubmitted, pathWithoutListing, readViewer } from "../_lib/context";
 
 export const metadata: Metadata = {
   title: "Estamos revisando tu publicación",
@@ -26,7 +26,7 @@ export default async function InReviewPage() {
   const { viewer } = await readViewer();
   const db = getDb();
   const listing = await findCurrentListing(db, viewer);
-  if (!listing) redirect("/publicar");
+  if (!listing) redirect(await pathWithoutListing(viewer));
   if (listing.status !== "pending_review") {
     redirect(pathForSubmitted(listing) ?? "/publicar/continuar");
   }
