@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "node scripts/copy-maplibre-worker.mjs && next dev",
-    "build": "node scripts/copy-maplibre-worker.mjs && next build",
+    "build": "tsx scripts/check-deploy.ts && node scripts/copy-maplibre-worker.mjs && next build",
     "start": "next start",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

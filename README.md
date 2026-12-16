@@ -295,6 +295,12 @@ Fijadas el 28/11/2026 contra la documentación oficial de cada proyecto. Todas l
 | Vitest / Playwright | 5.1.2 / 1.65.1 | |
 | ESLint / Prettier | 10.16.0 / 3.10.1 | |
 
+### Desplegar
+
+Vercel publica solo `main`. Las migraciones y la configuración **no** se cargan solas: aplicalas en la base de producción **antes** de mergear, y que las migraciones no rompan el código que ya está publicado.
+
+En producción, el build corre primero `scripts/check-deploy.ts`: si a la base le falta una migración o una clave de `app_settings`, el despliegue falla diciendo cuál y queda publicado el anterior. Ese control solo lee. En local y en las vistas previas no corre.
+
 ### Integración continua
 
 `.github/workflows/ci.yml` corre en cada cambio subido: lint, tipos, migraciones, datos iniciales (dos veces), pruebas unitarias y de integración, build, pruebas de punta a punta y gitleaks para detectar secretos. Si cualquier paso falla, el chequeo falla.
