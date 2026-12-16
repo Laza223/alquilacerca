@@ -258,6 +258,8 @@ async function runUpload(localId: string) {
     });
     verifiedListings.add(start.listingId);
     const photoId = String(permit.photoId);
+    // El anterior quedó reemplazado: una pantalla armada antes no tiene que contarlo como pendiente.
+    if (start.photoId) forgotten.add(start.photoId);
     patch(localId, { photoId });
     const upload = permit.upload as { url: string; headers: Record<string, string> };
 
@@ -387,7 +389,9 @@ export const uploadQueue = {
     for (const item of items) {
       if (item.status !== "error") continue;
       const photo = ready.find((other) => other.id === item.photoId);
-      if (photo) patch(item.localId, { status: "done", photo, error: null, blob: null });
+      if (!photo) continue;
+      patch(item.localId, { error: null });
+      finish(item.localId, item.listingId, photo);
     }
   },
   /** Una foto ya subida que se borró: sale de la fila y no vuelve a aparecer. */

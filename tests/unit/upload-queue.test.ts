@@ -93,6 +93,8 @@ describe("reintentar", () => {
     lib.uploadQueue.retry(only().localId);
     await settled("done");
     expect(permitCalls()[1]!.body.replaces).toBe("p1");
+    // El permiso reemplazado ya no cuenta como foto pendiente.
+    expect(lib.uploadQueue.isForgotten("p1")).toBe(true);
     expect(only().photo?.id).toBe("p2");
   });
 
@@ -187,8 +189,12 @@ describe("borrar", () => {
     replies = [permit("p1"), "network"];
     addOne();
     await settled("error");
+    const shown = vi.fn();
+    lib.uploadQueue.onCompleted(shown);
     lib.uploadQueue.settle([photo("p1")]);
     expect(only()).toMatchObject({ status: "done", photo: photo("p1"), error: null });
+    // La pantalla abierta tiene que enterarse, para sumarla a la grilla.
+    expect(shown).toHaveBeenCalledWith(photo("p1"), LISTING);
   });
 
   it("una foto borrada sale de la cola y queda anotada: no vuelve al entrar de nuevo", async () => {
