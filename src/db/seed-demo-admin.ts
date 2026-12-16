@@ -96,7 +96,9 @@ export async function seedDemoAdmin(
       })),
     );
 
-    const point = lujan.center;
+    // Corrido del centro: el centro de la localidad es público (viaja en el inicio), y un punto
+    // exacto igual a él haría saltar en falso el control de privacidad.
+    const point = { lat: lujan.center.lat + 0.0013, lng: lujan.center.lng + 0.0017 };
     const base = {
       propertyType: "apartment" as const,
       localityId: lujan.id,
