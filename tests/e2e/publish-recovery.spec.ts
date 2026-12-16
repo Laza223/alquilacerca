@@ -276,7 +276,9 @@ test.describe("Botones y mensajes", () => {
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Publicar gratis" }).click();
     await page.waitForURL(/\/ingresar\?volver=/);
-    await expect(page.getByText("Entrá para seguir con tu publicación")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Entrá para seguir con tu publicación" }),
+    ).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     // El inicio también la recuerda, en vez de ofrecer empezar de cero.
