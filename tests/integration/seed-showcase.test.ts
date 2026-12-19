@@ -5,7 +5,7 @@ import { listingPhotos, listings, localities, orders, user } from "@/db/schema";
 import { seed } from "@/db/seed";
 import { seedLocalities } from "@/db/seed-data";
 import { cleanShowcase, seedShowcase } from "@/db/seed-showcase";
-import { SHOWCASE_OWNER_PREFIX } from "@/db/seed-showcase-data";
+import { LOCALITY_SHOWCASE_TEMPLATES, SHOWCASE_OWNER_PREFIX } from "@/db/seed-showcase-data";
 import {
   getHomeData,
   getPublicListingPage,
@@ -81,7 +81,14 @@ afterAll(async () => {
 });
 
 describe("carga y limpieza de publicaciones de muestra", () => {
-  it("carga 5 publicaciones con 3 fotos limpias por cada localidad, respeta avisos reales y borra sin rastros", async () => {
+  it("carga la distribucion organica con 3 fotos limpias por aviso, respeta avisos reales y borra sin rastros", async () => {
+    const expectedTotal = seedLocalities.reduce(
+      (sum, locality) => sum + (LOCALITY_SHOWCASE_TEMPLATES[locality.slug]?.length ?? 0),
+      0,
+    );
+    const expectedSeededLocalities = seedLocalities.filter(
+      (locality) => (LOCALITY_SHOWCASE_TEMPLATES[locality.slug]?.length ?? 0) > 0,
+    ).length;
     const { storage, files } = createMemoryStorage();
     const loader = async () => sampleJpeg;
 
@@ -129,15 +136,16 @@ describe("carga y limpieza de publicaciones de muestra", () => {
     // Dry-run no toca base ni almacenamiento.
     const dry = await seedShowcase(db, storage, { photoLoader: loader, dryRun: true });
     expect(dry.dryRun).toBe(true);
-    expect(dry.listings).toBe(seedLocalities.length * 5);
+    expect(dry.localities).toBe(expectedSeededLocalities);
+    expect(dry.listings).toBe(expectedTotal);
     expect(files.size).toBe(1);
 
     // Carga real.
     const report = await seedShowcase(db, storage, { photoLoader: loader });
     expect(report.dryRun).toBe(false);
-    expect(report.localities).toBe(seedLocalities.length);
-    expect(report.listings).toBe(seedLocalities.length * 5);
-    expect(report.photos).toBe(seedLocalities.length * 15);
+    expect(report.localities).toBe(expectedSeededLocalities);
+    expect(report.listings).toBe(expectedTotal);
+    expect(report.photos).toBe(expectedTotal * 3);
     expect(files.size).toBe(1 + report.photos);
 
     // No crea órdenes ni toca cupos de estreno.
@@ -149,10 +157,11 @@ describe("carga y limpieza de publicaciones de muestra", () => {
       expect(isCleanPhoto(buf), key).toBe(true);
     }
 
-    // El catálogo público ve exactamente 5 publicaciones de muestra en cada localidad (+1 real en Luján).
+    // El catálogo público ve exactamente las publicaciones configuradas por localidad (+1 real en Luján).
     const counts = await listLocalitiesWithCounts(db);
     for (const loc of counts) {
-      expect(loc.count, loc.slug).toBe(loc.slug === "lujan" ? 6 : 5);
+      const showcaseCount = LOCALITY_SHOWCASE_TEMPLATES[loc.slug]?.length ?? 0;
+      expect(loc.count, loc.slug).toBe(loc.slug === "lujan" ? showcaseCount + 1 : showcaseCount);
     }
 
     const home = await getHomeData(db);
