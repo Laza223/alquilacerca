@@ -395,9 +395,9 @@ async function prepareUniquePhotos(
 }
 
 /**
- * Carga 5 publicaciones hiperrealistas (con 3 fotos limpias cada una) en cada localidad activa
- * de la base. Es idempotente: si ya había publicaciones de muestra, las borra primero junto con
- * sus fotos en almacenamiento y las vuelve a crear con fechas relativas a `now`.
+ * Carga el catálogo orgánico de publicaciones de muestra (con 3 fotos limpias cada una) en las
+ * localidades activas de la base. Es idempotente: si ya había publicaciones de muestra, las borra
+ * primero junto con sus fotos en almacenamiento y las vuelve a crear con fechas relativas a `now`.
  */
 export async function seedShowcase(
   db: Database,
@@ -425,11 +425,12 @@ export async function seedShowcase(
   const owners = buildShowcaseOwners(normalizedWhatsapp);
   const totalPhotos = specs.length * SHOWCASE_PHOTOS_PER_LISTING;
   const featuredCount = specs.filter((s) => s.featuredDays !== null).length;
+  const seededLocalitiesCount = new Set(specs.map((s) => s.localityId)).size;
 
   if (dryRun) {
     const existing = await cleanShowcase(db, storage, { dryRun: true });
     return {
-      localities: activeLocalities.filter((l) => l.center !== null).length,
+      localities: seededLocalitiesCount,
       listings: specs.length,
       featured: featuredCount,
       photos: totalPhotos,
@@ -598,7 +599,7 @@ export async function seedShowcase(
       : null;
 
     return {
-      localities: activeLocalities.filter((l) => l.center !== null).length,
+      localities: seededLocalitiesCount,
       listings: planned.length,
       featured: featuredCount,
       photos: uploads.length,

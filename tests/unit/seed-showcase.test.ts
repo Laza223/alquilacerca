@@ -57,23 +57,35 @@ function mockActiveLocalities(): ActiveLocalityInput[] {
 }
 
 describe("datos de muestra realistas", () => {
-  it("cubre todas las localidades iniciales con 5 publicaciones y fotos sin repetir por zona", () => {
+  it("cubre todas las localidades iniciales con distribucion organica y fotos sin repetir por zona", () => {
     const localities = mockActiveLocalities();
     const specs = buildShowcaseListings(localities);
 
-    expect(specs).toHaveLength(seedLocalities.length * 5);
+    const expectedTotal = seedLocalities.reduce(
+      (sum, locality) => sum + (LOCALITY_SHOWCASE_TEMPLATES[locality.slug]?.length ?? 0),
+      0,
+    );
+    expect(specs).toHaveLength(expectedTotal);
 
+    const countsByLocality: number[] = [];
     for (const locality of seedLocalities) {
-      expect(LOCALITY_SHOWCASE_TEMPLATES[locality.slug], locality.slug).toBeDefined();
+      const configured = LOCALITY_SHOWCASE_TEMPLATES[locality.slug];
+      expect(configured, locality.slug).toBeDefined();
       const inLocality = specs.filter((s) => s.localitySlug === locality.slug);
-      expect(inLocality, locality.slug).toHaveLength(5);
+      expect(inLocality, locality.slug).toHaveLength(configured!.length);
+      countsByLocality.push(inLocality.length);
 
       const photoSets = new Set(inLocality.map((s) => s.photoSet));
-      expect(photoSets.size, `fotos repetidas en ${locality.slug}`).toBe(5);
+      expect(photoSets.size, `fotos repetidas en ${locality.slug}`).toBe(inLocality.length);
     }
+
+    // La distribución es orgánica (variada según tamaño de localidad, no uniforme).
+    expect(new Set(countsByLocality).size).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...countsByLocality)).toBeLessThanOrEqual(4);
+    expect(Math.min(...countsByLocality)).toBe(0);
   });
 
-  it("tambien genera 5 publicaciones validas para una localidad nueva agregada desde admin", () => {
+  it("tambien genera 2 publicaciones validas para una localidad nueva agregada desde admin", () => {
     const extra: ActiveLocalityInput = {
       id: "00000000-0000-4000-8000-000000000099",
       slug: "san-andres-de-giles",
@@ -90,8 +102,8 @@ describe("datos de muestra realistas", () => {
     };
 
     const specs = buildShowcaseListings([extra]);
-    expect(specs).toHaveLength(5);
-    expect(new Set(specs.map((s) => s.photoSet)).size).toBe(5);
+    expect(specs).toHaveLength(2);
+    expect(new Set(specs.map((s) => s.photoSet)).size).toBe(2);
     expect(specs.every((s) => s.neighborhoodId === extra.neighborhoods[0]!.id)).toBe(true);
   });
 
