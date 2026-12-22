@@ -1,5 +1,5 @@
-import { Text } from "react-email";
-import { BaseLayout, EmailButton, emailText } from "./base-layout";
+import { Link, Text } from "react-email";
+import { BaseLayout, EMAIL_COLORS, EmailButton, emailText } from "./base-layout";
 import { WithdrawalRight } from "./withdrawal-right";
 
 export type ListingPublishedEmailProps = {
@@ -8,6 +8,8 @@ export type ListingPublishedEmailProps = {
   code: number;
   /** Dirección de la ficha, relativa al sitio. */
   path: string;
+  /** Detalle de la publicación en el panel (P-51), donde se baja la imagen para Instagram. */
+  panelPath: string;
   /** Fin de la vigencia, ya formateado en hora de Buenos Aires. */
   expiresOn: string;
   /** Publicación de regalo de estreno: no hubo pago. */
@@ -22,6 +24,7 @@ export function ListingPublishedEmail({
   title,
   code,
   path,
+  panelPath,
   expiresOn,
   gift = false,
 }: ListingPublishedEmailProps) {
@@ -35,7 +38,11 @@ export function ListingPublishedEmail({
       <EmailButton href={`${siteUrl}${path}`}>Ver mi publicación</EmailButton>
       <Text style={emailText.body}>Queda publicada hasta el {expiresOn}.</Text>
       <Text style={emailText.muted}>
-        Compartila en tus redes y grupos de la zona para que la vean más personas.
+        Para que la vean más personas, compartila en tus redes y grupos de la zona.{" "}
+        <Link href={`${siteUrl}${panelPath}`} style={{ color: EMAIL_COLORS.primary }}>
+          Bajá la imagen para Instagram desde tu panel
+        </Link>
+        .
       </Text>
       {gift ? null : <WithdrawalRight siteUrl={siteUrl} />}
     </BaseLayout>
@@ -47,6 +54,7 @@ ListingPublishedEmail.PreviewProps = {
   title: "Depto 2 ambientes en Centro",
   code: 1001,
   path: "/propiedad/depto-2-ambientes-lujan-centro-1001",
+  panelPath: "/mi-cuenta/avisos/00000000-0000-0000-0000-000000000000",
   expiresOn: "29 de diciembre de 2026",
 } satisfies ListingPublishedEmailProps;
 

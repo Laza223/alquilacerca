@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { redirectToCurrent, SHARE_IMAGE_CACHE, shareImageHeaders } from "@/app/og/headers";
+import {
+  isCurrentVersion,
+  redirectToCurrent,
+  SHARE_IMAGE_CACHE,
+  shareImageHeaders,
+} from "@/app/og/headers";
 import { queueIndexNow } from "@/modules/listings/indexnow";
 
 describe("caché de las imágenes para compartir", () => {
@@ -27,6 +32,20 @@ describe("caché de las imágenes para compartir", () => {
       "https://alquilacerca.com/og/propiedad/1042?v=nuevo",
     );
     expect(response.headers.get("cache-control")).toBe(SHARE_IMAGE_CACHE.short);
+  });
+});
+
+describe("versión vigente de una imagen", () => {
+  const request = (query: string) =>
+    new Request(`https://alquilacerca.com/og/propiedad/1042${query}`);
+
+  it("solo cuenta la dirección exacta: la versión y nada más", () => {
+    expect(isCurrentVersion(request("?v=abc"), "abc")).toBe(true);
+    expect(isCurrentVersion(request("?v=viejo"), "abc")).toBe(false);
+    expect(isCurrentVersion(request(""), "abc")).toBe(false);
+    expect(isCurrentVersion(request("?v=abc&n=1"), "abc")).toBe(false);
+    expect(isCurrentVersion(request("?n=1&v=abc"), "abc")).toBe(false);
+    expect(isCurrentVersion(request("?v=abc&v=abc"), "abc")).toBe(false);
   });
 });
 

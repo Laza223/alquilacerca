@@ -23,7 +23,7 @@ Paga el dueño, una sola vez por aviso, por Mercado Pago. No hay suscripción ni
 | Código | Duración | Qué incluye | Rol en la tabla de precios |
 |---|---|---|---|
 | `m1` | 30 días | Aviso activo, hasta 10 fotos, contacto directo por WhatsApp | Ancla: hace que el siguiente parezca barato |
-| `m2` | 60 días | Lo anterior + Destacado + presencia en la home + pieza para redes | "Más elegido" |
+| `m2` | 60 días | Lo anterior + Destacado + presencia en la home | "Más elegido" |
 | `m3` | 90 días | Lo mismo que `m2` por más tiempo | Opción de mayor ahorro por mes |
 
 Los precios los define Lazar y se editan desde admin, por localidad. Como referencia, SoloDueños cobraba el 28/11/2026: $59.500 (1 mes), $69.500 (2 meses) y $79.500 (3 meses). Los precios iniciales están en D-95.
@@ -55,6 +55,8 @@ El objetivo del cupo es llenar el catálogo de cada localidad y, a la vez, compr
 Las 7 localidades del día 1 son Luján, Jáuregui, Open Door, General Rodríguez, Mercedes, Moreno y Pilar. Se sumaron Marcos Paz, Merlo y cinco localidades chicas del partido de Luján (Torres, Pueblo Nuevo, Carlos Keen, Olivera y Cortínez): 14 en total, todas en la provincia de Buenos Aires (D-154). Las localidades chicas no tienen cupo de estreno (D-155).
 
 Sumar una ciudad nueva es una tarea de admin: se crea la localidad, se cargan sus barrios, se define su cupo y sus precios y se activa. No requiere tocar código. Las URLs ya están pensadas para todo el país: `/[provincia]/[localidad]`.
+
+Todos los planes incluyen el posteo y la historia para Instagram de la publicación (D-160).
 
 ## Alcance del MVP
 

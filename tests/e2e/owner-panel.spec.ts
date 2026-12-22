@@ -132,6 +132,33 @@ test("el dueño administra su aviso desde el panel", async ({ page }) => {
   await page.goto(fichaHref!);
   await expect(page.getByText("520.000").first()).toBeVisible();
 
+  // P-64: posteo e historia para Instagram, con el precio nuevo y el texto sugerido (D-160).
+  await page.goto(detailPath);
+  await page.getByTestId("social-share-open").click();
+  const sheet = page.getByTestId("social-share-sheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByTestId("social-share-caption")).toContainText(`(código ${code})`);
+  await expect(sheet.getByTestId("social-share-caption")).toContainText("$520.000");
+  for (const [label, slug, height] of [
+    ["Posteo", "posteo", 1350],
+    ["Historia", "historia", 1920],
+  ] as const) {
+    await sheet.getByRole("button", { name: label, exact: true }).click();
+    const preview = sheet.getByTestId("social-share-preview");
+    await expect(preview).toHaveAttribute("src", new RegExp(`/og/propiedad/${code}/${slug}\\?v=`));
+    await expect
+      .poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalHeight), {
+        timeout: 30_000,
+      })
+      .toBe(height);
+    await expect(sheet.getByTestId("social-share-download")).toHaveAttribute(
+      "download",
+      `alquilacerca-${code}-${slug}.jpg`,
+    );
+  }
+  await expectNoHorizontalScroll(page);
+  await page.keyboard.press("Escape");
+
   // P-52: renovar suma los días del plan al vencimiento actual (criterio 7).
   await page.goto(detailPath);
   await page.getByRole("link", { name: "Renovar" }).click();

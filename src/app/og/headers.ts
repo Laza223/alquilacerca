@@ -15,6 +15,16 @@ export function shareImageHeaders(cache: keyof typeof SHARE_IMAGE_CACHE): Header
   return { "content-type": "image/jpeg", "cache-control": SHARE_IMAGE_CACHE[cache] };
 }
 
+/**
+ * La dirección pedida es exactamente la vigente: `?v=` con la versión y ningún otro parámetro.
+ * Con un parámetro de más, cada variante sería una entrada nueva en la caché del CDN y obligaría
+ * a armar otra imagen.
+ */
+export function isCurrentVersion(request: Request, version: string): boolean {
+  // Se compara el texto tal cual: `searchParams` daría por iguales `?v=x`, `?v=x&&` y `?%76=x`.
+  return new URL(request.url).search === `?v=${version}`;
+}
+
 /** Redirección a la dirección vigente de una imagen, sin armarla. */
 export function redirectToCurrent(request: Request, path: string): Response {
   return new Response(null, {

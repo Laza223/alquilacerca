@@ -15,6 +15,7 @@ import { requireAdmin } from "@/modules/auth/session";
 import { ORDER_KIND_LABELS, ORDER_STATUS_LABELS } from "@/modules/moderation/labels";
 import { getListingTimeline, listListingOrders } from "@/modules/moderation/listings-admin";
 import { getReviewCase, isPublishedStatus } from "@/modules/moderation/queue";
+import { getListingSocialShare } from "@/modules/listings/social-share";
 import { holdListingAction, rejectCaseAction } from "../../revision/actions";
 
 export const metadata: Metadata = { title: "Aviso" };
@@ -31,9 +32,10 @@ export default async function AdminListingPage({ params }: { params: Promise<{ c
   const reviewCase = await getReviewCase(db, Number(raw), now);
   if (!reviewCase) notFound();
   const { listing, owner, related, preview } = reviewCase;
-  const [timeline, listingOrders] = await Promise.all([
+  const [timeline, listingOrders, socialShare] = await Promise.all([
     getListingTimeline(db, listing.id, now),
     listListingOrders(db, listing.id),
+    getListingSocialShare(listing.code),
   ]);
 
   const visible =
@@ -124,6 +126,33 @@ export default async function AdminListingPage({ params }: { params: Promise<{ c
           ]}
         />
       </AdminSection>
+
+      {socialShare ? (
+        <AdminSection
+          title="Imagen para Instagram"
+          description="La misma que baja el dueño, para subirla a la cuenta de AlquilaCerca. El texto sugerido del dueño está en primera persona, así que acá no se muestra."
+        >
+          <div className="flex flex-wrap gap-4">
+            {(["post", "story"] as const).map((format) => (
+              <a
+                key={format}
+                href={socialShare.images[format].src}
+                download={socialShare.images[format].fileName}
+                className="flex flex-col items-center gap-2 text-primary underline"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- imagen armada por el sitio */}
+                <img
+                  src={socialShare.images[format].src}
+                  alt=""
+                  loading="lazy"
+                  className="h-48 w-auto rounded-lg border border-border"
+                />
+                Descargar {format === "post" ? "posteo" : "historia"}
+              </a>
+            ))}
+          </div>
+        </AdminSection>
+      ) : null}
 
       <AdminSection title="Historial">
         <ol className="flex flex-col gap-2">

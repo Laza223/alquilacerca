@@ -38,8 +38,10 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { actionErrorMessage } from "@/lib/action-errors";
+import type { ListingSocialShare } from "@/lib/seo";
 import type { OwnerAction, OwnerPhase } from "@/modules/listings/owner";
 import { MarkRentedSheet } from "./mark-rented-sheet";
+import { SocialShareSheet } from "./social-share-sheet";
 
 type Props = {
   listingId: string;
@@ -48,10 +50,12 @@ type Props = {
   actions: OwnerAction[];
   /** Dirección de la ficha pública, si existe. */
   path: string | null;
+  /** Imagen para Instagram: solo si el aviso se ve en el catálogo. */
+  socialShare?: ListingSocialShare | null;
 };
 
 /** Acciones de P-51 según el estado del aviso. La más importante va primero y grande. */
-export function ListingActions({ listingId, title, phase, actions, path }: Props) {
+export function ListingActions({ listingId, title, phase, actions, path, socialShare }: Props) {
   const router = useRouter();
   const [pending, setPending] = useState<OwnerAction | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -152,7 +156,10 @@ export function ListingActions({ listingId, title, phase, actions, path }: Props
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {has("share") && path ? <ShareButton title={title} url={path} /> : <span />}
+        <div className="flex flex-wrap items-center gap-1">
+          {has("share") && path ? <ShareButton title={title} url={path} /> : null}
+          {has("share") && socialShare ? <SocialShareSheet share={socialShare} /> : null}
+        </div>
         {has("delete") ? <DeleteSheet listingId={listingId} draft={phase === "draft"} /> : null}
       </div>
     </section>

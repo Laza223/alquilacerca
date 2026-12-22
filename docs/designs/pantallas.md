@@ -226,7 +226,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 ### P-31 Resultado del pago
 
 - **Dirección:** `/pago/resultado` · **Milestone:** M3
-- **Muestra:** según el estado de la orden: publicado (enlace a la ficha y botón para compartir), confirmando (se actualiza sola cada pocos segundos durante un minuto), rechazado (si Mercado Pago volvió diciendo que no se aprobó: reintentar con el mismo link), no completado (volver a P-30) o devuelto.
+- **Muestra:** según el estado de la orden: publicado (enlace a la ficha, botón para compartir e "Imagen para Instagram"), confirmando (se actualiza sola cada pocos segundos durante un minuto), rechazado (si Mercado Pago volvió diciendo que no se aprobó: reintentar con el mismo link), no completado (volver a P-30) o devuelto.
 - **Nota:** pide sesión de la cuenta dueña de la orden y no cambia nada: solo lee la orden (D-86).
 
 ### Mercado Pago simulado (solo desarrollo)
@@ -273,7 +273,7 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 
 - **Dirección:** `/mi-cuenta/avisos/[id]` · **Milestone:** M5
 - **Muestra:** estado, vigencia con fecha de vencimiento, visitas totales y por día, personas que tocaron "Contactar por WhatsApp", y si está destacado y hasta cuándo.
-- **Acciones:** Ya lo alquilé, Pausar o Reanudar, Editar, Renovar, Destacar, Ver ficha, Compartir, Eliminar, y "Me contactó una inmobiliaria".
+- **Acciones:** Ya lo alquilé, Pausar o Reanudar, Editar, Renovar, Destacar, Ver ficha, Compartir, Imagen para Instagram (P-64), Eliminar, y "Me contactó una inmobiliaria".
 - **Según el estado:** un borrador muestra "Seguir publicando"; "Falta pagar" muestra "Pagar"; un rechazado muestra el motivo y cómo pedir revisión.
 
 ### P-52 Renovar
@@ -330,6 +330,13 @@ Todas las pantallas del quiz comparten una barra de avance, el botón "Atrás" y
 - **Muestra:** lo mismo que P-10, en una hoja, con una línea que dice para qué se pide: "Ingresá para ver el WhatsApp del dueño", "…para guardar este aviso", "…para reportar este aviso" o "…para recibir alertas por email".
 - **Nota:** el código por email se completa en la hoja y la acción sigue sola, sin recargar. Con Google, vuelve a la misma dirección y la retoma (D-70). Dentro de Instagram o Facebook, el código va primero.
 
+### P-64 Imagen para Instagram
+
+- **Milestone:** M7
+- **Muestra:** elegir Posteo o Historia, la vista previa, "Compartir" (el menú del celular con la imagen, solo si el navegador comparte archivos), "Descargar" y el texto sugerido con "Copiar texto".
+- **Dentro de Instagram o Facebook:** una nota que pide mantener apretada la imagen para guardarla, porque las descargas pueden no funcionar.
+- **Dónde está:** P-51 y la pantalla de pago aprobado, solo con la publicación visible (D-160).
+
 ### P-63 Crear alerta
 
 - **Milestone:** M4
@@ -380,7 +387,7 @@ Todas bajo `/admin`, solo para el rol `admin`. Pensadas para escritorio, usables
 
 - **Milestone:** M6
 - **Dirección:** `/admin/avisos`, `/admin/avisos/[código]`
-- **Muestra:** buscador por código, email del dueño, título, localidad y estado. Detalle con datos, historial (publicación, reportes, cobros y decisiones de admin con quién las tomó), órdenes y la vista previa.
+- **Muestra:** buscador por código, email del dueño, título, localidad y estado. Detalle con datos, historial (publicación, reportes, cobros y decisiones de admin con quién las tomó), órdenes y la vista previa. Si el aviso se ve, el posteo y la historia para Instagram para descargar (D-160). El texto sugerido no va: está escrito como el dueño.
 - **Acciones:** ocultar y revisar (la pausa de admin, D-122) y dar de baja, con la misma opción completa que P-72.
 
 ### P-76 Usuarios y bloqueos
