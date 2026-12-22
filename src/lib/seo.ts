@@ -6,12 +6,13 @@
  * "Mostrar la dirección exacta".
  */
 import type { Metadata } from "next";
+import { expensesText } from "@/components/listing/price";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { publicEnv } from "@/lib/env";
 import { propertiesText } from "@/lib/counts";
 import { formatMoney } from "@/lib/money";
 import type { PropertyType } from "@/lib/slugs";
-import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES } from "@/modules/listings/labels";
+import { isCommercial, PROPERTY_TYPE_LABELS, PROPERTY_TYPES } from "@/modules/listings/labels";
 import type { PublicListingCard, PublicListingDetail } from "@/modules/listings/public";
 import { imageUrl } from "@/modules/media/images";
 
@@ -282,7 +283,11 @@ export function shareImageVersion(
     listing.cover?.storageKey ?? "",
     listing.status === "rented" ? "rented" : "",
   ].join("|");
-  // FNV-1a de 32 bits: corto, estable y sin depender del entorno.
+  return shortHash(source);
+}
+
+/** FNV-1a de 32 bits: corto, estable y sin depender del entorno. */
+function shortHash(source: string): string {
   let hash = 0x811c9dc5;
   for (let index = 0; index < source.length; index += 1) {
     hash ^= source.charCodeAt(index);
@@ -299,6 +304,174 @@ export function listingShareImagePath(code: number, version: string): string {
 
 export function zoneShareImagePath(provinceSlug: string, localitySlug: string): string {
   return `/og/zona/${provinceSlug}/${localitySlug}`;
+}
+
+// --- Imagen para Instagram ---------------------------------------------------
+
+/** Posteo (4:5, lo más alto que muestra el feed) e historia (9:16). */
+export const SOCIAL_IMAGE_SIZES = {
+  post: { width: 1080, height: 1350 },
+  story: { width: 1080, height: 1920 },
+} as const;
+
+export type SocialImageFormat = keyof typeof SOCIAL_IMAGE_SIZES;
+
+/** Cómo aparece cada formato en la dirección y en el nombre del archivo. */
+export const SOCIAL_IMAGE_SLUGS: Record<SocialImageFormat, string> = {
+  post: "posteo",
+  story: "historia",
+};
+
+export function socialImageFormatFromSlug(slug: string): SocialImageFormat | null {
+  if (slug === SOCIAL_IMAGE_SLUGS.post) return "post";
+  if (slug === SOCIAL_IMAGE_SLUGS.story) return "story";
+  return null;
+}
+
+export type SocialFactIcon =
+  | "area"
+  | "bathroom"
+  | "bedroom"
+  | "furnished"
+  | "garage"
+  | "outdoor"
+  | "pets"
+  | "storage"
+  | "storefront";
+
+export type SocialFact = { icon: SocialFactIcon; label: string };
+
+/** Todo lo que muestra la imagen para Instagram. Nunca calle, teléfono ni nombre del dueño. */
+export type ListingSocialContent = {
+  code: number;
+  price: string;
+  expenses: string | null;
+  /** "Departamento de 2 ambientes en Centro, Luján". */
+  headline: string;
+  /** Del más al menos útil para decidir: la imagen muestra los que entran. */
+  facts: SocialFact[];
+  /** Claves de las fotos que usa: la portada y las dos siguientes. */
+  photos: string[];
+};
+
+export const SOCIAL_PHOTO_COUNT = 3;
+
+/** "Departamento de 2 ambientes", "Departamento monoambiente", "Local". */
+function kindPhrase(listing: Pick<PublicListingCard, "propertyType" | "rooms">): string {
+  const type = PROPERTY_TYPE_LABELS[listing.propertyType].singular;
+  if (!listing.rooms || listing.propertyType === "room" || isCommercial(listing.propertyType)) {
+    return type;
+  }
+  return listing.rooms === 1 ? `${type} monoambiente` : `${type} de ${listing.rooms} ambientes`;
+}
+
+export function listingSocialContent(listing: PublicListingDetail): ListingSocialContent {
+  const { bedrooms, bathrooms, areaM2 } = listing;
+  const commercial = isCommercial(listing.propertyType);
+  const facts: (SocialFact | null)[] = [
+    bedrooms && !commercial && listing.propertyType !== "room"
+      ? { icon: "bedroom", label: bedrooms === 1 ? "1 dormitorio" : `${bedrooms} dormitorios` }
+      : null,
+    areaM2 ? { icon: "area", label: `${areaM2} m²` } : null,
+    listing.petsAllowed && !commercial ? { icon: "pets", label: "Acepta mascotas" } : null,
+    listing.hasGarage ? { icon: "garage", label: "Cochera" } : null,
+    listing.commercial?.hasStorefront ? { icon: "storefront", label: "Vidriera" } : null,
+    listing.commercial?.hasStorage ? { icon: "storage", label: "Depósito" } : null,
+    listing.furnished ? { icon: "furnished", label: "Amoblado" } : null,
+    bathrooms
+      ? { icon: "bathroom", label: bathrooms === 1 ? "1 baño" : `${bathrooms} baños` }
+      : null,
+    listing.hasOutdoor ? { icon: "outdoor", label: "Patio o balcón" } : null,
+  ];
+  return {
+    code: listing.code,
+    price: formatMoney(listing.priceAmount, listing.priceCurrency),
+    expenses: expensesText(listing.expensesAmount, listing.noExpenses),
+    headline: `${kindPhrase(listing)} en ${placeOf(listing)}`,
+    facts: facts.filter((fact) => fact !== null),
+    photos: listing.photos.slice(0, SOCIAL_PHOTO_COUNT).map((photo) => photo.storageKey),
+  };
+}
+
+/** Cambia con cualquier cosa que muestre la imagen: se calcula sobre el mismo contenido. */
+export function socialImageVersion(content: ListingSocialContent): string {
+  return shortHash(JSON.stringify(content));
+}
+
+export function listingSocialImagePath(
+  code: number,
+  format: SocialImageFormat,
+  version: string,
+): string {
+  return `/og/propiedad/${code}/${SOCIAL_IMAGE_SLUGS[format]}?v=${version}`;
+}
+
+export function socialImageFileName(code: number, format: SocialImageFormat): string {
+  return `alquilacerca-${code}-${SOCIAL_IMAGE_SLUGS[format]}.jpg`;
+}
+
+/** Lo que necesita la hoja "Imagen para Instagram": las dos imágenes y el texto sugerido. */
+export type ListingSocialShare = {
+  code: number;
+  caption: string;
+  images: Record<
+    SocialImageFormat,
+    { src: string; fileName: string; width: number; height: number }
+  >;
+};
+
+export function listingSocialShare(listing: PublicListingDetail): ListingSocialShare {
+  const version = socialImageVersion(listingSocialContent(listing));
+  const image = (format: SocialImageFormat) => ({
+    src: listingSocialImagePath(listing.code, format, version),
+    fileName: socialImageFileName(listing.code, format),
+    ...SOCIAL_IMAGE_SIZES[format],
+  });
+  return {
+    code: listing.code,
+    caption: listingSocialCaption(listing),
+    images: { post: image("post"), story: image("story") },
+  };
+}
+
+/** "alquilacerca.com": el dominio del sitio, como se lee en una imagen o un texto. */
+export function siteHost(base = publicEnv.siteUrl): string {
+  return new URL(base).host.replace(/^www\./, "");
+}
+
+/**
+ * Texto sugerido para acompañar la imagen en Instagram. Como la imagen, sale solo de la lectura
+ * pública: nunca calle, teléfono ni nombre del dueño. Instagram no deja enlaces en los posteos,
+ * así que lleva el código para buscarla en el sitio.
+ */
+export function listingSocialCaption(
+  listing: Pick<
+    PublicListingCard,
+    | "code"
+    | "propertyType"
+    | "rooms"
+    | "priceAmount"
+    | "priceCurrency"
+    | "expensesAmount"
+    | "noExpenses"
+    | "zone"
+  >,
+  host = siteHost(),
+): string {
+  const phrase = kindPhrase(listing);
+  // "Departamento de…" pasa a minúscula después de "Alquilo"; "PH" queda como está.
+  const kind = phrase.startsWith("PH") ? phrase : phrase[0]!.toLowerCase() + phrase.slice(1);
+  const price = formatMoney(listing.priceAmount, listing.priceCurrency);
+  const expenses = listing.noExpenses
+    ? ", sin expensas"
+    : listing.expensesAmount
+      ? ` más ${formatMoney(listing.expensesAmount, "ARS")} de expensas`
+      : "";
+  return [
+    `Alquilo ${kind} en ${placeOf(listing)}, a ${price} por mes${expenses}.`,
+    "Trato directo con el dueño.",
+    `Mirá las fotos en ${host} (código ${listing.code}) y escribime por WhatsApp desde ahí.`,
+  ].join(" ");
 }
 
 // --- Datos estructurados ------------------------------------------------------

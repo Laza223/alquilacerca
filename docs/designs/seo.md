@@ -112,7 +112,23 @@ No se guarda en el almacenamiento de fotos: generarla al pedirla evita una tarea
 
 Las páginas de localidad (y sus barrios y tipos) usan una imagen propia con el nombre de la localidad, la provincia y el logo, en `/og/zona/[provincia]/[localidad]`. El resto usa la imagen genérica de la marca.
 
-Con el mismo motor se va a generar la pieza vertical para historias (1080 × 1920) que se descarga desde admin. Pendiente.
+Las tres imágenes usan las tipografías de la marca (Plus Jakarta Sans para el precio y los títulos, Inter para el resto), en TTF y solo con caracteres latinos, desde `src/modules/media/fonts/`. El generador no lee WOFF2.
+
+### Imagen para Instagram
+
+Con el mismo motor sale un posteo y una historia de cada aviso, para que el dueño los suba a Instagram (D-160).
+
+| Aspecto | Definición |
+|---|---|
+| Tamaños | Posteo 1080 × 1350 (4:5, lo más alto que muestra el feed). Historia 1080 × 1920, con 250 píxeles arriba y 250 abajo sin datos, donde Instagram pone su barra y el campo para responder |
+| Idea | El cartel "Dueño alquila" que se cuelga en la calle: se reconoce al instante y dice lo que distingue al sitio |
+| Contenido | Sobre petróleo: "Dueño alquila" a todo el ancho, hasta tres fotos, precio con expensas, una frase ("Departamento de 2 ambientes en Centro, Luján"), los datos que entran en un renglón (dormitorios, m², mascotas, cochera, vidriera, depósito, amoblado, baños, patio), logo y "Código N en alquilacerca.com" |
+| Fotos | Con tres o más, la portada grande y las dos siguientes chicas. Con una o dos, la portada sola |
+| Lo que no lleva | Calle, teléfono, nombre del dueño. Sale de la lectura pública, como la imagen para WhatsApp |
+| Dónde se sirve | `/og/propiedad/[código]/posteo?v=[versión]` y `/og/propiedad/[código]/historia?v=[versión]`. La versión se calcula sobre todo lo que muestra (`listingSocialContent`), así que cambia con el precio, las expensas, los datos o las fotos. Misma caché que la imagen para WhatsApp; si falta bajar una foto va una sola, recortada a ese tamaño, y se guarda cinco minutos |
+| Para qué avisos | Solo los que se ven en el catálogo. Uno pausado, vencido, alquilado o dado de baja da 404 |
+| Texto sugerido | "Alquilo departamento de 2 ambientes en Centro, Luján, a $450.000 por mes. Trato directo con el dueño. Mirá las fotos en alquilacerca.com (código 1002) y escribime por WhatsApp desde ahí." Instagram no deja enlaces en los posteos: el código se busca en el sitio |
+| Dónde se baja | Hoja "Imagen para Instagram" (P-64) desde P-51 y desde la pantalla de pago aprobado; admin desde P-75 |
 
 ## Enlaces internos
 

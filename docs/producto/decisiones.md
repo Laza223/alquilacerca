@@ -23,7 +23,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-09 | Solo alquiler: vivienda permanente y locales comerciales | Sumar quintas temporarias; solo vivienda | Los temporarios son otro producto. Los locales amplían la oferta | Lazar |
 | D-10 | "Quinta" entra solo como vivienda permanente, dentro del tipo Casa | Tipo propio para quintas | Evita mezclar alquiler por día con alquiler mensual | Supuesto |
 | D-11 | Garantías de alquiler quedan para la fase 2 | Incluirlas en el MVP | Foco | Lazar |
-| D-12 | La pieza para redes de cada aviso se genera sola; publicarla es manual | Prometer difusión en Reels sin definir | Una promesa vaga y manual no se sostiene con volumen | Supuesto |
+| D-12 | La pieza para redes de cada aviso se genera sola; publicarla es manual (para quién es: D-160) | Prometer difusión en Reels sin definir | Una promesa vaga y manual no se sostiene con volumen | Supuesto |
 
 ## Publicación
 
@@ -128,6 +128,7 @@ Cada decisión dice qué se eligió, qué se descartó y por qué. La columna "O
 | D-117 | La ficha muestra "Disponible, confirmado el [fecha]" solo si la respuesta tiene menos de `rented_checkin_days` días | Mostrar la última respuesta siempre | Una confirmación vieja no dice nada sobre si sigue disponible | Supuesto |
 | D-118 | La devolución total de una renovación saca solo los días que compró esa orden (y los de destacado que traía el plan); si la vigencia que queda ya pasó, el aviso vence. La de un destacado saca solo los días de ese paquete. Reemplaza a D-83 para esos dos casos | Terminar toda la vigencia (D-83) | El aviso ya tenía días pagos por otra orden: devolver una renovación no los borra | Lazar |
 | D-119 | Al editar, cambiar de barrio no borra el pin, y una fecha de disponibilidad que ya pasó se precarga como "Ya" | Comportarse igual que al publicar | El pin ya está puesto y aprobado; una fecha pasada no deja guardar ningún cambio de condiciones | Supuesto |
+| D-160 | Todos los dueños con una publicación visible bajan un posteo (1080 × 1350) y una historia (1080 × 1920) para Instagram, con un texto sugerido, desde el panel y la pantalla de pago. Admin baja las mismas desde P-75. Publicarlas en la cuenta de AlquilaCerca sigue siendo manual. Reemplaza a D-12 en para quién es | Solo los planes de 60 y 90 días, como decía la visión | Cada vez que un dueño la sube es difusión gratis de la marca | Lazar |
 
 ## Admin
 

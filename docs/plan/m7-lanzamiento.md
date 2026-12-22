@@ -10,7 +10,7 @@ M5 y M6. Lazar aporta los textos legales aprobados por abogado, las credenciales
 
 ## Alcance
 
-- Imagen para compartir de cada aviso y pieza para historias.
+- Imagen para compartir de cada aviso e imagen para Instagram (posteo e historia).
 - Medición de producto y de publicidad.
 - Páginas legales y de ayuda.
 - Pruebas finales, rendimiento, accesibilidad y seguridad.
@@ -31,7 +31,7 @@ P-08 Ayuda y páginas legales. Se completan los enganches que dejaron M3, M4 y M
 
 1. **Imagen por aviso.** Hecha en M8: se genera al pedirla, con la versión en la dirección. Contenido y formato según [seo](../designs/seo.md).
 2. **Imagen por zona.** Hecha en M8: una por localidad, con su nombre, la provincia y el logo.
-3. **Pieza para historias.** Versión vertical del aviso, descargable desde P-75.
+3. **Imagen para Instagram.** Hecha: posteo e historia de cada aviso para todos los dueños, desde P-51, la pantalla de pago y P-75 (D-160, [seo](../designs/seo.md#imagen-para-instagram)).
 4. **Comprobación.** Probar el enlace de un aviso en WhatsApp, en Facebook y en Instagram, y confirmar que muestra la imagen correcta.
 
 ### Medición
@@ -68,7 +68,7 @@ P-08 Ayuda y páginas legales. Se completan los enganches que dejaron M3, M4 y M
 
 | Ruta | Para qué |
 |---|---|
-| `src/modules/media/og-image.tsx` | Imagen por aviso, por zona y pieza para historias |
+| `src/modules/media/og-image.tsx` | Imagen por aviso, por zona y para Instagram |
 | `src/modules/tracking/meta.ts` | Pixel y Conversions API |
 | `src/modules/tracking/posthog.ts` | Eventos de producto |
 | `src/modules/settings/job-health.ts` | Última corrida de cada tarea |

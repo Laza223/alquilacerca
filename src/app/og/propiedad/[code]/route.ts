@@ -6,7 +6,7 @@ import { absoluteUrl, listingShareImagePath, listingShareText, shareImageVersion
 import { catalog } from "@/modules/listings/public";
 import { imageUrl } from "@/modules/media/images";
 import { fetchCover, renderListingShareImage } from "@/modules/media/og-image";
-import { redirectToCurrent, shareImageHeaders } from "../../headers";
+import { isCurrentVersion, redirectToCurrent, shareImageHeaders } from "../../headers";
 
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code: raw } = await params;
@@ -15,10 +15,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   if (!page || page.state === "gone") return new Response("No encontrada", { status: 404 });
 
   const { listing } = page;
-  // Solo se arma la versión vigente: otra versión (un enlace viejo o inventado) se redirige,
-  // así no se puede forzar a generar imágenes cambiando el parámetro.
+  // Solo se arma la versión vigente: otra versión (un enlace viejo o inventado) o un parámetro de
+  // más se redirige, así no se puede forzar a generar imágenes cambiando la dirección.
   const version = shareImageVersion(listing);
-  if (new URL(request.url).searchParams.get("v") !== version) {
+  if (!isCurrentVersion(request, version)) {
     return redirectToCurrent(request, listingShareImagePath(listing.code, version));
   }
 

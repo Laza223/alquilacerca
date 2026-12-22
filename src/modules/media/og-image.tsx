@@ -8,6 +8,9 @@
  *
  * Lo que nunca lleva: calle, teléfono ni nombre del dueño. Solo usa lo que da la lectura pública.
  */
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { captureException } from "@sentry/nextjs";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { BRAND_COLORS, logoSvg } from "@/components/brand/logo-geometry";
@@ -28,7 +31,56 @@ const COLORS = {
   primaryTint: "#F0FDFA",
 } as const;
 
-function svgDataUri(svg: string): string {
+/**
+ * Tipografías de la marca (DESIGN.md): Plus Jakarta Sans para precios y títulos, Inter para el
+ * resto. En TTF y solo caracteres latinos: el generador no lee WOFF2. `next.config.ts` las suma a
+ * la función de `/og` en Vercel (`outputFileTracingIncludes`).
+ */
+const FONT_DIR = join(process.cwd(), "src/modules/media/fonts");
+const FONT_FILES = [
+  { name: "Jakarta", file: "PlusJakartaSans-Bold.ttf", weight: 700 },
+  { name: "Jakarta", file: "PlusJakartaSans-ExtraBold.ttf", weight: 800 },
+  { name: "Inter", file: "Inter-Regular.ttf", weight: 400 },
+  { name: "Inter", file: "Inter-SemiBold.ttf", weight: 600 },
+] as const;
+
+type ImageFont = { name: string; data: Buffer; weight: 400 | 600 | 700 | 800; style: "normal" };
+let fontsPromise: Promise<ImageFont[]> | null = null;
+
+/**
+ * Si no se pueden leer, la imagen sale igual con la letra por defecto (como antes de sumarlas) y
+ * queda el error en Sentry: una imagen con otra letra es mejor que ninguna.
+ */
+export async function brandFonts(): Promise<ImageFont[]> {
+  try {
+    return await loadBrandFonts();
+  } catch (error) {
+    console.error("No se pudieron leer las tipografías de las imágenes para compartir", error);
+    captureException(error);
+    return [];
+  }
+}
+
+function loadBrandFonts(): Promise<ImageFont[]> {
+  fontsPromise ??= Promise.all(
+    FONT_FILES.map(async ({ name, file, weight }) => ({
+      name,
+      weight,
+      style: "normal" as const,
+      data: await readFile(join(FONT_DIR, file)),
+    })),
+  ).catch((error: unknown) => {
+    // Que el próximo pedido lo vuelva a intentar en vez de quedar roto.
+    fontsPromise = null;
+    throw error;
+  });
+  return fontsPromise;
+}
+
+export const BODY_FONT = "Inter";
+export const DISPLAY_FONT = "Jakarta";
+
+export function svgDataUri(svg: string): string {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
@@ -46,8 +98,14 @@ export type CoverResult =
   /** Había portada pero no se pudo bajar: la imagen sale sin foto y no se guarda mucho tiempo. */
   | { status: "failed" };
 
-/** Baja la portada en JPG (el generador no lee AVIF ni WebP). */
-export async function fetchCover(url: string | null): Promise<CoverResult> {
+/**
+ * Baja la portada en JPG (el generador no lee AVIF ni WebP), recortada al tamaño en que se
+ * dibuja. Por defecto, el panel de la imagen para WhatsApp.
+ */
+export async function fetchCover(
+  url: string | null,
+  size: { width: number; height: number } = { width: PHOTO_WIDTH, height: HEIGHT },
+): Promise<CoverResult> {
   if (!url) return { status: "none" };
   try {
     const response = await fetch(url, {
@@ -58,7 +116,7 @@ export async function fetchCover(url: string | null): Promise<CoverResult> {
     const source = Buffer.from(await response.arrayBuffer());
     // Recortada al tamaño del panel: pesa menos y no depende del formato que llegó.
     const jpeg = await sharp(source)
-      .resize(PHOTO_WIDTH, HEIGHT, { fit: "cover" })
+      .resize(size.width, size.height, { fit: "cover" })
       .jpeg({ quality: 85 })
       .toBuffer();
     return { status: "ok", dataUri: `data:image/jpeg;base64,${jpeg.toString("base64")}` };
@@ -67,7 +125,7 @@ export async function fetchCover(url: string | null): Promise<CoverResult> {
   }
 }
 
-async function toJpeg(image: ImageResponse): Promise<Buffer> {
+export async function toJpeg(image: ImageResponse): Promise<Buffer> {
   const png = Buffer.from(await image.arrayBuffer());
   return sharp(png).jpeg({ quality: JPEG_QUALITY, mozjpeg: true }).toBuffer();
 }
@@ -83,7 +141,7 @@ function Stamp() {
         background: COLORS.primaryTint,
         color: COLORS.primary,
         fontSize: 28,
-        fontWeight: 700,
+        fontWeight: 600,
       }}
     >
       Dueño directo
@@ -98,7 +156,15 @@ export async function renderListingShareImage(input: {
 }): Promise<Buffer> {
   const { text, cover, rented } = input;
   const image = new ImageResponse(
-    <div style={{ display: "flex", width: "100%", height: "100%", background: COLORS.bg }}>
+    <div
+      style={{
+        display: "flex",
+        width: "100%",
+        height: "100%",
+        background: COLORS.bg,
+        fontFamily: BODY_FONT,
+      }}
+    >
       <div
         style={{
           display: "flex",
@@ -130,13 +196,14 @@ export async function renderListingShareImage(input: {
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <Stamp />
           {rented ? (
-            <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: COLORS.muted }}>
+            <div style={{ display: "flex", fontSize: 30, fontWeight: 600, color: COLORS.muted }}>
               Ya se alquiló
             </div>
           ) : null}
           <div
             style={{
               display: "flex",
+              fontFamily: DISPLAY_FONT,
               fontSize: 76,
               fontWeight: 800,
               color: COLORS.text,
@@ -145,7 +212,15 @@ export async function renderListingShareImage(input: {
           >
             {text.price}
           </div>
-          <div style={{ display: "flex", fontSize: 34, color: COLORS.text, lineHeight: 1.2 }}>
+          <div
+            style={{
+              display: "flex",
+              fontSize: 34,
+              fontWeight: 600,
+              color: COLORS.text,
+              lineHeight: 1.2,
+            }}
+          >
             {text.kind}
           </div>
           <div style={{ display: "flex", fontSize: 32, color: COLORS.muted, lineHeight: 1.25 }}>
@@ -156,7 +231,7 @@ export async function renderListingShareImage(input: {
         <img src={LOGO} height={52} alt="" />
       </div>
     </div>,
-    { ...SHARE_IMAGE_SIZE },
+    { ...SHARE_IMAGE_SIZE, fonts: await brandFonts() },
   );
   return toJpeg(image);
 }
@@ -176,13 +251,22 @@ export async function renderZoneShareImage(input: {
         padding: "72px 80px",
         background: COLORS.primary,
         color: "#FFFFFF",
+        fontFamily: BODY_FONT,
       }}
     >
-      <div style={{ display: "flex", fontSize: 34, fontWeight: 700, opacity: 0.9 }}>
+      <div style={{ display: "flex", fontSize: 34, fontWeight: 600, opacity: 0.9 }}>
         Alquileres de dueño directo
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ display: "flex", fontSize: 104, fontWeight: 800, lineHeight: 1.02 }}>
+        <div
+          style={{
+            display: "flex",
+            fontFamily: DISPLAY_FONT,
+            fontSize: 104,
+            fontWeight: 800,
+            lineHeight: 1.02,
+          }}
+        >
           {input.localityName}
         </div>
         <div style={{ display: "flex", fontSize: 38, opacity: 0.9 }}>
@@ -192,7 +276,7 @@ export async function renderZoneShareImage(input: {
       {/* eslint-disable-next-line @next/next/no-img-element -- lo dibuja el generador, no el navegador */}
       <img src={LOGO_WHITE} height={60} alt="" />
     </div>,
-    { ...SHARE_IMAGE_SIZE },
+    { ...SHARE_IMAGE_SIZE, fonts: await brandFonts() },
   );
   return toJpeg(image);
 }

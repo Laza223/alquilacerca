@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   // Las fotos se sirven desde el subdominio de imágenes de Cloudflare, no por Vercel.
   images: { unoptimized: true },
+  // Las imágenes para compartir leen las tipografías del disco: el rastreo no las ve solo.
+  outputFileTracingIncludes: { "/og/**": ["./src/modules/media/fonts/*.ttf"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

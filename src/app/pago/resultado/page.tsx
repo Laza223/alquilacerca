@@ -2,11 +2,13 @@ import { CircleAlert, CircleCheck, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShareButton } from "@/components/listing/share-button";
+import { SocialShareSheet } from "@/components/owner/social-share-sheet";
 import { PaymentStatusRefresher } from "@/components/publish/payment-status-refresher";
 import { Button } from "@/components/ui/button";
 import { getDb } from "@/db/client";
 import { formatDateLong } from "@/lib/dates";
 import { requireUser } from "@/modules/auth/session";
+import { getListingSocialShare } from "@/modules/listings/social-share";
 import { getOrderResult, type OrderResultView } from "@/modules/payments/orders";
 import { pendingOutcomeFor, retryPathFor } from "@/modules/payments/result-view";
 
@@ -147,6 +149,7 @@ export default async function PaymentResultPage({
   }
 
   if (order.status === "paid" && order.listing.status === "active") {
+    const socialShare = await getListingSocialShare(order.listing.code);
     return (
       <Shell icon={<CircleCheck className="size-7" aria-hidden />}>
         <div className="flex flex-col gap-3" data-testid="payment-paid">
@@ -163,8 +166,9 @@ export default async function PaymentResultPage({
           <Button asChild block>
             <Link href={order.listing.path}>Ver mi publicación</Link>
           </Button>
-          <div className="flex justify-center">
+          <div className="flex flex-wrap justify-center gap-1">
             <ShareButton title={order.listing.title} url={order.listing.path} />
+            {socialShare ? <SocialShareSheet share={socialShare} /> : null}
           </div>
         </div>
       </Shell>

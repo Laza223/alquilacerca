@@ -90,6 +90,7 @@ export async function sendListingPublished(
       title: summary.title,
       code: summary.code,
       path: summary.path,
+      panelPath: `/mi-cuenta/avisos/${summary.id}`,
       expiresOn: formatDateLong(summary.expiresAt, { withYear: true }),
       gift: input.orderId === null,
     }),

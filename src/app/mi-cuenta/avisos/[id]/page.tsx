@@ -13,6 +13,7 @@ import { getDb } from "@/db/client";
 import { formatDateLong } from "@/lib/dates";
 import { requireUser } from "@/modules/auth/session";
 import { getOwnerListing, OWNER_REJECTION_TEXT } from "@/modules/listings/owner";
+import { getListingSocialShare } from "@/modules/listings/social-share";
 import { OWNER_LISTINGS_PATH, ownerListingPath } from "../paths";
 
 export const metadata: Metadata = { title: "Mi publicación" };
@@ -34,6 +35,9 @@ export default async function OwnerListingPage({
   const { state } = listing;
   const published = listing.publishedAt !== null;
   const days = daysLeftText(state);
+  const socialShare = state.actions.includes("share")
+    ? await getListingSocialShare(listing.code)
+    : null;
 
   return (
     <>
@@ -113,6 +117,7 @@ export default async function OwnerListingPage({
         phase={state.phase}
         actions={state.actions}
         path={listing.path}
+        socialShare={socialShare}
       />
 
       {published ? (
